@@ -1,0 +1,101 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>HuntScout elevation lab</title><style>body{font:16px system-ui;background:#203328;color:white;max-width:650px;margin:auto;padding:18px}button{padding:14px;font:inherit}canvas{width:100%;height:auto;image-rendering:pixelated}canvas[hidden],div[hidden]{display:none!important}pre{white-space:pre-wrap;overflow-wrap:anywhere}</style><link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"><script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script><script src="https://cdn.jsdelivr.net/npm/proj4@2.12.1/dist/proj4.js"></script><h1>Elevation lab 7.1</h1><p>Selectable public test grid in eastern Pennsylvania. No account or saved data access. Experimental terrain candidates only.</p><div style="display:flex;gap:8px;flex-wrap:wrap"><button id="tremont">Tremont area</button><button id="jump">Go to coordinates</button></div><div id="topo" style="height: min(60vh,520px);margin-top:10px"></div><p id="selected">Tap map to select a public test location. Coordinates are sent to USGS only when you run the test.</p><label>Radius <select id="radius"><option value="228.6">250 yards</option><option value="457.2" selected>500 yards</option><option value="914.4">1,000 yards</option></select></label> <label>Terrain <select id="filter"><option value="all">All</option><option value="saddle">Saddles</option><option value="bench">Benches</option><option value="ridge">Ridges</option><option value="drainage">Drainages</option></select></label> <button id="run">Analyze terrain</button><p id="habitatStatus" role="status"></p><div id="candidateDetails" style="padding:12px;border:1px solid #849985;border-radius:8px" hidden></div><p id="profile"></p><canvas id="section" width="465" height="160" hidden></canvas><pre id="status" role="status">Ready</pre><details><summary>Elevation diagnostics</summary><canvas id="map" width="465" height="465"></canvas></details><p>Orange: saddle; green: bench; red: ridge; blue: drainage. Up to eight experimental candidates. North at top.</p><script src="https://cdn.jsdelivr.net/npm/geotiff@2.1.3/dist-browser/geotiff.js"></script><script>// USGS experimental adapter. Decoder injected; no storage or production access.
+function elevationRequest({east,north,radius=457.2,spacing=10}){
+ if(![east,north,radius,spacing].every(Number.isFinite)||radius<=0||radius>1000||spacing<5||spacing>30)throw Error('Invalid grid bounds');
+ const n=2*Math.ceil(radius/spacing)+1,half=n*spacing/2,bbox=[east-half,north-half,east+half,north+half];
+ const params={bbox:bbox.join(','),bboxSR:'26918',imageSR:'26918',size:n+','+n,format:'tiff',pixelType:'F32',renderingRule:JSON.stringify({rasterFunction:'None'}),f:'image'};
+ const q=Object.entries(params).map(([k,v])=>encodeURIComponent(k)+'='+encodeURIComponent(v)).join('&');
+ return {url:'https://elevation.nationalmap.gov/arcgis/rest/services/3DEPElevation/ImageServer/exportImage?'+q,n,bbox,spacing};
+}
+function validateElevation(values,n,noData){
+ if(!Number.isInteger(n)||n<5||values.length!==n*n)throw Error('Unexpected raster dimensions');
+ if(Array.from(values).some(v=>!Number.isFinite(v)||v===noData||v< -500||v>9000))throw Error('Incomplete or invalid elevation raster');
+ return Array.from({length:n},(_,y)=>Array.from(values.slice(y*n,(y+1)*n)));
+}
+async function loadElevation(bounds,decode,signal){
+ const req=elevationRequest(bounds),response=await fetch(req.url,{signal});
+ if(!response.ok)throw Error('Elevation service unavailable');
+ const raster=await decode(await response.arrayBuffer());
+ if(raster.width!==req.n||raster.height!==req.n)throw Error('Unexpected raster dimensions');
+ return {...req,grid:validateElevation(raster.values,req.n,raster.noData)};
+}
+function testAdapter(){
+ const a=elevationRequest({east:400000,north:4500000}),throws=f=>{try{f();return false}catch{return true}};
+ return [a.n===93,a.bbox[2]-a.bbox[0]===930,validateElevation(new Float32Array(25).fill(200),5,-9999).length===5,throws(()=>validateElevation([1],5)),throws(()=>validateElevation(new Float32Array(25).fill(-9999),5,-9999)),throws(()=>elevationRequest({east:0,north:0,radius:2000}))];
+}
+
+// Experimental terrain detector. Elevations in metres; regular square grid.
+// No network, storage or production integration.
+function detectTerrain(grid, spacing=10, threshold=3) {
+ const results=[];
+ for(let y=2;y<grid.length-2;y++) for(let x=2;x<grid[y].length-2;x++){
+  const z=grid[y][x], pairs=[[1,0],[0,1],[1,1],[1,-1]].map(([dx,dy])=>{
+   const a=grid[y+2*dy][x+2*dx]-z,b=grid[y-2*dy][x-2*dx]-z;
+   return {high:a>=threshold&&b>=threshold,low:a<=-threshold&&b<=-threshold};
+  });
+  const high=pairs.filter(p=>p.high).length,low=pairs.filter(p=>p.low).length;
+  const grade=100*Math.hypot(grid[y][x+1]-grid[y][x-1],grid[y+1][x]-grid[y-1][x])/(2*spacing);
+  const type=high&&low?'saddle':low&&!high?'ridge':high&&!low?'drainage':null;
+  if(type)results.push({x,y,type,grade,elevation:z});
+ }
+ return results;
+}
+function testTerrain(){
+ const make=f=>Array.from({length:9},(_,y)=>Array.from({length:9},(_,x)=>100+f(x-4,y-4)));
+ const cases=[['saddle',(x,y)=>2*x*x-2*y*y],['ridge',(x,y)=>-2*x*x],['drainage',(x,y)=>2*x*x],[null,(x,y)=>2*x+3*y],[null,()=>0]];
+ return cases.map(([expected,f])=>{const actual=detectTerrain(make(f)).find(p=>p.x===4&&p.y===4)?.type||null;return {expected,actual,pass:expected===actual}});
+}
+
+// Group adjacent detections of the same type into connected features.
+// Choose a real sampled cell nearest the component centroid.
+function groupTerrain(points, spacing=10){
+ const remaining=new Map(points.map(p=>[p.type+':'+p.x+':'+p.y,p])), groups=[];
+ while(remaining.size){
+  const [key,first]=remaining.entries().next().value;remaining.delete(key);
+  const cells=[first];
+  for(let i=0;i<cells.length;i++){
+   const p=cells[i];
+   for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){
+    const k=p.type+':'+(p.x+dx)+':'+(p.y+dy);
+    if(remaining.has(k)){cells.push(remaining.get(k));remaining.delete(k)}
+   }
+  }
+  const cx=cells.reduce((s,p)=>s+p.x,0)/cells.length,cy=cells.reduce((s,p)=>s+p.y,0)/cells.length;
+  const representative=cells.reduce((a,b)=>Math.hypot(b.x-cx,b.y-cy)<Math.hypot(a.x-cx,a.y-cy)?b:a);
+  groups.push({...representative,sampleCount:cells.length,sampledAreaM2:cells.length*spacing*spacing});
+ }
+ return groups;
+}
+function testGrouping(){
+ const p=(x,y,type='ridge')=>({x,y,type,grade:0,elevation:100});
+ const a=groupTerrain([p(0,0),p(1,0),p(2,0),p(8,8),p(1,1,'saddle')]);
+ return [{name:'Adjacent ridge cells merge',pass:a.some(g=>g.type==='ridge'&&g.sampleCount===3&&g.x===1)},{name:'Separate ridge retained',pass:a.filter(g=>g.type==='ridge').length===2},{name:'Different terrain types remain separate',pass:a.some(g=>g.type==='saddle'&&g.sampleCount===1)},{name:'Empty input safe',pass:groupTerrain([]).length===0},{name:'Diagonal neighbors merge',pass:groupTerrain([p(0,0),p(1,1)]).length===1}];
+}
+
+function detectFeatures(g,spacing=10){
+ const out=[],n=g.length;
+ for(let y=4;y<n-4;y++)for(let x=4;x<n-4;x++){
+ const z=g[y][x],grade=100*Math.hypot(g[y][x+1]-g[y][x-1],g[y+1][x]-g[y-1][x])/(2*spacing);
+ const dirs=Array.from({length:8},(_,i)=>i*Math.PI/8);
+ const sample=(a,r)=>g[y+Math.round(Math.sin(a)*r)][x+Math.round(Math.cos(a)*r)];
+ const pairs=dirs.map(a=>{const u=sample(a,4)-z,v=sample(a+Math.PI,4)-z;return {a,high:Math.min(u,v),low:Math.min(-u,-v)}});
+ const hi=pairs.reduce((a,b)=>a.high>b.high?a:b),lo=pairs.reduce((a,b)=>a.low>b.low?a:b);
+ let type=null,strength=0;
+ if(hi.high>=3&&lo.low>=3&&Math.abs(Math.sin(hi.a-lo.a))>=.7&&grade<=25){type='saddle';strength=Math.min(hi.high,lo.low)}
+ else if(grade<=12&&pairs.some(p=>{const u=sample(p.a,4)-z,v=sample(p.a+Math.PI,4)-z;return (u>=7&&v<=-7)||(v>=7&&u<=-7)})){type='bench';strength=Math.max(...pairs.map(p=>Math.abs(sample(p.a,4)-sample(p.a+Math.PI,4))))/2}
+ else if(lo.low>=5&&grade<=35){type='ridge';strength=lo.low}
+ else if(hi.high>=5&&grade<=35){type='drainage';strength=hi.high}
+ if(type)out.push({x,y,type,grade,elevation:z,strength});
+ }return out;
+}
+function shortlist(points,n,spacing=10,radius=457.2,filter='all'){
+ const inside=points.filter(p=>Math.hypot(p.x-(n-1)/2,p.y-(n-1)/2)*spacing<=radius&&(filter==='all'||p.type===filter));
+ const ranked=inside.sort((a,b)=>({saddle:0,bench:1,ridge:2,drainage:3}[a.type]-({saddle:0,bench:1,ridge:2,drainage:3}[b.type]))||b.strength-a.strength);
+ const picked=[];for(const p of ranked){if(picked.length>=8)break;if(picked.filter(q=>q.type===p.type).length>=3)continue;if(picked.some(q=>Math.hypot(q.x-p.x,q.y-p.y)*spacing<80))continue;picked.push(p)}return picked;
+}
+const coverNames={11:'Open water',12:'Ice/snow',21:'Developed open space',22:'Low intensity development',23:'Medium intensity development',24:'High intensity development',31:'Barren land',41:'Deciduous forest',42:'Evergreen forest',43:'Mixed forest',52:'Shrub/scrub',71:'Grassland',81:'Pasture/hay',82:'Cultivated crops',90:'Woody wetlands',95:'Emergent wetlands'};
+async function coverAt(lat,lon){const q=new URLSearchParams({SERVICE:'WMS',VERSION:'1.1.1',REQUEST:'GetFeatureInfo',LAYERS:'NLCD_2021_Land_Cover_L48',QUERY_LAYERS:'NLCD_2021_Land_Cover_L48',SRS:'EPSG:4326',BBOX:[lon-.001,lat-.001,lon+.001,lat+.001].join(','),WIDTH:'101',HEIGHT:'101',X:'50',Y:'50',FORMAT:'image/png',INFO_FORMAT:'application/json',FEATURE_COUNT:'1'});const a=new AbortController(),t=setTimeout(()=>a.abort(),12000);try{const r=await fetch('https://www.mrlc.gov/geoserver/mrlc_display/NLCD_2021_Land_Cover_L48/wms?'+q,{signal:a.signal});if(!r.ok)throw Error('Cover service unavailable');const j=await r.json(),v=Number(j.features?.[0]?.properties?.PALETTE_INDEX);return coverNames[v]?v:null}catch{return null}finally{clearTimeout(t)}}
+function habitatHint(type,code){if(code===null)return 'Land cover unavailable; terrain only.';const forest=[41,42,43].includes(code);if(forest)return 'Forested '+type+'; investigate travel routes and nearby cover transitions.';if([52,71,81,82].includes(code))return 'Open or low vegetation near this '+type+'; inspect nearby cover and access.';if([90,95,11].includes(code))return 'Wet or aquatic cover; verify crossings and footing.';return 'Check land use and access before scouting.'}
+function surroundingCover(codes){const valid=codes.filter(c=>c!==null),forest=c=>[41,42,43].includes(c),open=c=>[52,71,81,82].includes(c);const labels=[];if(valid.some(forest)&&valid.some(open))labels.push('Possible forest/open-cover transition');if(valid.includes(41)&&valid.includes(42))labels.push('Deciduous/evergreen transition nearby');if(valid.some(c=>[81,82].includes(c)))labels.push('Agricultural cover nearby');if(valid.some(c=>[90,95,11].includes(c)))labels.push('Wetland or open-water sample nearby');if(valid.includes(52))labels.push('Shrub cover nearby; bedding not confirmed');return {count:valid.length,diversity:new Set(valid).size,labels}}
+async function nearbyCover(p){const lat=p.ll[0],lon=p.ll[1],d=60/111320,e=d/Math.cos(lat*Math.PI/180);const coords=[[lat,lon],[lat+d,lon],[lat-d,lon],[lat,lon+e],[lat,lon-e]],codes=[];for(let i=0;i<coords.length;i+=3)codes.push(...await Promise.all(coords.slice(i,i+3).map(q=>coverAt(...q))));return codes}
+function showCandidate(p){const d=document.getElementById('candidateDetails');d.hidden=false;const h=p.habitat;d.textContent='Selected '+p.type+' · '+p.elevation.toFixed(1)+' m · '+p.grade.toFixed(1)+'% grade';if(!h){d.append(document.createElement('br'),'Habitat not checked or still loading.');return}d.append(document.createElement('br'),'Samples received: '+h.count+' of 5',document.createElement('br'),'Distinct cover types: '+h.diversity,document.createElement('br'),'Center cover: '+(coverNames[p.cover]||'Unavailable'),document.createElement('br'),h.count===0?'Habitat data unavailable.':h.labels.length?h.labels.join(' • '):h.count<5?'No transition detected in partial samples.':'No transition detected in five samples.');}
+const projection='+proj=utm +zone=18 +datum=NAD83 +units=m +no_defs';const toLL=(e,n)=>{const [lon,lat]=proj4(projection,'EPSG:4326',[e,n]);return [lat,lon]};let center={east:400000,north:4500000};const map=L.map('topo').setView(toLL(center.east,center.north),14);const topo=L.tileLayer('https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png',{maxZoom:17,attribution:'© OpenStreetMap contributors, SRTM | OpenTopoMap (CC-BY-SA)'}).addTo(map);const satellite=L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,attribution:'Esri World Imagery and contributors'});L.control.layers({'Topographic':topo,'Satellite':satellite}).addTo(map);document.getElementById('tremont').onclick=()=>{if(document.getElementById('run').disabled)return;map.setView([40.628,-76.388],13)};document.getElementById('jump').onclick=()=>{if(document.getElementById('run').disabled)return;const raw=prompt('Enter latitude, longitude');if(!raw)return;const a=raw.split(',').map(v=>v.trim());if(a.length!==2||a.some(v=>!v)||!a.every(v=>Number.isFinite(Number(v)))){alert('Enter valid latitude and longitude.');return}const [lat,lng]=a.map(Number);if(lat<39||lat>43||lng< -78||lng> -72){alert('Outside experimental map region.');return}map.setView([lat,lng],15);map.fire('click',{latlng:L.latLng(lat,lng)})};const markers=L.layerGroup().addTo(map);const boundary=L.layerGroup().addTo(map);const profile=document.getElementById('profile'),section=document.getElementById('section');function clearProfile(){profile.textContent='';section.hidden=true;document.getElementById('candidateDetails').hidden=true}function showProfile(g,p,spacing){const ctx=section.getContext('2d'),series=[[1,0],[0,1]].map(([dx,dy])=>Array.from({length:17},(_,i)=>g[p.y+(i-8)*dy]?.[p.x+(i-8)*dx]));const vals=series.flat().filter(Number.isFinite),min=Math.min(...vals),max=Math.max(...vals);section.hidden=false;ctx.clearRect(0,0,465,160);ctx.fillStyle='#fff';ctx.fillRect(0,0,465,160);series.forEach((a,j)=>{ctx.strokeStyle=j?'#0076c0':'#b64a00';ctx.lineWidth=2;ctx.beginPath();let started=false;a.forEach((v,i)=>{if(!Number.isFinite(v)){started=false;return}const x=15+i*27,y=140-120*(v-min)/Math.max(1,max-min);if(started)ctx.lineTo(x,y);else ctx.moveTo(x,y);started=true});ctx.stroke()});profile.textContent=p.type+' cross-section: orange west–east, blue north–south; center is marker. Elevation '+min.toFixed(1)+'–'+max.toFixed(1)+' m; span '+16*spacing+' m (clipped at raster edges).'}let selection=L.marker(toLL(center.east,center.north)).addTo(map);map.on('click',e=>{if(document.getElementById('run').disabled)return;if(e.latlng.lng< -78||e.latlng.lng> -72||e.latlng.lat<39||e.latlng.lat>43){document.getElementById('selected').textContent='Choose an eastern Pennsylvania test location.';return}const [east,north]=proj4('EPSG:4326',projection,[e.latlng.lng,e.latlng.lat]);center={east,north};selection.setLatLng(e.latlng);markers.clearLayers();boundary.clearLayers();clearProfile();document.getElementById('habitatStatus').textContent='';document.getElementById('status').textContent='New point selected. Run test.';document.getElementById('map').getContext('2d').clearRect(0,0,465,465);document.getElementById('selected').textContent=e.latlng.lat.toFixed(5)+', '+e.latlng.lng.toFixed(5)});const habitatStatus=document.getElementById('habitatStatus');const status=document.getElementById('status'),btn=document.getElementById('run');btn.onclick=async()=>{btn.disabled=true;habitatStatus.textContent='';markers.clearLayers();boundary.clearLayers();clearProfile();const radius=Number(document.getElementById('radius').value),filter=document.getElementById('filter').value;L.circle(toLL(center.east,center.north),{radius,color:'#ffcc55',fillOpacity:.04}).addTo(boundary);const c=document.getElementById('map'),ctx=c.getContext('2d');ctx.clearRect(0,0,c.width,c.height);const abort=new AbortController(),timer=setTimeout(()=>abort.abort(),45000);try{status.textContent='Downloading USGS raster…';const result=await loadElevation({...center,radius},async bytes=>{status.textContent='Decoding '+bytes.byteLength+' bytes…';if(!window.GeoTIFF)throw Error('GeoTIFF library unavailable');const t=await GeoTIFF.fromArrayBuffer(bytes),im=await t.getImage(),values=await im.readRasters({samples:[0],interleave:true});return {width:im.getWidth(),height:im.getHeight(),values,noData:im.getGDALNoData()}},abort.signal);const flat=result.grid.flat(),min=flat.reduce((a,b)=>Math.min(a,b),Infinity),max=flat.reduce((a,b)=>Math.max(a,b),-Infinity),scale=c.width/result.n;for(let y=0;y<result.n;y++)for(let x=0;x<result.n;x++){const v=Math.round(255*(result.grid[y][x]-min)/Math.max(1,max-min));ctx.fillStyle='rgb('+v+','+v+','+v+')';ctx.fillRect(x*scale,y*scale,scale+.2,scale+.2)}const groups=shortlist(detectFeatures(result.grid,result.spacing),result.n,result.spacing,radius,filter);const enrich=confirm('Look up 2021 land cover at each shortlisted point and four nearby samples (60 metres away)? Up to 40 sample coordinates will be sent to the public MRLC service.');let known=0;for(const p of groups){const ll=toLL(result.bbox[0]+(p.x+.5)*result.spacing,result.bbox[3]-(p.y+.5)*result.spacing);const marker=L.circleMarker(ll,{radius:9,color:'white',weight:1,fillOpacity:.9,fillColor:{saddle:'orange',bench:'limegreen',ridge:'red',drainage:'deepskyblue'}[p.type]}).bindPopup(p.type+' candidate · '+p.elevation.toFixed(1)+' m elevation · '+p.grade.toFixed(1)+'% local grade').on('click',()=>{showProfile(result.grid,p,result.spacing);showCandidate(p)}).addTo(markers);p.marker=marker;p.ll=ll;ctx.fillStyle={saddle:'orange',bench:'limegreen',ridge:'red',drainage:'deepskyblue'}[p.type];ctx.beginPath();ctx.arc((p.x+.5)*scale,(p.y+.5)*scale,3,0,Math.PI*2);ctx.fill()}if(enrich){for(let i=0;i<groups.length;i++){habitatStatus.textContent='Checking surrounding habitat '+(i+1)+' / '+groups.length;const p=groups[i],codes=await nearbyCover(p),code=codes[0],h=surroundingCover(codes);p.habitat=h;p.cover=code;if(h.count)known++;p.marker.setPopupContent(p.type+' candidate · '+p.elevation.toFixed(1)+' m · '+p.grade.toFixed(1)+'% grade<br>2021 land cover: '+(coverNames[code]||'Unavailable')+'<br>'+habitatHint(p.type,code)+'<br><b>Nearby habitat (60 m)</b><br>'+h.count+'/5 samples available; '+h.diversity+' cover types<br>'+(h.labels.join('<br>')||'No listed transition detected in available samples')+'<br>Field verification required.');if(p.marker.isPopupOpen())showCandidate(p)}habitatStatus.textContent='Land cover identified for '+known+' of '+groups.length+' candidates. Historical classification, not verified habitat.'}else habitatStatus.textContent='Habitat lookup skipped.';status.textContent='Decoded '+result.n+' × '+result.n+' cells; elevation '+min.toFixed(1)+'–'+max.toFixed(1)+' m. Candidates: '+groups.length+' (not validated).'}catch(e){status.textContent='Test failed: '+e.message}finally{clearTimeout(timer);btn.disabled=false}};</script></html>
