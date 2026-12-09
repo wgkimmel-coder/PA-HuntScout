@@ -1,0 +1,74 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>HuntScout elevation lab</title><style>body{font:16px system-ui;background:#203328;color:white;max-width:650px;margin:auto;padding:18px}button{padding:14px;font:inherit}canvas{width:100%;height:auto;image-rendering:pixelated}pre{white-space:pre-wrap;overflow-wrap:anywhere}</style><h1>Elevation lab</h1><p>Public fixed test grid in eastern Pennsylvania (UTM 18N 400000, 4500000). No account or saved data access. Experimental terrain candidates only.</p><button id="run">Run USGS test</button><pre id="status" role="status">Ready</pre><canvas id="map" width="465" height="465"></canvas><p>Orange: saddle; red: ridge; blue: drainage. North at top.</p><script src="https://cdn.jsdelivr.net/npm/geotiff@2.1.3/dist-browser/geotiff.js"></script><script>// USGS experimental adapter. Decoder injected; no storage or production access.
+function elevationRequest({east,north,radius=457.2,spacing=10}){
+ if(![east,north,radius,spacing].every(Number.isFinite)||radius<=0||radius>1000||spacing<5||spacing>30)throw Error('Invalid grid bounds');
+ const n=2*Math.ceil(radius/spacing)+1,half=n*spacing/2,bbox=[east-half,north-half,east+half,north+half];
+ const params={bbox:bbox.join(','),bboxSR:'26918',imageSR:'26918',size:n+','+n,format:'tiff',pixelType:'F32',renderingRule:JSON.stringify({rasterFunction:'None'}),f:'image'};
+ const q=Object.entries(params).map(([k,v])=>encodeURIComponent(k)+'='+encodeURIComponent(v)).join('&');
+ return {url:'https://elevation.nationalmap.gov/arcgis/rest/services/3DEPElevation/ImageServer/exportImage?'+q,n,bbox,spacing};
+}
+function validateElevation(values,n,noData){
+ if(!Number.isInteger(n)||n<5||values.length!==n*n)throw Error('Unexpected raster dimensions');
+ if(Array.from(values).some(v=>!Number.isFinite(v)||v===noData||v< -500||v>9000))throw Error('Incomplete or invalid elevation raster');
+ return Array.from({length:n},(_,y)=>Array.from(values.slice(y*n,(y+1)*n)));
+}
+async function loadElevation(bounds,decode,signal){
+ const req=elevationRequest(bounds),response=await fetch(req.url,{signal});
+ if(!response.ok)throw Error('Elevation service unavailable');
+ const raster=await decode(await response.arrayBuffer());
+ if(raster.width!==req.n||raster.height!==req.n)throw Error('Unexpected raster dimensions');
+ return {...req,grid:validateElevation(raster.values,req.n,raster.noData)};
+}
+function testAdapter(){
+ const a=elevationRequest({east:400000,north:4500000}),throws=f=>{try{f();return false}catch{return true}};
+ return [a.n===93,a.bbox[2]-a.bbox[0]===930,validateElevation(new Float32Array(25).fill(200),5,-9999).length===5,throws(()=>validateElevation([1],5)),throws(()=>validateElevation(new Float32Array(25).fill(-9999),5,-9999)),throws(()=>elevationRequest({east:0,north:0,radius:2000}))];
+}
+
+// Experimental terrain detector. Elevations in metres; regular square grid.
+// No network, storage or production integration.
+function detectTerrain(grid, spacing=10, threshold=3) {
+ const results=[];
+ for(let y=2;y<grid.length-2;y++) for(let x=2;x<grid[y].length-2;x++){
+  const z=grid[y][x], pairs=[[1,0],[0,1],[1,1],[1,-1]].map(([dx,dy])=>{
+   const a=grid[y+2*dy][x+2*dx]-z,b=grid[y-2*dy][x-2*dx]-z;
+   return {high:a>=threshold&&b>=threshold,low:a<=-threshold&&b<=-threshold};
+  });
+  const high=pairs.filter(p=>p.high).length,low=pairs.filter(p=>p.low).length;
+  const grade=100*Math.hypot(grid[y][x+1]-grid[y][x-1],grid[y+1][x]-grid[y-1][x])/(2*spacing);
+  const type=high&&low?'saddle':low&&!high?'ridge':high&&!low?'drainage':null;
+  if(type)results.push({x,y,type,grade,elevation:z});
+ }
+ return results;
+}
+function testTerrain(){
+ const make=f=>Array.from({length:9},(_,y)=>Array.from({length:9},(_,x)=>100+f(x-4,y-4)));
+ const cases=[['saddle',(x,y)=>2*x*x-2*y*y],['ridge',(x,y)=>-2*x*x],['drainage',(x,y)=>2*x*x],[null,(x,y)=>2*x+3*y],[null,()=>0]];
+ return cases.map(([expected,f])=>{const actual=detectTerrain(make(f)).find(p=>p.x===4&&p.y===4)?.type||null;return {expected,actual,pass:expected===actual}});
+}
+
+// Group adjacent detections of the same type into connected features.
+// Choose a real sampled cell nearest the component centroid.
+function groupTerrain(points, spacing=10){
+ const remaining=new Map(points.map(p=>[p.type+':'+p.x+':'+p.y,p])), groups=[];
+ while(remaining.size){
+  const [key,first]=remaining.entries().next().value;remaining.delete(key);
+  const cells=[first];
+  for(let i=0;i<cells.length;i++){
+   const p=cells[i];
+   for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){
+    const k=p.type+':'+(p.x+dx)+':'+(p.y+dy);
+    if(remaining.has(k)){cells.push(remaining.get(k));remaining.delete(k)}
+   }
+  }
+  const cx=cells.reduce((s,p)=>s+p.x,0)/cells.length,cy=cells.reduce((s,p)=>s+p.y,0)/cells.length;
+  const representative=cells.reduce((a,b)=>Math.hypot(b.x-cx,b.y-cy)<Math.hypot(a.x-cx,a.y-cy)?b:a);
+  groups.push({...representative,sampleCount:cells.length,sampledAreaM2:cells.length*spacing*spacing});
+ }
+ return groups;
+}
+function testGrouping(){
+ const p=(x,y,type='ridge')=>({x,y,type,grade:0,elevation:100});
+ const a=groupTerrain([p(0,0),p(1,0),p(2,0),p(8,8),p(1,1,'saddle')]);
+ return [{name:'Adjacent ridge cells merge',pass:a.some(g=>g.type==='ridge'&&g.sampleCount===3&&g.x===1)},{name:'Separate ridge retained',pass:a.filter(g=>g.type==='ridge').length===2},{name:'Different terrain types remain separate',pass:a.some(g=>g.type==='saddle'&&g.sampleCount===1)},{name:'Empty input safe',pass:groupTerrain([]).length===0},{name:'Diagonal neighbors merge',pass:groupTerrain([p(0,0),p(1,1)]).length===1}];
+}
+
+const status=document.getElementById('status'),btn=document.getElementById('run');btn.onclick=async()=>{btn.disabled=true;const c=document.getElementById('map'),ctx=c.getContext('2d');ctx.clearRect(0,0,c.width,c.height);const abort=new AbortController(),timer=setTimeout(()=>abort.abort(),45000);try{status.textContent='Downloading USGS raster…';const result=await loadElevation({east:400000,north:4500000},async bytes=>{status.textContent='Decoding '+bytes.byteLength+' bytes…';if(!window.GeoTIFF)throw Error('GeoTIFF library unavailable');const t=await GeoTIFF.fromArrayBuffer(bytes),im=await t.getImage(),values=await im.readRasters({samples:[0],interleave:true});return {width:im.getWidth(),height:im.getHeight(),values,noData:im.getGDALNoData()}},abort.signal);const flat=result.grid.flat(),min=Math.min(...flat),max=Math.max(...flat),scale=c.width/result.n;for(let y=0;y<result.n;y++)for(let x=0;x<result.n;x++){const v=Math.round(255*(result.grid[y][x]-min)/Math.max(1,max-min));ctx.fillStyle='rgb('+v+','+v+','+v+')';ctx.fillRect(x*scale,y*scale,scale+.2,scale+.2)}const groups=groupTerrain(detectTerrain(result.grid,result.spacing),result.spacing).filter(p=>Math.hypot(p.x-(result.n-1)/2,p.y-(result.n-1)/2)*result.spacing<=457.2);for(const p of groups){ctx.fillStyle={saddle:'orange',ridge:'red',drainage:'deepskyblue'}[p.type];ctx.beginPath();ctx.arc((p.x+.5)*scale,(p.y+.5)*scale,3,0,Math.PI*2);ctx.fill()}status.textContent='Decoded '+result.n+' × '+result.n+' cells; elevation '+min.toFixed(1)+'–'+max.toFixed(1)+' m. Candidates: '+groups.length+' (not validated).'}catch(e){status.textContent='Test failed: '+e.message}finally{clearTimeout(timer);btn.disabled=false}};</script></html>
