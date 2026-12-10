@@ -1,5 +1,69 @@
-const roots=[
-['PGC','https://pgcmaps.pa.gov/arcgis/rest/services/PGC/PGC_PUBLIC/MapServer',[2,3,15,12,13,21,23,24]],
-['PFBC PASDA','https://mapservices.pasda.psu.edu/server/rest/services/pasda/PAFishBoat/MapServer',[0,2,3,9,13,14,15,25,31]],
-['USGS contours','https://carto.nationalmap.gov/arcgis/rest/services/contours/MapServer',[0]]];
-(async()=>{let failures=0;for(const [name,root,ids] of roots){try{const r=await fetch(root+'?f=pjson',{signal:AbortSignal.timeout(20000)}),j=await r.json();if(!r.ok||j.error||!Array.isArray(j.layers))throw Error('Invalid service directory');for(const id of ids){const l=j.layers.find(x=>x.id===id);if(!l){console.error(name,id,'MISSING');failures++;continue}try{const a=await fetch(root+'/'+id+'?f=pjson',{signal:AbortSignal.timeout(15000)}),d=await a.json();if(!a.ok||d.error)throw Error('Metadata unavailable');console.log(name,id,l.name,d.geometryType||'',(d.fields||[]).map(f=>f.name).join(','));}catch(e){failures++;console.error(name,id,e.message)}}}catch(e){failures++;console.error(name,e.message)}}process.exitCode=failures?1:0})()
+const assert=require('node:assert/strict');
+
+const pgc='https://pgcmaps.pa.gov/arcgis/rest/services/PGC/PGC_PUBLIC/MapServer';
+const pasda='https://mapservices.pasda.psu.edu/server/rest/services/pasda';
+const pgcPasda=pasda+'/PennsylvaniaGameCommission/MapServer';
+const fish=pasda+'/PAFishBoat/MapServer';
+const fishMirror='https://services.pasda.psu.edu/arcgis/rest/services/pasda/PAFishBoat/MapServer';
+const fishLayers=[
+  [0,/^Access /,'Point','ACC_NAME',true],
+  [1,/^Stocked Trout Waterbodies pt /,'Point','GNIS_NAME'],
+  [2,/^Stocked Trout Waterbodies /,'Polygon','GNIS_NAME'],
+  [3,/^Stocked Trout Waters /,'Polyline','GNIS_Name',true],
+  [9,/^Class A Streams /,'Polyline','WtrName'],
+  [13,/^Fishing Special Regulation Lakes Point /,'Point','Spec_Reg'],
+  [14,/^Fishing Special Regulation Lakes /,'Polygon','Spec_Reg'],
+  [15,/^Fishing Special Regulation Streams /,'Polyline','Spec_Reg'],
+  [25,/^Trout Natural Reproduction /,'Polyline','WtrName'],
+  [31,/^Wilderness Trout Streams /,'Polyline','WtrName'],
+];
+const contracts=[
+  [pgc,21,/^Wildlife Management Units$/,'Polygon','WMU_ID',true],
+  [pgcPasda,4,/^PGC State Gameland /,'Polygon','SGL',true],
+  [pgcPasda,5,/^PGC BND Wildlife Management Units /,'Polygon','WMU_ID'],
+  [pgcPasda,9,/^PGC Parking Areas /,'Point','SGL',true],
+  [pgcPasda,12,/^PGC Gates /,'Point','SGL',true],
+  ...[fish,fishMirror].flatMap(root=>fishLayers.map(layer=>[root,...layer])),
+];
+
+async function json(url){
+  const response=await fetch(url,{signal:AbortSignal.timeout(15000)});
+  assert.ok(response.ok,'HTTP '+response.status);
+  const body=await response.json();
+  assert.ok(!body.error,JSON.stringify(body.error));
+  return body;
+}
+
+async function check([root,id,name,geometry,field,probe]){
+  const url=root+'/'+id;
+  const metadata=await json(url+'?f=json');
+  assert.match(metadata.name,name);
+  assert.equal(metadata.geometryType,'esriGeometry'+geometry);
+  assert.ok(metadata.fields.some(f=>f.name.toLowerCase()===field.toLowerCase()),'Missing field '+field);
+  if(probe){
+    const query=new URLSearchParams({f:'geojson',where:'1=1',geometry:'-76.48,40.55,-76.31,40.69',
+      geometryType:'esriGeometryEnvelope',inSR:'4326',outSR:'4326',outFields:field,returnGeometry:'true'});
+    const data=await json(url+'/query?'+query);
+    assert.equal(data.type,'FeatureCollection');
+    assert.ok(data.features.length,'No features near public reference area');
+    assert.ok(!data.exceededTransferLimit&&!data.properties?.exceededTransferLimit,'Partial feature results');
+    console.log(url,metadata.name,data.features.length+' public reference features');
+  }else console.log(url,metadata.name,field);
+}
+
+(async()=>{
+  let failures=0;
+  // Keep requests bounded to avoid overwhelming public provider services.
+  for(let start=0;start<contracts.length;start+=5){
+    const batch=contracts.slice(start,start+5);
+    const results=await Promise.allSettled(batch.map(check));
+    results.forEach((result,i)=>{
+      if(result.status==='rejected'){
+        failures++;
+        console.error(batch[i][0],batch[i][1],result.reason.message);
+      }
+    });
+  }
+  console.log(contracts.length-failures+'/'+contracts.length+' provider layer contracts passed');
+  process.exitCode=failures?1:0;
+})();

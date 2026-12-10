@@ -1,0 +1,60 @@
+const {test}=require('node:test');
+const assert=require('node:assert/strict');
+const {readFileSync}=require('node:fs');
+const {runInNewContext}=require('node:vm');
+const {validHuntRing,ringContains,visiblePolygonLabel}=require('../scouting-geometry');
+
+const square=[[0,0],[20,0],[20,20],[0,20]];
+test('validates area and rejects repeating or intersecting boundaries',()=>{
+  assert.ok(validHuntRing(square));
+  assert.ok(validHuntRing([...square].reverse()));
+  assert.ok(!validHuntRing([[0,0],[20,20],[20,0],[0,15]]));
+  assert.ok(!validHuntRing([...square,[0,0]]));
+  assert.ok(!validHuntRing([[0,0],[20,0],[20,1],[0,1]]));
+});
+
+test('contains edge points and excludes a concavity',()=>{
+  const concave=[[0,0],[20,0],[20,20],[10,10],[0,20]];
+  assert.ok(ringContains(concave,10,5));
+  assert.ok(ringContains(concave,20,5));
+  assert.ok(!ringContains(concave,10,15));
+});
+
+test('centers labels over visible polygon interior and avoids holes',()=>{
+  const hole=[[8,8],[12,8],[12,12],[8,12]];
+  assert.deepEqual(visiblePolygonLabel([[square]],[15,0,25,20]),[17.5,10]);
+  const point=visiblePolygonLabel([[square,hole]],[7,7,13,13]);
+  assert.ok(ringContains(square,...point));
+  assert.ok(!ringContains(hole,...point));
+  assert.equal(visiblePolygonLabel([[square]],[25,0,30,20]),undefined);
+});
+
+const html=readFileSync(new URL('../huntscout-preview.html','file://'+__filename),'utf8');
+const terrain=html.slice(html.indexOf('function detectFeatures('),html.indexOf('const coverNames='));
+const access=html.slice(html.indexOf('function approach('),html.indexOf('function renderResults('));
+const {detectFeatures,shortlist,approach}=runInNewContext(terrain+access+';({detectFeatures,shortlist,approach})');
+const grid=fn=>Array.from({length:21},(_,y)=>Array.from({length:21},(_,x)=>200+fn(x-10,y-10)));
+
+test('production preview detector distinguishes flat ground, ridges, drainages and saddles',()=>{
+  for(const [fn,type] of [[()=>0,undefined],[(x,y)=>x+y,undefined],[(x)=>-x*x,'ridge'],[(x)=>x*x,'drainage'],[(x,y)=>x*x-y*y,'saddle']]){
+    assert.equal(detectFeatures(grid(fn)).find(p=>p.x===10&&p.y===10)?.type,type);
+  }
+});
+
+test('shortlist returns actual eligible raster cells and spaces them apart',()=>{
+  const polygon=[[5,5],[15,5],[15,15],[10,10],[5,15]];
+  const pool=detectFeatures(grid(x=>-x*x)).filter(p=>ringContains(polygon,p.x,p.y));
+  const picks=shortlist(pool,21,10,100);
+  assert.ok(picks.length);
+  for(const [i,p] of picks.entries()){
+    assert.ok(pool.includes(p));
+    assert.ok(picks.slice(0,i).every(q=>Math.hypot(p.x-q.x,p.y-q.y)>=8));
+  }
+});
+
+test('approach estimates stay finite at zero distance and require elevation coverage',()=>{
+  const slope=grid(x=>x);
+  assert.equal(approach(slope,10,10,10,10,10).maxGrade,0);
+  assert.equal(approach(slope,10,10,12,10,10).gain,2);
+  assert.equal(approach(slope,10,10,22,10,10),null);
+});
