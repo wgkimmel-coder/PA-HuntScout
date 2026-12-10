@@ -1,5 +1,13 @@
 # Keystone Fieldcraft development report
 
+## Mission 4B · Publication follow-up
+
+December 10, 2026 · `stabilization-v1.3`
+
+After the public preview repository was manually created, the isolated bundle was rebuilt from the application files at tested revision `b4e4194e15b280c9e6a010b78d90d701eed248af`. The 15 static preview files were published in commit `45bc8b8b721f2c17e92c0206b2b4a41bed7163d9`. The existing README and its history were preserved. The published entry-point Git blob matched the local build and contains the isolation marker. [Preview repository commit](https://github.com/wgkimmel-coder/Keystone-Fieldcraft-Preview/commit/45bc8b8b721f2c17e92c0206b2b4a41bed7163d9)
+
+GitHub rejected the request to enable free branch-based Pages from `main` at `/`. The API returned HTTP 403, `Resource not accessible by integration`. GitHub reports Pages disabled and the candidate URL returned HTTP 404. The public preview and its public browser checks remain pending. The earlier local sibling-path isolation checks apply to the same application files. No production changes or costs were incurred. [Candidate Pages path checked](https://wgkimmel-coder.github.io/Keystone-Fieldcraft-Preview/)
+
 ## Mission 4B · Separate GitHub Pages repository
 
 December 10, 2026 · `stabilization-v1.3`
