@@ -30,9 +30,10 @@ test('centers labels over visible polygon interior and avoids holes',()=>{
 });
 
 const html=readFileSync(new URL('../huntscout-preview.html','file://'+__filename),'utf8');
+const adapter=html.slice(html.indexOf('const terrainContextCells='),html.indexOf('function validateElevation('));
 const terrain=html.slice(html.indexOf('function detectFeatures('),html.indexOf('const coverNames='));
 const access=html.slice(html.indexOf('function approach('),html.indexOf('function renderResults('));
-const {detectFeatures,shortlist,approach}=runInNewContext(terrain+access+';({detectFeatures,shortlist,approach})');
+const {elevationRequest,detectFeatures,shortlist,approach}=runInNewContext(adapter+terrain+access+';({elevationRequest,detectFeatures,shortlist,approach})');
 const grid=fn=>Array.from({length:21},(_,y)=>Array.from({length:21},(_,x)=>200+fn(x-10,y-10)));
 
 test('production preview detector distinguishes flat ground, ridges, drainages and saddles',()=>{
@@ -57,4 +58,17 @@ test('approach estimates stay finite at zero distance and require elevation cove
   assert.equal(approach(slope,10,10,10,10,10).maxGrade,0);
   assert.equal(approach(slope,10,10,12,10,10).gain,2);
   assert.equal(approach(slope,10,10,22,10,10),null);
+});
+
+test('elevation context allows detection at the requested radius without widening candidate eligibility',()=>{
+  const radius=50,spacing=10;
+  const {n,bbox}=elevationRequest({east:400000,north:4500000,radius,spacing});
+  const center=(n-1)/2,edge=center+radius/spacing;
+  assert.equal(bbox[2]-bbox[0],n*spacing);
+  const ridge=Array.from({length:n},()=>Array.from({length:n},(_,x)=>200-(x-edge)**2));
+  const terrain=detectFeatures(ridge,spacing);
+  assert.equal(terrain.find(p=>p.x===edge&&p.y===center)?.type,'ridge');
+  const picks=shortlist(terrain,n,spacing,radius);
+  assert.ok(picks.length);
+  assert.ok(picks.every(p=>Math.hypot(p.x-center,p.y-center)*spacing<=radius));
 });

@@ -165,7 +165,7 @@ test('live 3DEP terrain produces eligible candidates and straight-line access es
   await tapMap(page,.43,.45);
   await expect(page.locator('#selected')).toContainText('Starting point set');
   await page.locator('#run').click();
-  await expect(page.locator('#status')).toContainText(/Decoded 93 × 93 cells/, {timeout:50000});
+  await expect(page.locator('#status')).toContainText(/Decoded 101 × 101 cells/, {timeout:50000});
   const candidates=await page.evaluate(()=>rankedResults.map(({type,distance,access})=>({type,distance,access})));
   expect(candidates.length).toBeGreaterThan(0);
   expect(candidates.length).toBeLessThanOrEqual(5);
