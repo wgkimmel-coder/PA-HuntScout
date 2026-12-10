@@ -1,5 +1,58 @@
 # Keystone Fieldcraft development report
 
+## Mission 3 · Pennsylvania field guide and official data
+
+December 10, 2026 · `stabilization-v1.3` · Starting revision `719954c85b41561988b986ad9f40eb83aac0934b`.
+
+The code commits are `412ebdd0018e46b797c316a2d73ae763d1fa1aeb` for the field guide and official data, and `b4e4194e15b280c9e6a010b78d90d701eed248af` for provider recovery.
+
+### Map sources and field guide
+
+- Restored the USGS/MRLC 2021 NLCD land-cover overlay using the workspace WMS. Verified the published layer name in GetCapabilities and a rendered 256 × 256 PNG with 14 pixel colors at a Pennsylvania reference extent. The year is visible in the layer label. [USGS/MRLC capabilities](https://www.mrlc.gov/geoserver/mrlc_display/wms?service=WMS&request=GetCapabilities)
+- Added the Pennsylvania DCNR State Forest openings layer. Its published habitat field groups meadows, food plots, and other herbaceous openings. Neither of the two PGC Food Plots endpoints checked returned features, and the DCNR layer has no separately identifiable food-plot category. [DCNR layer metadata](https://www.gis.dcnr.pa.gov/agsprod/rest/services/BOF/HuntStateForest/MapServer/4)
+- Added PGC pheasant allocation points from the ArcGIS item linked through PGC's mapping center. The experience configuration had an invalid service URL, so the preview uses the verified service URL published by the item. A point is a mapped allocation reference. Confirm current plans and access through PGC. [PGC pheasant hunting](https://www.pa.gov/agencies/pgc/huntingandtrapping/get-started-hunting/pheasant-hunting) · [Published feature metadata](https://services1.arcgis.com/k8yxvICm95iIFicb/arcgis/rest/services/Pheasant_Hunting_Pennsylvania/FeatureServer/100)
+- Added a compact field guide with choices for pheasant, squirrel, cottontail rabbit, ruffed grouse, deer, trout, bass, and walleye. The guide opens relevant map layers and links to official rules. Small-game entries distinguish general scouting clues from published allocation points and unverified animal presence. The PGC links open the applicable species section where the official page provides one. [PGC seasons and bag limits](https://www.pa.gov/agencies/pgc/huntingandtrapping/regulations/seasons-and-bag-limits) · [PFBC seasons, sizes, and creel limits](https://www.pa.gov/agencies/fishandboat/fishing/regulations/seasons-sizes-and-creel-limits)
+- Retained stocked, Class A, natural reproduction, wilderness, and special-regulation waters and gave the categories distinct map styles. Explore-mode popups show published names and regulation labels when present, link to official PFBC rules, and let users select the same point for scouting. The guide links directly to the live adult trout stocking schedule. The browser preview has no cross-origin schedule API integration and stores no dates or legal limits. [Live PFBC stocking schedule](https://fbweb.pa.gov/TroutStocking) · [PFBC trout regulations](https://www.pa.gov/agencies/fishandboat/fishing/regulations/trout-fishing-regulations)
+
+- Switched hydrography to the official cached USGS NHD overlay after the dynamic export repeatedly stalled on mobile. Verified the published service metadata and a transparent 256 × 256 tile. The contour source remains the official contour export. [USGS cached hydrography](https://basemap.nationalmap.gov/arcgis/rest/services/USGSHydroCached/MapServer)
+
+### Independent terrain comparison
+
+The comparison requested named points from USGS GNIS and evaluated the production detector on 3DEP rasters within 457.2 m of each point. Each of the three mapped ridge references had a ridge detection inside the 200 m regression tolerance. The three mapped gaps had no saddle detection within the scan radius. GNIS names and anchor points do not establish a surveyed terrain cross-section or a saddle label. This is a reference comparison, with field validation still open. [USGS GNIS Landforms](https://carto.nationalmap.gov/arcgis/rest/services/geonames/MapServer/5)
+
+| GNIS reference | ID | Closest ridge | Closest saddle |
+| --- | --- | --- | --- |
+| Smith Gap, Centre County | 1187869 | 248 m | None |
+| Wind Gap | 1191563 | 219 m | None |
+| Delaware Water Gap | 1173129 | 287 m | None |
+| Warrior Ridge | 588057 | 135 m | None |
+| Amberson Ridge | 1168250 | 130 m | None |
+| Aces Ridge | 1168037 | 50 m | None |
+
+The nearest other detections were a drainage 51 m and a bench 320 m from Wind Gap, a drainage 381 m and a bench 226 m from Delaware Water Gap, and a drainage 240 m from Aces Ridge. These are detector outputs. The GNIS references do not verify those additional classifications. The automated comparison can retry a failed 3DEP export with one additional aligned raster cell on each side while holding the original comparison radius fixed.
+
+### Verification
+
+The final Ubuntu 24.04 application run passed all three jobs, with 9 unit tests, 24 browser tests, 31 provider contracts, and 6 independent terrain references. [Final application CI](https://github.com/wgkimmel-coder/PA-HuntScout/actions/runs/48604767996)
+
+| Command | Local result |
+| --- | --- |
+| `node --test tests/scouting.test.cjs` | 9 passed |
+| `KEYSTONE_LIVE_MAP=1 npx playwright test --workers=1` | 24 passed across mobile and desktop |
+| `node tests/provider-health.cjs` | 31 of 31 passed |
+| `node tests/terrain-references.cjs` | 6 of 6 independent references evaluated |
+
+Local browser checks used system Chromium and the Cloud network proxy. Local provider and terrain scripts used Node's `--use-env-proxy` option. The live browser suite exercised the new official layers, verified real raster tiles, and retained the three public Game Lands terrain fixtures. Mocked cases covered all five trout classifications, the current stocking link, safe popup text, map point selection from a popup, and normal and isolated waypoint behavior. A smoke test against the running static bundle loaded the field guide without external scripts.
+
+The first Ubuntu run passed the provider job. Its browser job timed out on mobile hydrography, and its reference job received HTTP 502 from 3DEP. The recovery commit uses the official cached hydrography overlay and a bounded, aligned 3DEP export recovery path. [First Ubuntu run](https://github.com/wgkimmel-coder/PA-HuntScout/actions/runs/48604187426)
+
+### Isolated preview and open work
+
+`node scripts/build-preview.cjs` generates a static root containing the app, field guide, geometry code, bundled browser libraries, assets, and dependency licenses. It needs network access for live public map data and official reference pages. The isolated bundle skips the saved-waypoint store. Automated cases seed browser storage and verify both normal read-only behavior and zero reads in the isolated build. Production files, cloud data, and billing were untouched.
+
+Remaining work includes independent field-reviewed saddle, bench, and drainage fixtures, a separately classified official food-plot source if one becomes available, and an authorized, documented schedule integration if PFBC exposes one. Refresh the species section links when agency pages change. Keep the preview on the development branch pending deployment review.
+
+
 ## Map and terrain follow-up
 
 The starting revision was `7fa10fd4f504a8902fe9bf965be7877de672f292`. The application and tests for this pass are in `f0dd1a63b714e1cff924a954c4cb5e2d6360d0f1` on `stabilization-v1.3`.
