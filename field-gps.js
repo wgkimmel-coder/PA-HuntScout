@@ -1,0 +1,161 @@
+(function(root){
+ const accuracyLimit=50,staleAfter=30000,maxBreadcrumbs=500;
+
+ function initialize({map,L,onChange,onLookup}){
+  const button=document.getElementById('gpsTool'),panel=document.getElementById('gpsPanel');
+  const status=document.getElementById('gpsStatus'),followButton=document.getElementById('gpsFollow');
+  const lookup=document.getElementById('gpsLookup'),trailToggle=document.getElementById('gpsTrail');
+  const marker=L.circleMarker([0,0],{className:'gps-position',radius:8,color:'white',weight:2,fillColor:'#1976d2',fillOpacity:1,interactive:false});
+  const circle=L.circle([0,0],{className:'gps-accuracy',radius:0,color:'#1976d2',weight:2,fillOpacity:.12,interactive:false});
+  const trail=L.polyline([],{className:'gps-breadcrumbs',color:'#4acbff',weight:3,interactive:false}).addTo(map);
+  const location=navigator.geolocation;
+  let active=false,following=false,watchId=null,generation=0,timer,fix=null,quality='off',movingInternally=false;
+  let segments=[],lastPoint=null,breadcrumbCount=0,message='GPS off.';
+
+  function render(){
+   button.textContent=active?'Stop GPS':'GPS';
+   panel.hidden=quality==='off';
+   status.textContent=message;
+   followButton.textContent=following?'Pause follow':'Recenter & follow';
+   followButton.disabled=!active||(!following&&quality!=='good');
+   lookup.disabled=quality!=='good';
+   trailToggle.disabled=!active;
+   onChange({active,fix,quality});
+  }
+
+  function recenter(){
+   movingInternally=true;
+   try{map.setView(fix.point,Math.max(map.getZoom(),15),{animate:false})}
+   finally{movingInternally=false}
+  }
+
+  function clearTrail(){
+   segments=[];
+   lastPoint=null;
+   breadcrumbCount=0;
+   trail.setLatLngs([]);
+  }
+
+  function record(point){
+   if(!trailToggle.checked||(lastPoint&&map.distance(lastPoint,point)<5))return;
+   if(!lastPoint)segments.push([]);
+   segments.at(-1).push(point);
+   lastPoint=point;
+   breadcrumbCount++;
+   if(breadcrumbCount>maxBreadcrumbs){
+    segments[0].shift();
+    if(!segments[0].length)segments.shift();
+    breadcrumbCount--;
+   }
+   trail.setLatLngs(segments);
+  }
+
+  function stop(reason='GPS off.',state='off'){
+   generation++;
+   active=false;
+   if(watchId!==null)location.clearWatch(watchId);
+   watchId=null;
+   clearTimeout(timer);
+   following=false;
+   fix=null;
+   quality=state;
+   message=reason;
+   marker.remove();
+   circle.remove();
+   trailToggle.checked=false;
+   clearTrail();
+   render();
+  }
+
+  function lost(reason){
+   clearTimeout(timer);
+   quality='stale';
+   message=reason+(fix?' Showing last known position.':'');
+   lastPoint=null;
+   marker.setStyle({opacity:.55,fillOpacity:.4});
+   circle.setStyle({opacity:.45,fillOpacity:.06});
+   render();
+  }
+
+  function accept(position){
+   const {latitude,longitude,accuracy}=position.coords;
+   if(![latitude,longitude,accuracy].every(Number.isFinite)||Math.abs(latitude)>90||Math.abs(longitude)>180||accuracy<0){
+    lost('GPS fix unavailable.');
+    return;
+   }
+   clearTimeout(timer);
+   const age=Number.isFinite(position.timestamp)?Math.max(0,Date.now()-position.timestamp):0;
+   if(age>=staleAfter){
+    lost('No recent GPS fix.');
+    return;
+   }
+   fix={point:L.latLng(latitude,longitude),accuracy};
+   quality=accuracy>accuracyLimit?'poor':'good';
+   message=quality==='poor'?'Low GPS accuracy ±'+Math.round(accuracy)+' m. Waiting for a better fix.':
+    'GPS accuracy ±'+Math.round(accuracy)+' m · '+(following?'Following':'Follow paused');
+   marker.setLatLng(fix.point).setStyle({opacity:1,fillOpacity:quality==='poor'?.55:1}).addTo(map);
+   circle.setLatLng(fix.point).setRadius(accuracy).setStyle({opacity:1,fillOpacity:.12}).addTo(map);
+   if(quality==='good'){
+    record(fix.point);
+    if(following)recenter();
+   }else lastPoint=null;
+   timer=setTimeout(()=>lost('No recent GPS fix.'),staleAfter-age);
+   render();
+  }
+
+  function start({follow=true}={}){
+   if(active)return true;
+   if(!location||!root.isSecureContext){
+    stop('GPS requires HTTPS and a browser with location support.','error');
+    return false;
+   }
+   const run=++generation;
+   active=true;
+   following=follow;
+   quality='waiting';
+   message='Waiting for GPS…';
+   timer=setTimeout(()=>lost('No recent GPS fix.'),staleAfter);
+   render();
+   try{
+    watchId=location.watchPosition(position=>{
+     if(run===generation)accept(position);
+    },error=>{
+     if(run!==generation)return;
+     if(error.code===1)stop('Location permission denied. Allow location access, then try GPS again.','error');
+     else lost(error.code===3?'GPS fix timed out.':'GPS signal unavailable.');
+    },{enableHighAccuracy:true,maximumAge:0,timeout:20000});
+   }catch{
+    stop('GPS tracking could not start. Check location permissions.','error');
+   }
+   return active;
+  }
+
+  function suspend(){
+   if(movingInternally||!active||!following)return;
+   following=false;
+   if(quality==='good')message='GPS accuracy ±'+Math.round(fix.accuracy)+' m · Follow paused';
+   render();
+  }
+
+  button.onclick=()=>active?stop():start();
+  followButton.onclick=()=>{
+   if(following){suspend();return}
+   if(quality!=='good')return;
+   following=true;
+   recenter();
+   message='GPS accuracy ±'+Math.round(fix.accuracy)+' m · Following';
+   render();
+  };
+  lookup.onclick=()=>{if(quality==='good')onLookup(fix.point)};
+  trailToggle.onchange=()=>{
+   if(!trailToggle.checked)clearTrail();
+   else if(quality==='good')record(fix.point);
+  };
+  map.on('movestart',suspend);
+  root.addEventListener('pagehide',()=>stop());
+  render();
+  return {start,stop,suspend,get active(){return active}};
+ }
+
+ root.keystoneFieldGps={initialize};
+})(globalThis);

@@ -49,6 +49,9 @@ async function toggleLayer(page,name){
 test('parking, scouting point, boundary, tab persistence, GPS and measurement',async({page,context})=>{
   await context.grantPermissions(['geolocation']);
   await context.setGeolocation({...publicCenter,accuracy:8});
+  await page.addInitScript(()=>{
+    Object.defineProperty(navigator,'clipboard',{value:{writeText:async value=>{window.testClipboard=value}}});
+  });
   const errors=await setup(page,(route,url)=>route.fulfill({
     json:collection(url.searchParams.get('geometryType')==='esriGeometryPoint'?[boundary({WMU_ID:'4C'})]:[]),
   }));
@@ -65,6 +68,9 @@ test('parking, scouting point, boundary, tab persistence, GPS and measurement',a
   await page.locator('#changeArea').click();
   await tapMap(page,.55,.45);
   await expect(selected).toContainText('Scouting area set');
+  await page.locator('#copyPoint').click();
+  await expect(selected).toHaveText('Coordinates copied.');
+  expect(await page.evaluate(()=>testClipboard)).toMatch(/^\d+\.\d{6}, -\d+\.\d{6}$/);
   await page.locator('#drawArea').click();
   for(const [x,y] of [[.44,.40],[.56,.40],[.56,.59],[.44,.59]])await tapMap(page,x,y);
   await page.locator('#drawArea').click();
@@ -76,12 +82,102 @@ test('parking, scouting point, boundary, tab persistence, GPS and measurement',a
   await page.locator('#clearArea').click();
   await expect(selected).toContainText('new circle center');
   await page.locator('#gpsTool').click();
-  await expect(selected).toHaveText('GPS accuracy ±8 m');
+  await expect(page.locator('#gpsStatus')).toContainText('GPS accuracy ±8 m');
+  await page.locator('#gpsLookup').click();
   await expect(page.locator('#currentWMU')).toHaveText('GPS location: WMU 4C');
+  await page.locator('#gpsTool').click();
   await page.locator('#measureTool').click();
   await tapMap(page,.37,.35);
   await tapMap(page,.60,.55);
   await expect(selected).toHaveText(/Measured [1-9]\d* yd/);
+  await page.locator('#clearMeasure').click();
+  await expect(selected).toContainText('Measurement cleared');
+  expect(errors).toEqual([]);
+});
+
+test('moving GPS follows, pauses after a manual zoom, and recenters with in-memory breadcrumbs',async({page,context})=>{
+  let requests=0;
+  await context.grantPermissions(['geolocation']);
+  await context.setGeolocation({...publicCenter,accuracy:8});
+  const errors=await setup(page,route=>{
+    requests++;
+    return route.fulfill({json:collection([])});
+  });
+  await page.goto(preview);
+  await expect(page.locator('.gps-position')).toHaveCount(0);
+  await page.locator('#gpsTool').click();
+  await expect(page.locator('#gpsStatus')).toContainText('Following');
+  await expect(page.locator('.gps-position')).toHaveCount(1);
+  await expect(page.locator('.gps-accuracy')).toHaveCount(1);
+  await page.locator('#gpsTrail').check();
+  const centerLat=()=>page.evaluate(()=>map.getCenter().lat);
+  const moving={...publicCenter,latitude:publicCenter.latitude+.001,accuracy:12};
+  await context.setGeolocation(moving);
+  await expect.poll(centerLat).toBeCloseTo(moving.latitude,4);
+  await expect(page.locator('.gps-breadcrumbs')).toBeAttached();
+  await page.locator('.leaflet-control-zoom-in').click();
+  await expect(page.locator('#gpsStatus')).toContainText('Follow paused');
+  const pausedAt=await centerLat();
+  const latest={...moving,latitude:moving.latitude+.001,accuracy:15};
+  await context.setGeolocation(latest);
+  await expect(page.locator('#gpsStatus')).toContainText('±15 m');
+  expect(await centerLat()).toBeCloseTo(pausedAt,5);
+  await page.locator('#gpsFollow').click();
+  await expect.poll(centerLat).toBeCloseTo(latest.latitude,4);
+  await page.locator('#gpsTrail').uncheck();
+  await expect(page.locator('.gps-breadcrumbs')).toBeHidden();
+  await page.locator('#gpsTool').click();
+  await expect(page.locator('.gps-position')).toHaveCount(0);
+  await expect(page.locator('#gpsPanel')).toBeHidden();
+  expect(requests).toBe(0);
+  expect(errors).toEqual([]);
+});
+
+test('GPS handles permission denial, weak and stale fixes, recovery and watch cleanup',async({page})=>{
+  await page.addInitScript(()=>{
+    const geo=navigator.geolocation;
+    window.testGps={callback:null,error:null,cleared:[],watches:0};
+    Object.defineProperties(geo,{
+      watchPosition:{value:(callback,error)=>{
+        Object.assign(window.testGps,{callback,error});
+        return ++window.testGps.watches;
+      }},
+      clearWatch:{value:id=>window.testGps.cleared.push(id)},
+    });
+  });
+  const errors=await setup(page,route=>route.fulfill({json:collection([])}));
+  await page.goto(preview);
+  const status=page.locator('#gpsStatus');
+  await page.locator('#gpsTool').click();
+  await page.evaluate(()=>testGps.error({code:1}));
+  await expect(status).toContainText('Location permission denied');
+  expect(await page.evaluate(()=>testGps.cleared)).toEqual([1]);
+  await page.locator('#gpsTool').click();
+  const deliver=async(accuracy,age=0)=>page.evaluate(({accuracy,age,publicCenter})=>testGps.callback({
+    coords:{...publicCenter,accuracy},timestamp:Date.now()-age,
+  }),{accuracy,age,publicCenter});
+  await deliver(115);
+  await expect(status).toContainText('Low GPS accuracy');
+  await expect(page.locator('#gpsLookup')).toBeDisabled();
+  await deliver(8);
+  await expect(status).toContainText('Following');
+  await deliver(8,31000);
+  await expect(status).toContainText('Showing last known position');
+  await page.evaluate(()=>testGps.error({code:2}));
+  await expect(status).toContainText('GPS signal unavailable');
+  await expect(page.locator('#gpsLookup')).toBeDisabled();
+  await deliver(7);
+  await expect(status).toContainText('GPS accuracy ±7 m');
+  await page.evaluate(()=>startGuide([40.63,-76.39],'Synthetic target'));
+  await expect(page.locator('#guideText')).toContainText('straight-line');
+  expect(await page.evaluate(()=>testGps.watches)).toBe(2);
+  await page.locator('#guideStop').click();
+  expect(await page.evaluate(()=>testGps.cleared)).toEqual([1]);
+  await page.evaluate(()=>dispatchEvent(new PageTransitionEvent('pagehide')));
+  expect(await page.evaluate(()=>testGps.cleared)).toEqual([1,2]);
+  await deliver(6);
+  await expect(page.locator('.gps-position')).toHaveCount(0);
+  await expect(page.locator('#gpsPanel')).toBeHidden();
   expect(errors).toEqual([]);
 });
 
