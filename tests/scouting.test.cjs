@@ -31,7 +31,7 @@ test('centers labels over visible polygon interior and avoids holes',()=>{
 
 const html=readFileSync(new URL('../huntscout-preview.html','file://'+__filename),'utf8');
 const adapter=html.slice(html.indexOf('const terrainContextCells='),html.indexOf('function validateElevation('));
-const terrain=html.slice(html.indexOf('function detectFeatures('),html.indexOf('const coverNames='));
+const terrain=html.slice(html.indexOf('function detectFeatures('),html.indexOf('function terrainReason('));
 const access=html.slice(html.indexOf('function approach('),html.indexOf('function renderResults('));
 const {elevationRequest,detectFeatures,shortlist,approach}=runInNewContext(adapter+terrain+access+';({elevationRequest,detectFeatures,shortlist,approach})');
 const grid=fn=>Array.from({length:21},(_,y)=>Array.from({length:21},(_,x)=>200+fn(x-10,y-10)));
@@ -71,4 +71,19 @@ test('elevation context allows detection at the requested radius without widenin
   const picks=shortlist(terrain,n,spacing,radius);
   assert.ok(picks.length);
   assert.ok(picks.every(p=>Math.hypot(p.x-center,p.y-center)*spacing<=radius));
+});
+
+test('a shelf needs a sustained low-grade center and steep shoulders',()=>{
+  const shelf=x=>Math.sign(x)*Math.max(0,Math.abs(x)-2)*5;
+  assert.equal(detectFeatures(grid(shelf)).find(p=>p.x===10&&p.y===10)?.type,'bench');
+  const spike=(x,y)=>x===0&&y===0?8:0;
+  assert.equal(detectFeatures(grid(spike)).find(p=>p.x===10&&p.y===10)?.type,undefined);
+});
+
+test('rotated profiles distinguish saddles, ridges and drainages',()=>{
+  const angle=Math.PI/7;
+  for(const [fn,type] of [[(u,v)=>u*u-v*v,'saddle'],[(u)=>-u*u,'ridge'],[(u)=>u*u,'drainage']]){
+    const rotated=(x,y)=>fn(x*Math.cos(angle)+y*Math.sin(angle),-x*Math.sin(angle)+y*Math.cos(angle));
+    assert.equal(detectFeatures(grid(rotated)).find(p=>p.x===10&&p.y===10)?.type,type);
+  }
 });

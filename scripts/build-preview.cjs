@@ -1,0 +1,32 @@
+const {copyFileSync,cpSync,mkdirSync,mkdtempSync,readFileSync,writeFileSync}=require('node:fs');
+const {tmpdir}=require('node:os');
+const {join,resolve}=require('node:path');
+
+const source=resolve(__dirname,'..');
+const output=process.argv[2]?resolve(process.argv[2]):mkdtempSync(join(tmpdir(),'keystone-preview-'));
+if(process.argv[2])mkdirSync(output);
+const assets=join(output,'assets');
+mkdirSync(assets);
+
+const dependencies=[
+  ['leaflet','dist/leaflet.css','leaflet.css','https://unpkg.com/leaflet@1.9.4/dist/leaflet.css'],
+  ['leaflet','dist/leaflet.js','leaflet.js','https://unpkg.com/leaflet@1.9.4/dist/leaflet.js'],
+  ['proj4','dist/proj4.js','proj4.js','https://cdn.jsdelivr.net/npm/proj4@2.12.1/dist/proj4.js'],
+  ['geotiff','dist-browser/geotiff.js','geotiff.js','https://cdn.jsdelivr.net/npm/geotiff@2.1.3/dist-browser/geotiff.js'],
+];
+
+let html=readFileSync(join(source,'huntscout-preview.html'),'utf8')
+  .replace('<html lang="en">','<html lang="en" data-isolated-preview>')
+  .replace('<a href="index.html">Saved data</a>','');
+for(const [pkg,path,name,cdn] of dependencies){
+  if(!html.includes(cdn))throw new Error('Preview dependency URL changed for '+pkg);
+  copyFileSync(join(source,'node_modules',pkg,path),join(assets,name));
+  html=html.replace(cdn,'assets/'+name);
+}
+cpSync(join(source,'node_modules/leaflet/dist/images'),join(assets,'images'),{recursive:true});
+for(const [pkg,license] of [['leaflet','LICENSE'],['proj4','LICENSE.md'],['geotiff','LICENSE']]){
+  copyFileSync(join(source,'node_modules',pkg,license),join(assets,pkg+'-LICENSE.txt'));
+}
+copyFileSync(join(source,'scouting-geometry.js'),join(output,'scouting-geometry.js'));
+writeFileSync(join(output,'index.html'),html);
+console.log(output);

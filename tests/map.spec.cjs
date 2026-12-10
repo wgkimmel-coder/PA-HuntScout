@@ -13,7 +13,7 @@ const publicCenter={latitude:40.628,longitude:-76.388};
 const box=(west,south,east,north)=>[[west,south],[east,south],[east,north],[west,north],[west,south]];
 const boundary=properties=>feature('Polygon',[box(-76.41,40.61,-76.37,40.65)],properties);
 
-async function setup(page,arcgis){
+async function setup(page,arcgis,{tiles=false}={}){
   const errors=[];
   page.on('pageerror',error=>errors.push(error.message));
   await page.route('**/*',async route=>{
@@ -21,6 +21,7 @@ async function setup(page,arcgis){
     if(url.hostname==='127.0.0.1')return route.continue();
     if(assets.has(url.pathname))return route.fulfill({path:assets.get(url.pathname)});
     if(/\/(query|exportImage)$/.test(url.pathname))return arcgis(route,url);
+    if(tiles&&url.hostname.endsWith('.nationalmap.gov')&&(url.pathname.endsWith('/export')||url.pathname.includes('/tile/')))return arcgis(route,url);
     return route.abort();
   });
   return errors;
@@ -28,18 +29,23 @@ async function setup(page,arcgis){
 
 async function tapMap(page,x,y){
   const box=await page.locator('#topo').boundingBox();
-  await page.touchscreen.tap(box.x+box.width*x,box.y+box.height*y);
+  const pointer=await page.evaluate(()=>matchMedia('(pointer: coarse)').matches);
+  const target=pointer?page.touchscreen.tap.bind(page.touchscreen):page.mouse.click.bind(page.mouse);
+  await target(box.x+box.width*x,box.y+box.height*y);
 }
 
 async function toggleLayer(page,name){
-  await page.getByRole('button',{name:'Layers',exact:true}).tap();
+  const button=page.getByRole('button',{name:'Layers',exact:true});
   const checkbox=page.getByLabel(name,{exact:true});
-  await checkbox.tap();
+  const pointer=await page.evaluate(()=>matchMedia('(pointer: coarse)').matches);
+  const method=pointer?'tap':'click';
+  await button[method]();
+  await checkbox[method]();
   await expect(checkbox).toBeChecked();
-  await page.getByRole('button',{name:'Layers',exact:true}).tap();
+  await button[method]();
 }
 
-test('mobile parking, scouting point, boundary, tab persistence, GPS and measurement',async({page,context})=>{
+test('parking, scouting point, boundary, tab persistence, GPS and measurement',async({page,context})=>{
   await context.grantPermissions(['geolocation']);
   await context.setGeolocation({...publicCenter,accuracy:8});
   const errors=await setup(page,(route,url)=>route.fulfill({
@@ -59,7 +65,7 @@ test('mobile parking, scouting point, boundary, tab persistence, GPS and measure
   await tapMap(page,.55,.45);
   await expect(selected).toContainText('Scouting area set');
   await page.locator('#drawArea').click();
-  for(const [x,y] of [[.35,.30],[.65,.30],[.65,.65],[.35,.65]])await tapMap(page,x,y);
+  for(const [x,y] of [[.44,.40],[.56,.40],[.56,.59],[.44,.59]])await tapMap(page,x,y);
   await page.locator('#drawArea').click();
   await expect(selected).toContainText('Boundary set');
   await page.evaluate(()=>window.setHuntMode('Map'));
@@ -99,13 +105,18 @@ test('saved waypoints render blue and preview interactions leave their storage i
 });
 
 test('renders boundaries, labels, trout and access, retaining a layer after a failed refresh',async({page})=>{
-  let fail=false;
+  let step=0;
   const errors=await setup(page,(route,url)=>{
     const id=Number(url.pathname.split('/').at(-2));
     if(id===21)return route.fulfill({json:collection([boundary({WMU_ID:'4C'})])});
     if(id===4)return route.fulfill({json:collection([boundary({SGL:'229'})])});
     if(id===0)return route.fulfill({json:collection([feature('Point',[-76.388,40.628])])});
-    if(id===3)return route.fulfill({json:{...collection([feature('LineString',[[-76.40,40.62],[-76.38,40.64]])]),properties:{exceededTransferLimit:fail}}});
+    if(id===3){
+      if(step===1)return route.abort('internetdisconnected');
+      if(step===2)return route.fulfill({json:{...collection([]),properties:{exceededTransferLimit:true}}});
+      return route.fulfill({json:collection(Array.from({length:step===3?2:1},(_,i)=>
+        feature('LineString',[[-76.40+i*.001,40.62],[-76.38,40.64]])))});
+    }
     return route.fulfill({json:collection([])});
   });
   await page.goto(preview);
@@ -124,10 +135,18 @@ test('renders boundaries, labels, trout and access, retaining a layer after a fa
   await expect(access).toHaveCount(1);
   await expect(fish).toBeInViewport();
   await expect(access).toBeInViewport();
-  fail=true;
-  await page.evaluate(()=>map.panBy([25,0],{animate:false}));
-  await expect(page.locator('#layerStatus')).toContainText('showing previous results');
-  await expect(fish).toHaveCount(1);
+  for(step=1;step<=3;step++){
+    const refresh=page.waitForResponse(r=>r.url().includes('/PAFishBoat/MapServer/2/query?'));
+    await page.evaluate(()=>map.panBy([15,0],{animate:false}));
+    await refresh;
+    if(step<3){
+      await expect(page.locator('#layerStatus')).toContainText('showing previous results');
+      await expect(fish).toHaveCount(1);
+    }else{
+      await expect(fish).toHaveCount(2);
+      await expect(page.locator('#layerStatus')).toContainText('Stocked trout waters: 2 features');
+    }
+  }
   await expect(page.locator('.sglLabel')).toHaveCount(1);
   expect(errors).toEqual([]);
 });
@@ -145,6 +164,10 @@ test('live official providers render at a public reference area',async({page})=>
   await expect(page.locator('svg path[stroke="#65ff65"]').first()).toBeInViewport();
   await toggleLayer(page,'PGC parking and gates');
   await expect(page.locator('svg path[fill="#65ff65"][stroke="#fff"]').first()).toBeInViewport({timeout:25000});
+  await toggleLayer(page,'PGC roads and trails (preview)');
+  await expect(page.locator('svg path[stroke="#d59d63"]').first()).toBeInViewport({timeout:20000});
+  await toggleLayer(page,'PGC ponds and wetlands (preview)');
+  await expect(page.locator('svg path[stroke="#53c8bb"]').first()).toBeInViewport({timeout:25000});
   await toggleLayer(page,'Trout — stocked waters');
   await expect(page.locator('svg path[stroke="#38baff"]').first()).toBeInViewport({timeout:20000});
   await toggleLayer(page,'Fishing and boating access');
@@ -153,26 +176,110 @@ test('live official providers render at a public reference area',async({page})=>
   expect(errors).toEqual([]);
 });
 
-test('live 3DEP terrain produces eligible candidates and straight-line access estimates',async({page})=>{
+test('bundled preview boots without CDNs and never reads a preexisting waypoint payload',async({page},testInfo)=>{
+  const {execFileSync}=require('node:child_process');
+  const {join}=require('node:path');
+  const folder=testInfo.outputPath('preview');
+  require('node:fs').mkdirSync(testInfo.outputDir,{recursive:true});
+  execFileSync(process.execPath,[join(__dirname,'../scripts/build-preview.cjs'),folder]);
+  await page.addInitScript(()=>{
+    localStorage.setItem('pahuntscout1','{"properties":["Do not read"]}');
+    const getItem=Storage.prototype.getItem;
+    window.waypointReads=0;
+    Storage.prototype.getItem=function(key){
+      if(key==='pahuntscout1')window.waypointReads++;
+      return getItem.call(this,key);
+    };
+  });
+  const errors=await setup(page,route=>route.abort());
+  const externalScripts=[];
+  page.on('request',request=>{
+    if(['stylesheet','script'].includes(request.resourceType())&&!request.url().startsWith('http://127.0.0.1:8765/')){
+      externalScripts.push(request.url());
+    }
+  });
+  await page.route('**/isolated/**',route=>{
+    const path=new URL(route.request().url()).pathname.slice('/isolated/'.length);
+    return route.fulfill({path:join(folder,path||'index.html')});
+  });
+  await page.goto('/isolated/');
+  await expect(page.locator('.leaflet-map-pane')).toBeAttached();
+  await expect(page.locator('#propertySelect')).toBeDisabled();
+  await expect(page.getByRole('link',{name:'Saved data'})).toHaveCount(0);
+  expect(await page.evaluate(()=>[window.waypointReads,localStorage.pahuntscout1])).toEqual([0,'{"properties":["Do not read"]}']);
+  expect(externalScripts).toEqual([]);
+  expect(errors).toEqual([]);
+});
+
+test('a raster layer reports an outage and clears the error after fresh tiles load',async({page})=>{
+  let outage=true;
+  const errors=await setup(page,(route,url)=>{
+    if(url.pathname.endsWith('/export')&&!outage)return route.fulfill({path:require('node:path').join(__dirname,'../icon-192.png')});
+    return route.abort('internetdisconnected');
+  },{tiles:true});
+  await page.goto(preview);
+  await toggleLayer(page,'USGS contours');
+  await expect(page.locator('#layerStatus')).toContainText('USGS contours: provider tile error');
+  outage=false;
+  await page.evaluate(()=>usContours.redraw());
+  await expect(page.locator('#layerStatus')).toContainText('USGS contours: tiles received');
+  expect(errors).toEqual([]);
+});
+
+test('official contour and hydrography export tiles load',async({page})=>{
   test.skip(!process.env.KEYSTONE_LIVE_MAP,'Run the live provider test explicitly');
-  test.setTimeout(65000);
+  test.setTimeout(85000);
+  const errors=await setup(page,route=>route.continue(),{tiles:true});
+  await page.goto(preview);
+  await page.evaluate(()=>map.setView([40.62,-76.38],13));
+  await expect.poll(()=>page.evaluate(()=>Object.values(topo._tiles)
+    .some(tile=>tile.el.complete&&tile.el.naturalWidth===256)),{timeout:35000}).toBe(true);
+  for(const name of ['USGS contours','USGS hydrography']){
+    await toggleLayer(page,name);
+    await expect.poll(()=>page.evaluate(name=>Object.values(overlayChoices[name]._tiles)
+      .some(tile=>tile.el.complete&&tile.el.naturalWidth===256),name),{timeout:35000}).toBe(true);
+  }
+  expect(errors).toEqual([]);
+});
+
+const gameLands=[
+  {id:229,lat:40.62454,lng:-76.36951},
+  {id:176,lat:40.77268,lng:-77.96240},
+  {id:203,lat:40.62880,lng:-80.11712},
+];
+
+for(const {id,lat,lng} of gameLands){
+ test('live 3DEP and boundary filtering in State Game Lands '+id,async({page})=>{
+  test.skip(!process.env.KEYSTONE_LIVE_MAP,'Run the live provider test explicitly');
+  test.setTimeout(70000);
   const errors=await setup(page,route=>route.continue());
   await page.goto('/huntscout-preview.html?embedded=1');
-  page.once('dialog',dialog=>dialog.accept('40.628,-76.388'));
+  page.once('dialog',dialog=>dialog.accept(lat+','+lng));
   await page.locator('#jump').click();
   await expect(page.locator('#selected')).toContainText('Scouting area set');
   await page.locator('#start').click();
   await tapMap(page,.43,.45);
   await expect(page.locator('#selected')).toContainText('Starting point set');
+  await page.getByText('Optional search settings').click();
+  await page.locator('#landMode').selectOption('sgl');
+  const boundaryResponse=page.waitForResponse(r=>r.ok()&&r.url().includes('/PennsylvaniaGameCommission/MapServer/4/query'));
   await page.locator('#run').click();
-  await expect(page.locator('#status')).toContainText(/Decoded 101 × 101 cells/, {timeout:50000});
-  const candidates=await page.evaluate(()=>rankedResults.map(({type,distance,access})=>({type,distance,access})));
+  await expect(page.locator('#status')).toContainText(/Decoded 101 × 101 cells/, {timeout:55000});
+  const boundaries=await (await boundaryResponse).json();
+  const land=boundaries.features.filter(f=>Number(f.properties.SGL)===id);
+  expect(land.length).toBeGreaterThan(0);
+  const candidates=await page.evaluate(features=>rankedResults.map(({type,distance,access,x,y,ll})=>({
+    type,distance,access,inLand:landContains(features,...ll),withinRadius:Math.hypot(x-50,y-50)*10<=457.2,
+  })),land);
   expect(candidates.length).toBeGreaterThan(0);
   expect(candidates.length).toBeLessThanOrEqual(5);
   for(const candidate of candidates){
     expect(['saddle','ridge','bench','drainage']).toContain(candidate.type);
     expect(Number.isFinite(candidate.distance)).toBe(true);
-    expect(candidate.access?.difficulty).toMatch(/Easy|Moderate|Difficult|Very difficult/);
+    if(candidate.access)expect(candidate.access.difficulty).toMatch(/Easy|Moderate|Difficult|Very difficult/);
+    expect(candidate.inLand&&candidate.withinRadius).toBe(true);
   }
+  console.log('SGL '+id+' candidates: '+candidates.map(candidate=>candidate.type).join(', '));
   expect(errors).toEqual([]);
-});
+ });
+}

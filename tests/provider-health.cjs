@@ -24,6 +24,10 @@ const contracts=[
   [pgcPasda,5,/^PGC BND Wildlife Management Units /,'Polygon','WMU_ID',true],
   [pgcPasda,9,/^PGC Parking Areas /,'Point','SGL',true],
   [pgcPasda,12,/^PGC Gates /,'Point','SGL',true],
+  [pgcPasda,8,/^PGC Gameland Roads /,'Polyline','STNAME',true],
+  [pgcPasda,13,/^PGC Gameland Trails /,'Polyline','TRAIL_TYPE',true],
+  [pgc,12,/^Wetland$/,'Polygon','WETLD_TYPE',true],
+  [pgc,13,/^Impoundment or Pond$/,'Polygon','IMPD_TYPE',true],
   ...[fish,fishMirror].flatMap(root=>fishLayers.map(layer=>[root,...layer])),
 ];
 
