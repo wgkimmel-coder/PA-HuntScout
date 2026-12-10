@@ -1,4 +1,5 @@
 const assert=require('node:assert/strict');
+const {setTimeout:delay}=require('node:timers/promises');
 
 const pgc='https://pgcmaps.pa.gov/arcgis/rest/services/PGC/PGC_PUBLIC/MapServer';
 const pasda='https://mapservices.pasda.psu.edu/server/rest/services/pasda';
@@ -20,18 +21,38 @@ const fishLayers=[
 const contracts=[
   [pgc,21,/^Wildlife Management Units$/,'Polygon','WMU_ID',true],
   [pgcPasda,4,/^PGC State Gameland /,'Polygon','SGL',true],
-  [pgcPasda,5,/^PGC BND Wildlife Management Units /,'Polygon','WMU_ID'],
+  [pgcPasda,5,/^PGC BND Wildlife Management Units /,'Polygon','WMU_ID',true],
   [pgcPasda,9,/^PGC Parking Areas /,'Point','SGL',true],
   [pgcPasda,12,/^PGC Gates /,'Point','SGL',true],
   ...[fish,fishMirror].flatMap(root=>fishLayers.map(layer=>[root,...layer])),
 ];
 
 async function json(url){
-  const response=await fetch(url,{signal:AbortSignal.timeout(15000)});
-  assert.ok(response.ok,'HTTP '+response.status);
-  const body=await response.json();
-  assert.ok(!body.error,JSON.stringify(body.error));
-  return body;
+  const attempts=3;
+  for(let attempt=1;attempt<=attempts;attempt++){
+    let response;
+    let failure;
+    try{
+      response=await fetch(url,{signal:AbortSignal.timeout(15000)});
+    }catch(error){
+      failure=error.cause?.code??error.message;
+    }
+    if(response?.status===429||response?.status>=500){
+      failure='HTTP '+response.status;
+      await response.body?.cancel();
+    }
+    if(failure){
+      if(attempt===attempts)throw Error(failure+' after '+attempts+' attempts');
+      console.warn(new URL(url).pathname,failure+'; retry '+attempt+'/'+(attempts-1));
+      const retryAfter=Number(response?.headers.get('Retry-After')??NaN);
+      await delay(Number.isFinite(retryAfter)?Math.min(5000,1000*retryAfter):500*attempt);
+      continue;
+    }
+    assert.ok(response.ok,'HTTP '+response.status);
+    const body=await response.json();
+    assert.ok(!body.error,JSON.stringify(body.error));
+    return body;
+  }
 }
 
 async function check([root,id,name,geometry,field,probe]){
