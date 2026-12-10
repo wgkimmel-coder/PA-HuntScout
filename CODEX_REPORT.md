@@ -1,5 +1,18 @@
 # Keystone Fieldcraft development report
 
+## Mission 4B · Separate GitHub Pages repository
+
+December 10, 2026 · `stabilization-v1.3`
+
+**Publication blocked by GitHub permissions.** GitHub authenticated the CLI as `wgkimmel-coder` through the connected integration. GraphQL rejected `createRepository` as `Resource not accessible by integration`, and REST `POST /user/repos` returned HTTP 403 with the same message. GitHub's web creation page required sign-in in the available browser. The repository was not created and Pages enablement was not reached. The proposed public URL returned HTTP 404. [Proposed Pages path checked](https://wgkimmel-coder.github.io/Keystone-Fieldcraft-Preview/)
+
+The static bundle was rebuilt from `f398b3cc24c35e4f41e8bcd447e9ec1be6ee904b`. Its application files match tested revision `b4e4194e15b280c9e6a010b78d90d701eed248af`. The bundle contains only the isolated preview, scripts, libraries, images, and licenses. It contains no service worker, production page, saved data, or credentials.
+
+A local Pages-path simulation installed the deployed production worker under `/PA-HuntScout/` and loaded the bundle under the sibling path `/Keystone-Fieldcraft-Preview/`. Both mobile and desktop Chromium loaded the map and field guide over HTTP 200. Neither preview page was controlled by a service worker, and the production shell cache contained no preview entries. The two paths share a browser storage origin under default project Pages. Both profiles recorded zero waypoint reads and preserved the seeded synthetic value. These checks are local evidence. Public deployment and public smoke tests remain pending.
+
+Only this report was changed in the original repository. No deployment or billing action was performed.
+
+
 ## Mission 4 · GitHub Pages field-test review
 
 December 10, 2026 · `stabilization-v1.3`
