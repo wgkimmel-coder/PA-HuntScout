@@ -1,10 +1,61 @@
 # Keystone Fieldcraft development report
 
+## Map and terrain follow-up
+
+The starting revision was `7fa10fd4f504a8902fe9bf965be7877de672f292`. The application and tests for this pass are in `f0dd1a63b714e1cff924a954c4cb5e2d6360d0f1` on `stabilization-v1.3`.
+
+### Map repairs and data safety
+
+- USGS contours now use the official ArcGIS export and its scale-dependent contour groups. The old overlay requested only group 0, which ends at approximately 1:600,000. Hydrography exports use verified NHD flowline, area, and waterbody layers 4, 6, 7, 9, 10, and 12. The old overlay requested layer 0, which contains points. The default topographic basemap uses the USGS National Map cached tiles.
+- Game Lands roads and trails now use PASDA query layers 8 and 13, verified by geometry, field names, and live features. PGC wetland and impoundment layers 12 and 13 now render as queried polygons. The duplicate boundary fallback and food plot controls were retired after the PGC queries returned zero features. The verified PASDA Game Lands overlay still supplies boundaries.
+- Vector layers retain their last successful result through network failures, incomplete responses, and a zoom below the display threshold. Fresh results replace that snapshot on recovery. Raster status resets for a new tile load so prior outages do not leave a recovered layer marked as failed.
+- The audit verified that `index.html`, `sw.js`, and `manifest.webmanifest` have no changes from the starting revision. Tests seeded synthetic waypoints, verified their normal read-only rendering, and checked that the saved payload stayed byte-for-byte intact. The bundled preview made zero reads of the seeded waypoint entry. No cloud data, permissions, or billing changes were made.
+
+### Terrain analysis and public-area checks
+
+Equal-distance, interpolated terrain profiles reduce bearing-dependent sampling differences. Saddles require opposing high and low axes, ridges and drainages require consistent relief across inner and outer samples, and benches require a sustained low-grade shelf with steepening shoulders. Synthetic tests cover rotated features, flat ground, a plane, and a one-cell spike. The coordinate guard now allows western Pennsylvania locations.
+
+Each public-area browser test loaded a live 101 × 101 USGS 3DEP grid and official PASDA boundaries. It checked every returned candidate against both the scan radius and the matching State Game Lands polygon.
+
+| Public reference area | Candidates per mobile and desktop run |
+| --- | --- |
+| State Game Lands 229 | 3 ridges |
+| State Game Lands 176 | 2 ridges |
+| State Game Lands 203 | 3 ridges, 2 drainages |
+
+These live runs verify raster ingestion, eligibility, and the observed classifications at the test areas. Saddle and bench classifications were exercised by synthetic fixtures. Independent terrain labels, field observations, and actual walking routes remain unverified.
+
+### Verified test results
+
+Ubuntu 24.04 CI passed the unit and browser suites on the first attempt. The provider job passed 28 of 29 checks after repeated HTTP 500 responses and a timeout from the PASDA fishing-access mirror. A rerun of that job passed all 29 checks without code or test changes. Local live checks also passed all 29. [Application CI run and attempts](https://github.com/wgkimmel-coder/PA-HuntScout/actions/runs/48590913641)
+
+| Command | Result |
+| --- | --- |
+| `node --test tests/scouting.test.cjs` | 9 passed |
+| `KEYSTONE_LIVE_MAP=1 npx playwright test --workers=1` | 20 passed, split evenly between mobile touch and desktop mouse |
+| `node tests/provider-health.cjs` | 29 of 29 passed |
+
+Local live runs used system Chromium and the Cloud network proxy. Browser checks covered rendered basemaps, contours, hydrography, roads, trails, wetlands, trout, access, WMU and Game Lands layers. Mocked cases verified transport failure, truncated vector data, retention and recovery, raster outage and recovery, and waypoint isolation.
+
+### Reproduce the isolated preview
+
+Install the same pinned dependencies as the CI workflow, then run `node scripts/build-preview.cjs`. The command prints the directory to serve as a static web root. It bundles the preview HTML, scouting geometry, Leaflet styles and images, Proj4, GeoTIFF, and their license files. The bundle boots without CDN scripts, skips the saved-waypoint store, and contains no production page or service worker. Live maps and elevation still require the public providers.
+
+### Remaining work and blockers
+
+- The MRLC land-cover service timed out during capability checks. Its preview control was removed pending verification of an official replacement. The empty PGC food plot feed has no verified replacement.
+- Live CI and the preview depend on public provider availability. Vector results remain session-local, and raster and elevation sources still need network access.
+- Expand independent terrain validation with mapped or field-reviewed saddles and benches, more reference areas, and real-device checks. Confirm access and routing separately before making claims about field conditions.
+- Keep the isolated preview on the development branch pending release review. No merge to `main` or production deployment was performed.
+
+
+## Previous stabilization pass
+
 December 10, 2026 · `wgkimmel-coder/PA-HuntScout` · `stabilization-v1.3`
 
 This development pass stabilized the map preview, improved terrain scans near search boundaries, and expanded automated verification on Ubuntu 24.04. The tested application revision is `ce8d59b2fa98088b46445e3a46ae919fcf0aa24e`. Production was untouched. Work used existing public providers, synthetic waypoint data, and isolated browser storage.
 
-## Development commits
+### Development commits
 
 | Commit | Change |
 | --- | --- |
@@ -13,14 +64,14 @@ This development pass stabilized the map preview, improved terrain scans near se
 | `37bcd6873312c157de46a5c3bafe5a0b453a0498` | Added bounded retries for transient provider errors and a live query check for the fallback WMU layer |
 | `ce8d59b2fa98088b46445e3a46ae919fcf0aa24e` | Added elevation sampling beyond the scan edge and verified that candidate eligibility stays within the original search area |
 
-## Changes made
+### Changes made
 
 - **Map layers.** Verified official ArcGIS layer names, IDs, geometry types, and relevant fields. PGC public queries returned empty Game Lands and parking results at reference locations where PASDA returned features. The preview now uses verified PASDA layers for State Game Lands, parking, and gates, and retains PGC as the primary Wildlife Management Unit (WMU) provider with a verified PASDA fallback.
 - **Rendering and interaction.** Restored WMU and State Game Lands boundaries with labels positioned inside their visible geometry, plus stocked trout waters and fishing access. The selected point or GPS fix can resolve its WMU. An unsuccessful or incomplete refresh preserves the last successful overlay, and stale requests cannot replace newer results. A touch-friendly Layers control prevents rapid menu taps from triggering Leaflet zoom.
 - **Scouting geometry.** Added validation for drawn boundaries, including rejection of self-intersections. Added four cells of USGS elevation context around the scan so the detector can evaluate features close to the edge. The original circle or polygon still limits candidate eligibility. Access estimates handle coincident start and candidate positions and display straight-line distances.
 - **Test infrastructure.** Kept the Ubuntu 24.04 pin after confirming that an older run failed because Playwright 1.51.1 could not install Chromium on Ubuntu 26.04. A Playwright-managed local server and pinned client libraries make browser checks independent of CDN availability. The suite includes synthetic geometry and terrain, mocked provider refresh failures, and live integrations. A byte-for-byte comparison verified that preview interactions preserved the synthetic saved waypoint payload. [Historical browser failure](https://github.com/wgkimmel-coder/PA-HuntScout/actions/runs/48566322589)
 
-## Verification
+### Verification
 
 Both jobs passed on Ubuntu 24.04 for the tested application revision. [Final application CI run](https://github.com/wgkimmel-coder/PA-HuntScout/actions/runs/48573788620)
 
@@ -32,14 +83,14 @@ Both jobs passed on Ubuntu 24.04 for the tested application revision. [Final app
 
 The live browser checks verified official overlay rendering at a public reference area and decoded a 101 × 101 elevation grid to produce terrain candidates and straight-line access estimates. The reported verification also covered the isolated development preview. A prior CI run passed the browser job but recorded a PGC connection failure in the provider job. Retries were added for transient failures, and subsequent runs passed. [Earlier provider failure](https://github.com/wgkimmel-coder/PA-HuntScout/actions/runs/48573273984)
 
-## Unresolved issues and blockers
+### Unresolved issues and blockers
 
 - Field validation remains open. The live checks cover a public reference area, and synthetic fixtures cover known shapes. Broader validation across Pennsylvania terrain and real devices is still needed.
 - The access estimate uses sampled elevation along a straight line. Actual walking routes, trail conditions, legal access, and deer activity remain outside the verified results.
 - Live integration depends on third-party services. PGC connectivity failed in an earlier CI run. Retries, WMU fallback, and retention of the last successful layer reduce the effect of transient failures. Provider coverage and availability can still vary.
 - The tested work is on the stabilization branch. A reviewed update to the isolated preview on `main` and any production release remain separate decisions. Later roadmap work includes small game, trout stocking and current official regulations, offline maps, bushcraft, and wild edibles.
 
-## Recommended next steps
+### Recommended next steps
 
 1. Expand public reference fixtures across Pennsylvania, including western and central terrain, sparse overlay coverage, and boundary edges. Compare the terrain interpretation with independently reviewed maps and field observations.
 2. Expand browser coverage to desktop and real mobile devices, and exercise prolonged outages, reconnects, and dense overlay queries.
