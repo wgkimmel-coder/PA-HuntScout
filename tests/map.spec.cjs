@@ -21,7 +21,8 @@ async function setup(page,arcgis,{tiles=false}={}){
     if(url.hostname==='127.0.0.1')return route.continue();
     if(assets.has(url.pathname))return route.fulfill({path:assets.get(url.pathname)});
     if(/\/(query|exportImage)$/.test(url.pathname))return arcgis(route,url);
-    if(tiles&&url.hostname.endsWith('.nationalmap.gov')&&(url.pathname.endsWith('/export')||url.pathname.includes('/tile/')))return arcgis(route,url);
+    if(tiles&&(url.hostname.endsWith('.nationalmap.gov')&&(url.pathname.endsWith('/export')||url.pathname.includes('/tile/'))
+      ||url.hostname==='www.mrlc.gov'&&url.pathname==='/geoserver/mrlc_display/wms'))return arcgis(route,url);
     return route.abort();
   });
   return errors;
@@ -206,8 +207,72 @@ test('bundled preview boots without CDNs and never reads a preexisting waypoint 
   await expect(page.locator('.leaflet-map-pane')).toBeAttached();
   await expect(page.locator('#propertySelect')).toBeDisabled();
   await expect(page.getByRole('link',{name:'Saved data'})).toHaveCount(0);
+  await page.getByRole('button',{name:'Field guide',exact:true}).click();
+  await expect(page.getByRole('dialog',{name:'Field guide'})).toBeVisible();
   expect(await page.evaluate(()=>[window.waypointReads,localStorage.pahuntscout1])).toEqual([0,'{"properties":["Do not read"]}']);
   expect(externalScripts).toEqual([]);
+  expect(errors).toEqual([]);
+});
+
+test('field guide links to official current information and opens mapped trout layers',async({page})=>{
+  const errors=await setup(page,(route,url)=>{
+    const id=Number(url.pathname.split('/').at(-2));
+    const trout=[3,9,15,25,31].includes(id);
+    const locations=[[-76.393,40.626],[-76.383,40.630]];
+    const result=trout?[feature('LineString',locations,{WtrName:'<b>Test stream</b>',Spec_Reg:'Mapped program',Reg_Link:'https://example.invalid'})]:[];
+    return route.fulfill({json:collection(result)});
+  });
+  await page.goto(preview);
+  await page.evaluate(({latitude,longitude})=>map.setView([latitude,longitude],14),publicCenter);
+  const guide=page.getByRole('dialog',{name:'Field guide'});
+  const open=page.getByRole('button',{name:'Field guide',exact:true});
+  const species=guide.getByLabel('Species');
+  const layer=guide.getByLabel('Map layer');
+  for(const value of ['squirrel','rabbit','grouse','pheasant','deer','bass','walleye']){
+    await open.click();
+    await species.selectOption(value);
+    await expect(guide.getByRole('link').first()).toHaveAttribute('href',/^https:\/\/www\.pa\.gov\/agencies\//);
+    await guide.getByRole('button',{name:'Close field guide'}).click();
+  }
+  for(const [name,color] of [
+    ['Trout — stocked waters','#38baff'],['Trout — Class A wild streams','#97e175'],
+    ['Trout — natural reproduction','#ae9cec'],['Trout — wilderness streams','#69e4d1'],
+    ['Fishing special regulations','#ffd26b'],
+  ]){
+    await open.click();
+    await species.selectOption('trout');
+    await expect(guide.getByRole('link',{name:'Current adult trout stocking schedule (PFBC)'}))
+      .toHaveAttribute('href','https://fbweb.pa.gov/TroutStocking');
+    await layer.selectOption(name);
+    await guide.getByRole('button',{name:'Show on map'}).click();
+    await expect(page.locator('svg path[stroke="'+color+'"]').first()).toBeVisible();
+  }
+  await page.locator('svg path[stroke="#ffd26b"]').first().click();
+  const popup=page.locator('.leaflet-popup');
+  await expect(popup).toContainText('<b>Test stream</b>');
+  await expect(popup).toContainText('Mapped regulation label: Mapped program');
+  await expect(popup.getByRole('link',{name:'Check current PFBC fishing regulations'}))
+    .toHaveAttribute('href','https://www.pa.gov/agencies/fishandboat/fishing/regulations');
+  await popup.getByRole('button',{name:'Select this point'}).click();
+  await expect(page.locator('.leaflet-popup')).toHaveCount(0);
+  await expect(page.locator('#selected')).toContainText('Tap Scout');
+  expect(errors).toEqual([]);
+});
+
+test('official MRLC cover, DCNR openings and PGC pheasant allocation sites render',async({page})=>{
+  test.skip(!process.env.KEYSTONE_LIVE_MAP,'Run the live provider test explicitly');
+  test.setTimeout(100000);
+  const errors=await setup(page,route=>route.continue(),{tiles:true});
+  await page.goto(preview);
+  await page.evaluate(()=>map.setView([39.7449,-78.046],14));
+  await toggleLayer(page,'State Forest openings');
+  await expect(page.locator('svg path[stroke="#d1a54a"]').first()).toBeInViewport({timeout:20000});
+  await toggleLayer(page,'USGS land cover (2021)');
+  await expect.poll(()=>page.evaluate(()=>Object.values(landCover._tiles)
+    .some(tile=>tile.el.complete&&tile.el.naturalWidth===256)),{timeout:35000}).toBe(true);
+  await page.evaluate(()=>map.setView([39.89467,-78.2121],14));
+  await toggleLayer(page,'PGC pheasant allocation sites');
+  await expect(page.locator('svg path[fill="#eecd67"]').first()).toBeInViewport({timeout:25000});
   expect(errors).toEqual([]);
 });
 
@@ -228,16 +293,27 @@ test('a raster layer reports an outage and clears the error after fresh tiles lo
 
 test('official contour and hydrography export tiles load',async({page})=>{
   test.skip(!process.env.KEYSTONE_LIVE_MAP,'Run the live provider test explicitly');
-  test.setTimeout(85000);
+  test.setTimeout(110000);
   const errors=await setup(page,route=>route.continue(),{tiles:true});
+  const failures=new Set();
+  page.on('response',response=>{
+    const url=new URL(response.url());
+    if(url.pathname.endsWith('/export')&&response.status()>=400)failures.add(url.hostname+' HTTP '+response.status());
+  });
   await page.goto(preview);
-  await page.evaluate(()=>map.setView([40.62,-76.38],13));
-  await expect.poll(()=>page.evaluate(()=>Object.values(topo._tiles)
-    .some(tile=>tile.el.complete&&tile.el.naturalWidth===256)),{timeout:35000}).toBe(true);
+  await page.evaluate(()=>map.setView([40.62,-76.38],13,{animate:false}));
+  const hasTile=name=>page.evaluate(name=>Object.values(overlayChoices[name]?._tiles??topo._tiles)
+    .some(tile=>tile.el.complete&&tile.el.naturalWidth===256),name);
+  await expect.poll(()=>hasTile('Topographic'),{timeout:25000}).toBe(true);
   for(const name of ['USGS contours','USGS hydrography']){
     await toggleLayer(page,name);
-    await expect.poll(()=>page.evaluate(name=>Object.values(overlayChoices[name]._tiles)
-      .some(tile=>tile.el.complete&&tile.el.naturalWidth===256),name),{timeout:35000}).toBe(true);
+    try{
+      await expect.poll(()=>hasTile(name),{timeout:12000}).toBe(true);
+    }catch{
+      console.warn(name+' timed out on the first tile load. '+[...failures].join(', '));
+      await page.evaluate(name=>overlayChoices[name].redraw(),name);
+      await expect.poll(()=>hasTile(name),{timeout:20000,message:name+' must render a live tile after redraw'}).toBe(true);
+    }
   }
   expect(errors).toEqual([]);
 });

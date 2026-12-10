@@ -5,6 +5,8 @@ const pgc='https://pgcmaps.pa.gov/arcgis/rest/services/PGC/PGC_PUBLIC/MapServer'
 const pasda='https://mapservices.pasda.psu.edu/server/rest/services/pasda';
 const pgcPasda=pasda+'/PennsylvaniaGameCommission/MapServer';
 const fish=pasda+'/PAFishBoat/MapServer';
+const stateForest='https://www.gis.dcnr.pa.gov/agsprod/rest/services/BOF/HuntStateForest/MapServer';
+const pheasant='https://services1.arcgis.com/k8yxvICm95iIFicb/arcgis/rest/services/Pheasant_Hunting_Pennsylvania/FeatureServer';
 const fishMirror='https://services.pasda.psu.edu/arcgis/rest/services/pasda/PAFishBoat/MapServer';
 const fishLayers=[
   [0,/^Access /,'Point','ACC_NAME',true],
@@ -28,6 +30,8 @@ const contracts=[
   [pgcPasda,13,/^PGC Gameland Trails /,'Polyline','TRAIL_TYPE',true],
   [pgc,12,/^Wetland$/,'Polygon','WETLD_TYPE',true],
   [pgc,13,/^Impoundment or Pond$/,'Polygon','IMPD_TYPE',true],
+  [stateForest,4,/^Meadows, Food Plots, and Other Herb\. Openings$/,'Polygon','Habitat_Type',true,'-78.07,39.73,-78.02,39.76'],
+  [pheasant,100,/^Pheasant Stocking Point Locations$/,'Point','property_name',true,'-78.24,39.87,-78.18,39.92'],
   ...[fish,fishMirror].flatMap(root=>fishLayers.map(layer=>[root,...layer])),
 ];
 
@@ -59,14 +63,14 @@ async function json(url){
   }
 }
 
-async function check([root,id,name,geometry,field,probe]){
+async function check([root,id,name,geometry,field,probe,extent='-76.48,40.55,-76.31,40.69']){
   const url=root+'/'+id;
   const metadata=await json(url+'?f=json');
   assert.match(metadata.name,name);
   assert.equal(metadata.geometryType,'esriGeometry'+geometry);
   assert.ok(metadata.fields.some(f=>f.name.toLowerCase()===field.toLowerCase()),'Missing field '+field);
   if(probe){
-    const query=new URLSearchParams({f:'geojson',where:'1=1',geometry:'-76.48,40.55,-76.31,40.69',
+    const query=new URLSearchParams({f:'geojson',where:'1=1',geometry:extent,
       geometryType:'esriGeometryEnvelope',inSR:'4326',outSR:'4326',outFields:field,returnGeometry:'true'});
     const data=await json(url+'/query?'+query);
     assert.equal(data.type,'FeatureCollection');

@@ -34,3 +34,13 @@ jobs:
         with:
           node-version: '22'
       - run: node tests/provider-health.cjs
+  terrain-references:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --package-lock=false proj4@2.12.1 geotiff@2.1.3
+      - run: node tests/terrain-references.cjs
