@@ -24,3 +24,12 @@ jobs:
         with:
           name: browser-test-results
           path: test-results/
+  provider-health:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node tests/provider-health.cjs
