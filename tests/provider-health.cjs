@@ -1,0 +1,5 @@
+const roots=[
+['PGC','https://pgcmaps.pa.gov/arcgis/rest/services/PGC/PGC_PUBLIC/MapServer',[2,3,15,12,13,21,23,24]],
+['PFBC PASDA','https://mapservices.pasda.psu.edu/server/rest/services/pasda/PAFishBoat/MapServer',[0,2,3,9,13,14,15,25,31]],
+['USGS contours','https://carto.nationalmap.gov/arcgis/rest/services/contours/MapServer',[0]]];
+(async()=>{let failures=0;for(const [name,root,ids] of roots){try{const r=await fetch(root+'?f=pjson',{signal:AbortSignal.timeout(20000)}),j=await r.json();if(!r.ok||j.error||!Array.isArray(j.layers))throw Error('Invalid service directory');for(const id of ids){const l=j.layers.find(x=>x.id===id);if(!l){console.error(name,id,'MISSING');failures++;continue}try{const a=await fetch(root+'/'+id+'?f=pjson',{signal:AbortSignal.timeout(15000)}),d=await a.json();if(!a.ok||d.error)throw Error('Metadata unavailable');console.log(name,id,l.name,d.geometryType||'',(d.fields||[]).map(f=>f.name).join(','));}catch(e){failures++;console.error(name,id,e.message)}}}catch(e){failures++;console.error(name,e.message)}}process.exitCode=failures?1:0})()
