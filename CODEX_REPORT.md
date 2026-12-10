@@ -1,5 +1,31 @@
 # Keystone Fieldcraft development report
 
+## Mission 4 · GitHub Pages field-test review
+
+December 10, 2026 · `stabilization-v1.3`
+
+**Publication was blocked by the production service worker scope.** No field-test files were published to `main`. The reviewed app revision was `b4e4194e15b280c9e6a010b78d90d701eed248af`, with the same app files at the Mission 3 report revision `5673a758e02c3d4024e03dd6442a96d4c318aa5d`. The reviewed production `main` revision was `96206d2a06ef06f22b481bb8e1236234120f7077`. [Application CI](https://github.com/wgkimmel-coder/PA-HuntScout/actions/runs/48604767996)
+
+### Verified Pages and isolation findings
+
+- The public production page and worker returned HTTP 200. The production page registers `./sw.js`. The served worker matched the `main` Git blob `4bf24ba8a3fd9d8c170d94857e50f5e746d60075`. Its default scope is `/PA-HuntScout/`, which includes the proposed field-test directory. [Production page](https://wgkimmel-coder.github.io/PA-HuntScout/) · [Deployed worker](https://wgkimmel-coder.github.io/PA-HuntScout/sw.js)
+- The proposed URL returned HTTP 404. There is no verified public field-test URL. [Proposed path checked](https://wgkimmel-coder.github.io/PA-HuntScout/field-test/)
+- Built the static bundle with `node scripts/build-preview.cjs` and served it from a local replica of the proposed URL structure. In fresh mobile and desktop Chromium profiles with the exact deployed worker installed, the field guide opened and its trout selection worked. The production worker controlled both pages, wrote `/PA-HuntScout/field-test/index.html` into its `huntscout-shell-123` cache, and served the cached field-test document with HTTP 200 when the network navigation was interrupted. The fixture used synthetic waypoint storage, which remained intact.
+- The bundle does not register its own worker and skips saved-waypoint reads. An existing parent-scope registration takes control of navigation before the preview scripts run. Hosting under an independently scoped origin would address the blocker and requires separate publication authorization.
+
+### Regression results
+
+| Verification | Result |
+| --- | --- |
+| `node tests/scouting.test.cjs` | 9 unit tests passed |
+| `KEYSTONE_LIVE_MAP=1 npx playwright test --workers=1` | 24 passed using local Chromium and the Cloud proxy, 12 each on mobile and desktop |
+| `node --use-env-proxy tests/provider-health.cjs` | 31 of 31 official provider checks passed |
+| `node --use-env-proxy tests/terrain-references.cjs` | 6 of 6 independent references evaluated |
+| Local check using the deployed worker | Scope overlap and offline caching reproduced in both profiles |
+
+Only this report was changed on the development branch. No changes were made to `main`, production files, the service worker, actual saved waypoint storage, cloud data, or billing.
+
+
 ## Mission 3 · Pennsylvania field guide and official data
 
 December 10, 2026 · `stabilization-v1.3` · Starting revision `719954c85b41561988b986ad9f40eb83aac0934b`.
