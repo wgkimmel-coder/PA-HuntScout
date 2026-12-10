@@ -26,7 +26,7 @@ async function publicFetch(url,options){
     }catch(cause){error=cause}
     if(attempt<2)await delay(750*(attempt+1));
   }
-  throw error;
+  throw new Error('Public service unavailable', {cause:error});
 }
 
 async function run(){
@@ -51,11 +51,20 @@ async function run(){
     assert.equal(match.properties.gaz_featureclass,kind);
     const location=match.geometry.type==='MultiPoint'?match.geometry.coordinates[0]:match.geometry.coordinates;
     const [east,north]=proj4('EPSG:4326','+proj=utm +zone=18 +datum=NAD83 +units=m +no_defs',location);
-    const result=await loadElevation({east,north,radius},async bytes=>{
+    async function decode(bytes){
       const image=await (await fromArrayBuffer(bytes)).getImage();
       return {width:image.getWidth(),height:image.getHeight(),values:await image.readRasters({samples:[0],interleave:true}),
         noData:image.getGDALNoData()};
-    });
+    }
+    let result;
+    try{
+      result=await loadElevation({east,north,radius},decode);
+    }catch(error){
+      if(error.message!=='Public service unavailable')throw error;
+      // Add one aligned cell of context per side while preserving the comparison radius.
+      console.warn(name+' nominal elevation export failed. Retrying the aligned expanded export. '+error.cause?.message);
+      result=await loadElevation({east,north,radius:radius+10},decode);
+    }
     const middle=(result.n-1)/2;
     const nearest=Object.fromEntries(types.map(type=>[type,null]));
     for(const feature of detectFeatures(result.grid,result.spacing)){

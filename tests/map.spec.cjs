@@ -291,14 +291,14 @@ test('a raster layer reports an outage and clears the error after fresh tiles lo
   expect(errors).toEqual([]);
 });
 
-test('official contour and hydrography export tiles load',async({page})=>{
+test('official contour and hydrography tiles load',async({page})=>{
   test.skip(!process.env.KEYSTONE_LIVE_MAP,'Run the live provider test explicitly');
   test.setTimeout(110000);
   const errors=await setup(page,route=>route.continue(),{tiles:true});
   const failures=new Set();
   page.on('response',response=>{
     const url=new URL(response.url());
-    if(url.pathname.endsWith('/export')&&response.status()>=400)failures.add(url.hostname+' HTTP '+response.status());
+    if((url.pathname.endsWith('/export')||url.pathname.includes('/USGSHydroCached/'))&&response.status()>=400)failures.add(url.hostname+' HTTP '+response.status());
   });
   await page.goto(preview);
   await page.evaluate(()=>map.setView([40.62,-76.38],13,{animate:false}));
