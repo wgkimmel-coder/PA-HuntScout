@@ -1,0 +1,21 @@
+const {test,expect}=require('@playwright/test');
+test.use({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
+test('mobile map selection and boundary workflow',async({page})=>{
+ const errors=[];page.on('pageerror',e=>errors.push(e.message));
+ await page.route('**/*',async route=>{const u=new URL(route.request().url());if(u.hostname==='127.0.0.1'||['unpkg.com','cdn.jsdelivr.net'].includes(u.hostname))return route.continue();return route.abort()});
+ await page.goto('http://127.0.0.1:8765/huntscout-preview.html?embedded=1&mode=Map');
+ await expect(page.locator('#modeToggle')).toHaveText('Scout this area');
+ await page.locator('#modeToggle').click();
+ const map=page.locator('#topo');await expect(map.locator('.leaflet-map-pane')).toBeAttached();
+ const tap=async(x,y)=>{const b=await map.boundingBox();await page.touchscreen.tap(b.x+b.width*x,b.y+b.height*y)};
+ await page.locator('#start').click();await tap(.35,.35);
+ await expect(page.locator('#selected')).toContainText('Starting point set');
+ await page.locator('#changeArea').click();await tap(.55,.45);
+ await expect(page.locator('#selected')).toContainText('Scouting area set');
+ await page.locator('#drawArea').click();await tap(.35,.30);await tap(.65,.30);await tap(.65,.65);await tap(.35,.65);
+ await page.locator('#drawArea').click();
+ await expect(page.locator('#selected')).toContainText('Boundary set');
+ await page.locator('#clearArea').click();
+ await expect(page.locator('#selected')).toContainText('new circle center');
+ expect(errors).toEqual([]);
+});
