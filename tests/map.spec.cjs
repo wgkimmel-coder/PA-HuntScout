@@ -121,6 +121,7 @@ test('phone map fills the screen with five controls and keeps its state across t
   for(const viewport of sizes){
     await page.setViewportSize(viewport);
     await page.goto(preview);
+    await expect(page.locator('#mobileActions'), JSON.stringify(viewport)).toBeVisible();
     const geometry=await page.evaluate(()=>{
       const visible=[...document.querySelectorAll('button, .leaflet-control-zoom a')]
         .filter(el=>el.checkVisibility());

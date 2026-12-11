@@ -1,8 +1,6 @@
 (function(root){
  function isMobile(){
-  return root.matchMedia('(max-width:760px)').matches||
-   (root.matchMedia('(max-height:520px)').matches&&
-    (navigator.maxTouchPoints>0||root.matchMedia('(any-pointer:coarse)').matches));
+  return root.matchMedia('(max-width:760px), (max-width:1024px) and (max-height:520px)').matches;
  }
  function initialize(map){
   const panel=document.getElementById('panel'),sheetButton=document.getElementById('panelToggle');
