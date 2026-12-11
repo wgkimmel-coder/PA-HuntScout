@@ -48,7 +48,7 @@
  <h2 id="toolsTitle">Field tools</h2>
  <section class="toolsSection" aria-label="Map and GPS tools"><h3>Map and GPS</h3><div id="mapTools"><button id="measureTool">Measure</button><button id="clearMeasure" hidden>Clear measure</button><button id="copyPoint" hidden>Copy point</button><button id="offlineOpen" hidden>Offline maps</button></div></section>
  <section id="mobileToolLinks" class="toolsSection" aria-label="Field resources" hidden><h3>Field resources</h3><button type="button" data-screen="mobileSavedScreen">Saved locations</button><button type="button" data-screen="mobileJournalScreen">Journal</button><button type="button" data-screen="fieldGuide">Field guide</button><button type="button" data-screen="mobileSettingsScreen">Settings</button></section>
- <section class="toolsSection toolsGuides" aria-label="Field guides"><h3>Field guides</h3><button type="button" data-guide="camp">Bushcraft</button><button type="button" data-guide="edibles">Wild Edibles</button></section>
+ <section class="toolsSection toolsGuides" aria-label="Field guides"><h3>Field guides</h3><button type="button" data-guide="camp">Bushcraft</button><button type="button" data-guide="edibles">Wild Edibles</button><button type="button" data-guide="regulations">PA Regulations</button></section>
 </dialog>
 <dialog id="offlineMaps" aria-labelledby="offlineTitle">
  <form method="dialog"><button>Back to map</button></form>
@@ -99,7 +99,7 @@
 <script src="https://cdn.jsdelivr.net/npm/geotiff@2.1.3/dist-browser/geotiff.js"></script><dialog id="fieldGuide" aria-labelledby="fieldGuideTitle">
 <form method="dialog"><button type="submit" aria-label="Close field guide">Close</button></form>
 <h2 id="fieldGuideTitle">Field guide</h2>
-<label for="guideMode">Guide</label><select id="guideMode"><option value="species">Hunting and fishing</option><option value="camp">Campcraft</option><option value="edibles">Wild edibles</option></select>
+<label for="guideMode">Guide</label><select id="guideMode"><option value="species">Hunting and fishing</option><option value="camp">Campcraft</option><option value="edibles">Wild edibles</option><option value="regulations">PA Regulations</option></select>
 <section id="guideHunting" aria-label="Hunting and fishing">
 <label for="guideSpecies">Species</label><select id="guideSpecies"></select>
 <p id="guideNote"></p>
@@ -116,6 +116,12 @@
  <p>Harvest only where permitted. Leave plants rooted, avoid protected species and contaminated sites, and take only what you can use. For suspected poisoning in the U.S., call Poison Control at 1-800-222-1222.</p>
  <label for="guidePlant">Plant</label><select id="guidePlant"></select>
  <article id="guidePlantBody" aria-live="polite"></article>
+</section>
+<section id="guideRegulations" aria-label="Pennsylvania regulations" hidden>
+ <p>Sources checked December 11, 2026. Dates and limits are a published snapshot.</p>
+ <label for="guideRule">Species and season</label><select id="guideRule"></select>
+ <label id="guideRuleUnit" hidden>Wildlife Management Unit <select id="guideWMU"><option value="">Choose a WMU</option></select></label>
+ <article id="guideRuleBody" aria-live="polite"></article>
 </section>
 </dialog>
 <script src="field-layout.js"></script><script src="field-offline.js"></script><script src="field-plants.js"></script><script src="field-guide.js"></script><script src="field-gps.js"></script><script src="scouting-geometry.js"></script><script>// USGS experimental adapter. Decoder injected; no storage or production access.

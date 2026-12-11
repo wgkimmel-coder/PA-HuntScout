@@ -603,6 +603,30 @@ test('offline preview cancels, downloads and navigates after a disconnected relo
   }
 });
 
+test('regulations distinguish WMU seasons and water-specific exceptions',async({page})=>{
+  await setup(page,route=>route.abort());
+  await page.goto(preview);
+  await openTools(page);
+  await page.getByRole('button',{name:'PA Regulations',exact:true}).click();
+  const guide=page.getByRole('dialog',{name:'Field guide'});
+  const season=guide.getByLabel('Species and season');
+  const wmu=guide.getByLabel('Wildlife Management Unit');
+  await season.selectOption('fall-turkey');
+  await wmu.selectOption('5C');
+  await expect(guide).toContainText('Closed to fall turkey hunting');
+  await wmu.selectOption('4C');
+  await expect(guide).toContainText('Oct. 31–Nov. 8, 2026');
+  await season.selectOption('deer-archery');
+  await wmu.selectOption('2B');
+  await expect(guide).toContainText('Sept. 19–Nov. 27, 2026');
+  await season.selectOption('trout');
+  await expect(wmu).toBeHidden();
+  await expect(guide).toContainText('7 inches minimum');
+  await expect(guide).toContainText('Special water rules');
+  await expect(guide.getByRole('link',{name:'Current PFBC trout stocking calendar'}))
+    .toHaveAttribute('href','https://fbweb.pa.gov/TroutStocking');
+});
+
 test('field guide links to official current information and opens mapped trout layers',async({page})=>{
   const errors=await setup(page,(route,url)=>{
     const id=Number(url.pathname.split('/').at(-2));
@@ -619,9 +643,9 @@ test('field guide links to official current information and opens mapped trout l
   await page.goto(preview);
   await page.evaluate(({latitude,longitude})=>map.setView([latitude,longitude],14),publicCenter);
   const guide=page.getByRole('dialog',{name:'Field guide'});
-  const species=guide.getByLabel('Species');
+  const species=guide.getByLabel('Species',{exact:true});
   const layer=guide.getByLabel('Map layer');
-  for(const value of ['squirrel','rabbit','grouse','pheasant','deer','turkey','bass','walleye']){
+  for(const value of ['squirrel','rabbit','grouse','pheasant','deer','bear','turkey','bass','walleye']){
     await openGuide(page);
     await species.selectOption(value);
     await expect(guide.getByRole('link').first()).toHaveAttribute('href',/^https:\/\/www\.pa\.gov\/agencies\//);

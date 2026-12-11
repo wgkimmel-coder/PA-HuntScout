@@ -216,3 +216,9 @@ dialog form{float:right;margin-left:5px}
 #guideCampBody figure{margin:12px 0;border-left:2px solid var(--accent);padding-left:12px}
 #guideCampBody pre{font-size:.88rem;overflow:auto;padding:4px 0}
 #guideCampBody figcaption{font-size:.9rem}
+
+#guideRegulations{margin-top:12px}
+#guideRegulations select{min-height:48px;max-width:100%}
+#guideRuleUnit{display:block;margin-top:8px}
+#guideRuleBody dt{font-weight:bold}
+#guideRuleBody dd{margin:2px 0 12px}

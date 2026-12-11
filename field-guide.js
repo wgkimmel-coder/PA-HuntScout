@@ -44,6 +44,12 @@
    layers:['PA Wildlife Management Units','PA State Game Lands'],
    links:smallGameRules('Deer'),
   },
+  bear:{
+   name:'Black bear',
+   note:'Compare wooded travel corridors, saddles and public access, then inspect tracks and other sign in the field. Terrain can guide a visit. Confirm bear season, method and WMU rules on the official page.',
+   layers:['USGS contours','PA Wildlife Management Units','PA State Game Lands','PGC parking and gates'],
+   links:smallGameRules('Black bear'),
+  },
   turkey:{
    name:'Wild turkey',
    note:'Use terrain, forest openings and Game Lands boundaries to plan field checks. Verify the current turkey season and WMU rules before hunting.',
@@ -177,6 +183,96 @@
   },
   ...(root.keystonePlantProfiles||[]),
  ];
+ const summaryBook='https://www.pa.gov/content/dam/copapwp-pagov/en/fishandboat/documents/fishing/regulations/summarybook.pdf#page=10';
+ const turkeyUnits=[
+  ['1A 2G 3A 4A 4B 4D','Oct. 31–Nov. 15, 2026'],
+  ['1B 3D 4C 4E','Oct. 31–Nov. 8, 2026'],
+  ['2A 2F 3B 3C','Oct. 31–Nov. 15 and Nov. 25–27, 2026'],
+  ['2B 2C 2D 2E','Oct. 31–Nov. 20 and Nov. 25–27, 2026'],
+  ['5A 5B','Oct. 31–Nov. 3, 2026'],
+  ['5C 5D','Closed to fall turkey hunting'],
+ ];
+ const extendedArchery=['2B','5C','5D'];
+ const rules=[
+  {id:'deer-archery',title:'Deer · archery',source:seasons,unit:true,rows:unit=>[
+   ['Statewide regular dates','Oct. 3–Nov. 20, 2026 and Dec. 26, 2026–Jan. 24, 2027'],
+   ...(extendedArchery.includes(unit)?[['WMU '+unit,'Sept. 19–Nov. 27, 2026 and Dec. 26, 2026–Jan. 24, 2027']]:[]),
+   ['Limit','One antlered deer per hunting license year. One antlerless deer with each required antlerless license.'],
+  ]},
+  {id:'deer-firearms',title:'Deer · regular firearms',source:seasons,rows:()=>[
+   ['Statewide dates','Nov. 28–Dec. 13, 2026'],['Limit','One antlered deer per hunting license year. One antlerless deer with each required antlerless license.'],
+  ]},
+  {id:'fall-turkey',title:'Fall wild turkey',source:seasons,unit:true,rows:unit=>[
+   ...(unit?[[ 'WMU '+unit,turkeyUnits.find(([list])=>list.split(' ').includes(unit))[1] ]]:[['Season dates','Choose a WMU to see this season’s dates.']]),
+   ['Limit and method','One bird per license year. Shotguns and archery equipment only.'],
+  ]},
+  {id:'spring-turkey',title:'Spring gobbler',source:seasons,rows:()=>[
+   ['May 1–15, 2027','One-half hour before sunrise to noon.'],
+   ['May 16–31, 2027','One-half hour before sunrise to one-half hour after sunset.'],
+   ['Season limit','One bearded bird. See the official page for eligible special seasons.'],
+  ]},
+  {id:'squirrel',title:'Squirrels',source:seasons,rows:()=>[
+   ['Regular season','Sept. 12–Dec. 24, 2026 and Dec. 26, 2026–Feb. 28, 2027'],['Combined limit','6 daily, 18 in possession.'],
+  ]},
+  {id:'grouse',title:'Ruffed grouse',source:seasons,rows:()=>[
+   ['Regular season','Oct. 17–Dec. 24, 2026'],['Limit','2 daily, 6 in possession.'],
+  ]},
+  {id:'rabbit',title:'Cottontail rabbit',source:seasons,rows:()=>[
+   ['Regular season','Oct. 17–Dec. 24, 2026 and Dec. 26, 2026–Feb. 28, 2027'],['Limit','4 daily, 12 in possession.'],
+  ]},
+  {id:'pheasant',title:'Ring-necked pheasant',source:seasons,rows:()=>[
+   ['Regular season','Oct. 24–Dec. 24, 2026 and Dec. 26, 2026–Feb. 28, 2027'],
+   ['Limit','2 daily, 6 in possession. Wild Pheasant Recovery Areas are closed except as authorized by executive order.'],
+  ]},
+  {id:'trout',title:'Trout · inland waters',source:summaryBook,fish:true,rows:()=>[
+   ['April 4 at 8 a.m.–Sept. 7, 2026','7 inches minimum. 5 daily combined across trout species.'],
+   ['Extended season · Jan. 1–Feb. 15 and Sept. 8–Dec. 31, 2026',
+    'Waters managed as stocked trout waters: 7 inches minimum and 3 daily combined. Other waters: immediate release.'],
+  ]},
+  {id:'bass',title:'Bass · inland waters',source:summaryBook,fish:true,rows:()=>[
+   ['Jan. 1–April 10 and Oct. 1–Dec. 31, 2026','15 inches minimum. 4 daily combined for largemouth, smallmouth and spotted bass.'],
+   ['April 11–June 12, 2026','Immediate release. No tournaments.'],
+   ['June 13–Sept. 30, 2026','12 inches minimum. 6 daily combined.'],
+  ]},
+  {id:'walleye',title:'Walleye and saugeye · inland waters',source:summaryBook,fish:true,rows:()=>[
+   ['Jan. 1–March 14 and May 2–Dec. 31, 2026','15 inches minimum. 6 daily per the inland waters table.'],
+  ]},
+ ];
+ function initializeRules(){
+  const picker=document.getElementById('guideRule');
+  const field=document.getElementById('guideRuleUnit');
+  const unit=document.getElementById('guideWMU');
+  const body=document.getElementById('guideRuleBody');
+  picker.replaceChildren(...rules.map(rule=>new Option(rule.title,rule.id)));
+  const units=turkeyUnits.flatMap(([list])=>list.split(' ')).sort();
+  units.forEach(id=>unit.add(new Option(id,id)));
+  function render(){
+   const rule=rules.find(item=>item.id===picker.value);
+   field.hidden=!rule.unit;
+   const information=document.createElement('dl');
+   for(const [name,value] of rule.rows(unit.value)){
+    const term=document.createElement('dt'),detail=document.createElement('dd');
+    term.textContent=name;
+    detail.textContent=value;
+    information.append(term,detail);
+   }
+   const note=document.createElement('p');
+   note.textContent=rule.fish?'2026 inland-water snapshot. Special water rules may change these limits. See PFBC for your exact water.':
+    '2026–27 published regular seasons. Verify current exceptions, licenses and methods in the official PGC rules.';
+   const sources=document.createElement('ul');
+   const links=[['Official '+(rule.fish?'PFBC 2026 summary':'PGC seasons and bag limits'),rule.source]];
+   if(rule.fish)links.push(['PFBC water-specific regulations',rule.id==='trout'?troutRules:fishing+'/seasons-sizes-and-creel-limits']);
+   if(rule.id==='trout')links.push(['Current PFBC trout stocking calendar',pfbcStocking]);
+   links.forEach(([label,url])=>{
+    const li=document.createElement('li');
+    li.append(officialLink(label,url));
+    sources.append(li);
+   });
+   body.replaceChildren(information,note,sources);
+  }
+  picker.onchange=unit.onchange=render;
+  render();
+ }
  function officialLink(label,url){
   const link=document.createElement('a');
   link.textContent=label;
@@ -188,6 +284,7 @@
  function initialize(showLayer){
   const dialog=document.getElementById('fieldGuide');
   const mode=document.getElementById('guideMode');
+  initializeRules();
   const huntingPanel=document.getElementById('guideHunting');
   const campPanel=document.getElementById('guideCamp');
   const topic=document.getElementById('guideCampTopic');
@@ -254,6 +351,7 @@
    huntingPanel.hidden=mode.value!=='species';
    campPanel.hidden=mode.value!=='camp';
    ediblePanel.hidden=mode.value!=='edibles';
+   document.getElementById('guideRegulations').hidden=mode.value!=='regulations';
    if(!ediblePanel.hidden&&!plantBody.firstChild)renderPlant();
   };
   renderCamp();
