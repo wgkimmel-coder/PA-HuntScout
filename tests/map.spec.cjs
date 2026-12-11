@@ -940,7 +940,22 @@ for(const {id,lat,lng} of gameLands){
   const cards=page.locator('#resultsList .scoutResult');
   await expect(cards).toHaveCount(candidates.length);
   await expect(cards.first().locator('strong')).toHaveText(/^1\. .+/);
-  await expect(cards.first().locator('span')).toContainText('yd straight-line');
+  await expect(cards.first()).toContainText('yd straight-line');
+  await expect(cards.first()).toContainText('Potential use:');
+  if(id===229){
+    const names=await cards.locator('strong').allTextContents();
+    await page.getByText('Filter results and whitetail profile',{exact:true}).click();
+    for(const [profile,evidence] of [['early','current feed'],['preRut','between use areas'],['rut','used by does'],
+      ['postRut','Cover-to-feed'],['firearms','security terrain'],['late','Lower-effort travel']]){
+      await page.getByLabel('Scouting season').selectOption(profile);
+      await expect(cards.first()).toContainText(evidence);
+    }
+    await page.getByLabel('Landscape context').selectOption('plateau');
+    await cards.first().click();
+    await expect(page.locator('#candidateDetails')).toContainText('branching drainages');
+    await expect(page.locator('#candidateDetails')).toContainText('Measured from the DEM');
+    expect(await cards.locator('strong').allTextContents()).toEqual(names);
+  }
   for(const candidate of candidates){
     expect(['saddle','ridge','bench','drainage']).toContain(candidate.type);
     expect(Number.isFinite(candidate.distance)).toBe(true);
