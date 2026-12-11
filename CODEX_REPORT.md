@@ -1,5 +1,13 @@
 # Keystone Fieldcraft development report
 
+## Follow-up priority 1 · Mobile Layers recovery
+
+December 11, 2026 · `stabilization-v1.3` · source `dfe141a` · preview `ba99a6c`
+
+Reproduced on the previous public build: a map click called the desktop handler that hid the shared layer list while the phone dialog stayed open. Visible basemap and overlay controls dropped from 22 to zero. The close handler now applies only to the desktop menu. The mobile list also overrides Leaflet's desktop height and overflow. Packaged HTML and offline worker now use the same versioned script and stylesheet URLs. Old cached shells can continue using their corresponding assets until the new worker installs. No handset console or cache trace was available to identify the original trigger on the owner's device.
+
+Focused tests passed across four phone viewports and offline mobile and desktop reloads with server files withdrawn. The full Ubuntu regression passed. Live public Chromium showed three basemaps and 19 overlays after a map click, rendered Satellite tiles and WMU labels after selection, then a separate public offline smoke passed with a real USGS download and existing guide content. [CI](https://github.com/wgkimmel-coder/PA-HuntScout/actions/runs/48816982080) · [Preview](https://wgkimmel-coder.github.io/Keystone-Fieldcraft-Preview/?mode=Map)
+
 ## Mission 10 · Wild edibles field guide
 
 December 11, 2026 · `stabilization-v1.3` · implementation `6e14f54` · final regression `9a6515b` · preview `fcc3143`
