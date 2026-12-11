@@ -1,5 +1,13 @@
 # Keystone Fieldcraft development report
 
+## Operation FUNGUS phase 6 · Mapped access context
+
+December 11, 2026 · `stabilization-v1.3` · source `e1fc6d0` · preview `4a38d50`
+
+Scout can load bounded, verified PGC parking (2020), gate (2021), road (2020), and trail (2021) layers on request. Candidate details measure straight-line proximity and, when the DEM covers it, a direct grade and gain profile from the nearest mapped parking point. Provider gaps are reported per layer. A narrow context rule flags easy direct terrain near mapped parking and roads as possible concentration. It does not treat remoteness as low pressure or combine pressure and terrain ranking. The app cannot verify legal routes, current gates, adjacent-land alternatives or the full inventory of parking and access.
+
+Mobile and desktop live SGL 229 checks and full Ubuntu CI passed. Public Chromium selected a hunt area, ran actual terrain analysis, and displayed the live mapped access details and pressure uncertainty. Served release was `4a38d504a46ed1bfccab6dfcb00b16421213c833`. [CI](https://github.com/wgkimmel-coder/PA-HuntScout/actions/runs/48869369407) · [PGC/PASDA provider](https://mapservices.pasda.psu.edu/server/rest/services/pasda/PennsylvaniaGameCommission/MapServer)
+
 ## Operation FUNGUS phase 5 · Seasonal whitetail profiles
 
 December 11, 2026 · `stabilization-v1.3` · source `b009a63` · preview `5fa700c`
