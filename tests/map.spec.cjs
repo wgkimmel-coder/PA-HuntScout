@@ -954,6 +954,11 @@ for(const {id,lat,lng} of gameLands){
     await cards.first().click();
     await expect(page.locator('#candidateDetails')).toContainText('branching drainages');
     await expect(page.locator('#candidateDetails')).toContainText('Measured from the DEM');
+    await page.getByRole('button',{name:'Check mapped access',exact:true}).click();
+    await expect(page.locator('#scoutAccessStatus')).toHaveText(/Mapped access context loaded/, {timeout:18000});
+    await expect(page.locator('#candidateDetails')).toContainText('Mapped parking');
+    await expect(page.locator('#candidateDetails')).toContainText('Estimated pressure context');
+    await expect(page.locator('#candidateDetails')).toContainText('Mapped gate');
     expect(await cards.locator('strong').allTextContents()).toEqual(names);
   }
   for(const candidate of candidates){

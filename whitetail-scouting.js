@@ -35,5 +35,17 @@
   const entry=seasons[season];
   return {use:entry?.use,check:entry?.check,landscape:landscapes[landscape]};
  }
- root.keystoneWhitetail={profile};
+ function nearest([x,y],features){
+  let closest;
+  for(const feature of features)for(const line of feature)for(let i=0;i<line.length;i++){
+   const a=line[i],b=line[i+1]||a;
+   const dx=b[0]-a[0],dy=b[1]-a[1],length=dx*dx+dy*dy;
+   const t=length?Math.max(0,Math.min(1,((x-a[0])*dx+(y-a[1])*dy)/length)):0;
+   const point=[a[0]+t*dx,a[1]+t*dy];
+   const distance=Math.hypot(x-point[0],y-point[1]);
+   if(Number.isFinite(distance)&&(!closest||distance<closest.distance))closest={point,distance};
+  }
+  return closest;
+ }
+ root.keystoneWhitetail={profile,nearest};
 })(globalThis);
