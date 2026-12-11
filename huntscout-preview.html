@@ -2,6 +2,7 @@
 <div id="mapStatusRack">
  <p id="selected">Tap map to set parking, then scouting area.</p>
  <p id="currentWMU" role="status">WMU: tap map or GPS</p>
+ <div id="mobileGpsStatus" hidden></div>
  <div id="guideBox" hidden><strong id="guideText">Waiting for GPS…</strong> <button id="guideStop">Stop</button></div>
 </div>
 <div id="northIndicator" aria-label="Map is north-up">↑ N</div>
@@ -39,7 +40,6 @@
  <button id="mobileLayers" type="button" aria-haspopup="dialog" aria-controls="mobileLayersScreen">Layers</button>
  <button id="mobileGps" type="button" aria-label="GPS follow or recenter">GPS</button>
 </div>
-<div id="mobileGpsStatus" hidden></div>
 <div id="mobileDrawing" aria-label="Boundary drawing" hidden></div>
 </main>
 <dialog id="toolsDialog" aria-labelledby="toolsTitle">

@@ -139,7 +139,7 @@ dialog form{float:right;margin-left:5px}
 .scoutResult span{color:var(--muted);font-size:13px}
 
 /* The phone map has no persistent panel. Task screens are separate modal views. */
-.fieldMobile{overflow:hidden}
+.fieldMobile{overflow:hidden;-webkit-tap-highlight-color:transparent}
 .fieldMobile header,.fieldMobile #panel,.fieldMobile #fieldNav,
 .fieldMobile #mapSizeToggle,.fieldMobile .leaflet-control-zoom,
 .fieldMobile .leaflet-control-layers,.fieldMobile #gpsRail{display:none!important}
@@ -159,9 +159,8 @@ dialog form{float:right;margin-left:5px}
 .fieldMobile #mapStatusRack{top:max(8px,env(safe-area-inset-top));left:max(8px,env(safe-area-inset-left));right:84px}
 .fieldMobile #northIndicator{display:block;top:auto;bottom:28px;left:max(8px,env(safe-area-inset-left));width:auto}
 #mobileGpsStatus{
- position:absolute;left:max(48px,calc(env(safe-area-inset-left) + 48px));bottom:28px;
- z-index:550;background:#17241dee;border:1px solid var(--edge);border-radius:7px;padding:3px 6px;
- max-width:calc(100% - 96px);pointer-events:none;
+ background:#17241dee;border:1px solid var(--edge);border-radius:7px;padding:3px 6px;
+ max-width:100%;pointer-events:none;
 }
 #mobileGpsStatus #gpsStatus{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #mobileDrawing:not([hidden]){

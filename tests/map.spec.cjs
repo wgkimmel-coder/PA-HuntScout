@@ -151,6 +151,9 @@ test('phone map fills the screen with five controls and keeps its state across t
     }
     await page.locator('#mobileGps').tap();
     await expect(page.locator('#gpsStatus')).toContainText('Following');
+    const badge=await page.locator('#mobileGpsStatus').boundingBox();
+    const actions=await page.locator('#mobileActions').boundingBox();
+    expect(badge.y+badge.height).toBeLessThanOrEqual(actions.y);
     const before=await page.evaluate(()=>[map.getCenter(),map.getZoom()]);
     await page.locator('#mobileLayers').tap();
     await expect(page.getByRole('dialog',{name:'Layers'})).toBeVisible();
