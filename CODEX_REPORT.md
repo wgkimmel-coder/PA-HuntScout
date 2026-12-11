@@ -1,5 +1,15 @@
 # Keystone Fieldcraft development report
 
+## Operation FUNGUS phase 4 · First multiscale detector increment
+
+December 11, 2026 · `stabilization-v1.3` · source `59a117f` · preview `65aed94`
+
+The detector uses a fixed 40 m directional profile, checks lateral shelf continuity, and measures 20, 40 and 80 m relative elevation where supported. It records downslope aspect and local curvature, distinguishes supported broad saddles, ridge points and isolated knolls, and suppresses nearby aligned ridge or drainage repeats. Details show measured grade and relative elevation separately from possible whitetail use. Grid spacing is a sampling interval, and the native source resolution may differ.
+
+Eleven terrain and geometry tests passed. Six live 3DEP scans across SGLs 229, 176 and 203 passed on phone and desktop with boundary enforcement. Six independent GNIS references were evaluated before and after, with no change to the three ridge offsets or named-gap outcomes. A synthetic 101 × 101 mixed surface returned 1,118 candidates and eight shortlist points in both versions, at local median runtimes of 35 and 53 ms. That sample is a runtime comparison and does not establish accuracy. Full Ubuntu CI and a public touch scan with actual measured results passed. Public tracker commit was `65aed9405ef12e00fdabebd019c9d7d38a8172c9`. [CI](https://github.com/wgkimmel-coder/PA-HuntScout/actions/runs/48868853643)
+
+Full geomorphon comparison, ridge intersections, military crests, drainage heads and independently annotated crossing and funnel benchmarks remain open. No deer-use accuracy claim is supported.
+
 ## Operation FUNGUS phase 3 · Pennsylvania whitetail research
 
 December 11, 2026 · `stabilization-v1.3` · research `b8875ae`
