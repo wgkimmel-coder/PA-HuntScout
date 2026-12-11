@@ -1,5 +1,25 @@
 # Keystone Fieldcraft development report
 
+## Mission 6 · Map-first mobile interface
+
+December 11, 2026 · `stabilization-v1.3`
+
+The forest-green and charcoal layout keeps the Leaflet map and active GPS session mounted while navigating Map, Saved, Journal, and More. The phone sheet cycles through collapsed, partial, and expanded states. Scout area and Field tools stay at the top of the sheet, while zoom, Layers, GPS, recenter, a north-up indicator, and compact WMU/GPS status stay with the map. Layers are grouped into Terrain, Hunting, Fishing, and Habitat. The desktop layout retains a side panel. Saved remains compatible with the existing read-only property view, and the isolated bundle disables saved data and journal access.
+
+Source commits `4a2d9bb917d43e6d37ffd4fec5c95305566ad02b` and `657219c8c4a3daa0575d41a1210865ce4f5de8c7` passed on Ubuntu 24.04. The layout suite checked 360 × 800 and 412 × 915 portrait viewports and 915 × 412 and 800 × 360 landscape viewports. It verified the three sheet sizes, scrollability, 48 × 48 CSS-pixel minimums and non-overlap for primary controls, no horizontal overflow, visibility of the north indicator, accessible tab states and keyboard dialog dismissal, and GPS follow and recenter. Physical Samsung devices and field GPS remain untested. [Final Ubuntu CI](https://github.com/wgkimmel-coder/PA-HuntScout/actions/runs/48685127217)
+
+| Command | Result |
+| --- | --- |
+| `node tests/scouting.test.cjs` | 9 passed |
+| `KEYSTONE_LIVE_MAP=1 npx playwright test --workers=1` | 31 passed, 1 skipped because the Samsung touch matrix runs only in the mobile project |
+| `node tests/provider-health.cjs` | 31 of 31 official provider contracts passed |
+| `node tests/terrain-references.cjs` | 6 of 6 independent terrain references evaluated |
+
+Preview deployment commit `fc5f334b427f0028503e2bd995cb3232b9674b1f` changes only the HTML and two layout assets in the separate Pages repository. Production, actual saved waypoints, Supabase, and billing were untouched. Offline mapping was outside this milestone. [Preview deployment commit](https://github.com/wgkimmel-coder/Keystone-Fieldcraft-Preview/commit/fc5f334b427f0028503e2bd995cb3232b9674b1f)
+
+The public HTML, CSS, and layout script matched the committed bundle byte for byte. At the HTTPS preview URL, both browser profiles returned HTTP 200, switched navigation views, followed simulated moving GPS, and stopped tracking. The mobile browser also scrolled the expanded sheet with a synthesized touch swipe. The GPS camera check allowed Leaflet's pixel rounding at zoom 15. With the existing production worker installed in the same test origin, neither preview profile was worker-controlled or added to the production shell cache. Synthetic waypoint storage was preserved with zero reads. [Verified public preview](https://wgkimmel-coder.github.io/Keystone-Fieldcraft-Preview/?mode=Map)
+
+
 ## Mission 5 · Field tools and live GPS
 
 The production audit found one-shot positioning, tracking, coordinate jump and copy, distance measurement and clearing, and waypoint creation. The stabilization preview now provides continuous positioning, coordinate copy, and measurement clearing alongside its existing coordinate jump, scouting controls, and straight-line guidance. Waypoint creation remains outside the isolated preview.
