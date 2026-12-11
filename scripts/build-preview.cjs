@@ -1,4 +1,4 @@
-const {copyFileSync,cpSync,mkdirSync,mkdtempSync,readFileSync,writeFileSync}=require('node:fs');
+const {copyFileSync,cpSync,mkdirSync,mkdtempSync,readFileSync,readdirSync,writeFileSync}=require('node:fs');
 const {createHash}=require('node:crypto');
 const {tmpdir}=require('node:os');
 const {join,resolve}=require('node:path');
@@ -30,11 +30,15 @@ for(const [pkg,license] of [['leaflet','LICENSE'],['proj4','LICENSE.md'],['geoti
 }
 for(const name of ['scouting-geometry.js','field-guide.js','field-gps.js','field-layout.js','field-layout.css','field-offline.js'])copyFileSync(join(source,name),join(output,name));
 writeFileSync(join(output,'index.html'),html);
+const photos='field-guide-photos';
+cpSync(join(source,photos),join(output,photos),{recursive:true});
+const photoPaths=readdirSync(join(source,photos)).sort().map(name=>photos+'/'+name);
 const hash=createHash('sha256');
 const shellVersionFiles=['index.html','field-offline.js','field-layout.js','field-layout.css',
-  'field-guide.js','field-gps.js','scouting-geometry.js',...dependencies.map(([, ,name])=>'assets/'+name)];
+  'field-guide.js','field-gps.js','scouting-geometry.js',...photoPaths,...dependencies.map(([, ,name])=>'assets/'+name)];
 const worker=readFileSync(join(source,'preview-offline-worker.js'),'utf8');
 hash.update(worker);
 for(const name of shellVersionFiles)hash.update(readFileSync(join(output,name)));
-writeFileSync(join(output,'preview-offline-worker.js'),worker.replace('__SHELL_VERSION__',hash.digest('hex').slice(0,20)));
+writeFileSync(join(output,'preview-offline-worker.js'),worker.replace('__SHELL_VERSION__',hash.digest('hex').slice(0,20))
+  .replace('/* GUIDE_PHOTOS */',photoPaths.map(path=>JSON.stringify(path)+',').join(' ')));
 console.log(output);

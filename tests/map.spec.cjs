@@ -547,6 +547,18 @@ test('offline preview cancels, downloads and navigates after a disconnected relo
   await guide.getByLabel('Topic').selectOption({label:'Pennsylvania camping rules'});
   await expect(guide).toContainText('March 1 through May 25');
   await expect(guide.getByRole('link',{name:/State parks/})).toHaveAttribute('href',/s11\.218\.html/);
+  await guide.getByLabel('Guide',{exact:true}).selectOption('edibles');
+  await expect(guide).toContainText('A photo or location alone cannot confirm edibility');
+  for(const [label,lookalike,license] of [
+    ['Allegheny blackberry','Pokeweed is poisonous','CC BY-SA 2.0'],
+    ['Highbush blueberry','Virginia creeper','CC BY 2.0'],
+    ['Wild strawberry','Poison ivy','CC BY-SA 2.0'],
+  ]){
+    await guide.getByLabel('Plant',{exact:true}).selectOption({label});
+    await expect(guide).toContainText(lookalike);
+    await expect(guide.getByRole('link',{name:license,exact:true})).toHaveAttribute('href',/^https:\/\/creativecommons\.org/);
+    await expect.poll(()=>guide.locator('img').evaluate(img=>img.complete&&img.naturalWidth>0)).toBe(true);
+  }
 });
 
 test('field guide links to official current information and opens mapped trout layers',async({page})=>{

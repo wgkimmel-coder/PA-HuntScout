@@ -7,6 +7,7 @@ const shell = [
   'assets/proj4.js', 'assets/geotiff.js', 'assets/images/layers.png',
   'assets/images/layers-2x.png', 'assets/images/marker-icon.png',
   'assets/images/marker-icon-2x.png', 'assets/images/marker-shadow.png',
+  /* GUIDE_PHOTOS */
 ].map(file => new URL(file, scope).href);
 
 self.addEventListener('install', event => {

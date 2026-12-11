@@ -112,6 +112,39 @@
      ['State forests · 17 Pa. Code § 21.117',stateCode+'chapter21/s21.117.html'],
      ['State forest fires · 17 Pa. Code § 21.118',stateCode+'chapter21/s21.118.html']]],
  ];
+ const extension='https://plants.ces.ncsu.edu/plants/';
+ const ediblePlants=[
+  {
+   name:'Allegheny blackberry', scientific:'Rubus allegheniensis', slug:'rubus-allegheniensis',
+   photo:'allegheny-blackberry.jpg', credit:'Joshua Mayer', license:'CC BY-SA 2.0', licensePath:'by-sa/2.0',
+   alt:'Red and black aggregate berries on an Allegheny blackberry cane',
+   traits:'Woody arching canes with prickles, alternate toothed compound leaves, and white five-petaled flowers. The fruit consists of many small drupelets.',
+   season:'Woodland edges, openings and thickets. Flowers in late spring or early summer and fruits in summer. Timing varies with elevation and weather.',
+   use:'Ripe fruit is the food part. After identification, rinse with drinking-quality water and use fresh or cooked. Leave canes and roots in place.',
+   lookalike:'Pokeweed has smooth individual dark berries in long clusters on a reddish stalk. Pokeweed is poisonous. Check cane, leaves, flower, and fruit structure together.',
+   lookalikeLinks:[['American pokeweed','phytolacca-americana']],
+  },
+  {
+   name:'Highbush blueberry', scientific:'Vaccinium corymbosum', slug:'vaccinium-corymbosum',
+   photo:'highbush-blueberry.jpg', credit:'Rob Thurman', license:'CC BY 2.0', licensePath:'by/2.0',
+   alt:'Clusters of developing and ripe highbush blueberries on a woody branch',
+   traits:'Upright woody shrub with alternate simple leaves and clusters of pale urn-shaped flowers. Ripe fruit is blue to purple with a persistent calyx crown.',
+   season:'Acidic, moist woods, bog margins and other wet habitats. Flowers in spring and typically fruits in summer. Timing varies by site.',
+   use:'Ripe fruit is the food part. After identification, rinse with drinking-quality water. Eat fresh or cook. Leave plenty of fruit for wildlife.',
+   lookalike:'Virginia creeper has dark berries on a climbing vine and compound leaves with five leaflets. Its berries are toxic if eaten. A blue color alone gives no reliable identification.',
+   lookalikeLinks:[['Virginia creeper','parthenocissus-quinquefolia']],
+  },
+  {
+   name:'Wild strawberry', scientific:'Fragaria virginiana', slug:'fragaria-virginiana',
+   photo:'wild-strawberry.jpg', credit:'Joshua Mayer', license:'CC BY-SA 2.0', licensePath:'by-sa/2.0',
+   alt:'Low-growing wild strawberry with three toothed leaflets and white flowers',
+   traits:'Low-growing plant with runners, three toothed leaflets and white five-petaled flowers. Red fruit bears small achenes on its surface.',
+   season:'Sunny openings, meadows and woodland edges. Look for flowers in spring and fruit in late spring to early summer.',
+   use:'Ripe fruit is the food part. After identification, rinse with drinking-quality water. Pick sparingly and leave runners intact.',
+   lookalike:'Mock strawberry usually has yellow flowers. Poison ivy can also have three leaflets and may grow beside strawberry. Avoid contact with suspected poison ivy and check the whole plant.',
+   lookalikeLinks:[['Mock strawberry','potentilla-indica'],['Poison ivy','toxicodendron-radicans']],
+  },
+ ];
  function officialLink(label,url){
   const link=document.createElement('a');
   link.textContent=label;
@@ -142,10 +175,42 @@
    });
    instructions.replaceChildren(...paragraphs,...citations);
   }
+  const ediblePanel=document.getElementById('guideEdibles');
+  const plantPicker=document.getElementById('guidePlant');
+  const plantBody=document.getElementById('guidePlantBody');
+  ediblePlants.forEach(({name},i)=>plantPicker.add(new Option(name,i)));
+  function renderPlant(){
+   const plant=ediblePlants[plantPicker.value];
+   const figure=document.createElement('figure'),image=document.createElement('img'), caption=document.createElement('figcaption');
+   image.src='field-guide-photos/'+plant.photo;
+   image.alt=plant.alt;
+   const source=extension+plant.slug+'/';
+   caption.append(officialLink(plant.credit+' via NC State Extension',source),' · ',
+    officialLink(plant.license,'https://creativecommons.org/licenses/'+plant.licensePath+'/'));
+   figure.append(image,caption);
+   const content=[['Scientific name',plant.scientific],['Identification',plant.traits],
+    ['Habitat and season',plant.season],['Edible parts and preparation',plant.use],
+    ['Lookalikes and hazards',plant.lookalike]].flatMap(([label,value])=>{
+     const heading=document.createElement('h3'),text=document.createElement('p');
+     heading.textContent=label;
+     text.textContent=value;
+     return [heading,text];
+    });
+   const references=document.createElement('ul');
+   for(const [label,url] of [[plant.name+' plant profile',source],...plant.lookalikeLinks.map(([label,slug])=>[label,extension+slug+'/'])]){
+    const item=document.createElement('li');
+    item.append(officialLink(label,url));
+    references.append(item);
+   }
+   plantBody.replaceChildren(figure,...content,references);
+  }
+  plantPicker.onchange=renderPlant;
   topic.onchange=renderCamp;
   mode.onchange=()=>{
    huntingPanel.hidden=mode.value!=='species';
    campPanel.hidden=mode.value!=='camp';
+   ediblePanel.hidden=mode.value!=='edibles';
+   if(!ediblePanel.hidden&&!plantBody.firstChild)renderPlant();
   };
   renderCamp();
   const picker=document.getElementById('guideSpecies');

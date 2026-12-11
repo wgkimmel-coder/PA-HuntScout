@@ -202,5 +202,10 @@ dialog form{float:right;margin-left:5px}
 #offlineList li{display:flex;align-items:center;flex-wrap:wrap;gap:6px;padding:8px 0;border-top:1px solid var(--edge)}
 #offlineList li span{flex-basis:100%}
 
-#guideHunting,#guideCamp{margin-top:12px}
-#guideMode,#guideCampTopic{min-height:48px;max-width:100%}
+#guideHunting,#guideCamp,#guideEdibles{margin-top:12px}
+#guideMode,#guideCampTopic,#guidePlant{min-height:48px;max-width:100%}
+#guidePlantBody figure{margin:14px 0}
+#guidePlantBody img{display:block;max-width:100%;max-height:240px;width:auto;height:auto}
+#guidePlantBody figcaption{font-size:.8rem;margin-top:5px}
+#guidePlantBody h3{font-size:.95rem;margin-bottom:0}
+#guidePlantBody h3 + p{margin-top:3px}
