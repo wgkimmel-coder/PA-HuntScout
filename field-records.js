@@ -1,0 +1,156 @@
+(function(root){
+ const format='keystone-synthetic-records';
+ const fixtureLimit=3;
+ const emptyRecords=()=>({properties:[],points:[],logs:[]});
+ const property=n=>'Synthetic property '+n;
+ const waypoint=n=>({site:property(n),name:'Synthetic waypoint '+n,category:'Scouting',lat:40+n/100,lon:-77-n/100});
+ const entry=n=>({tab:'Hunting',site:property(n),kind:'Synthetic observation',date:'2026-01-0'+n+'T12:00',
+  count:'1',lat:'',lon:'',notes:'Integration test fixture '+n});
+ const fields={properties:property,points:waypoint,logs:entry};
+ const numbers=Array.from({length:fixtureLimit},(_,i)=>i+1);
+
+ function fixtureNumber(record,key){
+  return numbers.find(n=>JSON.stringify(fields[key](n))===JSON.stringify(record));
+ }
+ function validateBackup(value){
+  if(value?.format!==format||value.version!==1)throw Error('Choose a Keystone synthetic backup.');
+  const records=emptyRecords();
+  for(const key of Object.keys(fields)){
+   const data=value.records?.[key];
+   if(!Array.isArray(data)||data.length>fixtureLimit)throw Error('Backup has an invalid fixture collection.');
+   const ids=data.map(item=>fixtureNumber(item,key));
+   if(ids.some(id=>!id)||new Set(ids).size!==ids.length)throw Error('Backup contains unknown or duplicate test records.');
+   records[key]=ids.map(fields[key]);
+  }
+  if([...records.points,...records.logs].some(row=>!records.properties.includes(row.site)))
+   throw Error('Backup contains a waypoint or journal entry without its property.');
+  return records;
+ }
+
+ function open(scope){
+  return new Promise((resolve,reject)=>{
+   const request=indexedDB.open('keystone-preview-test-records:'+scope,1);
+   request.onupgradeneeded=()=>request.result.createObjectStore('state');
+   request.onsuccess=()=>resolve(request.result);
+   request.onerror=()=>reject(request.error);
+  });
+ }
+ function transaction(db,action){
+  return new Promise((resolve,reject)=>{
+   const tx=db.transaction('state',action?'readwrite':'readonly');
+   const store=tx.objectStore('state');
+   const request=store.get('fixtures');
+   let state,failure;
+   request.onsuccess=()=>{
+    state=request.result||{local:emptyRecords(),replica:emptyRecords(),localEdited:false,replicaEdited:false};
+    if(!action)return;
+    try{
+     action(state);
+     store.put(state,'fixtures');
+    }catch(error){
+     failure=error;
+     tx.abort();
+    }
+   };
+   tx.oncomplete=()=>resolve(state);
+   tx.onabort=()=>reject(failure||tx.error||Error('Test storage transaction interrupted.'));
+  });
+ }
+
+ function append(records,key){
+  const existing=records[key].map(row=>fixtureNumber(row,key));
+  const candidates=key==='properties'?numbers:records.properties.map(row=>fixtureNumber(row,'properties'));
+  const available=candidates.find(n=>!existing.includes(n));
+  if(!available)throw Error(key==='properties'?'All synthetic properties are already present.':'Add a synthetic property with room for this record first.');
+  records[key].push(fields[key](available));
+ }
+
+ function initialize(){
+  if(!document.documentElement.hasAttribute('data-isolated-preview')||!root.indexedDB)return;
+  const get=id=>document.getElementById(id);
+  const dialog=get('testRecords'), status=get('testRecordStatus'), list=get('testRecordList');
+  const openButton=get('testRecordsOpen');
+  const scope=new URL('./',location.href).pathname;
+  let database;
+  const storage=()=>database??=open(scope).catch(error=>{database=null;throw error});
+  function render(state){
+   list.replaceChildren();
+   const roles=[['properties','Properties'],['points','Waypoints'],['logs','Journal entries']];
+   for(const [key,name] of roles){
+    const item=document.createElement('li');
+    item.textContent=name+' · '+state.local[key].length+' local, '+state.replica[key].length+' replica';
+    list.append(item);
+   }
+  }
+  async function perform(action,success){
+   try{
+    render(await transaction(await storage(),action));
+    status.textContent=success;
+   }catch(error){
+    status.textContent=error?.message||'Test storage unavailable.';
+   }
+  }
+  openButton.hidden=false;
+  openButton.onclick=()=>{
+   get('toolsDialog').close();
+   dialog.showModal();
+   perform(null,'Synthetic fixtures ready.');
+  };
+  dialog.querySelectorAll('[data-record]').forEach(button=>{
+   button.onclick=()=>perform(state=>{
+    append(state.local,button.dataset.record);
+    state.localEdited=true;
+   },'Synthetic record saved.');
+  });
+  get('testReplicaEdit').onclick=()=>perform(state=>{
+   append(state.replica,'properties');
+   state.replicaEdited=true;
+  },'Synthetic replica edited.');
+  get('testRecordsSync').onclick=()=>perform(state=>{
+   if(state.localEdited&&state.replicaEdited)throw Error('Conflict detected. Both synthetic copies were preserved.');
+   if(state.replicaEdited)state.local=structuredClone(state.replica);
+   else if(state.localEdited)state.replica=structuredClone(state.local);
+   state.localEdited=state.replicaEdited=false;
+  },'Synthetic copies synchronized.');
+  get('testResolve').onclick=()=>perform(state=>{
+   if(!state.localEdited||!state.replicaEdited)throw Error('Use Sync test copies when there is no conflict.');
+   state.replicaRollback=structuredClone(state.replica);
+   state.replica=structuredClone(state.local);
+   state.localEdited=state.replicaEdited=false;
+  },'Local fixtures copied to the test replica. Its prior snapshot was kept.');
+  get('testReplicaRollback').onclick=()=>perform(state=>{
+   if(!state.replicaRollback)throw Error('No test replica rollback snapshot is available.');
+   if(state.replicaEdited)throw Error('Complete replica synchronization before rolling it back.');
+   state.replica=state.replicaRollback;
+   state.replicaRollback=null;
+   state.replicaEdited=true;
+  },'Previous test replica restored.');
+  get('testBackup').onclick=async()=>{
+   try{
+    const state=await transaction(await storage());
+    const backup={format,version:1,records:state.local};
+    const url=URL.createObjectURL(new Blob([JSON.stringify(backup,null,2)],{type:'application/json'}));
+    const link=document.createElement('a');
+    link.download='keystone-synthetic-backup.json';
+    link.href=url;
+    link.click();
+    setTimeout(()=>URL.revokeObjectURL(url),1000);
+    status.textContent='Synthetic backup created.';
+   }catch(error){status.textContent=error.message}
+  };
+  get('testRestore').onchange=async event=>{
+   const input=event.currentTarget,file=input.files[0];
+   if(!file)return;
+   input.value='';
+   try{
+    if(file.size>65536)throw Error('Synthetic backup exceeds the file-size limit.');
+    const restored=validateBackup(JSON.parse(await file.text()));
+    await perform(state=>{
+     state.local=restored;
+     state.localEdited=true;
+    },'Synthetic backup restored to the local copy.');
+   }catch(error){status.textContent=error.message}
+  };
+ }
+ root.keystoneTestRecords={initialize};
+})(globalThis);

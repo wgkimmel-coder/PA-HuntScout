@@ -487,6 +487,63 @@ test('bundled preview boots without CDNs and never reads a preexisting waypoint 
   expect(errors).toEqual([]);
 });
 
+test('synthetic test records persist, reject unknown backups and preserve sync conflicts',async({page},testInfo)=>{
+  const {execFileSync}=require('node:child_process');
+  const {join,relative}=require('node:path');
+  const fs=require('node:fs');
+  const source=join(__dirname,'..');
+  const folder=testInfo.outputPath('records-preview');
+  fs.mkdirSync(testInfo.outputDir,{recursive:true});
+  execFileSync(process.execPath,[join(source,'scripts/build-preview.cjs'),folder]);
+  await page.addInitScript(()=>{
+    localStorage.pahuntscout1='production sentinel';
+    const read=Storage.prototype.getItem;
+    window.actualRecordReads=0;
+    Storage.prototype.getItem=function(key){if(key==='pahuntscout1')window.actualRecordReads++;return read.call(this,key)};
+  });
+  await setup(page,route=>route.abort());
+  await page.goto('/'+relative(source,folder)+'/?mode=Map');
+  await fieldTool(page,'#testRecordsOpen');
+  const dialog=page.getByRole('dialog',{name:'Test records'});
+  const status=dialog.getByRole('status');
+  for(const name of ['Add test property','Add test waypoint','Add test journal entry']){
+    await dialog.getByRole('button',{name,exact:true}).click();
+    await expect(status).toHaveText('Synthetic record saved.');
+  }
+  await page.reload();
+  await fieldTool(page,'#testRecordsOpen');
+  await expect(dialog.getByText('Waypoints · 1 local, 0 replica')).toBeVisible();
+  await expect(dialog.getByText('Journal entries · 1 local, 0 replica')).toBeVisible();
+  await dialog.getByRole('button',{name:'Sync test copies'}).click();
+  await expect(dialog.getByText('Waypoints · 1 local, 1 replica')).toBeVisible();
+  const download=page.waitForEvent('download');
+  await dialog.getByRole('button',{name:'Export test backup'}).click();
+  const backup=await (await download).path();
+  const exported=JSON.parse(fs.readFileSync(backup,'utf8'));
+  expect(exported.records.points[0].site).toBe('Synthetic property 1');
+  await dialog.getByRole('button',{name:'Add test property'}).click();
+  await expect(dialog.getByText('Properties · 2 local, 1 replica')).toBeVisible();
+  await dialog.getByRole('button',{name:'Edit test replica'}).click();
+  await dialog.getByRole('button',{name:'Edit test replica'}).click();
+  await expect(dialog.getByText('Properties · 2 local, 3 replica')).toBeVisible();
+  await dialog.getByRole('button',{name:'Sync test copies'}).click();
+  await expect(status).toContainText('Both synthetic copies were preserved');
+  await expect(dialog.getByText('Properties · 2 local, 3 replica')).toBeVisible();
+  await dialog.getByRole('button',{name:'Resolve with local copy'}).click();
+  await expect(dialog.getByText('Properties · 2 local, 2 replica')).toBeVisible();
+  await dialog.getByRole('button',{name:'Roll back test replica'}).click();
+  await expect(dialog.getByText('Properties · 2 local, 3 replica')).toBeVisible();
+  const restore=dialog.getByLabel('Restore synthetic backup locally');
+  const input=data=>({name:'test.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(data))});
+  await restore.setInputFiles(input({...exported,records:{...exported.records,properties:['Unknown property']}}));
+  await expect(status).toContainText('unknown or duplicate');
+  await expect(dialog.getByText('Properties · 2 local, 3 replica')).toBeVisible();
+  await restore.setInputFiles(input(exported));
+  await expect(status).toContainText('Synthetic backup restored');
+  await expect(dialog.getByText('Properties · 1 local, 3 replica')).toBeVisible();
+  expect(await page.evaluate(()=>[window.actualRecordReads,localStorage.pahuntscout1])).toEqual([0,'production sentinel']);
+});
+
 test('offline preview cancels, downloads and navigates after a disconnected reload',async({page,context},testInfo)=>{
   const {execFileSync}=require('node:child_process');
   const {join,relative}=require('node:path');
