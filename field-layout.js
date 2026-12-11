@@ -80,10 +80,11 @@
     element.before(anchor);
     positions.set(element,anchor);
    }
-   parent.append(element);
+   if(element.parentNode!==parent)parent.append(element);
   }
   function restore(element){
-   positions.get(element)?.after(element);
+   const anchor=positions.get(element);
+   if(anchor&&anchor.nextSibling!==element)anchor.after(element);
   }
   function chooseStep(step){
    scout.dataset.step=step;
@@ -169,8 +170,10 @@
    const placements=[
     [find('mapView'),find('mobileScoutContent')],
     [find('propertySlot'),find('mobileSavedProperties')],
+    [find('propertyStatus'),find('mobileSavedProperties')],
     [layersMenu,find('mobileLayersContent')],
     [find('gpsTool'),find('mapTools')],
+    [find('guideStop'),find('mapTools')],
     [find('gpsStatus'),find('mobileGpsStatus')],
     [find('gpsPanel'),find('mobileGpsSettings')],
    ];
@@ -184,8 +187,13 @@
    }else{
     find('mapView').hidden=false;
    }
+   updateGuideControl();
    syncDrawing();
   }
+  function updateGuideControl(){
+   find('guideStop').hidden=media.matches&&find('guideBox').hidden;
+  }
+  new MutationObserver(updateGuideControl).observe(find('guideBox'),{attributes:true,attributeFilter:['hidden']});
   media.addEventListener('change',configure);
   configure();
  }

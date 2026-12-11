@@ -191,3 +191,4 @@ dialog form{float:right;margin-left:5px}
 #mobileToolLinks,#mobileMarks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;clear:both;margin-top:8px}
 #mobileMarkName{display:block;min-height:48px;width:min(100%,28rem);font:inherit}
 #mobileGpsSettings #gpsPanel{max-width:none;max-height:none;overflow:visible}
+#mobileSettingsScreen:has(#gpsPanel:not([hidden])) #mobileGpsHint{display:none}

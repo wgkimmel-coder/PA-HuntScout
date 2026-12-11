@@ -35,28 +35,60 @@ async function tapMap(page,x,y){
   await target(box.x+box.width*x,box.y+box.height*y);
 }
 
+const compact=page=>page.locator('#mobileActions').isVisible();
 async function toggleLayer(page,name){
+  const mobile=await compact(page);
   const button=page.getByRole('button',{name:'Layers',exact:true});
   const checkbox=page.getByLabel(name,{exact:true});
-  const pointer=await page.evaluate(()=>matchMedia('(pointer: coarse)').matches);
-  const method=pointer?'tap':'click';
-  await button[method]();
-  await checkbox[method]();
+  await button.click();
+  await checkbox.click();
   await expect(checkbox).toBeChecked();
-  await button[method]();
+  if(mobile)await page.getByRole('button',{name:'Back to map',exact:true}).click();
+  else await button.click();
+}
+
+async function openTools(page){
+  if(await compact(page))await page.locator('#mobileTools').click();
+  else await page.locator('#toolsOpen').click();
 }
 
 async function fieldTool(page,id){
-  await page.getByRole('button',{name:'Field tools',exact:true}).click();
+  await openTools(page);
   await page.locator(id).click();
 }
 
 async function openGuide(page){
-  await page.getByRole('navigation',{name:'Field navigation'}).getByRole('button',{name:'More',exact:true}).click();
-  await page.getByRole('button',{name:'Field guide',exact:true}).click();
+  if(await compact(page))await fieldTool(page,'#mobileToolLinks [data-screen=fieldGuide]');
+  else{
+    await page.getByRole('navigation',{name:'Field navigation'}).getByRole('button',{name:'More',exact:true}).click();
+    await page.getByRole('button',{name:'Field guide',exact:true}).click();
+  }
 }
 
-test('field navigation retains the map, accessible controls and isolated empty states',async({page})=>{
+async function scoutStep(page,step){
+  if(await compact(page)){
+    if(!(await page.locator('#mobileScoutScreen').isVisible()))await page.locator('#mobileScout').click();
+    await page.locator('[data-scout-step='+step+']').click();
+  }
+}
+
+async function gpsOn(page){
+  if(await compact(page))await page.locator('#mobileGps').click();
+  else await page.locator('#gpsTool').click();
+}
+async function gpsOff(page){
+  if(await compact(page))await fieldTool(page,'#gpsTool');
+  else await page.locator('#gpsTool').click();
+}
+async function gpsOption(page,id,method='click'){
+  const mobile=await compact(page);
+  if(mobile)await fieldTool(page,'[data-screen=mobileSettingsScreen]');
+  await page.locator(id)[method]();
+  if(mobile)await page.getByRole('button',{name:'Back to map',exact:true}).click();
+}
+
+test('desktop field navigation retains the map and accessible controls',async({page},testInfo)=>{
+  test.skip(testInfo.project.name==='mobile','Desktop navigation is retained at desktop sizes');
   const errors=await setup(page,route=>route.fulfill({json:collection([])}));
   await page.goto(preview);
   const nav=page.getByRole('navigation',{name:'Field navigation'});
@@ -80,50 +112,63 @@ test('field navigation retains the map, accessible controls and isolated empty s
   expect(errors).toEqual([]);
 });
 
-test('Samsung-sized touch layouts fit in portrait and landscape with three scrollable sheet states',async({page,context},testInfo)=>{
+test('phone map fills the screen with five controls and keeps its state across task screens',async({page,context},testInfo)=>{
   test.skip(testInfo.project.name!=='mobile','Touch viewports use the mobile project');
   await context.grantPermissions(['geolocation']);
   await context.setGeolocation({...publicCenter,accuracy:10});
-  await setup(page,route=>route.fulfill({json:collection([])}));
+  const errors=await setup(page,route=>route.fulfill({json:collection([])}));
   const sizes=[{width:360,height:800},{width:412,height:915},{width:915,height:412},{width:800,height:360}];
-  const primary=['#modeToggle','#toolsOpen','#panelToggle','#gpsTool','#mapSizeToggle','.mapLayersButton','.leaflet-control-zoom-in','#fieldNav button'];
   for(const viewport of sizes){
     await page.setViewportSize(viewport);
     await page.goto(preview);
-    await expect(page.locator('#panel')).toHaveAttribute('data-sheet','collapsed');
-    const map=page.locator('#topo');
-    const collapsed=(await map.boundingBox()).height;
-    await expect(page.locator('#northIndicator')).toBeVisible();
-    const sizing=await page.evaluate(selectors=>{
-      const controls=selectors.flatMap(selector=>[...document.querySelectorAll(selector)]);
-      const rects=controls.map(el=>el.getBoundingClientRect());
-      const short=rects.filter(r=>r.height<48||r.width<48).length;
-      const overlap=rects.some((a,i)=>rects.slice(i+1).some(b=>
-        Math.min(a.right,b.right)-Math.max(a.left,b.left)>1&&Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top)>1));
-      return {overflow:document.documentElement.scrollWidth>innerWidth,short,overlap};
-    },primary);
-    expect(sizing,JSON.stringify(viewport)).toEqual({overflow:false,short:0,overlap:false});
-    await page.locator('#modeToggle').tap();
-    await expect(page.locator('#panel')).toHaveAttribute('data-sheet','partial');
-    const partial=(await map.boundingBox()).height;
-    expect(partial).toBeLessThan(collapsed);
-    await page.locator('#panelToggle').tap();
-    await expect(page.locator('#panel')).toHaveAttribute('data-sheet','expanded');
-    const expanded=(await map.boundingBox()).height;
-    expect(expanded).toBeLessThan(partial);
-    expect(expanded).toBeGreaterThan(96);
-    await page.locator('#run').scrollIntoViewIfNeeded();
-    expect(await page.locator('#sheetScroll').evaluate(el=>el.scrollTop)).toBeGreaterThan(0);
-    await page.locator('#panelToggle').tap();
-    await expect(page.locator('#panel')).toHaveAttribute('data-sheet','collapsed');
-    await page.locator('#gpsTool').tap();
+    const geometry=await page.evaluate(()=>{
+      const visible=[...document.querySelectorAll('button, .leaflet-control-zoom a')]
+        .filter(el=>el.checkVisibility());
+      const rects=visible.map(el=>el.getBoundingClientRect());
+      const overlap=rects.some((a,i)=>rects.slice(i+1).some(b=>a.right>b.left&&b.right>a.left&&a.bottom>b.top&&b.bottom>a.top));
+      return {ids:visible.map(el=>el.id).sort(),small:rects.some(r=>r.width<48||r.height<48),overlap,
+        height:document.querySelector('#topo').getBoundingClientRect().height/innerHeight,
+        overflow:document.documentElement.scrollWidth>innerWidth||document.documentElement.scrollHeight>innerHeight,
+        pinch:map.touchZoom.enabled()};
+    });
+    expect(geometry.ids).toEqual(['mobileGps','mobileLayers','mobileMark','mobileScout','mobileTools']);
+    expect(geometry.small||geometry.overlap||geometry.overflow).toBe(false);
+    expect(geometry.height).toBeGreaterThan(.83);
+    expect(geometry.pinch).toBe(true);
+    if(viewport.width===360){
+      const session=await context.newCDPSession(page);
+      const beforePinch=await page.evaluate(()=>map.getZoom());
+      const points=spread=>[
+        {x:180-spread,y:350,id:0},{x:180+spread,y:350,id:1},
+      ];
+      await session.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:points(28)});
+      for(const spread of [39,51,65,80])await session.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:points(spread)});
+      await session.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+      await expect.poll(()=>page.evaluate(()=>map.getZoom())).toBeGreaterThan(beforePinch);
+      await session.detach();
+    }
+    await page.locator('#mobileGps').tap();
     await expect(page.locator('#gpsStatus')).toContainText('Following');
-    await page.locator('.leaflet-control-zoom-in').tap();
-    await expect(page.locator('#gpsStatus')).toContainText('Follow paused');
-    await page.locator('#gpsFollow').tap();
+    const before=await page.evaluate(()=>[map.getCenter(),map.getZoom()]);
+    await page.locator('#mobileLayers').tap();
+    await expect(page.getByRole('dialog',{name:'Layers'})).toBeVisible();
+    await page.getByLabel('PA Wildlife Management Units',{exact:true}).check();
+    await page.getByRole('button',{name:'Back to map',exact:true}).tap();
+    await page.locator('#mobileScout').tap();
+    await expect(page.getByRole('dialog',{name:'Scout area',exact:true})).toBeVisible();
+    await expect(page.locator('#drawArea')).toBeVisible();
+    await expect(page.locator('#run')).toBeHidden();
+    await page.locator('[data-scout-step=results]').tap();
+    await expect(page.locator('#run')).toBeVisible();
+    await page.getByRole('button',{name:'Back to map',exact:true}).tap();
     await expect(page.locator('#gpsStatus')).toContainText('Following');
-    await page.locator('#gpsTool').tap();
+    const after=await page.evaluate(()=>[map.getCenter(),map.getZoom()]);
+    expect(after[1]).toBe(before[1]);
+    expect(after[0].lat).toBeCloseTo(before[0].lat,4);
+    expect(after[0].lng).toBeCloseTo(before[0].lng,4);
+    expect(await page.evaluate(()=>map.hasLayer(overlayChoices['PA Wildlife Management Units']))).toBe(true);
   }
+  expect(errors).toEqual([]);
 });
 
 test('parking, scouting point, boundary, tab persistence, GPS and measurement',async({page,context})=>{
@@ -137,20 +182,23 @@ test('parking, scouting point, boundary, tab persistence, GPS and measurement',a
   }));
   await page.goto(preview);
   const selected=page.locator('#selected');
-  await expect(page.locator('#modeToggle')).toHaveText('Scout area');
-  await page.locator('#modeToggle').click();
+  const mobile=await compact(page);
+  if(!mobile)await page.locator('#modeToggle').click();
+  await scoutStep(page,'start');
   await expect(page.locator('.leaflet-map-pane')).toBeAttached();
   await page.locator('#start').click();
   await tapMap(page,.35,.35);
   await expect(selected).toContainText('Starting point set');
   await expect(page.locator('#currentWMU')).toHaveText('Selected point: WMU 4C');
   await expect(page.locator('.hunt-pin span')).toHaveCSS('background-color','rgb(33, 140, 70)');
+  await scoutStep(page,'area');
   await page.locator('#changeArea').click();
   await tapMap(page,.55,.45);
   await expect(selected).toContainText('Scouting area set');
   await fieldTool(page,'#copyPoint');
   await expect(selected).toHaveText('Coordinates copied.');
   expect(await page.evaluate(()=>testClipboard)).toMatch(/^\d+\.\d{6}, -\d+\.\d{6}$/);
+  await scoutStep(page,'area');
   await page.locator('#drawArea').click();
   for(const [x,y] of [[.44,.40],[.56,.40],[.56,.59],[.44,.59]])await tapMap(page,x,y);
   await page.locator('#undoCorner').click();
@@ -161,15 +209,17 @@ test('parking, scouting point, boundary, tab persistence, GPS and measurement',a
   await expect(page.locator('#undoCorner')).toBeHidden();
   await page.evaluate(()=>window.setHuntMode('Map'));
   await page.evaluate(()=>window.setHuntMode('Scout'));
+  await scoutStep(page,'area');
   await expect(page.locator('#drawArea')).toHaveText('Redraw boundary');
   await expect(page.locator('.hunt-pin')).toHaveCount(2);
   await page.locator('#clearArea').click();
   await expect(selected).toContainText('new circle center');
-  await page.locator('#gpsTool').click();
+  if(mobile)await page.getByRole('button',{name:'Back to map',exact:true}).click();
+  await gpsOn(page);
   await expect(page.locator('#gpsStatus')).toContainText('GPS accuracy ±8 m');
-  await page.locator('#gpsLookup').click();
+  await gpsOption(page,'#gpsLookup');
   await expect(page.locator('#currentWMU')).toHaveText('GPS location: WMU 4C');
-  await page.locator('#gpsTool').click();
+  await gpsOff(page);
   await fieldTool(page,'#measureTool');
   await tapMap(page,.37,.35);
   await tapMap(page,.60,.55);
@@ -189,28 +239,29 @@ test('moving GPS follows, pauses after a manual zoom, and recenters with in-memo
   });
   await page.goto(preview);
   await expect(page.locator('.gps-position')).toHaveCount(0);
-  await page.locator('#gpsTool').click();
+  await gpsOn(page);
   await expect(page.locator('#gpsStatus')).toContainText('Following');
   await expect(page.locator('.gps-position')).toHaveCount(1);
   await expect(page.locator('.gps-accuracy')).toHaveCount(1);
-  await page.locator('#gpsTrail').check();
+  await gpsOption(page,'#gpsTrail','check');
   const centerLat=()=>page.evaluate(()=>map.getCenter().lat);
   const moving={...publicCenter,latitude:publicCenter.latitude+.001,accuracy:12};
   await context.setGeolocation(moving);
   await expect.poll(centerLat).toBeCloseTo(moving.latitude,4);
   await expect(page.locator('.gps-breadcrumbs')).toBeAttached();
-  await page.locator('.leaflet-control-zoom-in').click();
+  if(await compact(page))await page.evaluate(()=>map.zoomIn(1,{animate:false}));
+  else await page.locator('.leaflet-control-zoom-in').click();
   await expect(page.locator('#gpsStatus')).toContainText('Follow paused');
   const pausedAt=await centerLat();
   const latest={...moving,latitude:moving.latitude+.001,accuracy:15};
   await context.setGeolocation(latest);
   await expect(page.locator('#gpsStatus')).toContainText('±15 m');
   expect(await centerLat()).toBeCloseTo(pausedAt,5);
-  await page.locator('#gpsFollow').click();
+  await page.locator(await compact(page)?'#mobileGps':'#gpsFollow').click();
   await expect.poll(centerLat).toBeCloseTo(latest.latitude,4);
-  await page.locator('#gpsTrail').uncheck();
+  await gpsOption(page,'#gpsTrail','uncheck');
   await expect(page.locator('.gps-breadcrumbs')).toBeHidden();
-  await page.locator('#gpsTool').click();
+  await gpsOff(page);
   await expect(page.locator('.gps-position')).toHaveCount(0);
   await expect(page.locator('#gpsPanel')).toBeHidden();
   expect(requests).toBe(0);
@@ -232,11 +283,11 @@ test('GPS handles permission denial, weak and stale fixes, recovery and watch cl
   const errors=await setup(page,route=>route.fulfill({json:collection([])}));
   await page.goto(preview);
   const status=page.locator('#gpsStatus');
-  await page.locator('#gpsTool').click();
+  await gpsOn(page);
   await page.evaluate(()=>testGps.error({code:1}));
   await expect(status).toContainText('Location permission denied');
   expect(await page.evaluate(()=>testGps.cleared)).toEqual([1]);
-  await page.locator('#gpsTool').click();
+  await gpsOn(page);
   const deliver=async(accuracy,age=0)=>page.evaluate(({accuracy,age,publicCenter})=>testGps.callback({
     coords:{...publicCenter,accuracy},timestamp:Date.now()-age,
   }),{accuracy,age,publicCenter});
@@ -255,7 +306,8 @@ test('GPS handles permission denial, weak and stale fixes, recovery and watch cl
   await page.evaluate(()=>startGuide([40.63,-76.39],'Synthetic target'));
   await expect(page.locator('#guideText')).toContainText('straight-line');
   expect(await page.evaluate(()=>testGps.watches)).toBe(2);
-  await page.locator('#guideStop').click();
+  if(await compact(page))await fieldTool(page,'#guideStop');
+  else await page.locator('#guideStop').click();
   expect(await page.evaluate(()=>testGps.cleared)).toEqual([1]);
   await page.evaluate(()=>dispatchEvent(new PageTransitionEvent('pagehide')));
   expect(await page.evaluate(()=>testGps.cleared)).toEqual([1,2]);
@@ -274,11 +326,14 @@ test('saved waypoints render blue and preview interactions leave their storage i
   await page.addInitScript(value=>localStorage.setItem('pahuntscout1',value),saved);
   const errors=await setup(page,route=>route.fulfill({json:collection([])}));
   await page.goto(preview);
-  await page.getByRole('navigation',{name:'Field navigation'}).getByRole('button',{name:'Saved',exact:true}).click();
+  if(await compact(page))await fieldTool(page,'[data-screen=mobileSavedScreen]');
+  else await page.getByRole('navigation',{name:'Field navigation'}).getByRole('button',{name:'Saved',exact:true}).click();
   await page.locator('#propertySelect').selectOption('Synthetic property');
   await expect(page.locator('#propertyStatus')).toContainText('1 saved waypoints');
   await expect(page.locator('.hunt-pin span')).toHaveCSS('background-color','rgb(50, 123, 209)');
-  await page.locator('#modeToggle').click();
+  if(await compact(page))await page.getByRole('button',{name:'Back to map',exact:true}).click();
+  else await page.locator('#modeToggle').click();
+  await scoutStep(page,'start');
   await page.locator('#start').click();
   await tapMap(page,.35,.35);
   await expect(page.locator('#selected')).toContainText('Starting point set');
@@ -387,6 +442,14 @@ test('bundled preview boots without CDNs and never reads a preexisting waypoint 
   await page.goto('/isolated/');
   await expect(page.locator('.leaflet-map-pane')).toBeAttached();
   await expect(page.locator('#propertySelect')).toBeDisabled();
+  if(await compact(page)){
+    await page.locator('#mobileMark').click();
+    await page.locator('#mobileMarkName').fill('Temporary test mark');
+    await page.getByRole('button',{name:'Mark map center',exact:true}).click();
+    await fieldTool(page,'[data-screen=mobileSavedScreen]');
+    await expect(page.getByRole('button',{name:'Temporary test mark'})).toBeVisible();
+    await page.getByRole('button',{name:'Back to map',exact:true}).click();
+  }
   await expect(page.getByRole('link',{name:'Saved data'})).toHaveCount(0);
   await openGuide(page);
   await expect(page.getByRole('dialog',{name:'Field guide'})).toBeVisible();
@@ -509,16 +572,19 @@ for(const {id,lat,lng} of gameLands){
   test.skip(!process.env.KEYSTONE_LIVE_MAP,'Run the live provider test explicitly');
   test.setTimeout(70000);
   const errors=await setup(page,route=>route.continue());
-  await page.goto('/huntscout-preview.html?embedded=1');
+  await page.goto('/huntscout-preview.html?embedded=1&mode=Scout');
   page.once('dialog',dialog=>dialog.accept(lat+','+lng));
   await fieldTool(page,'#jump');
   await expect(page.locator('#selected')).toContainText('Scouting area set');
+  await scoutStep(page,'start');
   await page.locator('#start').click();
   await tapMap(page,.43,.45);
   await expect(page.locator('#selected')).toContainText('Starting point set');
+  await scoutStep(page,'area');
   await page.getByText('Optional search settings').click();
   await page.locator('#landMode').selectOption('sgl');
   const boundaryResponse=page.waitForResponse(r=>r.ok()&&r.url().includes('/PennsylvaniaGameCommission/MapServer/4/query'));
+  await scoutStep(page,'results');
   await page.locator('#run').click();
   await expect(page.locator('#status')).toContainText(/Decoded 101 × 101 cells/, {timeout:55000});
   const boundaries=await (await boundaryResponse).json();
