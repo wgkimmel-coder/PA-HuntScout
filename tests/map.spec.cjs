@@ -364,7 +364,10 @@ test('renders boundaries, labels, trout and access, retaining a layer after a fa
     return route.fulfill({json:collection([])});
   });
   await page.goto(preview);
-  await fieldTool(page,'#tremont');
+  await openTools(page);
+  await expect(page.getByRole('button',{name:/^(Tremont|Coords)$/})).toHaveCount(0);
+  await page.getByRole('button',{name:'Close field tools'}).click();
+  await page.evaluate(({latitude,longitude})=>map.setView([latitude,longitude],13),publicCenter);
   await toggleLayer(page,'PA Wildlife Management Units');
   await expect(page.locator('.wmuLabel')).toHaveText('WMU 4C');
   await expect(page.locator('.wmuLabel')).toBeInViewport();
@@ -580,8 +583,10 @@ for(const {id,lat,lng} of gameLands){
   test.setTimeout(70000);
   const errors=await setup(page,route=>route.continue());
   await page.goto('/huntscout-preview.html?embedded=1&mode=Scout');
-  page.once('dialog',dialog=>dialog.accept(lat+','+lng));
-  await fieldTool(page,'#jump');
+  await page.evaluate(({lat,lng})=>map.setView([lat,lng],15),{lat,lng});
+  await scoutStep(page,'area');
+  await page.locator('#changeArea').click();
+  await tapMap(page,.5,.5);
   await expect(page.locator('#selected')).toContainText('Scouting area set');
   await scoutStep(page,'start');
   await page.locator('#start').click();

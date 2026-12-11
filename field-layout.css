@@ -191,3 +191,7 @@ dialog form{float:right;margin-left:5px}
 #mobileMarkName{display:block;min-height:48px;width:min(100%,28rem);font:inherit}
 #mobileGpsSettings #gpsPanel{max-width:none;max-height:none;overflow:visible}
 #mobileSettingsScreen:has(#gpsPanel:not([hidden])) #mobileGpsHint{display:none}
+
+.toolsSection h3{font-size:.9rem;margin:8px 0 4px;grid-column:1/-1}
+.layerCoverage,#layerStatus{white-space:normal;overflow-wrap:anywhere;font-size:.8rem}
+#layerStatus:empty{display:none}
