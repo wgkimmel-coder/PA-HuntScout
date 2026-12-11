@@ -87,3 +87,26 @@ test('rotated profiles distinguish saddles, ridges and drainages',()=>{
     assert.equal(detectFeatures(grid(rotated)).find(p=>p.x===10&&p.y===10)?.type,type);
   }
 });
+
+test('multiscale measurements distinguish a broad saddle and an isolated knoll',()=>{
+  const saddle=detectFeatures(grid((x,y)=>x*x-y*y)).find(p=>p.x===10&&p.y===10);
+  assert.equal(saddle.form,'Broad saddle');
+  assert.ok(Number.isFinite(saddle.terrain.tpi80));
+  assert.equal(saddle.terrain.aspect,null);
+  const knoll=detectFeatures(grid((x,y)=>-x*x-y*y)).find(p=>p.x===10&&p.y===10);
+  assert.equal(knoll.form,'Isolated knoll');
+  assert.ok(knoll.terrain.tpi80>knoll.terrain.tpi40);
+  assert.ok(knoll.terrain.curvature<0);
+});
+
+test('along-axis suppression distinguishes a redundant ridge point from a parallel feature',()=>{
+  const points=[
+    {x:20,y:20,type:'ridge',strength:20,axis:0},
+    {x:30,y:20,type:'ridge',strength:19,axis:0},
+    {x:30,y:24,type:'ridge',strength:18,axis:0},
+  ];
+  const result=shortlist(points,41,10,200);
+  assert.ok(result.includes(points[0]));
+  assert.ok(!result.includes(points[1]));
+  assert.ok(result.includes(points[2]));
+});

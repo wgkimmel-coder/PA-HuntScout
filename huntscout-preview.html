@@ -145,11 +145,11 @@
 </section>
 </dialog>
 <script src="field-layout.js"></script><script src="field-offline.js"></script><script src="field-records.js"></script><script src="field-plants.js"></script><script src="field-guide.js"></script><script src="field-gps.js"></script><script src="field-orientation.js"></script><script src="scouting-geometry.js"></script><script>// USGS experimental adapter. Decoder injected; no storage or production access.
-const terrainContextCells=4;
+const terrainContextCells=4,terrainProfileMeters=40;
 function elevationRequest({east,north,radius=457.2,spacing=10}){
  if(![east,north,radius,spacing].every(Number.isFinite)||radius<=0||radius>1000||spacing<5||spacing>30)throw Error('Invalid grid bounds');
  // Supply the detector with neighboring samples beyond the requested boundary.
- const n=2*(Math.ceil(radius/spacing)+terrainContextCells)+1,half=n*spacing/2,bbox=[east-half,north-half,east+half,north+half];
+ const n=2*(Math.ceil(radius/spacing)+Math.max(terrainContextCells,Math.ceil(terrainProfileMeters/spacing)))+1,half=n*spacing/2,bbox=[east-half,north-half,east+half,north+half];
  const params={bbox:bbox.join(','),bboxSR:'26918',imageSR:'26918',size:n+','+n,format:'tiff',pixelType:'F32',renderingRule:JSON.stringify({rasterFunction:'None'}),f:'image'};
  const q=Object.entries(params).map(([k,v])=>encodeURIComponent(k)+'='+encodeURIComponent(v)).join('&');
  return {url:'https://elevation.nationalmap.gov/arcgis/rest/services/3DEPElevation/ImageServer/exportImage?'+q,n,bbox,spacing};
@@ -167,51 +167,112 @@ async function loadElevation(bounds,decode,signal){
  return {...req,grid:validateElevation(raster.values,req.n,raster.noData)};
 }
 function detectFeatures(grid,spacing=10){
- const features=[], radius=terrainContextCells;
- const directions=Array.from({length:8},(_,i)=>i*Math.PI/8);
- // Bilinear samples keep the profile distance constant at every bearing.
+ const features=[], radius=terrainProfileMeters/spacing;
+ const padding=Math.ceil(radius),width=grid[0].length,height=grid.length;
+ const directions=Array.from({length:8},(_,i)=>{
+  const angle=i*Math.PI/8;
+  return {angle,dx:Math.cos(angle),dy:Math.sin(angle)};
+ });
  function elevation(x,y){
   const left=Math.floor(x),top=Math.floor(y);
-  const right=Math.min(left+1,grid[0].length-1),bottom=Math.min(top+1,grid.length-1);
+  const right=Math.min(left+1,width-1),bottom=Math.min(top+1,height-1);
   const dx=x-left,dy=y-top;
   return (1-dy)*(grid[top][left]*(1-dx)+grid[top][right]*dx)+
    dy*(grid[bottom][left]*(1-dx)+grid[bottom][right]*dx);
  }
- for(let y=radius;y<grid.length-radius;y++)for(let x=radius;x<grid[y].length-radius;x++){
-  const z=grid[y][x];
-  const grade=100*Math.hypot(grid[y][x+1]-grid[y][x-1],grid[y+1][x]-grid[y-1][x])/(2*spacing);
-  if(grade>35)continue;
-  const profiles=directions.map(angle=>{
-   const dx=Math.cos(angle)*radius,dy=Math.sin(angle)*radius;
-   const a=elevation(x+dx,y+dy)-z,b=elevation(x-dx,y-dy)-z;
-   const innerA=elevation(x+dx/2,y+dy/2)-z,innerB=elevation(x-dx/2,y-dy/2)-z;
-   return {angle,a,b,innerA,innerB,
+ function profilesAt(x,y,z,span){
+  return directions.map(({angle,dx,dy},index)=>{
+   const a=elevation(x+dx*span,y+dy*span)-z,b=elevation(x-dx*span,y-dy*span)-z;
+   const innerA=elevation(x+dx*span/2,y+dy*span/2)-z,innerB=elevation(x-dx*span/2,y-dy*span/2)-z;
+   return {index,angle,a,b,innerA,innerB,
     high:innerA>=.5&&innerB>=.5&&a-innerA>=.5&&b-innerB>=.5?Math.min(a,b):0,
     low:innerA<=-.5&&innerB<=-.5&&innerA-a>=.5&&innerB-b>=.5?Math.min(-a,-b):0};
   });
-  const high=profiles.reduce((best,p)=>p.high>best.high?p:best);
-  const low=profiles.reduce((best,p)=>p.low>best.low?p:best);
-  const saddle=grade<=25&&high.high>=3&&low.low>=3&&Math.abs(Math.sin(high.angle-low.angle))>=.7;
-  // A shelf needs a quiet center and steepening in both directions along the fall line.
-  const bench=grade<=12?Math.max(0,...profiles.map(({a,b,innerA,innerB})=>{
-   const innerLimit=radius*spacing*.06;
-   if(a*b>=0||Math.max(Math.abs(innerA),Math.abs(innerB))>innerLimit)return 0;
-   return Math.min(Math.abs(a),Math.abs(b),Math.abs(a-innerA),Math.abs(b-innerB));
-  })):0;
-  const type=saddle?'saddle':bench>=7?'bench':low.low>=5&&low.low>high.high?'ridge':high.high>=5?'drainage':null;
-  if(type){
-   const strength={saddle:Math.min(high.high,low.low),bench,ridge:low.low,drainage:high.high}[type];
-   features.push({x,y,type,grade,elevation:z,strength});
+ }
+ const bestProfile=(profiles,key)=>profiles.reduce((best,p)=>p[key]>best[key]?p:best);
+ const crossing=(high,low)=>Math.abs(Math.sin(high.angle-low.angle))>=.7;
+ const meanRelative=(profiles,inner=false)=>-profiles.reduce((sum,p)=>sum+(inner?p.innerA+p.innerB:p.a+p.b),0)/16;
+ function benchStrength({a,b,innerA,innerB}){
+  if(a*b>=0||Math.max(Math.abs(innerA),Math.abs(innerB))>terrainProfileMeters*.06)return 0;
+  return Math.min(Math.abs(a),Math.abs(b),Math.abs(a-innerA),Math.abs(b-innerB));
+ }
+ function sustainedShelf(x,y,angle){
+  const tangent={x:-Math.sin(angle),y:Math.cos(angle)};
+  const normal={x:Math.cos(angle),y:Math.sin(angle)};
+  const lateral=20/spacing,shoulder=10/spacing;
+  for(const offset of [-lateral,lateral]){
+   const cx=x+tangent.x*offset,cy=y+tangent.y*offset;
+   const rise=elevation(cx+normal.x*shoulder,cy+normal.y*shoulder)-
+    elevation(cx-normal.x*shoulder,cy-normal.y*shoulder);
+   if(Math.abs(rise)>20*.14)return false;
   }
+  return true;
+ }
+ for(let y=padding;y<height-padding;y++)for(let x=padding;x<width-padding;x++){
+  const z=grid[y][x];
+  const dx=(grid[y][x+1]-grid[y][x-1])/(2*spacing),dy=(grid[y+1][x]-grid[y-1][x])/(2*spacing);
+  const grade=100*Math.hypot(dx,dy);
+  if(grade>35)continue;
+  const profiles=profilesAt(x,y,z,radius);
+  const high=bestProfile(profiles,'high'),low=bestProfile(profiles,'low');
+  const saddle=grade<=25&&high.high>=3&&low.low>=3&&crossing(high,low);
+  const shelf=grade<=12?profiles.map(profile=>({...profile,strength:benchStrength(profile)})):null;
+  const bench=shelf&&bestProfile(shelf,'strength');
+  const isBench=bench&&bench.strength>=7&&sustainedShelf(x,y,bench.angle);
+  const type=saddle?'saddle':isBench?'bench':low.low>=5&&low.low>high.high?'ridge':high.high>=5?'drainage':null;
+  if(!type)continue;
+
+  const outer=radius*2;
+  const broad=x>=outer&&y>=outer&&x+outer<=width-1&&y+outer<=height-1?
+   profilesAt(x,y,z,outer):null;
+  let form,axis;
+  if(type==='saddle'&&broad){
+   const broadHigh=bestProfile(broad,'high'),broadLow=bestProfile(broad,'low');
+   if(broadHigh.high>=6&&broadLow.low>=6&&crossing(broadHigh,broadLow)&&
+     Math.abs(Math.cos(broadHigh.angle-high.angle))>=.7&&Math.abs(Math.cos(broadLow.angle-low.angle))>=.7)
+    form='Broad saddle';
+  }
+  if(type==='ridge'||type==='drainage'){
+   const cross=type==='ridge'?low:high;
+   const along=profiles[(cross.index+4)%profiles.length];
+   axis=along.angle;
+   if(type==='ridge'&&grade<=12&&profiles.filter(p=>p.a<=-4&&p.b<=-4).length>=7)form='Isolated knoll';
+   else if(type==='ridge'&&Math.min(along.a,along.b)<=-5&&Math.max(along.a,along.b)>=-1)form='Ridge point';
+  }
+  const strength={saddle:Math.min(high.high,low.low),bench:bench?.strength,ridge:low.low,drainage:high.high}[type];
+  const terrain={
+   tpi20:meanRelative(profiles,true),tpi40:meanRelative(profiles),tpi80:broad?meanRelative(broad):null,
+   aspect:grade>=1?(Math.atan2(-dx,dy)*180/Math.PI+360)%360:null,
+   curvature:(grid[y-1][x]+grid[y+1][x]+grid[y][x-1]+grid[y][x+1]-4*z)/(spacing*spacing),
+  };
+  features.push({x,y,type,form,axis,grade,elevation:z,strength,terrain});
  }
  return features;
 }
 function shortlist(points,n,spacing=10,radius=457.2,filter='all'){
  const inside=points.filter(p=>Math.hypot(p.x-(n-1)/2,p.y-(n-1)/2)*spacing<=radius&&(filter==='all'||p.type===filter));
- const ranked=inside.sort((a,b)=>({saddle:0,bench:1,ridge:2,drainage:3}[a.type]-({saddle:0,bench:1,ridge:2,drainage:3}[b.type]))||b.strength-a.strength);
- const picked=[];for(const p of ranked){if(picked.length>=8)break;if(picked.filter(q=>q.type===p.type).length>=3)continue;if(picked.some(q=>Math.hypot(q.x-p.x,q.y-p.y)*spacing<80))continue;picked.push(p)}return picked;
+ const priority={saddle:0,bench:1,ridge:2,drainage:3};
+ const ranked=inside.sort((a,b)=>priority[a.type]-priority[b.type]||b.strength-a.strength);
+ const picked=[];
+ for(const p of ranked){
+  if(picked.length>=8)break;
+  if(picked.filter(q=>q.type===p.type).length>=3)continue;
+  const nearby=picked.some(q=>{
+   const dx=(q.x-p.x)*spacing,dy=(q.y-p.y)*spacing;
+   const distance=Math.hypot(dx,dy);
+   if(distance<80)return true;
+   if(distance>=160||p.type!==q.type||p.form||q.form||!Number.isFinite(p.axis)||!Number.isFinite(q.axis))return false;
+   const angle=Math.atan2(dy,dx);
+   return Math.abs(Math.sin(angle-p.axis))*distance<25&&
+    Math.abs(Math.cos(angle-q.axis))>.92;
+  });
+  if(!nearby)picked.push(p);
+ }
+ return picked;
 }
-function terrainReason(p){return ({saddle:['Saddle','Movement','A low crossing between higher ground may concentrate travel.'],bench:['Hillside bench','Bedding or movement','A gentler shelf on a slope may offer resting or contour travel opportunities.'],ridge:['Ridge','Movement or bedding','Raised ground may provide a travel route or lookout.'],drainage:['Drainage','Movement or feeding-area scouting','Lower terrain may guide travel; check actual food and crossing conditions.']})[p.type]||[p.type,'Unknown','Verify on foot.']}function showCandidate(p){const d=document.getElementById('candidateDetails');d.hidden=false;d.replaceChildren();const [name,behavior,why]=terrainReason(p);for(const [tag,value] of [['strong',name+' — '+behavior],['p',why],['p',p.access?p.access.difficulty+' approach · '+Math.round(p.access.dist/.9144)+' yd straight-line':Number.isFinite(p.distance)?Math.round(p.distance/.9144)+' yd straight-line · difficulty unknown':'Distance unavailable'],['small','Terrain prediction only. Verify deer sign, food, cover, permission and actual walking route.']]){const el=document.createElement(tag);el.textContent=value;d.append(el)}}
+function terrainReason(p){const description=({saddle:['Saddle','Movement','A low crossing between higher ground may concentrate travel.'],bench:['Hillside bench','Bedding or movement','A gentler shelf on a slope may offer resting or contour travel opportunities.'],ridge:['Ridge','Movement or bedding','Raised ground may provide a travel route or lookout.'],drainage:['Drainage','Movement or feeding-area scouting','Lower terrain may guide travel; check actual food and crossing conditions.']})[p.type]||[p.type,'Unknown','Verify on foot.'];return p.form?[p.form,description[1],description[2]]:description}function showCandidate(p){const d=document.getElementById('candidateDetails');d.hidden=false;d.replaceChildren();const [name,behavior,why]=terrainReason(p);for(const [tag,value] of [['strong',name+' — '+behavior],['p',why],['p',p.access?p.access.difficulty+' approach · '+Math.round(p.access.dist/.9144)+' yd straight-line':Number.isFinite(p.distance)?Math.round(p.distance/.9144)+' yd straight-line · difficulty unknown':'Distance unavailable'],...(p.terrain?[['p','Measured from the DEM · slope '+p.grade.toFixed(1)+'% · 40 m relative elevation '+p.terrain.tpi40.toFixed(1)+' m'+
+ (p.terrain.tpi80===null?'': ' · 80 m relative elevation '+p.terrain.tpi80.toFixed(1)+' m')]]:[]),
+ ['small','Terrain prediction only. Verify deer sign, food, cover, permission and actual walking route. Raster grid interval can differ from native DEM resolution.']]){const el=document.createElement(tag);el.textContent=value;d.append(el)}}
 function approach(grid,x0,y0,x1,y1,spacing){const n=grid.length;if([x0,y0,x1,y1].some(v=>!Number.isFinite(v)||v<0||v>n-1))return null;const dist=Math.hypot(x1-x0,y1-y0)*spacing;if(!dist)return {dist:0,gain:0,loss:0,maxGrade:0,avg:0,difficulty:'Easy'};const steps=Math.max(1,Math.ceil(dist/spacing));let gain=0,loss=0,maxGrade=0,prev;for(let i=0;i<=steps;i++){const x=x0+(x1-x0)*i/steps,y=y0+(y1-y0)*i/steps,a=Math.floor(x),b=Math.floor(y),u=x-a,v=y-b,c=Math.min(a+1,n-1),d=Math.min(b+1,n-1),z=(1-v)*((1-u)*grid[b][a]+u*grid[b][c])+v*((1-u)*grid[d][a]+u*grid[d][c]);if(i){const dz=z-prev;gain+=Math.max(0,dz);loss+=Math.max(0,-dz);maxGrade=Math.max(maxGrade,dist?100*Math.abs(dz)/(dist/steps):0)}prev=z}const avg=dist?100*(gain+loss)/dist:0;const difficulty=dist>800||gain+loss>150||maxGrade>40?'Very difficult':dist>500||gain+loss>80||maxGrade>25?'Difficult':dist>250||gain+loss>30||maxGrade>12?'Moderate':'Easy';return {dist,gain,loss,maxGrade,avg,difficulty}}
 function renderResults(){const filter=document.getElementById('accessFilter').value,pref=document.getElementById('accessPreference').value;const order={'Easy':0,'Moderate':1,'Difficult':2,'Very difficult':3};let shown=rankedResults.filter(p=>filter==='all'||(p.access?.difficulty||'unknown')===filter);if(pref==='easy')shown.sort((a,b)=>(order[a.access?.difficulty]??9)-(order[b.access?.difficulty]??9)||(a.access?.dist??a.distance??Infinity)-(b.access?.dist??b.distance??Infinity));if(pref==='remote')shown.sort((a,b)=>(b.access?.dist??b.distance??-1)-(a.access?.dist??a.distance??-1));list.replaceChildren();for(const p of rankedResults){if(shown.includes(p)){if(!markers.hasLayer(p.marker))markers.addLayer(p.marker)}else markers.removeLayer(p.marker)}shown.forEach((p,i)=>{p.marker.setTooltipContent(String(i+1));const b=document.createElement('button');
 b.className='scoutResult';
