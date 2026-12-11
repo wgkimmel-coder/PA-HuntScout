@@ -1,5 +1,19 @@
 # Keystone Fieldcraft development report
 
+## Mission 10 · Wild edibles field guide
+
+December 11, 2026 · `stabilization-v1.3` · implementation `6e14f54` · final regression `9a6515b` · preview `fcc3143`
+
+Field guide now includes Allegheny blackberry, highbush blueberry, and wild strawberry. Each entry covers observable traits, habitat and approximate season, edible parts and preparation, lookalikes or toxic hazards, conservation, and a university extension profile. The guide requires multi-trait confirmation with a qualified local expert before eating and includes the US Poison Control number. It gives no collection locations. [NC State Extension blackberry](https://plants.ces.ncsu.edu/plants/rubus-allegheniensis/) · [Blueberry](https://plants.ces.ncsu.edu/plants/vaccinium-corymbosum/) · [Wild strawberry](https://plants.ces.ncsu.edu/plants/fragaria-virginiana/)
+
+NC State Extension's photo metadata identifies Joshua Mayer as the author of the blackberry and strawberry images, both CC BY-SA 2.0, and Rob Thurman as the author of the blueberry image, CC BY 2.0. The bundle includes the unmodified verified photos with linked credits and licenses. Offline setup caches all three.
+
+The focused phone and desktop tests passed with the network disconnected and server files unavailable. The final Ubuntu regression passed 32 browser tests with two project-specific skips, nine scouting unit tests, all 37 provider contracts, and six independent terrain references. [Final CI](https://github.com/wgkimmel-coder/PA-HuntScout/actions/runs/48814245944)
+
+GitHub Pages served the matching HTML, field guide, worker, and all three JPEGs from preview commit `fcc3143271bad535c96487abf2309d6380bdf536`. Public Chromium verified the downloaded map, GPS and straight-line navigation, Campcraft, the three offline plant entries and photo credits, and service-worker isolation using a synthetic production storage key. Additional public smoke checks passed at 360 × 800, 915 × 412, and 1280 × 900. [Public preview](https://wgkimmel-coder.github.io/Keystone-Fieldcraft-Preview/?mode=Map)
+
+Production `main` remains at `96206d2a06ef06f22b481bb8e1236234120f7077`. Production files, actual saved waypoints, Supabase, and billing were untouched. The next verification is a physical handset field test, including aircraft mode, GPS accuracy and browser storage retention. The empty standalone food-plot feed and the absence of an in-app stocking calendar remain documented above. Mission 11 has not started.
+
 ## Mission 9 · Offline Campcraft field guide
 
 December 11, 2026 · `stabilization-v1.3` · source `604c3fa` · preview `e59c9f1`
