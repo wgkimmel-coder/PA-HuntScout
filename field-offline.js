@@ -1,8 +1,7 @@
 (function(root){
   const source='https://basemap.nationalmap.gov/arcgis/rest/services/USGSTopo/MapServer/export';
-  const size=1440;
+  const resolutions={standard:{size:1440,cap:4},detail:{size:2560,cap:8}};
   const limit=6;
-  const maxBytes=4*1024*1024;
 
   function openDatabase(scope){
     return new Promise((resolve,reject)=>{
@@ -37,7 +36,7 @@
     });
   }
 
-  async function imageDownload(url,signal,onProgress){
+  async function imageDownload(url,{size,cap},signal,onProgress){
     const response=await fetch(url,{signal:AbortSignal.any([signal,AbortSignal.timeout(45000)])});
     if(!response.ok||!/^image\/jpeg\b/i.test(response.headers.get('content-type')||'')||!response.body)
       throw new Error('USGS map export unavailable');
@@ -48,9 +47,9 @@
       const {done,value}=await reader.read();
       if(done)break;
       bytes+=value.length;
-      if(bytes>maxBytes){
+      if(bytes>cap*1024*1024){
         await reader.cancel();
-        throw new Error('Map image exceeds 4 MiB');
+        throw new Error('Map image exceeds '+cap+' MiB');
       }
       chunks.push(value);
       onProgress(bytes,total);
@@ -69,53 +68,79 @@
     const scope=new URL('./',location.href);
     const get=id=>document.getElementById(id);
     const launcher=get('offlineOpen'), panel=get('offlineMaps'), status=get('offlineStatus');
-    const list=get('offlineList'), radius=get('offlineRadius'), save=get('offlineDownload');
+    const list=get('offlineList'), radius=get('offlineRadius'), quality=get('offlineQuality'), save=get('offlineDownload');
+    const lastAreaKey='keystone-field-preview-last-offline:'+scope.pathname;
+    const remember=id=>{try{if(id)localStorage.setItem(lastAreaKey,id);else localStorage.removeItem(lastAreaKey)}catch{}};
+    const lastArea=()=>{try{return localStorage.getItem(lastAreaKey)}catch{return null}};
+    const estimate=get('offlineEstimate');
+    quality.onchange=()=>{
+      const {size,cap}=resolutions[quality.value];
+      estimate.textContent=size+' × '+size+' pixels. Allow up to '+cap+' MiB per area and about 7 MiB for the app and guides.';
+    };
+    quality.onchange();
     const cancel=get('offlineCancel'), coverage=get('offlineCoverage'), reset=get('offlineOnlineMap');
     let database;
     const db=()=>database??=openDatabase(scope).catch(error=>{database=null;throw error});
     const grid=L.CRS.EPSG3857;
     let active=null, image=null, rectangle=null, objectUrl=null, controller=null;
-    let layersBefore=[];
+    let layersBefore=[],areas=[];
     const boundsFor=area=>L.latLngBounds(grid.unproject(L.point(...area.min)),grid.unproject(L.point(...area.max)));
     function coverageStatus(){
+      if(active&&!navigator.onLine&&!boundsFor(active).contains(map.getCenter())){
+        const replacement=areas.find(area=>area.id!==active.id&&boundsFor(area).contains(map.getCenter()));
+        if(replacement)show(replacement,false);
+      }
       coverage.hidden=!active&&navigator.onLine;
       if(coverage.hidden)return;
       coverage.textContent=active&&boundsFor(active).contains(map.getCenter()) ?
         'Downloaded USGS map' : 'No downloaded coverage here';
     }
-    function clearMap(){
+    function removeImage(){
       if(image){map.removeLayer(image);map.attributionControl.removeAttribution('USGS National Map')}
       if(rectangle)map.removeLayer(rectangle);
       if(objectUrl)URL.revokeObjectURL(objectUrl);
       image=rectangle=objectUrl=null;
       active=null;
+    }
+    function clearMap(){
+      removeImage();
+      remember(null);
       for(const layer of layersBefore)map.addLayer(layer);
       layersBefore=[];
       reset.hidden=true;
       coverageStatus();
     }
-    function show(area){
-      clearMap();
+    function show(area,fit=true){
+      const hadImage=Boolean(active);
+      removeImage();
       const bounds=boundsFor(area);
-      map.eachLayer(layer=>{if(layer instanceof L.TileLayer)layersBefore.push(layer)});
-      for(const layer of layersBefore)map.removeLayer(layer);
+      if(!hadImage){
+        map.eachLayer(layer=>{if(layer instanceof L.TileLayer)layersBefore.push(layer)});
+        for(const layer of layersBefore)map.removeLayer(layer);
+      }
       active=area;
+      remember(area.id);
       objectUrl=URL.createObjectURL(area.blob);
       image=L.imageOverlay(objectUrl,bounds,{pane:'tilePane',alt:'Downloaded USGS topographic map'}).addTo(map);
       rectangle=L.rectangle(bounds,{fill:false,color:'#ffc86b',weight:2,interactive:false}).addTo(map);
-      gps.suspend();
-      map.fitBounds(bounds,{animate:false});
+      if(fit){
+        gps.suspend();
+        map.fitBounds(bounds,{animate:false});
+      }
       map.attributionControl.addAttribution('USGS National Map');
       reset.hidden=false;
       coverageStatus();
     }
     async function refresh(){
-      const areas=await store(await db(),'readonly',os=>os.getAll());
+      areas=await store(await db(),'readonly',os=>os.getAll());
+      areas.sort((a,b)=>b.created-a.created);
+      const stored=areas.reduce((bytes,area)=>bytes+area.blob.size,0);
+      get('offlineStorage').textContent=areas.length+' of '+limit+' areas saved · '+Math.ceil(stored/1024)+' KiB';
       list.replaceChildren();
       for(const area of areas){
         const item=document.createElement('li');
         const title=document.createElement('span');
-        title.textContent=area.label+' · '+Math.ceil(area.blob.size/1024)+' KiB';
+        title.textContent=area.label+' · '+(area.pixels||1440)+' px wide · '+Math.ceil(area.blob.size/1024)+' KiB';
         const open=document.createElement('button'), remove=document.createElement('button'), guide=document.createElement('button');
         open.textContent='Show area'; remove.textContent='Delete'; guide.textContent='Navigate to center';
         open.onclick=()=>{show(area);panel.close()};
@@ -153,10 +178,11 @@
       }
       const point=L.latLng(latitude,longitude);
       const half=Number(radius.value)*1000/Math.cos(latitude*Math.PI/180);
+      const resolution=resolutions[quality.value];
       const xy=grid.project(point);
       const min=[xy.x-half,xy.y-half],max=[xy.x+half,xy.y+half];
       const query=new URLSearchParams({f:'image',bbox:[...min,...max].join(','),bboxSR:'3857',
-        imageSR:'3857',size:size+','+size,format:'jpg',dpi:'96'});
+        imageSR:'3857',size:resolution.size+','+resolution.size,format:'jpg',dpi:'96'});
       const signal=(controller=new AbortController()).signal;
       cancel.hidden=false;
       save.disabled=true;
@@ -172,12 +198,12 @@
         }
         signal.throwIfAborted();
         status.textContent='Downloading USGS topographic image…';
-        const blob=await imageDownload(source+'?'+query,signal,(bytes,total)=>{
+        const blob=await imageDownload(source+'?'+query,resolution,signal,(bytes,total)=>{
           status.textContent='Downloading '+Math.ceil(bytes/1024)+' KiB'+(total?' of '+Math.ceil(total/1024)+' KiB':'')+'…';
         });
         signal.throwIfAborted();
         const label=point.lat.toFixed(4)+', '+point.lng.toFixed(4)+' · '+(2*Number(radius.value))+' km';
-        await saveArea(await db(),{id:crypto.randomUUID(),created:Date.now(),label,min,max,blob});
+        await saveArea(await db(),{id:crypto.randomUUID(),created:Date.now(),label,min,max,pixels:resolution.size,blob});
         await refresh();
         status.textContent='Downloaded '+Math.ceil(blob.size/1024)+' KiB. Use Show area to view it.';
       }catch(error){
@@ -192,7 +218,10 @@
     root.addEventListener('online',coverageStatus);
     root.addEventListener('offline',coverageStatus);
     coverageStatus();
-    if(!navigator.onLine)refresh().then(areas=>{if(areas.length)show(areas.sort((a,b)=>b.created-a.created)[0])}).catch(()=>{});
+    if(!navigator.onLine)refresh().then(saved=>{
+      const area=saved.find(item=>item.id===lastArea())||saved[0];
+      if(area)show(area);
+    }).catch(()=>{});
   }
   root.keystoneOffline={initialize};
 })(globalThis);

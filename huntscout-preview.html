@@ -56,11 +56,13 @@
  <p>Downloads a USGS topographic image around the map center. Live overlays and terrain analysis require a connection.</p>
  <p>Map center <output id="offlineCenter"></output></p>
  <label>Area width <select id="offlineRadius"><option value="1">2 km</option><option value="2">4 km</option><option value="4">8 km</option></select></label>
- <p>Allow up to 4 MiB per area plus about 7 MiB for the app and guides. Six areas maximum.</p>
+ <label>Map detail <select id="offlineQuality"><option value="standard">Standard</option><option value="detail">Higher detail</option></select></label>
+ <p id="offlineEstimate"></p>
  <button id="offlineDownload" type="button">Download area</button>
  <button id="offlineCancel" type="button" hidden>Cancel download</button>
  <button id="offlineOnlineMap" type="button" hidden>Return to online map</button>
  <p id="offlineStatus" role="status"></p>
+ <p id="offlineStorage"></p>
  <ul id="offlineList"></ul>
 </dialog>
 <dialog id="mobileScoutScreen" class="mobileScreen" aria-labelledby="mobileScoutTitle">
