@@ -151,6 +151,13 @@
     find(button.dataset.screen).showModal();
    };
   }
+  find('run').addEventListener('click',event=>{
+   if(!media.matches)return;
+   const {hasArea,hasStart}=getScoutStatus();
+   if(hasArea&&hasStart)return;
+   event.stopImmediatePropagation();
+   chooseStep(hasArea?'start':'area');
+  },true);
   for(const id of ['start','changeArea']){
    find(id).addEventListener('click',()=>{
     if(media.matches&&scout.open&&!find('run').disabled)scout.close();
@@ -191,6 +198,7 @@
    syncDrawing();
   }
   function updateGuideControl(){
+   find('guideStop').textContent=media.matches?'Stop guidance':'Stop';
    find('guideStop').hidden=media.matches&&find('guideBox').hidden;
   }
   new MutationObserver(updateGuideControl).observe(find('guideBox'),{attributes:true,attributeFilter:['hidden']});

@@ -31,12 +31,12 @@
  <button type="button" data-view="more" aria-controls="moreView">More</button>
 </nav>
 <nav id="mobileActions" aria-label="Map actions" hidden>
- <button id="mobileScout" type="button">Scout</button>
- <button id="mobileMark" type="button">Mark</button>
- <button id="mobileTools" type="button">Tools</button>
+ <button id="mobileScout" type="button" aria-haspopup="dialog" aria-controls="mobileScoutScreen">Scout</button>
+ <button id="mobileMark" type="button" aria-haspopup="dialog" aria-controls="mobileMarkScreen">Mark</button>
+ <button id="mobileTools" type="button" aria-haspopup="dialog" aria-controls="toolsDialog">Tools</button>
 </nav>
 <div id="mobileFloating" hidden>
- <button id="mobileLayers" type="button">Layers</button>
+ <button id="mobileLayers" type="button" aria-haspopup="dialog" aria-controls="mobileLayersScreen">Layers</button>
  <button id="mobileGps" type="button" aria-label="GPS follow or recenter">GPS</button>
 </div>
 <div id="mobileGpsStatus" hidden></div>

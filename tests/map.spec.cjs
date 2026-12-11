@@ -145,6 +145,7 @@ test('phone map fills the screen with five controls and keeps its state across t
       for(const spread of [39,51,65,80])await session.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:points(spread)});
       await session.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
       await expect.poll(()=>page.evaluate(()=>map.getZoom())).toBeGreaterThan(beforePinch);
+      await page.waitForFunction(()=>!map._animatingZoom);
       await session.detach();
     }
     await page.locator('#mobileGps').tap();
@@ -160,6 +161,8 @@ test('phone map fills the screen with five controls and keeps its state across t
     await expect(page.locator('#run')).toBeHidden();
     await page.locator('[data-scout-step=results]').tap();
     await expect(page.locator('#run')).toBeVisible();
+    await page.locator('#run').tap();
+    await expect(page.locator('#drawArea')).toBeVisible();
     await page.getByRole('button',{name:'Back to map',exact:true}).tap();
     await expect(page.locator('#gpsStatus')).toContainText('Following');
     const after=await page.evaluate(()=>[map.getCenter(),map.getZoom()]);
