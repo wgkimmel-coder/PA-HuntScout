@@ -1,0 +1,134 @@
+[
+  {
+    "landscape": "Tremont-area public land",
+    "source": "https://basemap.nationalmap.gov/arcgis/rest/services/USGSTopo/MapServer/export?f=image&bbox=-8502514.965331815%2C4956018.144913626%2C-8500314.965331815%2C4958218.144913626&bboxSR=3857&imageSR=3857&size=1000%2C1000&format=png24&dpi=96",
+    "extent3857": [
+      -8502514.965331815,
+      4956018.144913626,
+      -8500314.965331815,
+      4958218.144913626
+    ],
+    "size": 1000,
+    "points": [
+      {
+        "label": "Swatara Creek meander",
+        "type": "drainage",
+        "pixel": [
+          523,
+          450
+        ],
+        "toleranceMeters": 55,
+        "reason": "Mapped perennial channel and continuous trough"
+      },
+      {
+        "label": "Swatara valley interior",
+        "type": null,
+        "pixel": [
+          453,
+          610
+        ],
+        "toleranceMeters": 40,
+        "reason": "Open valley floor between parallel broad contours, away from stream center"
+      }
+    ]
+  },
+  {
+    "landscape": "Appalachian Plateau",
+    "source": "https://basemap.nationalmap.gov/arcgis/rest/services/USGSTopo/MapServer/export?f=image&bbox=-8800037.455180088%2C5100892.782160968%2C-8797837.455180088%2C5103092.782160968&bboxSR=3857&imageSR=3857&size=1000%2C1000&format=png24&dpi=96",
+    "extent3857": [
+      -8800037.455180088,
+      5100892.782160968,
+      -8797837.455180088,
+      5103092.782160968
+    ],
+    "size": 1000,
+    "points": [
+      {
+        "label": "Bald Hill crest",
+        "type": "ridge",
+        "pixel": [
+          721,
+          778
+        ],
+        "toleranceMeters": 55,
+        "reason": "Summit-like local high enclosed in 1,780-ft contour"
+      },
+      {
+        "label": "Tionesta tributary trough",
+        "type": "drainage",
+        "pixel": [
+          593,
+          462
+        ],
+        "toleranceMeters": 55,
+        "reason": "Mapped intermittent channel follows the apex of repeated contour V shapes"
+      }
+    ]
+  },
+  {
+    "landscape": "Rolling agricultural landscape",
+    "source": "https://basemap.nationalmap.gov/arcgis/rest/services/USGSTopo/MapServer/export?f=image&bbox=-8437770.436291536%2C4920392.840589898%2C-8435570.436291536%2C4922592.840589898&bboxSR=3857&imageSR=3857&size=1000%2C1000&format=png24&dpi=96",
+    "extent3857": [
+      -8437770.436291536,
+      4920392.840589898,
+      -8435570.436291536,
+      4922592.840589898
+    ],
+    "size": 1000,
+    "points": [
+      {
+        "label": "Oley closed hilltop",
+        "type": "ridge",
+        "pixel": [
+          90,
+          819
+        ],
+        "toleranceMeters": 55,
+        "reason": "Local hilltop inside nested closed 540-ft contours"
+      },
+      {
+        "label": "Oley gentle field",
+        "type": null,
+        "pixel": [
+          570,
+          405
+        ],
+        "toleranceMeters": 40,
+        "reason": "Inter-contour open field, outside mapped channel and obvious closed relief"
+      }
+    ]
+  },
+  {
+    "landscape": "Ridge and Valley foothills",
+    "source": "https://basemap.nationalmap.gov/arcgis/rest/services/USGSTopo/MapServer/export?f=image&bbox=-8400378.219334077%2C4978698.661468999%2C-8398178.219334077%2C4980898.661468999&bboxSR=3857&imageSR=3857&size=1000%2C1000&format=png24&dpi=96",
+    "extent3857": [
+      -8400378.219334077,
+      4978698.661468999,
+      -8398178.219334077,
+      4980898.661468999
+    ],
+    "size": 1000,
+    "points": [
+      {
+        "label": "Hokendauqua spur high point",
+        "type": "ridge",
+        "pixel": [
+          538,
+          620
+        ],
+        "toleranceMeters": 55,
+        "reason": "Closed 840-ft contour on a local topographic high"
+      },
+      {
+        "label": "Hokendauqua channel bend",
+        "type": "drainage",
+        "pixel": [
+          167,
+          482
+        ],
+        "toleranceMeters": 55,
+        "reason": "Mapped creek in the low continuous trough east of the steep west wall"
+      }
+    ]
+  }
+]

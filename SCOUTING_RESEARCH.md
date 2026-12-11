@@ -52,3 +52,27 @@ The existing detector uses a single four-cell profile span in eight paired beari
 Baseline ran against six independently named USGS GNIS locations. Nearest ridge distances were 135 m at Warrior Ridge, 130 m at Amberson Ridge and 50 m at Aces Ridge. The detector returned no saddle within 457 m of Smith Gap, Wind Gap or Delaware Water Gap. A geographic name or stream-cut gap is not a confirmed saddle and cannot be treated as a missed saddle. GNIS alone does not support precision, recall or deer-use metrics. [GNIS service](https://carto.nationalmap.gov/arcgis/rest/services/geonames/MapServer/5)
 
 A defensible terrain benchmark needs independently placed reference points and polygons, meaningful controls and multiple annotators where possible. Cover the Ridge and Valley, Appalachian Plateau, rolling agricultural land and Tremont public land. Record feature definition, extent, map scale, independent annotation date and uncertainty. Score matches using fixed geographic tolerances, report duplicates separately and test held-out sites. Report failure behavior and runtime. A deer-use validation needs separate observations or collar data with known sampling design. Do not use the detector's own markers to establish reference truth.
+
+## Topo annotation pilot · December 11, 2026
+
+One reviewer marked eight windows on four official USGS topographic map exports before running either detector on those points. Criteria were closed contours for local crests, channels and repeated V contours for drainage axes, and relatively quiet broad interior for two scale-limited controls. The windows cover Tremont, the Tionesta area of the Appalachian Plateau, the Oley agricultural landscape and the Hokendauqua foothills. The fixture holds map export URLs, Web Mercator extent and sample pixel, map evidence and tolerance. Contour sources and the evaluated DEM can share underlying elevation inputs. The reference labels came from reading the source maps, independent of detector results. A closed contour can name a local summit at map scale without significant relief inside a 40 m neighborhood.
+
+The pilot scores five shortlisted candidates per 180 m analysis circle, with 55 m tolerance around positives and 40 m for controls. A positive gets one match of the correct class. Extra same-class marks count as duplicates. Unsupported marks within the windows count against observed precision. Areas outside these windows are unscored. A service failure retries and reports an incomplete benchmark rather than counting it as a miss.
+
+| Metric | Pre-FUNGUS terrain at `b8875ae` | Multiscale detector |
+|---|---:|---:|
+| Positive references matched | 0 / 6 | 0 / 6 |
+| Misses | 6 | 6 |
+| Unsupported marks in scored windows | 0 | 0 |
+| Precision and duplicate rate | Undefined, no marks | Undefined, no marks |
+| Recall on this sample | 0 / 6 | 0 / 6 |
+| Localization error for scored matches | Undefined | Undefined |
+| Median compute time per small local grid | 41 ms | 40 ms |
+
+The nearest raw and shortlisted drainage features at the Tionesta reference were 70 m and 81 m away in the multiscale run. The other positive reference windows had no raw candidate of the expected type within the 180 m analysis circle. The three named GNIS ridge checks still pass. The small windows reveal missed gentle summits and continuous drainage axes, especially features whose map-scale evidence is broader than the current directional detector. These are priority cases for independent annotation and a later scale-aware model. Do not tune thresholds to these eight points and then use the same points as validation. No deer-use data was collected.
+
+Reproduction
+```sh
+git show b8875ae:huntscout-preview.html > /tmp/keystone-baseline.html
+node --use-env-proxy tests/terrain-benchmark.cjs /tmp/keystone-baseline.html
+```
