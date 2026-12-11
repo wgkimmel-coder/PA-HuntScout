@@ -22,7 +22,7 @@ async function setup(page,arcgis,{tiles=false}={}){
     if(assets.has(url.pathname))return route.fulfill({path:assets.get(url.pathname)});
     if(/\/(query|exportImage)$/.test(url.pathname))return arcgis(route,url);
     if(tiles&&(url.hostname.endsWith('.nationalmap.gov')&&(url.pathname.endsWith('/export')||url.pathname.includes('/tile/'))
-      ||url.hostname==='www.mrlc.gov'&&url.pathname==='/geoserver/mrlc_display/wms'))return arcgis(route,url);
+      ||url.hostname==='www.mrlc.gov'&&url.pathname==='/geoserver/mrlc_display/NLCD_2021_Land_Cover_L48/wms'))return arcgis(route,url);
     return route.abort();
   });
   return errors;
