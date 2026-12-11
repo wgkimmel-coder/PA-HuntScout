@@ -27,6 +27,6 @@ cpSync(join(source,'node_modules/leaflet/dist/images'),join(assets,'images'),{re
 for(const [pkg,license] of [['leaflet','LICENSE'],['proj4','LICENSE.md'],['geotiff','LICENSE']]){
   copyFileSync(join(source,'node_modules',pkg,license),join(assets,pkg+'-LICENSE.txt'));
 }
-for(const name of ['scouting-geometry.js','field-guide.js','field-gps.js'])copyFileSync(join(source,name),join(output,name));
+for(const name of ['scouting-geometry.js','field-guide.js','field-gps.js','field-layout.js','field-layout.css'])copyFileSync(join(source,name),join(output,name));
 writeFileSync(join(output,'index.html'),html);
 console.log(output);

@@ -46,6 +46,85 @@ async function toggleLayer(page,name){
   await button[method]();
 }
 
+async function fieldTool(page,id){
+  await page.getByRole('button',{name:'Field tools',exact:true}).click();
+  await page.locator(id).click();
+}
+
+async function openGuide(page){
+  await page.getByRole('navigation',{name:'Field navigation'}).getByRole('button',{name:'More',exact:true}).click();
+  await page.getByRole('button',{name:'Field guide',exact:true}).click();
+}
+
+test('field navigation retains the map, accessible controls and isolated empty states',async({page})=>{
+  const errors=await setup(page,route=>route.fulfill({json:collection([])}));
+  await page.goto(preview);
+  const nav=page.getByRole('navigation',{name:'Field navigation'});
+  await expect(nav.getByRole('button',{name:'Map',exact:true})).toHaveAttribute('aria-current','page');
+  await page.evaluate(()=>map.setView([40.64,-76.39],14,{animate:false}));
+  await nav.getByRole('button',{name:'Saved',exact:true}).click();
+  await expect(page.getByRole('region',{name:'Saved',exact:true})).toBeVisible();
+  await expect(page.locator('#propertySelect')).toBeVisible();
+  await nav.getByRole('button',{name:'Journal',exact:true}).click();
+  await expect(page.getByRole('region',{name:'Journal',exact:true})).toBeVisible();
+  await openGuide(page);
+  await expect(page.getByRole('dialog',{name:'Field guide'})).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('button',{name:'Field guide',exact:true})).toBeFocused();
+  await nav.getByRole('button',{name:'Map',exact:true}).click();
+  expect(await page.evaluate(()=>map.getZoom())).toBe(14);
+  await page.getByRole('button',{name:'Layers',exact:true}).click();
+  for(const heading of ['Terrain','Hunting','Fishing','Habitat']){
+    await expect(page.getByRole('heading',{name:heading,exact:true})).toBeVisible();
+  }
+  expect(errors).toEqual([]);
+});
+
+test('Samsung-sized touch layouts fit in portrait and landscape with three scrollable sheet states',async({page,context},testInfo)=>{
+  test.skip(testInfo.project.name!=='mobile','Touch viewports use the mobile project');
+  await context.grantPermissions(['geolocation']);
+  await context.setGeolocation({...publicCenter,accuracy:10});
+  await setup(page,route=>route.fulfill({json:collection([])}));
+  const sizes=[{width:360,height:800},{width:412,height:915},{width:915,height:412},{width:800,height:360}];
+  const primary=['#modeToggle','#toolsOpen','#panelToggle','#gpsTool','#mapSizeToggle','.mapLayersButton','.leaflet-control-zoom-in','#fieldNav button'];
+  for(const viewport of sizes){
+    await page.setViewportSize(viewport);
+    await page.goto(preview);
+    await expect(page.locator('#panel')).toHaveAttribute('data-sheet','collapsed');
+    const map=page.locator('#topo');
+    const collapsed=(await map.boundingBox()).height;
+    const sizing=await page.evaluate(selectors=>{
+      const controls=selectors.flatMap(selector=>[...document.querySelectorAll(selector)]);
+      const rects=controls.map(el=>el.getBoundingClientRect());
+      const short=rects.filter(r=>r.height<48||r.width<48).length;
+      const overlap=rects.some((a,i)=>rects.slice(i+1).some(b=>
+        Math.min(a.right,b.right)-Math.max(a.left,b.left)>1&&Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top)>1));
+      return {overflow:document.documentElement.scrollWidth>innerWidth,short,overlap};
+    },primary);
+    expect(sizing,JSON.stringify(viewport)).toEqual({overflow:false,short:0,overlap:false});
+    await page.locator('#modeToggle').tap();
+    await expect(page.locator('#panel')).toHaveAttribute('data-sheet','partial');
+    const partial=(await map.boundingBox()).height;
+    expect(partial).toBeLessThan(collapsed);
+    await page.locator('#panelToggle').tap();
+    await expect(page.locator('#panel')).toHaveAttribute('data-sheet','expanded');
+    const expanded=(await map.boundingBox()).height;
+    expect(expanded).toBeLessThan(partial);
+    expect(expanded).toBeGreaterThan(96);
+    await page.locator('#run').scrollIntoViewIfNeeded();
+    expect(await page.locator('#sheetScroll').evaluate(el=>el.scrollTop)).toBeGreaterThan(0);
+    await page.locator('#panelToggle').tap();
+    await expect(page.locator('#panel')).toHaveAttribute('data-sheet','collapsed');
+    await page.locator('#gpsTool').tap();
+    await expect(page.locator('#gpsStatus')).toContainText('Following');
+    await page.locator('.leaflet-control-zoom-in').tap();
+    await expect(page.locator('#gpsStatus')).toContainText('Follow paused');
+    await page.locator('#gpsFollow').tap();
+    await expect(page.locator('#gpsStatus')).toContainText('Following');
+    await page.locator('#gpsTool').tap();
+  }
+});
+
 test('parking, scouting point, boundary, tab persistence, GPS and measurement',async({page,context})=>{
   await context.grantPermissions(['geolocation']);
   await context.setGeolocation({...publicCenter,accuracy:8});
@@ -57,7 +136,7 @@ test('parking, scouting point, boundary, tab persistence, GPS and measurement',a
   }));
   await page.goto(preview);
   const selected=page.locator('#selected');
-  await expect(page.locator('#modeToggle')).toHaveText('Scout this area');
+  await expect(page.locator('#modeToggle')).toHaveText('Scout area');
   await page.locator('#modeToggle').click();
   await expect(page.locator('.leaflet-map-pane')).toBeAttached();
   await page.locator('#start').click();
@@ -68,7 +147,7 @@ test('parking, scouting point, boundary, tab persistence, GPS and measurement',a
   await page.locator('#changeArea').click();
   await tapMap(page,.55,.45);
   await expect(selected).toContainText('Scouting area set');
-  await page.locator('#copyPoint').click();
+  await fieldTool(page,'#copyPoint');
   await expect(selected).toHaveText('Coordinates copied.');
   expect(await page.evaluate(()=>testClipboard)).toMatch(/^\d+\.\d{6}, -\d+\.\d{6}$/);
   await page.locator('#drawArea').click();
@@ -86,11 +165,11 @@ test('parking, scouting point, boundary, tab persistence, GPS and measurement',a
   await page.locator('#gpsLookup').click();
   await expect(page.locator('#currentWMU')).toHaveText('GPS location: WMU 4C');
   await page.locator('#gpsTool').click();
-  await page.locator('#measureTool').click();
+  await fieldTool(page,'#measureTool');
   await tapMap(page,.37,.35);
   await tapMap(page,.60,.55);
   await expect(selected).toHaveText(/Measured [1-9]\d* yd/);
-  await page.locator('#clearMeasure').click();
+  await fieldTool(page,'#clearMeasure');
   await expect(selected).toContainText('Measurement cleared');
   expect(errors).toEqual([]);
 });
@@ -190,6 +269,7 @@ test('saved waypoints render blue and preview interactions leave their storage i
   await page.addInitScript(value=>localStorage.setItem('pahuntscout1',value),saved);
   const errors=await setup(page,route=>route.fulfill({json:collection([])}));
   await page.goto(preview);
+  await page.getByRole('navigation',{name:'Field navigation'}).getByRole('button',{name:'Saved',exact:true}).click();
   await page.locator('#propertySelect').selectOption('Synthetic property');
   await expect(page.locator('#propertyStatus')).toContainText('1 saved waypoints');
   await expect(page.locator('.hunt-pin span')).toHaveCSS('background-color','rgb(50, 123, 209)');
@@ -217,7 +297,7 @@ test('renders boundaries, labels, trout and access, retaining a layer after a fa
     return route.fulfill({json:collection([])});
   });
   await page.goto(preview);
-  await page.locator('#tremont').click();
+  await fieldTool(page,'#tremont');
   await toggleLayer(page,'PA Wildlife Management Units');
   await expect(page.locator('.wmuLabel')).toHaveText('WMU 4C');
   await expect(page.locator('.wmuLabel')).toBeInViewport();
@@ -303,7 +383,7 @@ test('bundled preview boots without CDNs and never reads a preexisting waypoint 
   await expect(page.locator('.leaflet-map-pane')).toBeAttached();
   await expect(page.locator('#propertySelect')).toBeDisabled();
   await expect(page.getByRole('link',{name:'Saved data'})).toHaveCount(0);
-  await page.getByRole('button',{name:'Field guide',exact:true}).click();
+  await openGuide(page);
   await expect(page.getByRole('dialog',{name:'Field guide'})).toBeVisible();
   expect(await page.evaluate(()=>[window.waypointReads,localStorage.pahuntscout1])).toEqual([0,'{"properties":["Do not read"]}']);
   expect(externalScripts).toEqual([]);
@@ -321,11 +401,10 @@ test('field guide links to official current information and opens mapped trout l
   await page.goto(preview);
   await page.evaluate(({latitude,longitude})=>map.setView([latitude,longitude],14),publicCenter);
   const guide=page.getByRole('dialog',{name:'Field guide'});
-  const open=page.getByRole('button',{name:'Field guide',exact:true});
   const species=guide.getByLabel('Species');
   const layer=guide.getByLabel('Map layer');
   for(const value of ['squirrel','rabbit','grouse','pheasant','deer','bass','walleye']){
-    await open.click();
+    await openGuide(page);
     await species.selectOption(value);
     await expect(guide.getByRole('link').first()).toHaveAttribute('href',/^https:\/\/www\.pa\.gov\/agencies\//);
     await guide.getByRole('button',{name:'Close field guide'}).click();
@@ -335,7 +414,7 @@ test('field guide links to official current information and opens mapped trout l
     ['Trout — natural reproduction','#ae9cec'],['Trout — wilderness streams','#69e4d1'],
     ['Fishing special regulations','#ffd26b'],
   ]){
-    await open.click();
+    await openGuide(page);
     await species.selectOption('trout');
     await expect(guide.getByRole('link',{name:'Current adult trout stocking schedule (PFBC)'}))
       .toHaveAttribute('href','https://fbweb.pa.gov/TroutStocking');
@@ -427,7 +506,7 @@ for(const {id,lat,lng} of gameLands){
   const errors=await setup(page,route=>route.continue());
   await page.goto('/huntscout-preview.html?embedded=1');
   page.once('dialog',dialog=>dialog.accept(lat+','+lng));
-  await page.locator('#jump').click();
+  await fieldTool(page,'#jump');
   await expect(page.locator('#selected')).toContainText('Scouting area set');
   await page.locator('#start').click();
   await tapMap(page,.43,.45);
