@@ -1,5 +1,13 @@
 # Keystone Fieldcraft development report
 
+## Mission 9 · Offline Campcraft field guide
+
+December 11, 2026 · `stabilization-v1.3` · source `604c3fa` · preview `e59c9f1`
+
+Field guide now includes a Campcraft mode with shelter, fire, water treatment, knots, navigation, campcraft, emergency procedures, and Pennsylvania camping rules. The Pennsylvania summary covers state park permits, state forest camping and group permits, designated water-trail stays, and seasonal and fire-danger restrictions. Text is bundled and available after offline setup. Reference links open the authoritative pages when online. [Pennsylvania state park rules](https://www.pacodeandbulletin.gov/Display/pacode?file=/secure/pacode/data/017/chapter11/s11.218.html) · [Pennsylvania state forest rules](https://www.pacodeandbulletin.gov/Display/pacode?file=/secure/pacode/data/017/chapter21/chap21toc.html) · [CDC water treatment](https://www.cdc.gov/drinking-water/prevention/water-treatment-hiking-camping-traveling.html)
+
+Focused tests passed on mobile and desktop, including disconnected guide access. Full Ubuntu CI passed all three jobs, with 32 browser tests, two project-specific skips and nine unit tests. Public files matched preview commit `e59c9f134f9f0f954c75a7afd67753d5101525f1`. The public mobile browser smoke successfully reopened offline and verified the water-treatment and Pennsylvania camping sections. Posted restrictions and district rules still need an online or on-site check before travel. [CI results](https://github.com/wgkimmel-coder/PA-HuntScout/actions/runs/48813306266)
+
 ## Mission 8 · Hunting and fishing
 
 December 11, 2026 · `stabilization-v1.3` · source `c67b1cd` · preview `a5012a1`
