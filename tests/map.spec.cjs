@@ -156,7 +156,17 @@ test('phone map fills the screen with five controls and keeps its state across t
     expect(badge.y+badge.height).toBeLessThanOrEqual(actions.y);
     const before=await page.evaluate(()=>[map.getCenter(),map.getZoom()]);
     await page.locator('#mobileLayers').tap();
-    await expect(page.getByRole('dialog',{name:'Layers'})).toBeVisible();
+    const layers=page.getByRole('dialog',{name:'Layers'});
+    await expect(layers).toBeVisible();
+    await page.evaluate(()=>{
+      const run=document.getElementById('run');
+      run.disabled=true;
+      try{map.fire('click',{latlng:map.getCenter()})}
+      finally{run.disabled=false}
+    });
+    await expect(layers.getByRole('radio')).toHaveCount(3);
+    await expect(layers.getByRole('checkbox')).toHaveCount(19);
+    await expect(layers.getByLabel('Topographic',{exact:true})).toBeVisible();
     await page.getByLabel('PA Wildlife Management Units',{exact:true}).check();
     await page.getByRole('button',{name:'Back to map',exact:true}).tap();
     await page.locator('#mobileScout').tap();
@@ -523,6 +533,12 @@ test('offline preview cancels, downloads and navigates after a disconnected relo
     expect(response.fromServiceWorker()).toBe(true);
     await expect(page.locator('.leaflet-map-pane')).toBeAttached();
     await expect(page.locator('.leaflet-image-layer')).toBeVisible();
+    await page.getByRole('button',{name:'Layers',exact:true}).click();
+    const offlineLayers=page.locator('#mapLayersMenu');
+    await expect(offlineLayers.getByRole('radio')).toHaveCount(3);
+    await expect(offlineLayers.getByRole('checkbox')).toHaveCount(19);
+    if(await compact(page))await page.getByRole('button',{name:'Back to map',exact:true}).click();
+    else await page.getByRole('button',{name:'Layers',exact:true}).click();
     await gpsOn(page);
     await expect(page.locator('#gpsStatus')).toContainText('Following');
     await fieldTool(page,'#offlineOpen');

@@ -1,6 +1,8 @@
 const scope = new URL(self.registration.scope);
 const cachePrefix = 'keystone-field-preview-shell:' + scope.pathname + ':';
 const cacheName = cachePrefix + '__SHELL_VERSION__';
+const version = '__SHELL_VERSION__';
+const versioned = new Set([/* VERSIONED_FILES */]);
 const shell = [
   'index.html', 'field-layout.css', 'field-layout.js', 'field-gps.js', 'field-guide.js',
   'field-offline.js', 'scouting-geometry.js', 'assets/leaflet.css', 'assets/leaflet.js',
@@ -8,7 +10,7 @@ const shell = [
   'assets/images/layers-2x.png', 'assets/images/marker-icon.png',
   'assets/images/marker-icon-2x.png', 'assets/images/marker-shadow.png',
   /* GUIDE_PHOTOS */
-].map(file => new URL(file, scope).href);
+].map(file => new URL(file+(versioned.has(file)?'?v='+version:''),scope).href);
 
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(cacheName).then(cache => cache.addAll(shell)).then(() => self.skipWaiting()));

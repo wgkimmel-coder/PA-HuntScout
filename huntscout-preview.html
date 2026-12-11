@@ -477,7 +477,7 @@ keystoneFieldLayout.groupLayers(map,layersContainer,{
 });
 // Prevent quick successive menu taps from reaching Leaflet's double-tap zoom handler.
 L.DomEvent.on(layersContainer,'click dblclick',L.DomEvent.stopPropagation);
-map.on('click',()=>showLayers(false));
+map.on('click',()=>{if(!keystoneFieldLayout.isMobile())showLayers(false)});
 for(const [name,layer] of Object.entries({Topographic:topo,Satellite:satellite,Street:street,...overlayChoices})){
  if(!(layer instanceof L.TileLayer))continue;
  let loaded=0,failed=0;

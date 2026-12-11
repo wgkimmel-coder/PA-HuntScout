@@ -185,6 +185,7 @@ dialog form{float:right;margin-left:5px}
 #mobileScoutScreen[data-step=results] #scoutControls>:not(#run),
 #mobileScoutScreen #propertyStatus{display:none!important}
 #mobileLayersContent{clear:both}
+#mobileLayersContent #mapLayersMenu:not([hidden]){display:block;height:auto!important;overflow:visible}
 #mobileLayersContent label{display:flex;align-items:center;gap:7px;min-height:48px}
 #mobileLayersContent h3{margin:12px 0 0}
 #mobileToolLinks,#mobileMarks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;clear:both;margin-top:8px}

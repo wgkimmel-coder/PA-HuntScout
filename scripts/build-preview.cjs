@@ -36,9 +36,14 @@ const photoPaths=readdirSync(join(source,photos)).sort().map(name=>photos+'/'+na
 const hash=createHash('sha256');
 const shellVersionFiles=['index.html','field-offline.js','field-layout.js','field-layout.css',
   'field-guide.js','field-gps.js','scouting-geometry.js',...photoPaths,...dependencies.map(([, ,name])=>'assets/'+name)];
+const versionedFiles=shellVersionFiles.filter(name=>/\.(css|js)$/.test(name));
 const worker=readFileSync(join(source,'preview-offline-worker.js'),'utf8');
 hash.update(worker);
 for(const name of shellVersionFiles)hash.update(readFileSync(join(output,name)));
-writeFileSync(join(output,'preview-offline-worker.js'),worker.replace('__SHELL_VERSION__',hash.digest('hex').slice(0,20))
+const version=hash.digest('hex').slice(0,20);
+for(const name of versionedFiles)html=html.replace('="'+name+'"','="'+name+'?v='+version+'"');
+writeFileSync(join(output,'index.html'),html);
+writeFileSync(join(output,'preview-offline-worker.js'),worker.replaceAll('__SHELL_VERSION__',version)
+  .replace('/* VERSIONED_FILES */',versionedFiles.map(name=>JSON.stringify(name)+',').join(' '))
   .replace('/* GUIDE_PHOTOS */',photoPaths.map(path=>JSON.stringify(path)+',').join(' ')));
 console.log(output);
