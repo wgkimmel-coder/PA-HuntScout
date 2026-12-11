@@ -164,7 +164,7 @@
       try{
         if((await refresh()).length>=limit)throw new Error('Delete an area before saving another (six-area limit).');
         const registration=await navigator.serviceWorker.register(new URL('preview-offline-worker.js',scope),{scope:scope.pathname});
-        const deadline=Date.now()+12000;
+        const deadline=Date.now()+45000;
         while(registration.active?.state!=='activated'){
           signal.throwIfAborted();
           if(Date.now()>deadline)throw new Error('Offline app could not be prepared.');

@@ -144,6 +144,7 @@
    lookalike:'Mock strawberry usually has yellow flowers. Poison ivy can also have three leaflets and may grow beside strawberry. Avoid contact with suspected poison ivy and check the whole plant.',
    lookalikeLinks:[['Mock strawberry','potentilla-indica'],['Poison ivy','toxicodendron-radicans']],
   },
+  ...(root.keystonePlantProfiles||[]),
  ];
  function officialLink(label,url){
   const link=document.createElement('a');
@@ -178,15 +179,16 @@
   const ediblePanel=document.getElementById('guideEdibles');
   const plantPicker=document.getElementById('guidePlant');
   const plantBody=document.getElementById('guidePlantBody');
-  ediblePlants.forEach(({name},i)=>plantPicker.add(new Option(name,i)));
+  for(const entry of [...ediblePlants].sort((a,b)=>a.name.localeCompare(b.name)))plantPicker.add(new Option(entry.name,entry.slug));
   function renderPlant(){
-   const plant=ediblePlants[plantPicker.value];
+   const plant=ediblePlants.find(entry=>entry.slug===plantPicker.value);
    const figure=document.createElement('figure'),image=document.createElement('img'), caption=document.createElement('figcaption');
    image.src='field-guide-photos/'+plant.photo;
    image.alt=plant.alt;
    const source=extension+plant.slug+'/';
    caption.append(officialLink(plant.credit+' via NC State Extension',source),' · ',
-    officialLink(plant.license,'https://creativecommons.org/licenses/'+plant.licensePath+'/'));
+    officialLink(plant.license,plant.licenseUrl||'https://creativecommons.org/licenses/'+plant.licensePath+'/'));
+   if(plant.modified)caption.append(' · Resized or re-encoded');
    figure.append(image,caption);
    const content=[['Scientific name',plant.scientific],['Identification',plant.traits],
     ['Habitat and season',plant.season],['Edible parts and preparation',plant.use],

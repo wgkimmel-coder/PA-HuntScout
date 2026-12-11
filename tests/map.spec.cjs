@@ -571,6 +571,14 @@ test('offline preview cancels, downloads and navigates after a disconnected relo
     await expect(guide.getByRole('link',{name:/State parks/})).toHaveAttribute('href',/s11\.218\.html/);
     await guide.getByLabel('Guide',{exact:true}).selectOption('edibles');
     await expect(guide).toContainText('A photo or location alone cannot confirm edibility');
+    const plants=guide.getByLabel('Plant',{exact:true});
+    await expect(plants.locator('option')).toHaveCount(30);
+    for(const id of await plants.locator('option').evaluateAll(options=>options.map(o=>o.value))){
+      await plants.selectOption(id);
+      await expect(guide.getByRole('heading',{name:'Identification'})).toBeVisible();
+      await expect(guide.getByRole('heading',{name:'Lookalikes and hazards'})).toBeVisible();
+      await expect.poll(()=>guide.locator('img').evaluate(img=>img.complete&&img.naturalWidth>0)).toBe(true);
+    }
     for(const [label,lookalike,license] of [
       ['Allegheny blackberry','Pokeweed is poisonous','CC BY-SA 2.0'],
       ['Highbush blueberry','Virginia creeper','CC BY 2.0'],

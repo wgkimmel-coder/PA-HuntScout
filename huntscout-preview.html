@@ -56,7 +56,7 @@
  <p>Downloads a USGS topographic image around the map center. Live overlays and terrain analysis require a connection.</p>
  <p>Map center <output id="offlineCenter"></output></p>
  <label>Area width <select id="offlineRadius"><option value="1">2 km</option><option value="2">4 km</option><option value="4">8 km</option></select></label>
- <p>Allow up to 4 MiB per area plus the app. Six areas maximum.</p>
+ <p>Allow up to 4 MiB per area plus about 7 MiB for the app and guides. Six areas maximum.</p>
  <button id="offlineDownload" type="button">Download area</button>
  <button id="offlineCancel" type="button" hidden>Cancel download</button>
  <button id="offlineOnlineMap" type="button" hidden>Return to online map</button>
@@ -118,7 +118,7 @@
  <article id="guidePlantBody" aria-live="polite"></article>
 </section>
 </dialog>
-<script src="field-layout.js"></script><script src="field-offline.js"></script><script src="field-guide.js"></script><script src="field-gps.js"></script><script src="scouting-geometry.js"></script><script>// USGS experimental adapter. Decoder injected; no storage or production access.
+<script src="field-layout.js"></script><script src="field-offline.js"></script><script src="field-plants.js"></script><script src="field-guide.js"></script><script src="field-gps.js"></script><script src="scouting-geometry.js"></script><script>// USGS experimental adapter. Decoder injected; no storage or production access.
 const terrainContextCells=4;
 function elevationRequest({east,north,radius=457.2,spacing=10}){
  if(![east,north,radius,spacing].every(Number.isFinite)||radius<=0||radius>1000||spacing<5||spacing>30)throw Error('Invalid grid bounds');
