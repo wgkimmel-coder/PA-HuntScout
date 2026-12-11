@@ -275,14 +275,38 @@ function featureDetails(name,note,source,url){
  section.append(title,description,keystoneFieldGuide.officialLink(source,url));
  return section;
 }
-function fishLayer(ids,label,{color='#38baff',trout=true}={}){
+function fishLayer(ids,label,{color='#38baff',trout=true,stocked=false,best=false,vintage}={}){
  return vectorOverlay(fishRoots.map(root=>[root,ids]),color,label,{minZoom:12,details:properties=>{
   const attrs=Object.fromEntries(Object.entries(properties||{}).map(([key,value])=>[key.toUpperCase(),value]));
   const water=attrs.WTRNAME||attrs.GNIS_NAME||attrs.WATERBODY||attrs.WATERWAY||attrs.ACC_NAME;
   const rule=attrs.SPEC_REG||attrs.REG_NAME||attrs.REG_TYPE;
-  return featureDetails(water||label,label+(rule?' · Mapped regulation label: '+rule:''),
+  const context=[label,attrs.COUNTY,attrs.SECNUM!=null?'Section '+attrs.SECNUM:null,
+   rule?'Mapped regulation label: '+rule:null].filter(Boolean).join(' · ');
+  const details=featureDetails(water||label,context,
    trout?'Check current PFBC trout regulations':'Check current PFBC fishing regulations',
    trout?keystoneFieldGuide.troutRules:keystoneFieldGuide.fishing);
+  const notes=document.createElement('p');
+  notes.textContent=(vintage?'PFBC map release checked: '+vintage+'. ':'PFBC map classification. ')+
+   (stocked?'Use PFBC’s schedule for stocking dates.':best?'Species flags describe mapped fishing opportunities.':'Verify current conditions and access.');
+  details.append(notes);
+  if(stocked)details.append(keystoneFieldGuide.officialLink('Open current PFBC stocking schedule',keystoneFieldGuide.pfbcStocking));
+  const limits=[attrs.SECLOWER_1,attrs.SECUPPER_1].filter(value=>typeof value==='string'&&value.trim());
+  if(limits.length){
+   const boundaries=document.createElement('p');
+   boundaries.textContent='Mapped section limits: '+limits.join(' to ');
+   details.append(boundaries);
+  }
+  if(best){
+   const flags=[['LARGEMOUTH','Largemouth bass'],['SMALLMOUTH','Smallmouth bass'],['WALLEYE','Walleye'],
+    ['BROOK_TROU','Brook trout'],['BROWN_TROU','Brown trout'],['RAINBOW_TR','Rainbow trout']];
+   const found=flags.filter(([key])=>/^(?:1|y|true|x)$|^yes(?:$|\s+-\s+)/i.test(String(attrs[key]).trim())).map(([,name])=>name);
+   if(found.length){
+    const species=document.createElement('p');
+    species.textContent='Mapped species: '+found.join(', ');
+    details.append(species);
+   }
+  }
+  return details;
  }});
 }
 
@@ -393,11 +417,13 @@ const overlayChoices={
  'PA Wildlife Management Units':wmu,
  'USGS hydrography':usHydro,
  'Terrain shading':L.tileLayer('https://services.arcgisonline.com/ArcGIS/rest/services/World_Shaded_Relief/MapServer/tile/{z}/{y}/{x}',{opacity:.65,maxNativeZoom:13,maxZoom:19,attribution:'Esri shaded relief'}),
- 'Trout — stocked waters':fishLayer([1,2,3],'Stocked trout waters'),
+ 'Trout — stocked waters':fishLayer([1,2,3],'Stocked trout waters',{stocked:true,vintage:'March–August 2026'}),
+ 'Trout — stocked sections':fishLayer([26],'Stocked trout sections',{stocked:true,color:'#74d8fc',vintage:'2026'}),
  'Trout — Class A wild streams':fishLayer([9],'Class A wild streams',{color:'#97e175'}),
  'Trout — natural reproduction':fishLayer([25],'Natural reproduction',{color:'#ae9cec'}),
  'Trout — wilderness streams':fishLayer([31],'Wilderness streams',{color:'#69e4d1'}),
- 'Fishing and boating access':fishLayer([0],'Fishing and boating access',{trout:false}),
+ 'Fishing and boating access':fishLayer([0],'Fishing and boating access',{trout:false,vintage:'November 2026'}),
+ 'PFBC Best Fishing Waters':fishLayer([11,12],'Best Fishing Waters',{trout:false,best:true,color:'#87a9fd',vintage:'November 2024'}),
  'Fishing special regulations':fishLayer([13,14,15],'Fishing special regulations',{color:'#ffd26b',trout:false}),
  'PGC ponds and wetlands (preview)':vectorOverlay([[pgcRoot,[12,13]]],'#53c8bb','PGC ponds and wetlands',{minZoom:12})
 };
@@ -433,7 +459,7 @@ layersContainer.prepend(layersButton);
 keystoneFieldLayout.groupLayers(map,layersContainer,{
  Terrain:['USGS contours','Terrain shading','USGS hydrography'],
  Hunting:['PA State Game Lands','PA Wildlife Management Units','PGC parking and gates','PGC roads and trails (preview)','PGC pheasant allocation sites'],
- Fishing:['Trout — stocked waters','Trout — Class A wild streams','Trout — natural reproduction','Trout — wilderness streams','Fishing and boating access','Fishing special regulations'],
+ Fishing:['Trout — stocked waters','Trout — stocked sections','PFBC Best Fishing Waters','Trout — Class A wild streams','Trout — natural reproduction','Trout — wilderness streams','Fishing and boating access','Fishing special regulations'],
  Habitat:['USGS land cover (2021)','State Forest openings','PGC ponds and wetlands (preview)']
 });
 // Prevent quick successive menu taps from reaching Leaflet's double-tap zoom handler.

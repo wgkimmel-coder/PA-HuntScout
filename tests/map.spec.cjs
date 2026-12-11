@@ -543,9 +543,14 @@ test('offline preview cancels, downloads and navigates after a disconnected relo
 test('field guide links to official current information and opens mapped trout layers',async({page})=>{
   const errors=await setup(page,(route,url)=>{
     const id=Number(url.pathname.split('/').at(-2));
-    const trout=[3,9,15,25,31].includes(id);
+    const trout=[3,9,15,25,26,31].includes(id);
     const locations=[[-76.393,40.626],[-76.383,40.630]];
-    const result=trout?[feature('LineString',locations,{WtrName:'<b>Test stream</b>',Spec_Reg:'Mapped program',Reg_Link:'https://example.invalid'})]:[];
+    const line=id===26?locations.map(([lng,lat])=>[lng,lat+.004]):locations;
+    const result=trout?[feature('LineString',line,{WtrName:'<b>Test stream</b>',Spec_Reg:'Mapped program',
+      County:'Test County',SecNum:'03',SecLower_1:'Lower limit',SecUpper_1:'Upper limit',
+      Reg_Link:'https://example.invalid'})]:[];
+    if(id===12)result.push(feature('Point',[-76.389,40.634],{WtrName:'Test fishing lake',Walleye:'Yes',
+      Smallmouth:'Yes - Smallmouth bass 15 inches and longer BFW Category'}));
     return route.fulfill({json:collection(result)});
   });
   await page.goto(preview);
@@ -553,14 +558,14 @@ test('field guide links to official current information and opens mapped trout l
   const guide=page.getByRole('dialog',{name:'Field guide'});
   const species=guide.getByLabel('Species');
   const layer=guide.getByLabel('Map layer');
-  for(const value of ['squirrel','rabbit','grouse','pheasant','deer','bass','walleye']){
+  for(const value of ['squirrel','rabbit','grouse','pheasant','deer','turkey','bass','walleye']){
     await openGuide(page);
     await species.selectOption(value);
     await expect(guide.getByRole('link').first()).toHaveAttribute('href',/^https:\/\/www\.pa\.gov\/agencies\//);
     await guide.getByRole('button',{name:'Close field guide'}).click();
   }
   for(const [name,color] of [
-    ['Trout — stocked waters','#38baff'],['Trout — Class A wild streams','#97e175'],
+    ['Trout — stocked waters','#38baff'],['Trout — stocked sections','#74d8fc'],['Trout — Class A wild streams','#97e175'],
     ['Trout — natural reproduction','#ae9cec'],['Trout — wilderness streams','#69e4d1'],
     ['Fishing special regulations','#ffd26b'],
   ]){
@@ -572,6 +577,23 @@ test('field guide links to official current information and opens mapped trout l
     await guide.getByRole('button',{name:'Show on map'}).click();
     await expect(page.locator('svg path[stroke="'+color+'"]').first()).toBeVisible();
   }
+  await openGuide(page);
+  await species.selectOption('walleye');
+  await layer.selectOption('PFBC Best Fishing Waters');
+  await guide.getByRole('button',{name:'Show on map'}).click();
+  await page.locator('svg path[fill="#87a9fd"]').first().click();
+  const best=page.locator('.leaflet-popup');
+  await expect(best).toContainText('Mapped species: Smallmouth bass, Walleye');
+  await best.getByRole('button',{name:'Close popup'}).click();
+  await expect(best).toHaveCount(0);
+  await page.locator('svg path[stroke="#74d8fc"]').first().click();
+  const stocked=page.locator('.leaflet-popup');
+  await expect(stocked).toContainText('Test County · Section 03');
+  await expect(stocked).toContainText('Mapped section limits: Lower limit to Upper limit');
+  await expect(stocked.getByRole('link',{name:'Open current PFBC stocking schedule'}))
+    .toHaveAttribute('href','https://fbweb.pa.gov/TroutStocking');
+  await stocked.getByRole('button',{name:'Close popup'}).click();
+  await expect(stocked).toHaveCount(0);
   await page.locator('svg path[stroke="#ffd26b"]').first().click();
   const popup=page.locator('.leaflet-popup');
   await expect(popup).toContainText('<b>Test stream</b>');

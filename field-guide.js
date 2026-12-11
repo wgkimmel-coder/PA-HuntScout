@@ -9,7 +9,7 @@
  const cover='USGS land cover (2021)';
  const pheasant='PGC pheasant allocation sites';
  const troutLayers=[
-  'Trout — stocked waters','Trout — Class A wild streams','Trout — natural reproduction',
+  'Trout — stocked waters','Trout — stocked sections','Trout — Class A wild streams','Trout — natural reproduction',
   'Trout — wilderness streams','Fishing special regulations','Fishing and boating access',
  ];
  const smallGameRules=(name,section)=>[[name+' seasons and bag limits (PGC)',seasons+(section?'#'+section:'')],['Hunting & Trapping Digest (PGC)',hunting+'/hunting-trapping-digest']];
@@ -44,23 +44,29 @@
    layers:['PA Wildlife Management Units','PA State Game Lands'],
    links:smallGameRules('Deer'),
   },
+  turkey:{
+   name:'Wild turkey',
+   note:'Use terrain, forest openings and Game Lands boundaries to plan field checks. Verify the current turkey season and WMU rules before hunting.',
+   layers:['USGS contours',openings,'PA Wildlife Management Units','PA State Game Lands'],
+   links:[['Turkey hunting (PGC)','https://www.pa.gov/agencies/pgc/huntingandtrapping/get-started-hunting/turkey-hunting'],...smallGameRules('Turkey')],
+  },
   trout:{
    name:'Trout',
-   note:'Waters on the map are PFBC classifications. Check the live stocking schedule for current dates and the trout regulations for the specific water and section.',
+   note:'Waters on the map are PFBC classifications. Stocked sections provide mapped boundaries. Check the official stocking schedule for dates and the regulations for the water and section.',
    layers:troutLayers,
    links:[['Current adult trout stocking schedule (PFBC)',pfbcStocking],['Trout and special regulations (PFBC)',troutRules],
     ['Trout water classifications (PFBC)','https://www.pa.gov/agencies/fishandboat/fishing/all-about-fish/catch-pa-fish/trout/trout-water-classifications']],
   },
   bass:{
    name:'Bass',
-   note:'Check PFBC bass regulations and the rules for the specific water. Fishing access points describe mapped access facilities.',
-   layers:['Fishing and boating access','Fishing special regulations'],
+   note:'Use the PFBC Best Fishing Waters layer to check mapped bass opportunities. Verify the rules for the specific water and public access.',
+   layers:['PFBC Best Fishing Waters','Fishing and boating access','Fishing special regulations'],
    links:[['Bass seasons, sizes and creel limits (PFBC)',fishing+'/seasons-sizes-and-creel-limits']],
   },
   walleye:{
    name:'Walleye',
-   note:'Check PFBC walleye regulations and the rules for the specific water.',
-   layers:['Fishing and boating access'],
+   note:'Use the PFBC Best Fishing Waters layer to check mapped walleye opportunities. Verify water-specific rules and access.',
+   layers:['PFBC Best Fishing Waters','Fishing and boating access'],
    links:[['Walleye seasons, sizes and creel limits (PFBC)',fishing+'/seasons-sizes-and-creel-limits']],
   },
  };
@@ -96,5 +102,5 @@
    dialog.close();
   };
  }
- root.keystoneFieldGuide={initialize,officialLink,troutRules,fishing,pheasantInfo};
+ root.keystoneFieldGuide={initialize,officialLink,troutRules,fishing,pheasantInfo,pfbcStocking};
 })(globalThis);
