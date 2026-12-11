@@ -47,5 +47,23 @@
   }
   return closest;
  }
- root.keystoneWhitetail={profile,nearest};
+ const separation=(a,b)=>Math.abs((a-b+540)%360-180);
+ function windHint(aspect,from,approachBearing,thermal){
+  const result=[];
+  if(Number.isFinite(from)){
+   if(Number.isFinite(aspect)){
+    const angle=separation(aspect,from);
+    const orientation=angle<=45?'Windward-facing':angle>=135?'Leeward-facing':'Crosswind-facing';
+    result.push(orientation+' slope relative to the entered wind. Verify local flow.');
+   }else result.push('Slope orientation is unavailable at the candidate.');
+   if(Number.isFinite(approachBearing)&&separation((from+180)%360,approachBearing)<=45)
+    result.push('Wind could carry scent from the starting side toward the candidate along the straight-line bearing.');
+   else if(Number.isFinite(approachBearing))
+    result.push('Check for local wind shifts along the approach. The straight line gives a bearing only.');
+  }
+  if(thermal==='warming')result.push('On a sun-warmed slope in light wind, air may move upslope. Cloud and terrain can change the flow.');
+  if(thermal==='cooling')result.push('On a cooling slope in light wind, air may drain downslope. Check at the slope and in the drainage.');
+  return result;
+ }
+ root.keystoneWhitetail={profile,nearest,windHint};
 })(globalThis);

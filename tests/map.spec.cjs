@@ -959,6 +959,10 @@ for(const {id,lat,lng} of gameLands){
     await expect(page.locator('#candidateDetails')).toContainText('Mapped parking');
     await expect(page.locator('#candidateDetails')).toContainText('Estimated pressure context');
     await expect(page.locator('#candidateDetails')).toContainText('Mapped gate');
+    await page.getByLabel('Wind from').selectOption('270');
+    await page.getByLabel('Slope conditions').selectOption('cooling');
+    await expect(page.locator('#candidateDetails')).toContainText('Wind scenario');
+    await expect(page.locator('#candidateDetails')).toContainText('air may drain downslope');
     expect(await cards.locator('strong').allTextContents()).toEqual(names);
   }
   for(const candidate of candidates){
