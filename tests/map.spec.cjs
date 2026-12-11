@@ -529,6 +529,10 @@ for(const {id,lat,lng} of gameLands){
   })),land);
   expect(candidates.length).toBeGreaterThan(0);
   expect(candidates.length).toBeLessThanOrEqual(5);
+  const cards=page.locator('#resultsList .scoutResult');
+  await expect(cards).toHaveCount(candidates.length);
+  await expect(cards.first().locator('strong')).toHaveText(/^1\. .+/);
+  await expect(cards.first().locator('span')).toContainText('yd straight-line');
   for(const candidate of candidates){
     expect(['saddle','ridge','bench','drainage']).toContain(candidate.type);
     expect(Number.isFinite(candidate.distance)).toBe(true);
