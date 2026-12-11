@@ -571,6 +571,15 @@ test('offline preview cancels, downloads and navigates after a disconnected relo
     await expect(guide.getByRole('link',{name:/State parks/})).toHaveAttribute('href',/s11\.218\.html/);
     await guide.getByLabel('Guide',{exact:true}).selectOption('edibles');
     await expect(guide).toContainText('A photo or location alone cannot confirm edibility');
+    await guide.getByLabel('Guide',{exact:true}).selectOption('camp');
+    const topics=guide.getByLabel('Topic');
+    for(const label of ['A-frame tarp','Lean-to tarp','Tinder and fire lays']){
+      await topics.selectOption({label});
+      await expect(guide.locator('#guideCampBody figure')).toBeVisible();
+    }
+    await topics.selectOption({label:'Equipment repair'});
+    await expect(guide).toContainText('Round patch corners');
+    await guide.getByLabel('Guide',{exact:true}).selectOption('edibles');
     const plants=guide.getByLabel('Plant',{exact:true});
     await expect(plants.locator('option')).toHaveCount(30);
     for(const id of await plants.locator('option').evaluateAll(options=>options.map(o=>o.value))){

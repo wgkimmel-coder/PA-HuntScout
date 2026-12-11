@@ -82,6 +82,27 @@
    'Check posted restrictions and skip the fire during bans or windy conditions. Use a designated ring where allowed and keep water at hand.',
    'Keep the fire small and attended. Drown the embers, stir, and repeat until the ashes are cold.',
   ],[['Smokey Bear campfire safety','https://smokeybear.com/campfire-safety']]],
+  ['A-frame tarp',[
+   'Choose an established, durable campsite outside drainage channels. Check overhead for dead limbs. Use sound supports and broad tree straps where the site allows them.',
+   'Run the ridgeline between the supports, spread the tarp evenly, then stake both sides away from the ridge. Place the low end into the prevailing wind and keep an opening for ventilation.',
+   'Set a groundsheet inside the drip line, then tension each corner. Keep spare line out of footpaths. Inspect anchors if wind increases.',
+  ],[['NPS Ten Essentials',essentials],['NPS Leave No Trace','https://www.nps.gov/articles/leave-no-trace-seven-principles.htm']],
+  {caption:'End view. The ridgeline holds the peak and both side stakes pull away from it.',
+   art:['        ridge','          ●','         ╱ ╲','        ╱   ╲',' stake ●     ● stake'].join('\n')}],
+  ['Lean-to tarp',[
+   'Use a lean-to only when its open side can face away from the wind. Attach the raised edge to a supported line and stake the lower edge close to the ground.',
+   'Overlap a separate groundsheet under the roof coverage without letting it collect runoff. If wind shifts or rain blows in, lower the front edge or switch to an enclosed pitch.',
+  ],[['NPS Ten Essentials',essentials]],
+  {caption:'Side view. The high side opens away from the wind. The low edge sheds rain outside the sleeping area.',
+   art:['                ● high edge','            ╱╱╱╱│','        ╱╱╱╱    │',' low ●╱╱   bed  │ support'].join('\n')}],
+  ['Tinder and fire lays',[
+   'Where fires are permitted, collect a small handful of dry tinder such as torn paper or fine dry wood shavings. Keep kindling and a few small dry sticks ready before lighting. Use only fuel permitted at the site.',
+   'For a cone lay, loosely lean pencil-thin sticks around the tinder and leave a gap to light it and admit air. Add fuel gradually as the kindling catches.',
+   'For a small log-cabin lay, place two sticks parallel, then two across them. Keep tinder and kindling in the open center. Keep the whole lay inside the approved ring.',
+   'Use a ready water supply and never use liquid accelerants. Drown and stir embers until cold. Use a stove where appropriate and permitted.',
+  ],[['Smokey Bear campfire safety','https://smokeybear.com/campfire-safety']],
+  {caption:'Top view of a log-cabin lay. The open center lets air reach tinder and kindling.',
+   art:['  ╔════════════╗','  ║            ║','  ║   tinder   ║','  ║            ║','  ╚════════════╝'].join('\n')}],
   ['Water treatment',[
    'Carry water and a backup treatment method. If possible, let cloudy water settle and strain it through clean cloth before treatment.',
    'Bring clear water to a rolling boil for 1 minute, or 3 minutes above 6,500 feet. If you cannot boil, follow the CDC guidance and product directions for filtration and disinfection.',
@@ -91,6 +112,16 @@
    'Use a bowline for a fixed tarp loop. Make a small loop in the standing line, pass the free end through it, around the standing line, and back through the small loop. Dress and tighten the knot.',
    'Practice with spare cord before leaving. These camp knots are for gear and shelter. Use trained techniques and rated equipment for climbing or rescue.',
   ],[['REI knot illustrations','https://www.rei.com/learn/expert-advice/climbing-knots.html']]],
+  ['Cordage and hitches',[
+   'For lightweight repairs, use dry non-brittle cord. To make practice cordage, split a legal source of dry fiber into two bundles. Twist one bundle away from you, cross it over the other toward you, then repeat. Stagger any splices.',
+   'Use two half hitches to tie a guyline around a stake. Pass the free end around the stake, then around the standing part and through the loop twice in the same direction. Dress it and pull tight.',
+   'For an adjustable line, practice a taut-line hitch with purchased cord. Inspect knots and fiber for abrasion after rain or wind. Use rated gear and trained methods for loads, climbing or rescue.',
+  ],[['REI knot illustrations','https://www.rei.com/learn/expert-advice/climbing-knots.html']]],
+  ['Equipment repair',[
+   'Carry a needle and strong thread, spare cord, repair tape and a small patch. Dry and clean a tarp before applying tape. Round patch corners, extend the patch beyond the tear on every side, and press flat.',
+   'For a split pack seam, remove the load, stitch through sound material on both sides and tie off securely. Keep the load light until a permanent repair can be made.',
+   'A spare lace or cord can hold a loose boot sole together long enough to walk out. Replace damaged safety-critical equipment.',
+  ],[['NPS Ten Essentials',essentials]]],
   ['Navigation',[
    'Carry a paper map, compass and backup power. Mark your start and decision points before leaving. Compare your position with terrain and known trail junctions.',
    'The app gives true bearings and straight-line distance. Use the compass declination for your location and verify a safe route around water, cliffs and private land.',
@@ -163,7 +194,7 @@
   const instructions=document.getElementById('guideCampBody');
   campcraft.forEach(([name],i)=>topic.add(new Option(name,i)));
   function renderCamp(){
-   const [,steps,references]=campcraft[topic.value];
+   const [,steps,references,diagram]=campcraft[topic.value];
    const paragraphs=steps.map(text=>{
     const p=document.createElement('p');
     p.textContent=text;
@@ -174,7 +205,18 @@
     p.append(officialLink(label,url));
     return p;
    });
-   instructions.replaceChildren(...paragraphs,...citations);
+   const visual=[];
+   if(diagram){
+    const figure=document.createElement('figure');
+    const art=document.createElement('pre');
+    art.setAttribute('aria-hidden','true');
+    art.textContent=diagram.art;
+    const caption=document.createElement('figcaption');
+    caption.textContent=diagram.caption;
+    figure.append(art,caption);
+    visual.push(figure);
+   }
+   instructions.replaceChildren(...visual,...paragraphs,...citations);
   }
   const ediblePanel=document.getElementById('guideEdibles');
   const plantPicker=document.getElementById('guidePlant');
