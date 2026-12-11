@@ -581,9 +581,16 @@ test('synthetic test records persist, reject unknown backups and preserve sync c
     await dialog.getByRole('button',{name,exact:true}).click();
     await expect(status).toHaveText('Synthetic record saved.');
   }
+  await dialog.getByText('Synthetic field observations',{exact:true}).click();
+  await dialog.locator('#testObservationType').selectOption('Trail camera observation');
+  await dialog.locator('#testObservationConfidence').selectOption('High');
+  await dialog.getByRole('button',{name:'Save synthetic observation'}).click();
+  await expect(status).toContainText('Synthetic observation saved');
+  await expect(dialog.locator('#testObservations')).toContainText('Trail camera observation · high confidence');
   await page.reload();
   await fieldTool(page,'#testRecordsOpen');
   await expect(dialog.getByText('Waypoints · 1 local, 0 replica')).toBeVisible();
+  await expect(dialog.getByText('Observations · 1 local, 0 replica')).toBeVisible();
   await expect(dialog.getByText('Journal entries · 1 local, 0 replica')).toBeVisible();
   await dialog.getByRole('button',{name:'Sync test copies'}).click();
   await expect(dialog.getByText('Waypoints · 1 local, 1 replica')).toBeVisible();
@@ -592,6 +599,9 @@ test('synthetic test records persist, reject unknown backups and preserve sync c
   const backup=await (await download).path();
   const exported=JSON.parse(fs.readFileSync(backup,'utf8'));
   expect(exported.records.points[0].site).toBe('Synthetic property 1');
+  expect(exported.records.observations[0]).toMatchObject({
+    type:'Trail camera observation',confidence:'High',timestamp:'2026-10-01T12:00:00Z',lat:40.09,lon:-77.09,
+  });
   await dialog.getByRole('button',{name:'Add test property'}).click();
   await expect(dialog.getByText('Properties · 2 local, 1 replica')).toBeVisible();
   await dialog.getByRole('button',{name:'Edit test replica'}).click();

@@ -1,7 +1,14 @@
 (function(root){
  const format='keystone-synthetic-records';
  const fixtureLimit=3;
- const emptyRecords=()=>({properties:[],points:[],logs:[]});
+ const observationTypes=['Deer sighting','Tracks','Bed','Rub','Scrape','Active trail','Feeding evidence','Hunter activity','Trail camera observation'];
+ const confidenceLevels=['Low','Medium','High'];
+ const emptyRecords=()=>({properties:[],points:[],logs:[],observations:[]});
+ function observation(type,confidence){
+  const i=observationTypes.indexOf(type);
+  if(i<0||!confidenceLevels.includes(confidence))throw Error('Choose a synthetic observation and confidence.');
+  return {type,confidence,timestamp:'2026-10-01T12:00:00Z',lat:40+(i+1)/100,lon:-77-(i+1)/100};
+ }
  const property=n=>'Synthetic property '+n;
  const waypoint=n=>({site:property(n),name:'Synthetic waypoint '+n,category:'Scouting',lat:40+n/100,lon:-77-n/100});
  const entry=n=>({tab:'Hunting',site:property(n),kind:'Synthetic observation',date:'2026-01-0'+n+'T12:00',
@@ -22,6 +29,15 @@
    if(ids.some(id=>!id)||new Set(ids).size!==ids.length)throw Error('Backup contains unknown or duplicate test records.');
    records[key]=ids.map(fields[key]);
   }
+  const observations=value.records?.observations??[];
+  if(!Array.isArray(observations)||observations.length>observationTypes.length||
+   new Set(observations.map(item=>item?.type)).size!==observations.length)
+   throw Error('Backup has invalid or duplicate synthetic observations.');
+  records.observations=observations.map(item=>{
+   const fixture=observation(item?.type,item?.confidence);
+   if(JSON.stringify(item)!==JSON.stringify(fixture))throw Error('Backup contains an unknown or modified synthetic observation.');
+   return fixture;
+  });
   if([...records.points,...records.logs].some(row=>!records.properties.includes(row.site)))
    throw Error('Backup contains a waypoint or journal entry without its property.');
   return records;
@@ -43,6 +59,8 @@
    let state,failure;
    request.onsuccess=()=>{
     state=request.result||{local:emptyRecords(),replica:emptyRecords(),localEdited:false,replicaEdited:false};
+    state.local.observations??=[];
+    state.replica.observations??=[];
     if(!action)return;
     try{
      action(state);
@@ -71,15 +89,26 @@
   const dialog=get('testRecords'), status=get('testRecordStatus'), list=get('testRecordList');
   const openButton=get('testRecordsOpen');
   const scope=new URL('./',location.href).pathname;
+  const observationType=get('testObservationType'),confidence=get('testObservationConfidence');
+  observationTypes.forEach(label=>observationType.add(new Option(label,label)));
+  confidenceLevels.forEach(label=>confidence.add(new Option(label,label)));
+  confidence.value='Medium';
   let database;
   const storage=()=>database??=open(scope).catch(error=>{database=null;throw error});
   function render(state){
    list.replaceChildren();
-   const roles=[['properties','Properties'],['points','Waypoints'],['logs','Journal entries']];
+   const roles=[['properties','Properties'],['points','Waypoints'],['logs','Journal entries'],['observations','Observations']];
    for(const [key,name] of roles){
     const item=document.createElement('li');
     item.textContent=name+' · '+state.local[key].length+' local, '+state.replica[key].length+' replica';
     list.append(item);
+   }
+   const observations=get('testObservations');
+   observations.replaceChildren();
+   for(const row of state.local.observations){
+    const item=document.createElement('li');
+    item.textContent=row.type+' · '+row.confidence.toLowerCase()+' confidence · '+row.timestamp+' · '+row.lat.toFixed(3)+', '+row.lon.toFixed(3);
+    observations.append(item);
    }
   }
   async function perform(action,success){
@@ -102,6 +131,13 @@
     state.localEdited=true;
    },'Synthetic record saved.');
   });
+  get('testObservationSave').onclick=()=>perform(state=>{
+   const row=observation(observationType.value,confidence.value);
+   const previous=state.local.observations.findIndex(item=>item.type===row.type);
+   if(previous<0)state.local.observations.push(row);
+   else state.local.observations[previous]=row;
+   state.localEdited=true;
+  },'Synthetic observation saved.');
   get('testReplicaEdit').onclick=()=>perform(state=>{
    append(state.replica,'properties');
    state.replicaEdited=true;
@@ -122,6 +158,7 @@
    if(!state.replicaRollback)throw Error('No test replica rollback snapshot is available.');
    if(state.replicaEdited)throw Error('Complete replica synchronization before rolling it back.');
    state.replica=state.replicaRollback;
+   state.replica.observations??=[];
    state.replicaRollback=null;
    state.replicaEdited=true;
   },'Previous test replica restored.');

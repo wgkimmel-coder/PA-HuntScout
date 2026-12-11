@@ -86,6 +86,14 @@
   <button type="button" id="testReplicaRollback">Roll back test replica</button>
  </div>
  <label id="testRestoreLabel">Restore synthetic backup locally <input id="testRestore" type="file" accept="application/json,.json"></label>
+ <details>
+  <summary>Synthetic field observations</summary>
+  <p>Uses fixture coordinates and times. No location is read from GPS or the map.</p>
+  <label>Observation <select id="testObservationType"></select></label>
+  <label>Confidence <select id="testObservationConfidence"></select></label>
+  <button type="button" id="testObservationSave">Save synthetic observation</button>
+  <ul id="testObservations"></ul>
+ </details>
  <p id="testRecordStatus" role="status"></p>
 </dialog>
 <dialog id="offlineMaps" aria-labelledby="offlineTitle">
