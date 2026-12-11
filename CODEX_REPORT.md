@@ -1,5 +1,13 @@
 # Keystone Fieldcraft development report
 
+## Mission 8 · Hunting and fishing
+
+December 11, 2026 · `stabilization-v1.3` · source `c67b1cd` · preview `a5012a1`
+
+Added the official PFBC stocked-sections and Best Fishing Waters overlays in Layers. Stocked sections expose published section numbers, limits and county where supplied, alongside the current official stocking schedule. Best Fishing Waters interprets positive flags from the PFBC species fields and shows the map release checked. Wild turkey has a guide entry with terrain and access layers and official PGC rules. Mapped classifications stay distinct from stocking dates and current rules. [PFBC published layers](https://mapservices.pasda.psu.edu/server/rest/services/pasda/PAFishBoat/MapServer) · [PFBC schedule](https://fbweb.pa.gov/TroutStocking)
+
+The focused mobile and desktop browser regressions passed. All three full Ubuntu CI jobs passed. A separate local provider run passed 33 of 37 contracts during intermittent HTTP 500s on the PASDA mirror. The public preview matched deployment commit `a5012a13861fff9fca48cd4c55b29617661fef55`. Public Chromium rendered the actual PFBC Pine Creek stocked section and verified the official schedule link. The guide links to current agency pages for dates and rules. A structured in-app stocking calendar remains unimplemented. [CI results](https://github.com/wgkimmel-coder/PA-HuntScout/actions/runs/48812966996)
+
 ## Mission 7 · Offline maps and navigation
 
 December 11, 2026 · `stabilization-v1.3` · source `f95f2a8` · preview `0e8493f`
