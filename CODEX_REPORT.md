@@ -1,5 +1,13 @@
 # Keystone Fieldcraft development report
 
+## Follow-up priority 3 · Thirty offline plant profiles
+
+December 11, 2026 · `stabilization-v1.3` · source `bf26310` · preview `8ba4e3e`
+
+Added 27 verified Pennsylvania and Appalachian species to the existing three, including berries, nuts, trees and greens. Each profile names edible parts and preparation, identification features, seasons, habitat and lookalikes. NC State Extension publishes the source profiles and individual photo credits. The app displays each attribution and license and notes when an image was resized or re-encoded. The 30 bundled photos occupy about 5 MiB. Identification requires multiple traits and qualified local confirmation.
+
+Mobile and desktop disconnected tests opened all 30 profiles and loaded their photos while server files were withdrawn. Full Ubuntu CI passed. Public HTML and worker matched deployment commit `8ba4e3e23e289e57a1462cfee682122eef2eb5da`. Public Chromium downloaded a USGS area, reopened offline, and rendered all 30 credited photos. [CI](https://github.com/wgkimmel-coder/PA-HuntScout/actions/runs/48818125888) · [NC State Extension Plant Toolbox](https://plants.ces.ncsu.edu/)
+
 ## Follow-up priority 2 · Scout order and direct field guides
 
 December 11, 2026 · `stabilization-v1.3` · source `d541d18` · preview `85fb8ba`
