@@ -1,5 +1,13 @@
 # Keystone Fieldcraft development report
 
+## Follow-up priority 4 · Illustrated Bushcraft
+
+December 11, 2026 · `stabilization-v1.3` · source `d421c7f` · preview `69f3840`
+
+Expanded offline Bushcraft with A-frame and lean-to tarp setup, permission-aware tinder and fire lays, cordage and hitches, and emergency equipment repair. Original, labelled line diagrams illustrate shelter layouts and the log-cabin fire lay. Existing water, emergency, navigation and Pennsylvania campsite topics remain accessible.
+
+Phone and desktop disconnected tests rendered all three diagrams and verified repair instructions. Full Ubuntu CI passed. Public Chromium verified the diagrams and equipment repair after an actual download and disconnected reload. Served HTML and worker matched preview commit `69f38405a3dcaecc943c0c10b03777bd0a5c2930`. [CI](https://github.com/wgkimmel-coder/PA-HuntScout/actions/runs/48818391647)
+
 ## Follow-up priority 3 · Thirty offline plant profiles
 
 December 11, 2026 · `stabilization-v1.3` · source `bf26310` · preview `8ba4e3e`
