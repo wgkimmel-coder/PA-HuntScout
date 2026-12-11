@@ -468,6 +468,78 @@ test('bundled preview boots without CDNs and never reads a preexisting waypoint 
   expect(errors).toEqual([]);
 });
 
+test('offline preview cancels, downloads and navigates after a disconnected reload',async({page,context},testInfo)=>{
+  const {execFileSync}=require('node:child_process');
+  const {join,relative}=require('node:path');
+  const source=join(__dirname,'..');
+  const folder=testInfo.outputPath('offline-preview');
+  require('node:fs').mkdirSync(testInfo.outputDir,{recursive:true});
+  execFileSync(process.execPath,[join(source,'scripts/build-preview.cjs'),folder]);
+  const path='/'+relative(source,folder)+'/?mode=Map';
+  await context.grantPermissions(['geolocation']);
+  await context.setGeolocation({...publicCenter,accuracy:9});
+  await page.route('https://**/*',route=>route.abort());
+  await page.goto(path);
+  await page.evaluate(({latitude,longitude})=>map.setView([latitude,longitude],14),publicCenter);
+  const jpeg=await page.evaluate(()=>{
+    const canvas=document.createElement('canvas');
+    canvas.width=canvas.height=1440;
+    const ctx=canvas.getContext('2d');
+    ctx.fillStyle='#657656';
+    ctx.fillRect(0,0,1440,1440);
+    return canvas.toDataURL('image/jpeg').split(',')[1];
+  });
+  let cancelFirst=true;
+  let release;
+  const held=new Promise(resolve=>{release=resolve});
+  await page.route('**/USGSTopo/MapServer/export?*',async route=>{
+    if(cancelFirst){
+      await held;
+      return route.abort().catch(()=>{});
+    }
+    return route.fulfill({contentType:'image/jpeg',body:Buffer.from(jpeg,'base64')});
+  });
+  await fieldTool(page,'#offlineOpen');
+  await page.getByLabel('Area width').selectOption('2');
+  const requested=page.waitForRequest(r=>r.url().includes('/USGSTopo/MapServer/export?'));
+  await page.locator('#offlineDownload').click();
+  const request=await requested;
+  expect(new URL(request.url()).searchParams.get('bboxSR')).toBe('3857');
+  await page.locator('#offlineCancel').click();
+  await expect(page.locator('#offlineStatus')).toHaveText('Download cancelled.');
+  expect(await page.locator('#offlineList li').count()).toBe(0);
+  cancelFirst=false;
+  release();
+  await page.locator('#offlineDownload').click();
+  await expect(page.locator('#offlineStatus')).toContainText('Downloaded');
+  await expect(page.locator('#offlineList li')).toContainText('4 km');
+  await page.getByRole('button',{name:'Show area'}).click();
+  await expect(page.locator('#offlineCoverage')).toHaveText('Downloaded USGS map');
+  await context.setOffline(true);
+  const {renameSync}=require('node:fs');
+  renameSync(folder,folder+'-disconnected');
+  try{
+    const response=await page.reload();
+    expect(response.fromServiceWorker()).toBe(true);
+    await expect(page.locator('.leaflet-map-pane')).toBeAttached();
+  }finally{
+    renameSync(folder+'-disconnected',folder);
+  }
+  await expect(page.locator('.leaflet-image-layer')).toBeVisible();
+  await gpsOn(page);
+  await expect(page.locator('#gpsStatus')).toContainText('Following');
+  await fieldTool(page,'#offlineOpen');
+  await page.getByRole('button',{name:'Navigate to center'}).click();
+  await expect(page.locator('#guideText')).toContainText('straight-line');
+  await page.evaluate(()=>map.panBy([3000,0],{animate:false}));
+  await expect(page.locator('#offlineCoverage')).toHaveText('No downloaded coverage here');
+  await fieldTool(page,'#offlineOpen');
+  await page.getByRole('button',{name:'Delete',exact:true}).click();
+  await expect(page.locator('#offlineStatus')).toContainText('Deleted');
+  await expect(page.locator('#offlineList li')).toHaveCount(0);
+  await expect(page.locator('.leaflet-image-layer')).toHaveCount(0);
+});
+
 test('field guide links to official current information and opens mapped trout layers',async({page})=>{
   const errors=await setup(page,(route,url)=>{
     const id=Number(url.pathname.split('/').at(-2));

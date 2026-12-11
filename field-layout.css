@@ -195,3 +195,9 @@ dialog form{float:right;margin-left:5px}
 .toolsSection h3{font-size:.9rem;margin:8px 0 4px;grid-column:1/-1}
 .layerCoverage,#layerStatus{white-space:normal;overflow-wrap:anywhere;font-size:.8rem}
 #layerStatus:empty{display:none}
+
+#offlineMaps{width:min(530px,calc(100vw - 20px));max-height:calc(100dvh - 20px)}
+#offlineCoverage{margin:0;background:#17241dee;color:var(--text);border:1px solid var(--edge);border-radius:7px;padding:4px 7px;font-size:12px}
+#offlineList{padding:0;list-style:none}
+#offlineList li{display:flex;align-items:center;flex-wrap:wrap;gap:6px;padding:8px 0;border-top:1px solid var(--edge)}
+#offlineList li span{flex-basis:100%}

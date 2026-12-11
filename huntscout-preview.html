@@ -3,6 +3,7 @@
  <p id="selected">Tap map to set parking, then scouting area.</p>
  <p id="currentWMU" role="status">WMU: tap map or GPS</p>
  <div id="mobileGpsStatus" hidden></div>
+ <p id="offlineCoverage" role="status" hidden></p>
  <div id="guideBox" hidden><strong id="guideText">Waiting for GPS…</strong> <button id="guideStop">Stop</button></div>
 </div>
 <div id="northIndicator" aria-label="Map is north-up">↑ N</div>
@@ -45,8 +46,21 @@
 <dialog id="toolsDialog" aria-labelledby="toolsTitle">
  <form method="dialog"><button type="submit" aria-label="Close field tools">Back to map</button></form>
  <h2 id="toolsTitle">Field tools</h2>
- <section class="toolsSection" aria-label="Map and GPS tools"><h3>Map and GPS</h3><div id="mapTools"><button id="measureTool">Measure</button><button id="clearMeasure" hidden>Clear measure</button><button id="copyPoint" hidden>Copy point</button></div></section>
+ <section class="toolsSection" aria-label="Map and GPS tools"><h3>Map and GPS</h3><div id="mapTools"><button id="measureTool">Measure</button><button id="clearMeasure" hidden>Clear measure</button><button id="copyPoint" hidden>Copy point</button><button id="offlineOpen" hidden>Offline maps</button></div></section>
  <section id="mobileToolLinks" class="toolsSection" aria-label="Field resources" hidden><h3>Field resources</h3><button type="button" data-screen="mobileSavedScreen">Saved locations</button><button type="button" data-screen="mobileJournalScreen">Journal</button><button type="button" data-screen="fieldGuide">Field guide</button><button type="button" data-screen="mobileSettingsScreen">Settings</button></section>
+</dialog>
+<dialog id="offlineMaps" aria-labelledby="offlineTitle">
+ <form method="dialog"><button>Back to map</button></form>
+ <h2 id="offlineTitle">Offline maps</h2>
+ <p>Downloads a USGS topographic image around the map center. Live overlays and terrain analysis require a connection.</p>
+ <p>Map center <output id="offlineCenter"></output></p>
+ <label>Area width <select id="offlineRadius"><option value="1">2 km</option><option value="2">4 km</option><option value="4">8 km</option></select></label>
+ <p>Allow up to 4 MiB per area plus the app. Six areas maximum.</p>
+ <button id="offlineDownload" type="button">Download area</button>
+ <button id="offlineCancel" type="button" hidden>Cancel download</button>
+ <button id="offlineOnlineMap" type="button" hidden>Return to online map</button>
+ <p id="offlineStatus" role="status"></p>
+ <ul id="offlineList"></ul>
 </dialog>
 <dialog id="mobileScoutScreen" class="mobileScreen" aria-labelledby="mobileScoutTitle">
  <form method="dialog" class="screenReturn"><button>Back to map</button></form>
@@ -90,7 +104,7 @@
 <button type="button" id="guideMap">Show on map</button>
 <ul id="guideSources" aria-label="Official sources"></ul>
 </dialog>
-<script src="field-layout.js"></script><script src="field-guide.js"></script><script src="field-gps.js"></script><script src="scouting-geometry.js"></script><script>// USGS experimental adapter. Decoder injected; no storage or production access.
+<script src="field-layout.js"></script><script src="field-offline.js"></script><script src="field-guide.js"></script><script src="field-gps.js"></script><script src="scouting-geometry.js"></script><script>// USGS experimental adapter. Decoder injected; no storage or production access.
 const terrainContextCells=4;
 function elevationRequest({east,north,radius=457.2,spacing=10}){
  if(![east,north,radius,spacing].every(Number.isFinite)||radius<=0||radius>1000||spacing<5||spacing>30)throw Error('Invalid grid bounds');
@@ -516,6 +530,7 @@ function updateGuide(state){
 }
 const gps=keystoneFieldGps.initialize({map,L,onChange:updateGuide,onLookup:ll=>identifyWMU(ll,'GPS location')});
 document.getElementById('guideStop').onclick=stopGuide;
+keystoneOffline.initialize({map,L,gps,navigate:(name,point)=>startGuide(point,name)});
 const undoCorner=document.getElementById('undoCorner');
 function updateDraftBoundary(){
  huntOutline.setLatLngs(drawPoints);
