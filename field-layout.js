@@ -1,4 +1,9 @@
 (function(root){
+ function isMobile(){
+  return root.matchMedia('(max-width:760px)').matches||
+   (root.matchMedia('(max-height:520px)').matches&&
+    (navigator.maxTouchPoints>0||root.matchMedia('(any-pointer:coarse)').matches));
+ }
  function initialize(map){
   const panel=document.getElementById('panel'),sheetButton=document.getElementById('panelToggle');
   const tabs=[...document.querySelectorAll('#fieldNav button')];
@@ -68,7 +73,6 @@
  }
  function initializeMobile({map,L,gps,layersMenu,isExploring,getDrawing,getScoutStatus}){
   const find=id=>document.getElementById(id);
-  const media=root.matchMedia('(max-width:760px), (max-height:520px) and (pointer:coarse)');
   const scout=find('mobileScoutScreen'),tools=find('toolsDialog'),strip=find('mobileDrawing');
   const summary=find('mobileScoutSummary'),markList=find('mobileMarks');
   const mobileOnly=['mobileActions','mobileFloating','mobileGpsStatus','mobileToolLinks'].map(find);
@@ -104,7 +108,7 @@
    scout.showModal();
   }
   function syncDrawing(){
-   const drawing=media.matches&&getDrawing();
+   const drawing=isMobile()&&getDrawing();
    for(const button of ['drawArea','undoCorner','clearArea'].map(find)){
     if(drawing)move(button,strip);
     else restore(button);
@@ -152,7 +156,7 @@
    };
   }
   find('run').addEventListener('click',event=>{
-   if(!media.matches)return;
+   if(!isMobile())return;
    const {hasArea,hasStart}=getScoutStatus();
    if(hasArea&&hasStart)return;
    event.stopImmediatePropagation();
@@ -160,18 +164,18 @@
   },true);
   for(const id of ['start','changeArea']){
    find(id).addEventListener('click',()=>{
-    if(media.matches&&scout.open&&!find('run').disabled)scout.close();
+    if(isMobile()&&scout.open&&!find('run').disabled)scout.close();
    });
   }
   find('drawArea').addEventListener('click',()=>{
-   if(!media.matches)return;
+   if(!isMobile())return;
    syncDrawing();
    if(getDrawing()&&scout.open)scout.close();
   });
   find('clearArea').addEventListener('click',syncDrawing);
   new MutationObserver(syncDrawing).observe(find('selected'),{childList:true,subtree:true,characterData:true});
   function configure(){
-   const compact=media.matches;
+   const compact=isMobile();
    document.body.classList.toggle('fieldMobile',compact);
    for(const element of mobileOnly)element.hidden=!compact;
    const placements=[
@@ -198,12 +202,18 @@
    syncDrawing();
   }
   function updateGuideControl(){
-   find('guideStop').textContent=media.matches?'Stop guidance':'Stop';
-   find('guideStop').hidden=media.matches&&find('guideBox').hidden;
+   find('guideStop').textContent=isMobile()?'Stop guidance':'Stop';
+   find('guideStop').hidden=isMobile()&&find('guideBox').hidden;
   }
   new MutationObserver(updateGuideControl).observe(find('guideBox'),{attributes:true,attributeFilter:['hidden']});
-  media.addEventListener('change',configure);
+  let wasCompact=isMobile();
+  root.addEventListener('resize',()=>{
+   const compact=isMobile();
+   if(compact===wasCompact)return;
+   wasCompact=compact;
+   configure();
+  });
   configure();
  }
- root.keystoneFieldLayout={initialize,initializeMobile,groupLayers};
+ root.keystoneFieldLayout={initialize,initializeMobile,groupLayers,isMobile};
 })(globalThis);
