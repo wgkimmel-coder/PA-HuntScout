@@ -1,5 +1,21 @@
 # Keystone Fieldcraft development report
 
+## Mission 6B · Full-screen phone field interface
+
+December 11, 2026 · `stabilization-v1.3`
+
+This replaces the previous mobile scrolling panel and four-tab navigation. The default phone screen shows the map, Scout / Mark / Tools in one bottom row, and Layers / GPS as floating controls. Zoom is by pinch, and GPS status is compact and noninteractive. Desktop retains its side-by-side map and panel.
+
+Scout has separate Area, Start, and Results steps and returns to the map for picking points and drawing. A temporary drawing strip provides Finish, Undo, and Clear while drawing. Tools exposes field actions, saved locations, journal, field guide, and settings without placing them on the map. Layers has a separate selection screen. The same map, overlay selections, and GPS watch stay mounted as screens open or close. Mark places a named waypoint at the displayed map center. Preview marks are session-only and do not access production storage.
+
+Source commits `28310ad`, `33b107c`, `ceaaa5c`, `d3d8297`, `72b460c`, and `0288b0e` implement and test the replacement. The checks use 360 × 800 and 412 × 915 portrait viewports, and 915 × 412 and 800 × 360 landscape viewports. They verify a map taller than 83% of the screen, exactly five visible controls, 48 px minimum targets, no overlap or page overflow, two-finger pinch, task navigation, overlay retention, and GPS follow. The pinned CI browser exposed a landscape layout difference. The final breakpoint uses viewport dimensions. Live USGS basemap screenshots at 360 × 800 and 915 × 412 revealed a GPS badge overlapping the action row. The badge moved into the map status area, and the corrected map and Scout screens were captured and inspected at both sizes. Physical phone and field GPS validation remain open.
+
+Ubuntu 24.04 CI passed at `0288b0ed5cce5b1d7ab1759df2399e5c9430b6c5`. Scouting unit tests passed 9 of 9. Playwright passed 30 tests with two project-specific skips, including live overlays, outage recovery and terrain scans. Official provider health and independent terrain reference jobs also passed. A final focused local run passed three cases with one desktop-project skip. [GitHub Actions results](https://github.com/wgkimmel-coder/PA-HuntScout/actions/runs/48807835906)
+
+GitHub Pages served the isolated bundle from preview commit `f9017e2fc5441084a12f2850724bad150713893f`. Public HTTPS HTML, CSS, layout JavaScript and GPS JavaScript matched the published files byte for byte. Public Chromium smoke checks returned HTTP 200 at 360 × 800, 915 × 412, and 1280 × 900. Mobile covered Scout, Layers, temporary Mark, Saved locations, and GPS following across screens with simulated coordinates. Desktop covered navigation and GPS. In fresh test profiles with the production worker installed on its own scope, the worker neither controlled the preview nor cached preview files, and the synthetic production waypoint payload remained unread and unchanged. [Public preview](https://wgkimmel-coder.github.io/Keystone-Fieldcraft-Preview/?mode=Map) · [Preview commit](https://github.com/wgkimmel-coder/Keystone-Fieldcraft-Preview/commit/f9017e2fc5441084a12f2850724bad150713893f)
+
+Production `main` remained at `96206d2a06ef06f22b481bb8e1236234120f7077`. Production files, real waypoints, Supabase, and billing were untouched. Owner review of the public preview and a physical handset field check remain pending. Mission 7 has not started.
+
 ## Scouting workflow follow-up
 
 Boundary drawing now shows how many corners remain and lets users undo the last corner without restarting. Result cards separate the terrain feature from straight-line distance and access difficulty. Source commits `11caad4` and `b793ce4` are on `stabilization-v1.3`. All three Ubuntu CI jobs passed, including mobile and desktop regressions, official provider checks, and independent terrain checks. Local live browser results were 31 passed with one mobile-only case skipped in the desktop project. [CI](https://github.com/wgkimmel-coder/PA-HuntScout/actions/runs/48687026999)
