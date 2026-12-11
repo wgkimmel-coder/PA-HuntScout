@@ -153,8 +153,12 @@ test('parking, scouting point, boundary, tab persistence, GPS and measurement',a
   expect(await page.evaluate(()=>testClipboard)).toMatch(/^\d+\.\d{6}, -\d+\.\d{6}$/);
   await page.locator('#drawArea').click();
   for(const [x,y] of [[.44,.40],[.56,.40],[.56,.59],[.44,.59]])await tapMap(page,x,y);
+  await page.locator('#undoCorner').click();
+  await expect(selected).toContainText('3 boundary corners');
+  await tapMap(page,.44,.59);
   await page.locator('#drawArea').click();
   await expect(selected).toContainText('Boundary set');
+  await expect(page.locator('#undoCorner')).toBeHidden();
   await page.evaluate(()=>window.setHuntMode('Map'));
   await page.evaluate(()=>window.setHuntMode('Scout'));
   await expect(page.locator('#drawArea')).toHaveText('Redraw boundary');

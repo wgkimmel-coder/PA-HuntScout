@@ -135,3 +135,5 @@ dialog form{float:right;margin-left:5px}
  #mapStatusRack{left:112px;right:min(380px,45vw)}
  #panel[data-sheet="expanded"] #sheetScroll{height:28dvh}
 }
+#resultsList .scoutResult{display:grid;gap:3px;width:100%;margin:6px 0;text-align:left}
+.scoutResult span{color:var(--muted);font-size:13px}
