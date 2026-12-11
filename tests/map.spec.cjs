@@ -602,10 +602,13 @@ test('offline preview cancels, downloads and navigates after a disconnected relo
   await page.locator('#offlineList li').filter({hasText:'40.6280'}).getByRole('button',{name:'Show area'}).click();
   await context.setOffline(true);
   const {renameSync}=require('node:fs');
+  const shellVersion=await page.locator('html').getAttribute('data-shell-version');
+  expect(shellVersion).toMatch(/^[a-f0-9]{20}$/);
   renameSync(folder,folder+'-disconnected');
   try{
     const response=await page.reload();
     expect(response.fromServiceWorker()).toBe(true);
+    await expect(page.locator('html')).toHaveAttribute('data-shell-version',shellVersion);
     await expect(page.locator('.leaflet-map-pane')).toBeAttached();
     await expect(page.locator('.leaflet-image-layer')).toBeVisible();
     await expect.poll(()=>page.evaluate(()=>map.getCenter().lat)).toBeCloseTo(40.628,3);

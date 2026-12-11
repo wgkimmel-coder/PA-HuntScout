@@ -41,6 +41,7 @@ const worker=readFileSync(join(source,'preview-offline-worker.js'),'utf8');
 hash.update(worker);
 for(const name of shellVersionFiles)hash.update(readFileSync(join(output,name)));
 const version=hash.digest('hex').slice(0,20);
+html=html.replace('data-isolated-preview>','data-isolated-preview data-shell-version="'+version+'">');
 for(const name of versionedFiles)html=html.replace('="'+name+'"','="'+name+'?v='+version+'"');
 writeFileSync(join(output,'index.html'),html);
 writeFileSync(join(output,'preview-offline-worker.js'),worker.replaceAll('__SHELL_VERSION__',version)
