@@ -522,42 +522,42 @@ test('offline preview cancels, downloads and navigates after a disconnected relo
     const response=await page.reload();
     expect(response.fromServiceWorker()).toBe(true);
     await expect(page.locator('.leaflet-map-pane')).toBeAttached();
+    await expect(page.locator('.leaflet-image-layer')).toBeVisible();
+    await gpsOn(page);
+    await expect(page.locator('#gpsStatus')).toContainText('Following');
+    await fieldTool(page,'#offlineOpen');
+    await page.getByRole('button',{name:'Navigate to center'}).click();
+    await expect(page.locator('#guideText')).toContainText('straight-line');
+    await page.evaluate(()=>map.panBy([3000,0],{animate:false}));
+    await expect(page.locator('#offlineCoverage')).toHaveText('No downloaded coverage here');
+    await fieldTool(page,'#offlineOpen');
+    await page.getByRole('button',{name:'Delete',exact:true}).click();
+    await expect(page.locator('#offlineStatus')).toContainText('Deleted');
+    await expect(page.locator('#offlineList li')).toHaveCount(0);
+    await expect(page.locator('.leaflet-image-layer')).toHaveCount(0);
+    await page.getByRole('button',{name:'Back to map',exact:true}).click();
+    await openGuide(page);
+    const guide=page.getByRole('dialog',{name:'Field guide'});
+    await guide.getByLabel('Guide',{exact:true}).selectOption('camp');
+    await guide.getByLabel('Topic').selectOption({label:'Water treatment'});
+    await expect(guide).toContainText('rolling boil for 1 minute');
+    await guide.getByLabel('Topic').selectOption({label:'Pennsylvania camping rules'});
+    await expect(guide).toContainText('March 1 through May 25');
+    await expect(guide.getByRole('link',{name:/State parks/})).toHaveAttribute('href',/s11\.218\.html/);
+    await guide.getByLabel('Guide',{exact:true}).selectOption('edibles');
+    await expect(guide).toContainText('A photo or location alone cannot confirm edibility');
+    for(const [label,lookalike,license] of [
+      ['Allegheny blackberry','Pokeweed is poisonous','CC BY-SA 2.0'],
+      ['Highbush blueberry','Virginia creeper','CC BY 2.0'],
+      ['Wild strawberry','Poison ivy','CC BY-SA 2.0'],
+    ]){
+      await guide.getByLabel('Plant',{exact:true}).selectOption({label});
+      await expect(guide).toContainText(lookalike);
+      await expect(guide.getByRole('link',{name:license,exact:true})).toHaveAttribute('href',/^https:\/\/creativecommons\.org/);
+      await expect.poll(()=>guide.locator('img').evaluate(img=>img.complete&&img.naturalWidth>0)).toBe(true);
+    }
   }finally{
     renameSync(folder+'-disconnected',folder);
-  }
-  await expect(page.locator('.leaflet-image-layer')).toBeVisible();
-  await gpsOn(page);
-  await expect(page.locator('#gpsStatus')).toContainText('Following');
-  await fieldTool(page,'#offlineOpen');
-  await page.getByRole('button',{name:'Navigate to center'}).click();
-  await expect(page.locator('#guideText')).toContainText('straight-line');
-  await page.evaluate(()=>map.panBy([3000,0],{animate:false}));
-  await expect(page.locator('#offlineCoverage')).toHaveText('No downloaded coverage here');
-  await fieldTool(page,'#offlineOpen');
-  await page.getByRole('button',{name:'Delete',exact:true}).click();
-  await expect(page.locator('#offlineStatus')).toContainText('Deleted');
-  await expect(page.locator('#offlineList li')).toHaveCount(0);
-  await expect(page.locator('.leaflet-image-layer')).toHaveCount(0);
-  await page.getByRole('button',{name:'Back to map',exact:true}).click();
-  await openGuide(page);
-  const guide=page.getByRole('dialog',{name:'Field guide'});
-  await guide.getByLabel('Guide',{exact:true}).selectOption('camp');
-  await guide.getByLabel('Topic').selectOption({label:'Water treatment'});
-  await expect(guide).toContainText('rolling boil for 1 minute');
-  await guide.getByLabel('Topic').selectOption({label:'Pennsylvania camping rules'});
-  await expect(guide).toContainText('March 1 through May 25');
-  await expect(guide.getByRole('link',{name:/State parks/})).toHaveAttribute('href',/s11\.218\.html/);
-  await guide.getByLabel('Guide',{exact:true}).selectOption('edibles');
-  await expect(guide).toContainText('A photo or location alone cannot confirm edibility');
-  for(const [label,lookalike,license] of [
-    ['Allegheny blackberry','Pokeweed is poisonous','CC BY-SA 2.0'],
-    ['Highbush blueberry','Virginia creeper','CC BY 2.0'],
-    ['Wild strawberry','Poison ivy','CC BY-SA 2.0'],
-  ]){
-    await guide.getByLabel('Plant',{exact:true}).selectOption({label});
-    await expect(guide).toContainText(lookalike);
-    await expect(guide.getByRole('link',{name:license,exact:true})).toHaveAttribute('href',/^https:\/\/creativecommons\.org/);
-    await expect.poll(()=>guide.locator('img').evaluate(img=>img.complete&&img.naturalWidth>0)).toBe(true);
   }
 });
 
