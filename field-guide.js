@@ -229,7 +229,19 @@
   }
   picker.onchange=render;
   render();
-  document.getElementById('guideOpen').onclick=()=>dialog.showModal();
+  document.getElementById('guideOpen').onclick=()=>{
+   mode.value='species';
+   mode.onchange();
+   dialog.showModal();
+  };
+  for(const button of document.querySelectorAll('button[data-guide]')){
+   button.onclick=()=>{
+    document.getElementById('toolsDialog').close();
+    mode.value=button.dataset.guide;
+    mode.onchange();
+    dialog.showModal();
+   };
+  }
   document.getElementById('guideMap').onclick=()=>{
    showLayer(layers.value);
    dialog.close();

@@ -48,6 +48,7 @@
  <h2 id="toolsTitle">Field tools</h2>
  <section class="toolsSection" aria-label="Map and GPS tools"><h3>Map and GPS</h3><div id="mapTools"><button id="measureTool">Measure</button><button id="clearMeasure" hidden>Clear measure</button><button id="copyPoint" hidden>Copy point</button><button id="offlineOpen" hidden>Offline maps</button></div></section>
  <section id="mobileToolLinks" class="toolsSection" aria-label="Field resources" hidden><h3>Field resources</h3><button type="button" data-screen="mobileSavedScreen">Saved locations</button><button type="button" data-screen="mobileJournalScreen">Journal</button><button type="button" data-screen="fieldGuide">Field guide</button><button type="button" data-screen="mobileSettingsScreen">Settings</button></section>
+ <section class="toolsSection toolsGuides" aria-label="Field guides"><h3>Field guides</h3><button type="button" data-guide="camp">Bushcraft</button><button type="button" data-guide="edibles">Wild Edibles</button></section>
 </dialog>
 <dialog id="offlineMaps" aria-labelledby="offlineTitle">
  <form method="dialog"><button>Back to map</button></form>
@@ -66,9 +67,9 @@
  <form method="dialog" class="screenReturn"><button>Back to map</button></form>
  <h2 id="mobileScoutTitle">Scout area</h2>
  <div id="mobileScoutSteps" role="group" aria-label="Scouting steps">
-  <button type="button" data-scout-step="area">1. Area</button>
-  <button type="button" data-scout-step="start">2. Start</button>
-  <button type="button" data-scout-step="results">3. Results</button>
+  <button type="button" data-scout-step="start">1. Starting point</button>
+  <button type="button" data-scout-step="area">2. Hunt area</button>
+  <button type="button" data-scout-step="results">3. Analysis and results</button>
  </div>
  <p id="mobileScoutSummary" role="status"></p>
  <div id="mobileScoutContent"></div>

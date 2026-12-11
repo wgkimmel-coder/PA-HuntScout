@@ -102,7 +102,7 @@
   function openScout(){
    if(isExploring())root.setHuntMode('Scout');
    const {hasArea,hasStart}=getScoutStatus();
-   chooseStep(!hasArea?'area':!hasStart?'start':'results');
+   chooseStep(!hasStart?'start':!hasArea?'area':'results');
    scout.showModal();
   }
   function syncDrawing(){
@@ -158,7 +158,7 @@
    const {hasArea,hasStart}=getScoutStatus();
    if(hasArea&&hasStart)return;
    event.stopImmediatePropagation();
-   chooseStep(hasArea?'start':'area');
+   chooseStep(hasStart?'area':'start');
   },true);
   for(const id of ['start','changeArea']){
    find(id).addEventListener('click',()=>{

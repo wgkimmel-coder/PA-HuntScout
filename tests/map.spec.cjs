@@ -171,13 +171,22 @@ test('phone map fills the screen with five controls and keeps its state across t
     await page.getByRole('button',{name:'Back to map',exact:true}).tap();
     await page.locator('#mobileScout').tap();
     await expect(page.getByRole('dialog',{name:'Scout area',exact:true})).toBeVisible();
-    await expect(page.locator('#drawArea')).toBeVisible();
+    await expect(page.locator('#start')).toBeVisible();
     await expect(page.locator('#run')).toBeHidden();
     await page.locator('[data-scout-step=results]').tap();
     await expect(page.locator('#run')).toBeVisible();
     await page.locator('#run').tap();
+    await expect(page.locator('#start')).toBeVisible();
+    await page.locator('[data-scout-step=area]').tap();
     await expect(page.locator('#drawArea')).toBeVisible();
     await page.getByRole('button',{name:'Back to map',exact:true}).tap();
+    for(const [label,mode] of [['Bushcraft','camp'],['Wild Edibles','edibles']]){
+      await page.locator('#mobileTools').tap();
+      await page.getByRole('button',{name:label,exact:true}).tap();
+      const guide=page.getByRole('dialog',{name:'Field guide'});
+      await expect(guide.getByLabel('Guide',{exact:true})).toHaveValue(mode);
+      await guide.getByRole('button',{name:'Close field guide'}).tap();
+    }
     await expect(page.locator('#gpsStatus')).toContainText('Following');
     const after=await page.evaluate(()=>[map.getCenter(),map.getZoom()]);
     expect(after[1]).toBe(before[1]);
