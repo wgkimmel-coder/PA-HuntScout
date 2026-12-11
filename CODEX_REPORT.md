@@ -1,5 +1,21 @@
 # Keystone Fieldcraft development report
 
+## Operation FUNGUS phase 3 · Pennsylvania whitetail research
+
+December 11, 2026 · `stabilization-v1.3` · research `b8875ae`
+
+Created SCOUTING_RESEARCH.md with Pennsylvania Deer-Forest Study outreach, examination of independent collar and hunter GPS studies, limitations on transferring results between regions and ages, field hypotheses by season, and terrain, weather and connectivity methods. The three owner-supplied Deer-Forest Study blog posts and study homepage returned HTTP 403. The independent Pennsylvania natal-dispersal paper and public Extension transcript were available through other sources. The research does not treat juvenile dispersal as adult daily behavior.
+
+The unchanged detector baseline evaluated six public GNIS references. Warrior, Amberson and Aces ridge offsets were 135, 130 and 50 m. GNIS names do not supply precision, recall or deer-use verification. [Research and baseline](SCOUTING_RESEARCH.md)
+
+## Operation FUNGUS phase 2 · GPS orientation
+
+December 11, 2026 · `stabilization-v1.3` · source `39a086b` · preview `fa58e85`
+
+The compass switches between Heading Up and North Up. Heading Up is the default during active follow. Navigation rejects unreliable course input, holds the last reliable heading when stationary or inaccurate, and briefly smooths direction changes. North Up preference is local to this preview. Rotation uses a pinned MIT Leaflet plugin with a copy of its license. Controls, markers, labels and popups remain upright.
+
+Focused Playwright returned seven passes and one project skip. Tests covered opposing course directions, stationary and weak fixes, position of a rotated map tap, pinch zoom, overlays, preference persistence and disconnected Heading Up. Full Ubuntu CI passed. Public Chromium on portrait, landscape and desktop verified both directions, actual tiles and upright SGL labels, and North Up after reload. A public disconnected reload with a USGS download successfully rotated with synthetic GPS and retained guidance and Campcraft. Physical travel testing on the owner's handset remains pending. [CI](https://github.com/wgkimmel-coder/PA-HuntScout/actions/runs/48867668033)
+
 ## Operation FUNGUS phase 1 · State Game Lands labels
 
 December 11, 2026 · `stabilization-v1.3` · source `d637270` · preview `e0a67e6`
