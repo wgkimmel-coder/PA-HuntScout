@@ -1,5 +1,15 @@
 # Keystone Fieldcraft development report
 
+## Follow-up priority 5 · Pennsylvania regulations
+
+December 11, 2026 · `stabilization-v1.3` · source `fc08b9a` · preview `542b858`
+
+Tools opens an in-app browser with 11 published season and limit summaries. Covers regular deer archery and firearms, fall and spring turkey, four small-game seasons, and inland trout, bass, and walleye/saugeye. WMU selection shows verified deer archery exceptions and fall-turkey windows and closures. Entries show the source date and period and link to the governing publication and water-specific rules. Added a black bear field guide with terrain and public access layers. [PGC 2026–27 seasons](https://www.pa.gov/agencies/pgc/huntingandtrapping/regulations/seasons-and-bag-limits) · [PFBC 2026 inland waters](https://www.pa.gov/content/dam/copapwp-pagov/en/fishandboat/documents/fishing/regulations/summarybook.pdf#page=10)
+
+The official stocking website's public frontend calls its date service and posts a search to an HTML response. The date request returned HTTP 200 when called directly with no cross-origin access header. A request from the preview origin was unavailable to browser JavaScript. The app links to the official live calendar. Embedded calendar data remains pending an official supported feed. [PFBC stocking calendar](https://fbweb.pa.gov/TroutStocking)
+
+Focused mobile and desktop tests, full Ubuntu CI and public touch verification passed. The live app showed contrasting WMU 5D and 4C fall turkey rules, published trout limits, and the official calendar link. Served HTML and worker matched `542b8587a790f0e0b294fb907f9345ae7489fb63`. [CI](https://github.com/wgkimmel-coder/PA-HuntScout/actions/runs/48818944880)
+
 ## Follow-up priority 4 · Illustrated Bushcraft
 
 December 11, 2026 · `stabilization-v1.3` · source `d421c7f` · preview `69f3840`
