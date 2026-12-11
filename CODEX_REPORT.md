@@ -1,5 +1,34 @@
 # Keystone Fieldcraft development report
 
+## Operation FUNGUS phase 1 · State Game Lands labels
+
+December 11, 2026 · `stabilization-v1.3` · source `d637270` · preview `e0a67e6`
+
+SGL lettering is bold forest green with a light text outline and backing. The existing polygon label placement remains in use. WMU styling, basemaps, overlays, and the Scout and Tools workflows are unchanged. Focused Playwright passed three mobile and desktop cases with one project skip. Full Ubuntu CI passed. Public Chromium rendered SGL 229 on real topo and satellite tiles at 390 × 844, 915 × 412 and 1280 × 900. The live label anchor fell inside its provider polygon. [CI](https://github.com/wgkimmel-coder/PA-HuntScout/actions/runs/48867038844)
+
+The preview also carried the pending offline and integration milestones below. Public HTML and worker matched release `e0a67e63f5a4a4eca6d9b7f8e881c95aa2dfa67d`. [Public preview](https://wgkimmel-coder.github.io/Keystone-Fieldcraft-Preview/?mode=Map)
+
+## Follow-up priority 6 · Offline coverage and returning users
+
+Source `9b979fd` and `01f35e1` · preview `e0a67e6`
+
+Added a 2,560-pixel export beside the existing 1,440-pixel option, per-area raster detail and actual storage totals. The app remembers the last shown download and can switch between saved areas as the offline map center moves. A release-version check prevents a worker from activating on mismatched HTML. Tests covered two different downloads, coverage changes, deletion and disconnected GPS. An upgrade rehearsal from the previous unversioned worker preserved the existing USGS area and loaded all 22 layer controls with server files unavailable. A public high-detail download was 882 KiB and reopened offline with guidance and Campcraft. The previous CI attempt failed on live contour and boundary availability. Combined CI at phase 1 passed. USGS 3DEP offers downloadable terrain, but one verified 1 m source was about 345 MB. Bounded offline terrain and legally cacheable overlays remain future work. [USGS product API](https://tnmaccess.nationalmap.gov/api/v1/products?datasets=Digital%20Elevation%20Model%20%28DEM%29%201%20meter&bbox=-76.4,40.62,-76.38,40.64&max=1)
+
+## Follow-up priority 7 · Synthetic integration readiness
+
+December 11, 2026 · `stabilization-v1.3` · prototype `0888d86`
+
+Tools contains Test records, an isolated fixture-only workspace for persistent properties, waypoints, journal entries, JSON backup and restore, and a two-copy synchronization rehearsal. It rejects unknown fixtures, duplicates, oversized imports, and missing property references. Local edits and replica edits use separate transactional IndexedDB snapshots. A conflict preserves both copies. An explicit local-copy resolution keeps a replica rollback snapshot. The preview reads no production waypoint key and uses no synchronization endpoint.
+
+### Source compatibility and migration plan
+
+- Audit used the checked-in production code and synthetic fixture records. The legacy local snapshot and JSON backups contain `properties` as strings, `points` as objects keyed to a property by `site`, and `logs` linked by `site`. Waypoints include `name`, `category`, `lat` and `lon`. Journal records include `tab`, `kind`, local date/time and optional coordinates, with some values represented as strings. The test prototype intentionally shares the legacy field shape and accepts only its own tagged format.
+- Before any authorized integration, export the original snapshot and retain an independent read-only copy. In a separate test store, dry-run a versioned adapter against synthetic cases for empty fields, numeric and string coordinates, repeated names, exact duplicate records, and children referencing a missing property. Preserve unknown fields and local timestamp strings in the legacy snapshot. Quarantine ambiguous rows and show counts and a field-level diff before committing. Preserve source order and assign deterministic IDs with an occurrence component so retries stay idempotent without silently merging legitimate duplicate records.
+- Commit an approved import as one staged transaction into a new namespace. Keep legacy storage readable through verification. Require explicit authorization before exercising any production schema or remote sync. Test ownership and authorization with separate synthetic accounts and revision checks in an isolated service before planning a production rollout.
+- Roll back by disabling the new read/write path and restoring the prior version against the preserved legacy snapshot. Preserve any new-format edits as a separate export for reconciliation. Verify waypoint, property and journal totals and representative fields before declaring rollback complete. Never overwrite the legacy backup during an import rehearsal.
+
+Focused browser tests verified persistence, JSON export and restore, rejection of foreign fixtures, conflict retention and rollback. Public offline Chromium verified a synthetic property, waypoint and journal round trip and left the seeded production key unread and unchanged. Integrated preview `e0a67e6` contains no production connection.
+
 ## Follow-up priority 5 · Pennsylvania regulations
 
 December 11, 2026 · `stabilization-v1.3` · source `fc08b9a` · preview `542b858`
