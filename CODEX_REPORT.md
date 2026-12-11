@@ -1,5 +1,13 @@
 # Keystone Fieldcraft development report
 
+## Operation FUNGUS phase 5 · Seasonal whitetail profiles
+
+December 11, 2026 · `stabilization-v1.3` · source `b009a63` · preview `5fa700c`
+
+Scout results now offer six user-selected seasonal hypotheses and four landscape contexts inside the existing results options. Terrain evidence still determines candidate eligibility, and profile text describes what to verify. The cards show feature name, potential use, terrain reasoning, straight-line distance and access. No profile draws feeding, bedding or deer-presence conclusions from mapped land cover.
+
+Six live mobile and desktop scans passed. The SGL 229 cases used every season and verified the plateau context and measured terrain details without changing the shortlisted locations. Full Ubuntu CI passed, and a public touch scan displayed the peak-rut hypothesis and Ridge and Valley context after real 3DEP analysis. Served release was `5fa700cd0a7fba0cbdcc1c1b93616fbf18bec86b`. [CI](https://github.com/wgkimmel-coder/PA-HuntScout/actions/runs/48869102126)
+
 ## Operation FUNGUS phase 4 · First multiscale detector increment
 
 December 11, 2026 · `stabilization-v1.3` · source `59a117f` · preview `65aed94`
