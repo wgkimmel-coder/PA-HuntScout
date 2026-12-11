@@ -1,5 +1,12 @@
 # Keystone Fieldcraft development report
 
+## Scouting workflow follow-up
+
+Boundary drawing now shows how many corners remain and lets users undo the last corner without restarting. Result cards separate the terrain feature from straight-line distance and access difficulty. Source commits `11caad4` and `b793ce4` are on `stabilization-v1.3`. All three Ubuntu CI jobs passed, including mobile and desktop regressions, official provider checks, and independent terrain checks. Local live browser results were 31 passed with one mobile-only case skipped in the desktop project. [CI](https://github.com/wgkimmel-coder/PA-HuntScout/actions/runs/48687026999)
+
+Preview commit `b2267ba` served matching HTML and CSS over HTTPS. The public mobile smoke test verified Undo corner and an uncontrolled service-worker state. Production and offline mapping were untouched. Physical handset testing remains deferred. [Public preview](https://wgkimmel-coder.github.io/Keystone-Fieldcraft-Preview/?mode=Map)
+
+
 ## Mission 6 · Map-first mobile interface
 
 December 11, 2026 · `stabilization-v1.3`
