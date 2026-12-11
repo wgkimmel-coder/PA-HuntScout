@@ -65,5 +65,67 @@
   if(thermal==='cooling')result.push('On a cooling slope in light wind, air may drain downslope. Check at the slope and in the drainage.');
   return result;
  }
- root.keystoneWhitetail={profile,nearest,windHint};
+ function terrainLink(grid,spacing,start,end,allowed,contour=false){
+  const width=grid[0].length,height=grid.length,total=width*height;
+  const index=(x,y)=>y*width+x;
+  const startIndex=index(...start),endIndex=index(...end);
+  if(startIndex===endIndex||!allowed(...start)||!allowed(...end))return null;
+  const cost=new Float64Array(total).fill(Infinity),previous=new Int32Array(total).fill(-1);
+  const steps=[[-1,0],[1,0],[0,-1],[0,1],[-1,-1],[-1,1],[1,-1],[1,1]];
+  const frontier=[];
+  function push(item){
+   let i=frontier.length;
+   frontier.push(item);
+   while(i>0){
+    const parent=(i-1)>>1;
+    if(frontier[parent].priority<=item.priority)break;
+    frontier[i]=frontier[parent];i=parent;
+   }
+   frontier[i]=item;
+  }
+  function pop(){
+   const best=frontier[0],last=frontier.pop();
+   if(frontier.length){
+    let i=0;
+    while(i*2+1<frontier.length){
+     const left=i*2+1,right=left+1;
+     const child=right<frontier.length&&frontier[right].priority<frontier[left].priority?right:left;
+     if(frontier[child].priority>=last.priority)break;
+     frontier[i]=frontier[child];i=child;
+    }
+    frontier[i]=last;
+   }
+   return best;
+  }
+  const goalElevation=(grid[start[1]][start[0]]+grid[end[1]][end[0]])/2;
+  const estimate=(x,y)=>Math.hypot(end[0]-x,end[1]-y)*spacing;
+  cost[startIndex]=0;
+  push({index:startIndex,cost:0,priority:estimate(...start)});
+  while(frontier.length){
+   const current=pop(),i=current.index;
+   if(current.cost!==cost[i])continue;
+   if(i===endIndex)break;
+   const x=i%width,y=Math.floor(i/width),z=grid[y][x];
+   for(const [dx,dy] of steps){
+    const u=x+dx,v=y+dy;
+    if(u<0||u>=width||v<0||v>=height||!allowed(u,v)||!allowed((u+x)/2,(v+y)/2))continue;
+    if(dx&&dy&&(!allowed(u,y)||!allowed(x,v)))continue;
+    const distance=spacing*(dx&&dy?Math.SQRT2:1),nextZ=grid[v][u];
+    const grade=Math.abs(nextZ-z)/distance;
+    if(!Number.isFinite(grade)||grade>.55)continue;
+    const deviation=contour?Math.min(3,Math.abs(nextZ-goalElevation)/20):0;
+    const next=current.cost+distance*(1+5*grade+deviation),j=index(u,v);
+    if(next>=cost[j])continue;
+    cost[j]=next;previous[j]=i;
+    push({index:j,cost:next,priority:next+estimate(u,v)});
+   }
+  }
+  if(previous[endIndex]<0)return null;
+  const points=[];
+  for(let i=endIndex;i>=0;i=previous[i])points.push([i%width,Math.floor(i/width)]);
+  points.reverse();
+  const distance=points.slice(1).reduce((meters,[x,y],i)=>meters+spacing*Math.hypot(x-points[i][0],y-points[i][1]),0);
+  return {points,distance};
+ }
+ root.keystoneWhitetail={profile,nearest,windHint,terrainLink};
 })(globalThis);

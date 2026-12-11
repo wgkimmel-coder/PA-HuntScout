@@ -963,6 +963,9 @@ for(const {id,lat,lng} of gameLands){
     await page.getByLabel('Slope conditions').selectOption('cooling');
     await expect(page.locator('#candidateDetails')).toContainText('Wind scenario');
     await expect(page.locator('#candidateDetails')).toContainText('air may drain downslope');
+    await page.getByText('Modeled terrain links',{exact:true}).click();
+    await page.getByRole('button',{name:'Compare on map',exact:true}).click();
+    await expect(page.locator('.scout-terrain-link').first()).toBeVisible();
     expect(await cards.locator('strong').allTextContents()).toEqual(names);
   }
   for(const candidate of candidates){

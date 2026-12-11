@@ -110,3 +110,18 @@ test('along-axis suppression distinguishes a redundant ridge point from a parall
   assert.ok(!result.includes(points[1]));
   assert.ok(result.includes(points[2]));
 });
+
+test('modeled terrain links use connected cells and reject steep or excluded crossings',()=>{
+  require('../whitetail-scouting');
+  const {terrainLink}=globalThis.keystoneWhitetail;
+  const grid=Array.from({length:11},(_,y)=>Array.from({length:11},(_,x)=>x===5&&y!==3?120:100));
+  const allowed=(x,y)=>x>=1&&x<=9&&y>=1&&y<=9;
+  for(const contour of [false,true]){
+    const result=terrainLink(grid,10,[2,5],[8,5],allowed,contour);
+    assert.ok(result);
+    assert.ok(result.points.some(([x,y])=>x===5&&y===3));
+    assert.ok(result.points.every(([x,y])=>allowed(x,y)));
+    assert.ok(result.distance>60);
+  }
+  assert.equal(terrainLink(grid,10,[2,5],[8,5],(x,y)=>allowed(x,y)&&y>=4),null);
+});
