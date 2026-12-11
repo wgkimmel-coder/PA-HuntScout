@@ -1,5 +1,17 @@
 # Keystone Fieldcraft development report
 
+## Mission 7 · Offline maps and navigation
+
+December 11, 2026 · `stabilization-v1.3` · source `f95f2a8` · preview `0e8493f`
+
+Offline maps under Tools saves USGS Topo image exports for 2, 4 or 8 km square areas centered on the map. The dialog reports estimated storage, download progress and actual stored size, and supports cancellation and deletion. The cap is six images, up to 4 MiB each plus the app shell. Images are stored in preview-scoped IndexedDB. A preview-scoped service worker installs only when a user requests a download and caches only bundled app files. Download outlines and status identify offline coverage. Existing GPS and straight-line guidance work from a saved area. Live overlays and terrain analysis still require a connection.
+
+USGS tile export metadata allows exports, but tile-package job status returned HTTP 500 during verification. The official Export Map operation returned a georeferenced 1,440 × 1,440 JPEG and CORS headers. The preview uses that endpoint and does not prefetch any online tile layers. [USGS operation](https://basemap.nationalmap.gov/arcgis/rest/services/USGSTopo/MapServer/export)
+
+Focused Chromium tests passed on phone and desktop with cancellation, mocked download, deleted server assets, disconnected reload, GPS, navigation, outside-coverage status and deletion. Full Ubuntu CI passed all three jobs on retry after the first attempt hit dependency installation and provider availability errors. Public HTTPS assets matched preview commit `0e8493fbf21806c208bb67f2628510cf835c5b82`. An actual public browser smoke downloaded 371 KiB from USGS, reloaded through the scoped preview worker, navigated with synthetic GPS, and left the synthetic production payload unread and unchanged. [CI results](https://github.com/wgkimmel-coder/PA-HuntScout/actions/runs/48812255175) · [Public preview](https://wgkimmel-coder.github.io/Keystone-Fieldcraft-Preview/?mode=Map)
+
+Remaining limits are fixed raster detail, browser storage eviction, no offline live overlays or road routing, and a pending physical handset field check. Production, actual saved data, Supabase and billing were untouched.
+
 ## Mission 6C · Layers and Tools
 
 December 11, 2026 · `stabilization-v1.3`
