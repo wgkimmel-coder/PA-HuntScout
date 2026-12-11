@@ -15,6 +15,7 @@
    if(view==='map')mapSheet=state;
   }
   function setView(name){
+   if(document.body.classList.contains('fieldMobile'))return;
    const previous=view;
    view=name;
    document.body.classList.remove('mapExpanded');
@@ -65,5 +66,128 @@
   group();
   map.on('layeradd layerremove',()=>requestAnimationFrame(group));
  }
- root.keystoneFieldLayout={initialize,groupLayers};
+ function initializeMobile({map,L,gps,layersMenu,isExploring,getDrawing,getScoutStatus}){
+  const find=id=>document.getElementById(id);
+  const media=root.matchMedia('(max-width:760px), (max-height:520px) and (pointer:coarse)');
+  const scout=find('mobileScoutScreen'),tools=find('toolsDialog'),strip=find('mobileDrawing');
+  const summary=find('mobileScoutSummary'),markList=find('mobileMarks');
+  const mobileOnly=['mobileActions','mobileFloating','mobileGpsStatus','mobileToolLinks'].map(find);
+  const positions=new Map();
+  let markCenter,markCount=0;
+  function move(element,parent){
+   if(!positions.has(element)){
+    const anchor=document.createComment(element.id);
+    element.before(anchor);
+    positions.set(element,anchor);
+   }
+   parent.append(element);
+  }
+  function restore(element){
+   positions.get(element)?.after(element);
+  }
+  function chooseStep(step){
+   scout.dataset.step=step;
+   for(const button of scout.querySelectorAll('[data-scout-step]')){
+    button.setAttribute('aria-pressed',String(button.dataset.scoutStep===step));
+   }
+   const {hasArea,hasStart}=getScoutStatus();
+   summary.textContent=step==='area'?(hasArea?'Scouting area set.':'Choose a point or draw a boundary.'):
+    step==='start'?(hasStart?'Starting point set.':'Choose parking or another starting point.'):
+     'Review filters, then find hunting spots.';
+   scout.scrollTop=0;
+  }
+  function openScout(){
+   if(isExploring())root.setHuntMode('Scout');
+   const {hasArea,hasStart}=getScoutStatus();
+   chooseStep(!hasArea?'area':!hasStart?'start':'results');
+   scout.showModal();
+  }
+  function syncDrawing(){
+   const drawing=media.matches&&getDrawing();
+   for(const button of ['drawArea','undoCorner','clearArea'].map(find)){
+    if(drawing)move(button,strip);
+    else restore(button);
+   }
+   strip.hidden=!drawing;
+  }
+  find('mobileScout').onclick=openScout;
+  find('mobileTools').onclick=()=>tools.showModal();
+  find('mobileLayers').onclick=()=>{layersMenu.hidden=false;find('mobileLayersScreen').showModal()};
+  find('mobileGps').onclick=()=>gps.active?gps.resume():gps.start();
+  find('mobileMark').onclick=()=>{
+   markCenter=map.getCenter();
+   find('mobileMarkPosition').textContent=markCenter.lat.toFixed(5)+', '+markCenter.lng.toFixed(5);
+   find('mobileMarkName').value='';
+   find('mobileMarkScreen').showModal();
+  };
+  find('mobileMarkSave').onclick=()=>{
+   if(!markCenter)return;
+   const point=markCenter;
+   const name=find('mobileMarkName').value.trim()||'Mark '+(markCount+1);
+   markCount++;
+   const label=document.createElement('span');
+   label.textContent=name;
+   L.circleMarker(point,{radius:8,color:'#fff',weight:2,fillColor:'#397cda',fillOpacity:1}).bindTooltip(label).addTo(map);
+   const button=document.createElement('button');
+   button.type='button';
+   button.textContent=name;
+   button.onclick=()=>{
+    gps.suspend();
+    map.setView(point,map.getZoom(),{animate:false});
+    find('mobileSavedScreen').close();
+   };
+   find('mobileMarksEmpty').hidden=true;
+   markList.append(button);
+   markCenter=null;
+   find('mobileMarkScreen').close();
+  };
+  for(const button of scout.querySelectorAll('[data-scout-step]')){
+   button.onclick=()=>chooseStep(button.dataset.scoutStep);
+  }
+  for(const button of find('mobileToolLinks').querySelectorAll('button')){
+   button.onclick=()=>{
+    tools.close();
+    find(button.dataset.screen).showModal();
+   };
+  }
+  for(const id of ['start','changeArea']){
+   find(id).addEventListener('click',()=>{
+    if(media.matches&&scout.open&&!find('run').disabled)scout.close();
+   });
+  }
+  find('drawArea').addEventListener('click',()=>{
+   if(!media.matches)return;
+   syncDrawing();
+   if(getDrawing()&&scout.open)scout.close();
+  });
+  find('clearArea').addEventListener('click',syncDrawing);
+  new MutationObserver(syncDrawing).observe(find('selected'),{childList:true,subtree:true,characterData:true});
+  function configure(){
+   const compact=media.matches;
+   document.body.classList.toggle('fieldMobile',compact);
+   for(const element of mobileOnly)element.hidden=!compact;
+   const placements=[
+    [find('mapView'),find('mobileScoutContent')],
+    [find('propertySlot'),find('mobileSavedProperties')],
+    [layersMenu,find('mobileLayersContent')],
+    [find('gpsTool'),find('mapTools')],
+    [find('gpsStatus'),find('mobileGpsStatus')],
+    [find('gpsPanel'),find('mobileGpsSettings')],
+   ];
+   for(const [element,parent] of placements){
+    if(compact)move(element,parent);
+    else restore(element);
+   }
+   layersMenu.hidden=!compact;
+   if(!compact){
+    for(const dialog of document.querySelectorAll('.mobileScreen[open]'))dialog.close();
+   }else{
+    find('mapView').hidden=false;
+   }
+   syncDrawing();
+  }
+  media.addEventListener('change',configure);
+  configure();
+ }
+ root.keystoneFieldLayout={initialize,initializeMobile,groupLayers};
 })(globalThis);

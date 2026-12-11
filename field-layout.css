@@ -137,3 +137,57 @@ dialog form{float:right;margin-left:5px}
 }
 #resultsList .scoutResult{display:grid;gap:3px;width:100%;margin:6px 0;text-align:left}
 .scoutResult span{color:var(--muted);font-size:13px}
+
+/* The phone map has no persistent panel. Task screens are separate modal views. */
+.fieldMobile{overflow:hidden}
+.fieldMobile header,.fieldMobile #panel,.fieldMobile #fieldNav,
+.fieldMobile #mapSizeToggle,.fieldMobile .leaflet-control-zoom,
+.fieldMobile .leaflet-control-layers,.fieldMobile #gpsRail{display:none!important}
+.fieldMobile #workspace{
+ height:100dvh;grid-template:"map" minmax(0,1fr) "actions" auto / minmax(0,1fr);
+}
+#mobileActions{
+ grid-area:actions;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;
+ padding:4px max(6px,env(safe-area-inset-right)) max(4px,env(safe-area-inset-bottom)) max(6px,env(safe-area-inset-left));
+ background:#17231c;border-top:1px solid var(--edge);
+}
+#mobileScout{background:var(--accent);color:#19251a}
+#mobileFloating{
+ position:absolute;z-index:650;right:max(8px,env(safe-area-inset-right));top:max(8px,env(safe-area-inset-top));
+ display:flex;flex-direction:column;gap:5px;
+}
+.fieldMobile #mapStatusRack{top:max(8px,env(safe-area-inset-top));left:max(8px,env(safe-area-inset-left));right:84px}
+.fieldMobile #northIndicator{display:block;top:auto;bottom:28px;left:max(8px,env(safe-area-inset-left));width:auto}
+#mobileGpsStatus{
+ position:absolute;left:max(48px,calc(env(safe-area-inset-left) + 48px));bottom:28px;
+ z-index:550;background:#17241dee;border:1px solid var(--edge);border-radius:7px;padding:3px 6px;
+ max-width:calc(100% - 96px);pointer-events:none;
+}
+#mobileGpsStatus #gpsStatus{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#mobileDrawing:not([hidden]){
+ grid-area:actions;display:flex;gap:6px;padding:4px 6px;background:#17231c;z-index:1;
+}
+.fieldMobile #workspace:has(#mobileDrawing:not([hidden])) #mobileActions{visibility:hidden}
+#mobileDrawing button{flex:1;min-width:0;font-size:13px}
+#mobileDrawing #drawArea{background:var(--accent);color:#19251a}
+.fieldMobile .mobileScreen,.fieldMobile #toolsDialog,.fieldMobile #fieldGuide{
+ position:fixed;inset:0;margin:0;width:100%;height:100dvh;max-width:none;max-height:none;
+ border:0;border-radius:0;padding:max(12px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));
+ background:var(--sheet);color:var(--text);overflow:auto;overscroll-behavior:contain;
+}
+.mobileScreen:not([open]){display:none}
+.mobileScreen h2{margin:8px 0 16px}
+#mobileScoutSteps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;clear:both}
+#mobileScoutSteps button[aria-pressed=true]{background:var(--accent);color:#19251a}
+#mobileScoutScreen[data-step=area] #panelContent>:not(#scoutControls),
+#mobileScoutScreen[data-step=area] :is(#start,#run),
+#mobileScoutScreen[data-step=start] #panelContent>:not(#scoutControls),
+#mobileScoutScreen[data-step=start] #scoutControls>:not(#start),
+#mobileScoutScreen[data-step=results] #scoutControls>:not(#run),
+#mobileScoutScreen #propertyStatus{display:none!important}
+#mobileLayersContent{clear:both}
+#mobileLayersContent label{display:flex;align-items:center;gap:7px;min-height:48px}
+#mobileLayersContent h3{margin:12px 0 0}
+#mobileToolLinks,#mobileMarks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;clear:both;margin-top:8px}
+#mobileMarkName{display:block;min-height:48px;width:min(100%,28rem);font:inherit}
+#mobileGpsSettings #gpsPanel{max-width:none;max-height:none;overflow:visible}

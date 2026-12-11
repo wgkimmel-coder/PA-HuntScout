@@ -30,11 +30,56 @@
  <button type="button" data-view="journal" aria-controls="journalView">Journal</button>
  <button type="button" data-view="more" aria-controls="moreView">More</button>
 </nav>
+<nav id="mobileActions" aria-label="Map actions" hidden>
+ <button id="mobileScout" type="button">Scout</button>
+ <button id="mobileMark" type="button">Mark</button>
+ <button id="mobileTools" type="button">Tools</button>
+</nav>
+<div id="mobileFloating" hidden>
+ <button id="mobileLayers" type="button">Layers</button>
+ <button id="mobileGps" type="button" aria-label="GPS follow or recenter">GPS</button>
+</div>
+<div id="mobileGpsStatus" hidden></div>
+<div id="mobileDrawing" aria-label="Boundary drawing" hidden></div>
 </main>
 <dialog id="toolsDialog" aria-labelledby="toolsTitle">
- <form method="dialog"><button type="submit" aria-label="Close field tools">Close</button></form>
+ <form method="dialog"><button type="submit" aria-label="Close field tools">Back to map</button></form>
  <h2 id="toolsTitle">Field tools</h2>
  <div id="mapTools"><button id="tremont">Tremont</button><button id="jump">Coords</button><button id="measureTool">Measure</button><button id="clearMeasure" hidden>Clear measure</button><button id="copyPoint" hidden>Copy point</button></div>
+ <div id="mobileToolLinks" hidden><button type="button" data-screen="mobileSavedScreen">Saved locations</button><button type="button" data-screen="mobileJournalScreen">Journal</button><button type="button" data-screen="fieldGuide">Field guide</button><button type="button" data-screen="mobileSettingsScreen">Settings</button></div>
+</dialog>
+<dialog id="mobileScoutScreen" class="mobileScreen" aria-labelledby="mobileScoutTitle">
+ <form method="dialog" class="screenReturn"><button>Back to map</button></form>
+ <h2 id="mobileScoutTitle">Scout area</h2>
+ <div id="mobileScoutSteps" role="group" aria-label="Scouting steps">
+  <button type="button" data-scout-step="area">1. Area</button>
+  <button type="button" data-scout-step="start">2. Start</button>
+  <button type="button" data-scout-step="results">3. Results</button>
+ </div>
+ <p id="mobileScoutSummary" role="status"></p>
+ <div id="mobileScoutContent"></div>
+</dialog>
+<dialog id="mobileLayersScreen" class="mobileScreen" aria-labelledby="mobileLayersTitle">
+ <form method="dialog" class="screenReturn"><button>Back to map</button></form><h2 id="mobileLayersTitle">Layers</h2>
+ <div id="mobileLayersContent"></div>
+</dialog>
+<dialog id="mobileMarkScreen" class="mobileScreen" aria-labelledby="mobileMarkTitle">
+ <form method="dialog" class="screenReturn"><button>Back to map</button></form><h2 id="mobileMarkTitle">Mark a location</h2>
+ <p id="mobileMarkPosition"></p>
+ <label for="mobileMarkName">Name</label><input id="mobileMarkName" maxlength="80" autocomplete="off">
+ <p>Marks are kept for this session.</p><button id="mobileMarkSave" type="button">Mark map center</button>
+</dialog>
+<dialog id="mobileSavedScreen" class="mobileScreen" aria-labelledby="mobileSavedTitle">
+ <form method="dialog" class="screenReturn"><button>Back to map</button></form><h2 id="mobileSavedTitle">Saved locations</h2>
+ <p id="mobileMarksEmpty">No marks this session.</p><div id="mobileMarks"></div><div id="mobileSavedProperties"></div>
+</dialog>
+<dialog id="mobileJournalScreen" class="mobileScreen" aria-labelledby="mobileJournalTitle">
+ <form method="dialog" class="screenReturn"><button>Back to map</button></form><h2 id="mobileJournalTitle">Journal</h2>
+ <p>The journal is unavailable in this isolated preview.</p>
+</dialog>
+<dialog id="mobileSettingsScreen" class="mobileScreen" aria-labelledby="mobileSettingsTitle">
+ <form method="dialog" class="screenReturn"><button>Back to map</button></form><h2 id="mobileSettingsTitle">GPS settings</h2>
+ <div id="mobileGpsSettings"></div>
 </dialog>
 <script src="https://cdn.jsdelivr.net/npm/geotiff@2.1.3/dist-browser/geotiff.js"></script><dialog id="fieldGuide" aria-labelledby="fieldGuideTitle">
 <form method="dialog"><button type="submit" aria-label="Close field guide">Close</button></form>
@@ -479,4 +524,10 @@ undoCorner.onclick=()=>{
 function cancelDrawing(){if(!drawing)return;drawing=false;undoCorner.hidden=true;drawPoints=[];huntRing=null;huntOutline.setLatLngs([]);document.getElementById('drawArea').textContent='Draw hunt boundary';document.getElementById('clearArea').hidden=true}const drawBtn=document.getElementById('drawArea'),clearBtn=document.getElementById('clearArea');drawBtn.onclick=()=>{if(btn.disabled)return;if(!drawing){gps.suspend();drawing=true;settingStart=false;measuring=false;document.getElementById('measureTool').textContent='Measure';drawPoints=[];huntRing=null;areaChosen=false;clearBtn.hidden=false;huntOutline.setLatLngs([]);drawBtn.textContent='Finish boundary';document.getElementById('selected').textContent='Tap corners around the land you want to hunt.';return}if(drawPoints.length<3){document.getElementById('selected').textContent='Add at least three corners.';return}const coords=drawPoints.map(ll=>proj4('EPSG:4326',projection,[ll.lng,ll.lat])),xs=coords.map(p=>p[0]),ys=coords.map(p=>p[1]),east=(Math.min(...xs)+Math.max(...xs))/2,north=(Math.min(...ys)+Math.max(...ys))/2,radius=Math.max(50,...coords.map(p=>Math.hypot(p[0]-east,p[1]-north)))+10;if(radius>1000){document.getElementById('selected').textContent='Boundary too large. Clear and draw a smaller area (maximum 1 km from center).';clearBtn.hidden=false;return}if(!validHuntRing(coords)){document.getElementById('selected').textContent='Boundary too small or invalid. Clear and redraw.';clearBtn.hidden=false;return}huntRing={coords,radius};center={east,north};identifyWMU(L.latLng(toLL(east,north)),'Boundary center');areaChosen=true;locked=true;drawing=false;undoCorner.hidden=true;drawBtn.textContent='Redraw boundary';clearBtn.hidden=false;selection.setLatLng(toLL(east,north)).addTo(map);markers.clearLayers();boundary.clearLayers();resetList();document.getElementById('selected').textContent=startPoint?'Boundary set. Find hunting spots.':'Boundary set. Tap starting point.';settingStart=!startPoint};clearBtn.onclick=()=>{if(btn.disabled)return;drawing=false;undoCorner.hidden=true;huntRing=null;drawPoints=[];huntOutline.setLatLngs([]);drawBtn.textContent='Draw hunt boundary';clearBtn.hidden=true;areaChosen=false;locked=false;selection.remove();markers.clearLayers();boundary.clearLayers();resetList();document.getElementById('selected').textContent='Tap a new circle center or draw a boundary.'};map.on('popupopen',e=>{if(!btn.disabled&&(drawing||settingStart)){const ll=e.popup.getLatLng();map.closePopup();if(drawing){drawPoints.push(ll);updateDraftBoundary()}else setStart(ll)}});
 document.getElementById('savedSummary').textContent=propertyStatus.textContent;
 keystoneFieldLayout.initialize(map);
+keystoneFieldLayout.initializeMobile({
+ map,L,gps,layersMenu,
+ isExploring:()=>exploreMode,
+ getDrawing:()=>drawing,
+ getScoutStatus:()=>({hasArea:areaChosen,hasStart:Boolean(startPoint)}),
+});
 </script></html>

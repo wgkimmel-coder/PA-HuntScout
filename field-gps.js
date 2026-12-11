@@ -138,14 +138,14 @@
   }
 
   button.onclick=()=>active?stop():start();
-  followButton.onclick=()=>{
-   if(following){suspend();return}
+  function resume(){
    if(quality!=='good')return;
    following=true;
    recenter();
    message='GPS accuracy ±'+Math.round(fix.accuracy)+' m · Following';
    render();
-  };
+  }
+  followButton.onclick=()=>following?suspend():resume();
   lookup.onclick=()=>{if(quality==='good')onLookup(fix.point)};
   trailToggle.onchange=()=>{
    if(!trailToggle.checked)clearTrail();
@@ -154,7 +154,7 @@
   map.on('movestart',suspend);
   root.addEventListener('pagehide',()=>stop());
   render();
-  return {start,stop,suspend,get active(){return active}};
+  return {start,stop,suspend,resume,get active(){return active}};
  }
 
  root.keystoneFieldGps={initialize};
