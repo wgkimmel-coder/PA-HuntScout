@@ -201,3 +201,6 @@ dialog form{float:right;margin-left:5px}
 #offlineList{padding:0;list-style:none}
 #offlineList li{display:flex;align-items:center;flex-wrap:wrap;gap:6px;padding:8px 0;border-top:1px solid var(--edge)}
 #offlineList li span{flex-basis:100%}
+
+#guideHunting,#guideCamp{margin-top:12px}
+#guideMode,#guideCampTopic{min-height:48px;max-width:100%}

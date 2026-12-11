@@ -70,6 +70,48 @@
    links:[['Walleye seasons, sizes and creel limits (PFBC)',fishing+'/seasons-sizes-and-creel-limits']],
   },
  };
+ const essentials='https://www.nps.gov/articles/10essentials.htm';
+ const emergency='https://www.nps.gov/articles/gtgemergencyplan.htm';
+ const stateCode='https://www.pacodeandbulletin.gov/Display/pacode?file=/secure/pacode/data/017/';
+ const campcraft=[
+  ['Shelter',[
+   'Pick a durable, level site away from drainage channels, rising water, and dead overhead limbs. Follow local setbacks and site rules.',
+   'Pitch a tent or tarp before dark. Keep a dry layer and sleeping pad between you and the ground. Leave ventilation and keep stoves outside.',
+  ],[['NPS Ten Essentials',essentials]]],
+  ['Fire',[
+   'Check posted restrictions and skip the fire during bans or windy conditions. Use a designated ring where allowed and keep water at hand.',
+   'Keep the fire small and attended. Drown the embers, stir, and repeat until the ashes are cold.',
+  ],[['Smokey Bear campfire safety','https://smokeybear.com/campfire-safety']]],
+  ['Water treatment',[
+   'Carry water and a backup treatment method. If possible, let cloudy water settle and strain it through clean cloth before treatment.',
+   'Bring clear water to a rolling boil for 1 minute, or 3 minutes above 6,500 feet. If you cannot boil, follow the CDC guidance and product directions for filtration and disinfection.',
+   'Choose a different source when you suspect fuel, chemical contamination, or harmful algal blooms.',
+  ],[['CDC water treatment for hiking and camping','https://www.cdc.gov/drinking-water/prevention/water-treatment-hiking-camping-traveling.html']]],
+  ['Knots',[
+   'Use a bowline for a fixed tarp loop. Make a small loop in the standing line, pass the free end through it, around the standing line, and back through the small loop. Dress and tighten the knot.',
+   'Practice with spare cord before leaving. These camp knots are for gear and shelter. Use trained techniques and rated equipment for climbing or rescue.',
+  ],[['REI knot illustrations','https://www.rei.com/learn/expert-advice/climbing-knots.html']]],
+  ['Navigation',[
+   'Carry a paper map, compass and backup power. Mark your start and decision points before leaving. Compare your position with terrain and known trail junctions.',
+   'The app gives true bearings and straight-line distance. Use the compass declination for your location and verify a safe route around water, cliffs and private land.',
+  ],[['NPS navigation and supplies',essentials]]],
+  ['Campcraft',[
+   'Choose established sites where available. Keep food and scented items in an approved container or storage system for that site. Pack out trash and food scraps.',
+   'Use available toilets and follow local waste rules. Keep food, soap and wash water out of streams and lakes.',
+  ],[['NPS Leave No Trace principles','https://www.nps.gov/articles/leave-no-trace-seven-principles.htm']]],
+  ['Emergency procedures',[
+   'Leave a trip plan and return time with someone before departure. If disoriented, stop, assess hazards, and locate yourself before moving.',
+   'For an emergency, call 911 when you have service. Give your coordinates, group size, injury or hazard, and a callback number. Follow dispatcher instructions. If you cannot call, use a satellite SOS device if available.',
+   'Stay put when safe, protect yourself from exposure, and make yourself visible. Move to immediate safety if the site is dangerous.',
+  ],[['NPS outdoor emergency plan',emergency]]],
+  ['Pennsylvania camping rules',[
+   'State parks require a valid camping permit for the area or overnight facility. Check site rules and reservations before traveling.',
+   'State forests require a permit for motorized camping or primitive stays of more than one night at a campsite. Groups of more than ten require written permission. Designated water-trail camps have a two-night limit.',
+   'In State Forests, ring and fireplace fires are prohibited March 1 through May 25 and during high, very high or extreme fire danger unless DCNR permits them. Check posted closures and district restrictions before each visit.',
+  ],[['State parks · 17 Pa. Code § 11.218',stateCode+'chapter11/s11.218.html'],
+     ['State forests · 17 Pa. Code § 21.117',stateCode+'chapter21/s21.117.html'],
+     ['State forest fires · 17 Pa. Code § 21.118',stateCode+'chapter21/s21.118.html']]],
+ ];
  function officialLink(label,url){
   const link=document.createElement('a');
   link.textContent=label;
@@ -80,6 +122,32 @@
  }
  function initialize(showLayer){
   const dialog=document.getElementById('fieldGuide');
+  const mode=document.getElementById('guideMode');
+  const huntingPanel=document.getElementById('guideHunting');
+  const campPanel=document.getElementById('guideCamp');
+  const topic=document.getElementById('guideCampTopic');
+  const instructions=document.getElementById('guideCampBody');
+  campcraft.forEach(([name],i)=>topic.add(new Option(name,i)));
+  function renderCamp(){
+   const [,steps,references]=campcraft[topic.value];
+   const paragraphs=steps.map(text=>{
+    const p=document.createElement('p');
+    p.textContent=text;
+    return p;
+   });
+   const citations=references.map(([label,url])=>{
+    const p=document.createElement('p');
+    p.append(officialLink(label,url));
+    return p;
+   });
+   instructions.replaceChildren(...paragraphs,...citations);
+  }
+  topic.onchange=renderCamp;
+  mode.onchange=()=>{
+   huntingPanel.hidden=mode.value!=='species';
+   campPanel.hidden=mode.value!=='camp';
+  };
+  renderCamp();
   const picker=document.getElementById('guideSpecies');
   const layers=document.getElementById('guideLayer');
   const links=document.getElementById('guideSources');

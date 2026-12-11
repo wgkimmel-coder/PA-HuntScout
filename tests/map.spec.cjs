@@ -538,6 +538,15 @@ test('offline preview cancels, downloads and navigates after a disconnected relo
   await expect(page.locator('#offlineStatus')).toContainText('Deleted');
   await expect(page.locator('#offlineList li')).toHaveCount(0);
   await expect(page.locator('.leaflet-image-layer')).toHaveCount(0);
+  await page.getByRole('button',{name:'Back to map',exact:true}).click();
+  await openGuide(page);
+  const guide=page.getByRole('dialog',{name:'Field guide'});
+  await guide.getByLabel('Guide',{exact:true}).selectOption('camp');
+  await guide.getByLabel('Topic').selectOption({label:'Water treatment'});
+  await expect(guide).toContainText('rolling boil for 1 minute');
+  await guide.getByLabel('Topic').selectOption({label:'Pennsylvania camping rules'});
+  await expect(guide).toContainText('March 1 through May 25');
+  await expect(guide.getByRole('link',{name:/State parks/})).toHaveAttribute('href',/s11\.218\.html/);
 });
 
 test('field guide links to official current information and opens mapped trout layers',async({page})=>{

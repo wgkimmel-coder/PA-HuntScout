@@ -98,11 +98,18 @@
 <script src="https://cdn.jsdelivr.net/npm/geotiff@2.1.3/dist-browser/geotiff.js"></script><dialog id="fieldGuide" aria-labelledby="fieldGuideTitle">
 <form method="dialog"><button type="submit" aria-label="Close field guide">Close</button></form>
 <h2 id="fieldGuideTitle">Field guide</h2>
+<label for="guideMode">Guide</label><select id="guideMode"><option value="species">Hunting and fishing</option><option value="camp">Campcraft</option></select>
+<section id="guideHunting" aria-label="Hunting and fishing">
 <label for="guideSpecies">Species</label><select id="guideSpecies"></select>
 <p id="guideNote"></p>
 <label for="guideLayer">Map layer</label><select id="guideLayer"></select>
 <button type="button" id="guideMap">Show on map</button>
 <ul id="guideSources" aria-label="Official sources"></ul>
+</section>
+<section id="guideCamp" aria-label="Campcraft" hidden>
+ <label for="guideCampTopic">Topic</label><select id="guideCampTopic"></select>
+ <article id="guideCampBody" aria-live="polite"></article>
+</section>
 </dialog>
 <script src="field-layout.js"></script><script src="field-offline.js"></script><script src="field-guide.js"></script><script src="field-gps.js"></script><script src="scouting-geometry.js"></script><script>// USGS experimental adapter. Decoder injected; no storage or production access.
 const terrainContextCells=4;
