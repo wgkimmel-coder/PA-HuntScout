@@ -1,5 +1,13 @@
 # Keystone Fieldcraft development report
 
+## Follow-up priority 2 · Scout order and direct field guides
+
+December 11, 2026 · `stabilization-v1.3` · source `d541d18` · preview `85fb8ba`
+
+Scout opens at Starting point, then Hunt area, then Analysis and results as required selections are made. Existing point and polygon tools remain. Tools opens Bushcraft and Wild Edibles directly. No FUNGUS-labeled interface was found in the checked-out development branch or published preview files. No replacement was introduced.
+
+Focused phone and desktop tests passed, and the full Ubuntu workflow passed. Public touch verification selected a start and separate hunt point, ran live USGS terrain analysis, and opened both guides through Tools. Public HTML and worker matched deployment commit `85fb8baedd71cb2cac54a4ce4fd2913668700137`. [CI](https://github.com/wgkimmel-coder/PA-HuntScout/actions/runs/48817290109)
+
 ## Follow-up priority 1 · Mobile Layers recovery
 
 December 11, 2026 · `stabilization-v1.3` · source `dfe141a` · preview `ba99a6c`
