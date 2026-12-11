@@ -1,5 +1,17 @@
 # Keystone Fieldcraft development report
 
+## Mission 6C · Layers and Tools
+
+December 11, 2026 · `stabilization-v1.3`
+
+Basemaps, terrain, hunting, fishing, habitat, and provider status are in Layers on phone and desktop. Tools now groups map and GPS actions and mobile field resources. Removed the Tremont shortcut and coordinate jump. The five-control mobile map layout remains intact.
+
+MRLC's product-specific NLCD WMS returned valid PNG coverage at the Pennsylvania test reference. The previous workspace endpoint failed in both local browser tests. The official PGC food-plot endpoint returned zero features in a statewide count. DCNR's State Forest openings endpoint returned 10,156 records statewide, grouping meadows, food plots and other openings. Layers explains the coverage gap and keeps the broader DCNR layer available. [PGC metadata](https://pgcmaps.pa.gov/arcgis/rest/services/PGC/PGC_PUBLIC/MapServer/15) · [DCNR metadata](https://www.gis.dcnr.pa.gov/agsprod/rest/services/BOF/HuntStateForest/MapServer/4)
+
+Source commits `ffe86d7` and `09fc8ff`. Focused live MRLC, DCNR and pheasant browser tests passed on both projects after the endpoint repair. Full Ubuntu 24.04 CI passed all three jobs, with 30 browser passes, two project-specific skips, and nine unit tests passing. [CI results](https://github.com/wgkimmel-coder/PA-HuntScout/actions/runs/48811706490)
+
+Preview commit `392abad5a31dfffe1663da7a490c2fc5e33d7354` served matching HTML and CSS. Public Chromium smoke tests passed at 360 × 800, 915 × 412 and 1280 × 900, including GPS and synthetic waypoint isolation. Production was untouched. The remaining standalone food-plot coverage blocker is an authoritative populated data source. [Public preview](https://wgkimmel-coder.github.io/Keystone-Fieldcraft-Preview/?mode=Map)
+
 ## Mission 6B · Full-screen phone field interface
 
 December 11, 2026 · `stabilization-v1.3`
