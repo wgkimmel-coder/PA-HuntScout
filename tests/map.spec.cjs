@@ -951,6 +951,11 @@ for(const {id,lat,lng} of gameLands){
       await expect(cards.first()).toContainText(evidence);
     }
     await page.getByLabel('Landscape context').selectOption('plateau');
+    await page.locator('#accessPreference').selectOption('potential');
+    await expect(page.locator('#potentialNote')).toContainText('experimental terrain weights');
+    const expected=await page.evaluate(()=>[...rankedResults].sort((a,b)=>keystoneWhitetail.potential(b)-keystoneWhitetail.potential(a))[0].marker.getTooltip().getContent());
+    expect(expected).toBe('1');
+    await page.locator('#accessPreference').selectOption('species');
     await cards.first().click();
     await expect(page.locator('#candidateDetails')).toContainText('branching drainages');
     await expect(page.locator('#candidateDetails')).toContainText('Measured from the DEM');

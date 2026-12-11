@@ -127,5 +127,9 @@
   const distance=points.slice(1).reduce((meters,[x,y],i)=>meters+spacing*Math.hypot(x-points[i][0],y-points[i][1]),0);
   return {points,distance};
  }
- root.keystoneWhitetail={profile,nearest,windHint,terrainLink};
+ function potential(candidate){
+  const relief=Math.min(2,Math.log2(1+Math.max(0,candidate.strength))/2);
+  return relief+(candidate.terrain?.broadSupport ? .6 : 0)+(candidate.form ? .2 : 0);
+ }
+ root.keystoneWhitetail={profile,nearest,windHint,terrainLink,potential};
 })(globalThis);
