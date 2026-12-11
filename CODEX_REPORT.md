@@ -1,5 +1,16 @@
 # Keystone Fieldcraft development report
 
+## Mission 5 · Field tools and live GPS
+
+The production audit found one-shot positioning, tracking, coordinate jump and copy, distance measurement and clearing, and waypoint creation. The stabilization preview now provides continuous positioning, coordinate copy, and measurement clearing alongside its existing coordinate jump, scouting controls, and straight-line guidance. Waypoint creation remains outside the isolated preview.
+
+A single browser watch powers the live marker and accuracy circle. Users can pause follow, and map movement or entering measurement or boundary drawing also pauses it. Recenter resumes follow in one tap. Fixes weaker than 50 m are shown with a warning and excluded from follow, guidance, and breadcrumbs. A fix older than 30 seconds is marked stale. Permission denial and explicit stop clear the watch, and leaving the page clears the session. Breadcrumbs are optional, bounded to 500 samples, and kept in memory. Exact GPS WMU lookup requires a separate tap.
+
+Source commit `a6752696fd66fb9ec8fd58f0902ee3747294c6c1` passed Ubuntu CI with 9 unit checks, 28 mobile and desktop browser tests, 31 provider checks, and six terrain comparisons. Browser tests used simulated GPS and covered moving fixes, follow, recenter, denied permission, weak fixes, signal loss, recovery, the shared guidance watch, and cleanup. [Mission 5 CI](https://github.com/wgkimmel-coder/PA-HuntScout/actions/runs/48612813178)
+
+The isolated bundle was deployed to the preview repository in `5c86aaebb4ad20284a9e58f39ec3858b97a96e10`. The public HTTPS page returned 200 and passed simulated GPS movement and stop on mobile and desktop. Both test profiles loaded the production service worker under its sibling path and verified that it neither controlled nor cached the preview. Synthetic waypoint storage was preserved with zero reads by the preview. Physical field GPS remains untested. Production, Supabase, and billing were untouched. [Public preview](https://wgkimmel-coder.github.io/Keystone-Fieldcraft-Preview/?mode=Map)
+
+
 ## Mission 4B · Publication follow-up
 
 December 10, 2026 · `stabilization-v1.3`
