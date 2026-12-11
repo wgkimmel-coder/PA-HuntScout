@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Keystone Fieldcraft — Development</title><link rel="stylesheet" href="field-layout.css"><link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"><script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script><script src="https://cdn.jsdelivr.net/npm/proj4@2.12.1/dist/proj4.js"></script><header><h1>Keystone Fieldcraft</h1><a href="index.html">Saved data</a></header><main id="workspace"><div id="mapPane"><div id="topo"></div><div id="scanProgress" role="status" aria-live="polite" hidden><span id="scanStage">Preparing analysis…</span></div>
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Keystone Fieldcraft — Development</title><link rel="stylesheet" href="field-layout.css"><link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"><script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script><script src="vendor/leaflet-rotate.js"></script><script src="https://cdn.jsdelivr.net/npm/proj4@2.12.1/dist/proj4.js"></script><header><h1>Keystone Fieldcraft</h1><a href="index.html">Saved data</a></header><main id="workspace"><div id="mapPane"><div id="topo"></div><div id="scanProgress" role="status" aria-live="polite" hidden><span id="scanStage">Preparing analysis…</span></div>
 <div id="mapStatusRack">
  <p id="selected">Tap map to set parking, then scouting area.</p>
  <p id="currentWMU" role="status">WMU: tap map or GPS</p>
@@ -6,7 +6,7 @@
  <p id="offlineCoverage" role="status" hidden></p>
  <div id="guideBox" hidden><strong id="guideText">Waiting for GPS…</strong> <button id="guideStop">Stop</button></div>
 </div>
-<div id="northIndicator" aria-label="Map is north-up">↑ N</div>
+<button id="northIndicator" type="button" aria-label="Switch map orientation"><span id="orientationNeedle" aria-hidden="true">↑</span><span id="orientationMode">North</span></button>
 <div id="gpsRail">
  <button id="gpsTool">GPS</button>
  <div id="gpsPanel" hidden><p id="gpsStatus" role="status" aria-live="polite"></p><button id="gpsFollow" type="button">Recenter &amp; follow</button> <button id="gpsLookup" type="button">GPS WMU</button> <label><input id="gpsTrail" type="checkbox"> Breadcrumb trail</label></div>
@@ -144,7 +144,7 @@
  <article id="guideRuleBody" aria-live="polite"></article>
 </section>
 </dialog>
-<script src="field-layout.js"></script><script src="field-offline.js"></script><script src="field-records.js"></script><script src="field-plants.js"></script><script src="field-guide.js"></script><script src="field-gps.js"></script><script src="scouting-geometry.js"></script><script>// USGS experimental adapter. Decoder injected; no storage or production access.
+<script src="field-layout.js"></script><script src="field-offline.js"></script><script src="field-records.js"></script><script src="field-plants.js"></script><script src="field-guide.js"></script><script src="field-gps.js"></script><script src="field-orientation.js"></script><script src="scouting-geometry.js"></script><script>// USGS experimental adapter. Decoder injected; no storage or production access.
 const terrainContextCells=4;
 function elevationRequest({east,north,radius=457.2,spacing=10}){
  if(![east,north,radius,spacing].every(Number.isFinite)||radius<=0||radius>1000||spacing<5||spacing>30)throw Error('Invalid grid bounds');
@@ -265,7 +265,7 @@ async function scanLand(result){
 }
 
 const inScoutingRegion=(lat,lng)=>lat>=39.5&&lat<=42.6&&lng>=-80.7&&lng<=-74.5;
-const projection='+proj=utm +zone=18 +datum=NAD83 +units=m +no_defs';const toLL=(e,n)=>{const [lon,lat]=proj4(projection,'EPSG:4326',[e,n]);return [lat,lon]};let center={east:400000,north:4500000};const map=L.map('topo').setView(toLL(center.east,center.north),14);const topo=L.tileLayer('https://basemap.nationalmap.gov/arcgis/rest/services/USGSTopo/MapServer/tile/{z}/{y}/{x}',{maxNativeZoom:16,maxZoom:19,attribution:'USGS National Map'});const satellite=L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,attribution:'Esri World Imagery and contributors'});const layerStatus=document.createElement('p');const layerHealth=new Map();
+const projection='+proj=utm +zone=18 +datum=NAD83 +units=m +no_defs';const toLL=(e,n)=>{const [lon,lat]=proj4(projection,'EPSG:4326',[e,n]);return [lat,lon]};let center={east:400000,north:4500000};const map=L.map('topo',{rotate:true,dragRotate:false,shiftKeyRotate:false,touchRotate:false,rotateControl:false}).setView(toLL(center.east,center.north),14);const topo=L.tileLayer('https://basemap.nationalmap.gov/arcgis/rest/services/USGSTopo/MapServer/tile/{z}/{y}/{x}',{maxNativeZoom:16,maxZoom:19,attribution:'USGS National Map'});const satellite=L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,attribution:'Esri World Imagery and contributors'});const layerStatus=document.createElement('p');const layerHealth=new Map();
 function reportLayer(layer,state){
  if(state)layerHealth.set(layer,state);
  else layerHealth.delete(layer);
@@ -594,7 +594,8 @@ function updateGuide(state){
  guideLine.setLatLngs([point,guideTarget]);
  guideText.textContent=guideName+' · '+Math.round(distance/.9144)+' yd straight-line · '+Math.round(bearing)%360+'° '+direction+' true · GPS ±'+Math.round(accuracy)+' m'+(distance<=Math.max(10,accuracy)?' · Near target (check accuracy)':'');
 }
-const gps=keystoneFieldGps.initialize({map,L,onChange:updateGuide,onLookup:ll=>identifyWMU(ll,'GPS location')});
+const orientation=keystoneFieldOrientation.initialize({map,bearingTo});
+const gps=keystoneFieldGps.initialize({map,L,onChange:state=>{orientation.update(state);updateGuide(state)},onLookup:ll=>identifyWMU(ll,'GPS location')});
 document.getElementById('guideStop').onclick=stopGuide;
 keystoneOffline.initialize({map,L,gps,navigate:(name,point)=>startGuide(point,name)});
 keystoneTestRecords.initialize();

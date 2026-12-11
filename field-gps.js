@@ -20,7 +20,7 @@
    followButton.disabled=!active||(!following&&quality!=='good');
    lookup.disabled=quality!=='good';
    trailToggle.disabled=!active;
-   onChange({active,fix,quality});
+   onChange({active,following,fix,quality});
   }
 
   function recenter(){
@@ -78,7 +78,7 @@
   }
 
   function accept(position){
-   const {latitude,longitude,accuracy}=position.coords;
+   const {latitude,longitude,accuracy,heading,speed}=position.coords;
    if(![latitude,longitude,accuracy].every(Number.isFinite)||Math.abs(latitude)>90||Math.abs(longitude)>180||accuracy<0){
     lost('GPS fix unavailable.');
     return;
@@ -89,7 +89,7 @@
     lost('No recent GPS fix.');
     return;
    }
-   fix={point:L.latLng(latitude,longitude),accuracy};
+   fix={point:L.latLng(latitude,longitude),accuracy,heading,speed,timestamp:Date.now()-age};
    quality=accuracy>accuracyLimit?'poor':'good';
    message=quality==='poor'?'Low GPS accuracy ±'+Math.round(accuracy)+' m. Waiting for a better fix.':
     'GPS accuracy ±'+Math.round(accuracy)+' m · '+(following?'Following':'Follow paused');

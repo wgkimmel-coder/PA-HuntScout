@@ -76,9 +76,10 @@ body.embedded header{display:none}
 #mapSizeToggle{position:absolute;right:8px;bottom:27px;z-index:500;font-size:12px;width:60px;padding:4px}
 #northIndicator{
  position:absolute;top:115px;left:8px;z-index:500;background:#17241dee;color:var(--text);
- width:48px;text-align:center;font-weight:700;font-size:12px;border:1px solid #647764;
- border-radius:8px;padding:4px;pointer-events:none;
+ min-width:48px;min-height:48px;text-align:center;font-weight:700;font-size:11px;border:1px solid #647764;
+ border-radius:8px;padding:4px 7px;
 }
+#orientationNeedle{display:block;font-size:18px;line-height:1.1}
 #scanProgress{
  position:absolute;z-index:900;left:14px;right:14px;top:45%;padding:10px;
  background:#17241dee;color:var(--text);border:1px solid var(--edge);border-radius:8px;text-align:center;

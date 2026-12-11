@@ -28,6 +28,16 @@ async function setup(page,arcgis,{tiles=false}={}){
   return errors;
 }
 
+async function simulateCourse(page){
+  await page.addInitScript(()=>{
+    Object.defineProperty(navigator.geolocation,'watchPosition',{value:callback=>{
+      window.deliverCourse=coords=>callback({coords,timestamp:Date.now()});
+      return 1;
+    }});
+    Object.defineProperty(navigator.geolocation,'clearWatch',{value:()=>{}});
+  });
+}
+
 async function tapMap(page,x,y){
   const box=await page.locator('#topo').boundingBox();
   const pointer=await page.evaluate(()=>matchMedia('(pointer: coarse)').matches);
@@ -112,7 +122,7 @@ test('desktop field navigation retains the map and accessible controls',async({p
   expect(errors).toEqual([]);
 });
 
-test('phone map fills the screen with five controls and keeps its state across task screens',async({page,context},testInfo)=>{
+test('phone map fills the screen with five controls and a compass and keeps its state across task screens',async({page,context},testInfo)=>{
   test.skip(testInfo.project.name!=='mobile','Touch viewports use the mobile project');
   await context.grantPermissions(['geolocation']);
   await context.setGeolocation({...publicCenter,accuracy:10});
@@ -132,7 +142,7 @@ test('phone map fills the screen with five controls and keeps its state across t
         overflow:document.documentElement.scrollWidth>innerWidth||document.documentElement.scrollHeight>innerHeight,
         pinch:map.touchZoom.enabled()};
     });
-    expect(geometry.ids).toEqual(['mobileGps','mobileLayers','mobileMark','mobileScout','mobileTools']);
+    expect(geometry.ids).toEqual(['mobileGps','mobileLayers','mobileMark','mobileScout','mobileTools','northIndicator']);
     expect(geometry.small||geometry.overlap||geometry.overflow).toBe(false);
     expect(geometry.height).toBeGreaterThan(.83);
     expect(geometry.pinch).toBe(true);
@@ -291,6 +301,64 @@ test('moving GPS follows, pauses after a manual zoom, and recenters with in-memo
   await expect(page.locator('.gps-position')).toHaveCount(0);
   await expect(page.locator('#gpsPanel')).toBeHidden();
   expect(requests).toBe(0);
+  expect(errors).toEqual([]);
+});
+
+test('heading-up follows trusted GPS course and keeps rotated taps and pinch aligned',async({page,context})=>{
+  await simulateCourse(page);
+  const errors=await setup(page,(route,url)=>route.fulfill({json:collection(
+    url.pathname.includes('/21/query')?[boundary({WMU_ID:'4C'})]:[],
+  )}));
+  await page.goto(preview);
+  await gpsOn(page);
+  const compass=page.locator('#northIndicator');
+  await expect(compass).toHaveAttribute('aria-label',/Heading unavailable/);
+  const bearing=()=>page.evaluate(()=>map.getBearing());
+  async function deliver(heading,speed,accuracy){
+    await page.evaluate(coords=>deliverCourse(coords),{...publicCenter,heading,speed,accuracy});
+  }
+  await deliver(90,2,7);
+  await expect.poll(bearing).toBeCloseTo(270,0);
+  await deliver(180,0,7);
+  await expect(compass).toHaveAttribute('aria-label',/Holding last heading/);
+  expect(await bearing()).toBeCloseTo(270,0);
+  await deliver(180,2,75);
+  expect(await bearing()).toBeCloseTo(270,0);
+  await deliver(270,3,8);
+  await expect.poll(bearing).toBeCloseTo(90,0);
+  await toggleLayer(page,'PA Wildlife Management Units');
+  await expect(page.locator('.wmuLabel')).toHaveText('WMU 4C');
+  await expect(page.locator('.wmuLabel')).toBeInViewport();
+  expect(await page.locator('.wmuLabel').evaluate(label=>!label.closest('.leaflet-rotate-pane'))).toBe(true);
+  const pane=await page.locator('#topo').boundingBox();
+  const at=[Math.round(pane.width*.42),Math.round(pane.height*.38)];
+  const target=await page.evaluate(point=>map.containerPointToLatLng(point),at);
+  if(await compact(page))await page.touchscreen.tap(pane.x+at[0],pane.y+at[1]);
+  else await page.mouse.click(pane.x+at[0],pane.y+at[1]);
+  const selectedPoint=await page.evaluate(()=>exploreMarker.getLatLng());
+  expect(selectedPoint.lat).toBeCloseTo(target.lat,5);
+  expect(selectedPoint.lng).toBeCloseTo(target.lng,5);
+  if(await compact(page)){
+    const cdp=await context.newCDPSession(page);
+    const center={x:Math.round(pane.x+pane.width/2),y:Math.round(pane.y+pane.height/2)};
+    const touch=span=>[{x:center.x-span,y:center.y,id:0},{x:center.x+span,y:center.y,id:1}];
+    const before=await page.evaluate(()=>map.getZoom());
+    await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:touch(25)});
+    for(const span of [38,55,80])await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:touch(span)});
+    await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+    await expect.poll(()=>page.evaluate(()=>map.getZoom())).toBeGreaterThan(before);
+    await page.waitForFunction(()=>!map._animatingZoom);
+    await cdp.detach();
+  }else await page.locator('.leaflet-control-zoom-in').click();
+  await expect(page.locator('#gpsStatus')).toContainText('Follow paused');
+  await compass.click();
+  await expect(compass).toHaveAttribute('aria-label',/^North up/);
+  expect(await bearing()).toBe(0);
+  await page.reload();
+  await expect(compass).toHaveAttribute('aria-label',/^North up/);
+  await gpsOn(page);
+  await deliver(90,2,7);
+  expect(await bearing()).toBe(0);
   expect(errors).toEqual([]);
 });
 
@@ -555,6 +623,7 @@ test('offline preview cancels, downloads and navigates after a disconnected relo
   require('node:fs').mkdirSync(testInfo.outputDir,{recursive:true});
   execFileSync(process.execPath,[join(source,'scripts/build-preview.cjs'),folder]);
   const path='/'+relative(source,folder)+'/?mode=Map';
+  await simulateCourse(page);
   await context.grantPermissions(['geolocation']);
   await context.setGeolocation({...publicCenter,accuracy:9});
   await page.route('https://**/*',route=>route.abort());
@@ -624,7 +693,9 @@ test('offline preview cancels, downloads and navigates after a disconnected relo
     if(await compact(page))await page.getByRole('button',{name:'Back to map',exact:true}).click();
     else await page.getByRole('button',{name:'Layers',exact:true}).click();
     await gpsOn(page);
+    await page.evaluate(coords=>deliverCourse(coords),{...publicCenter,heading:90,speed:2,accuracy:8});
     await expect(page.locator('#gpsStatus')).toContainText('Following');
+    await expect.poll(()=>page.evaluate(()=>map.getBearing())).toBeCloseTo(270,0);
     await fieldTool(page,'#offlineOpen');
     await page.locator('#offlineList li').filter({hasText:'40.6280'}).getByRole('button',{name:'Navigate to center'}).click();
     await expect(page.locator('#guideText')).toContainText('straight-line');
