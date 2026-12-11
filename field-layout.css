@@ -100,7 +100,10 @@ body.embedded header{display:none}
 .layerGroup h3{margin:6px 0 0;font-size:14px;color:var(--accent)}
 .layerGroup+.layerGroup{border-top:1px solid var(--edge)}
 .boundaryLabel{pointer-events:none;font-weight:bold;font-size:16px;color:#ffe36b;background:#202020;border:2px solid #ffcf33;padding:4px 8px}
-.boundaryLabel.sglLabel{color:#baffba;border-color:#65ff65}
+.boundaryLabel.sglLabel{
+ color:#173d24;background:#f1f5e8;border-color:#66866a;font-weight:800;
+ -webkit-text-stroke:1px #fff;paint-order:stroke fill;
+}
 .rank-label{background:transparent;border:0;box-shadow:none;color:#111;font-weight:bold;padding:0}
 #fieldGuide,#toolsDialog{
  background:var(--sheet);color:var(--text);border:1px solid var(--edge);border-radius:12px;

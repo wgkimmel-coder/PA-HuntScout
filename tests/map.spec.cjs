@@ -393,6 +393,9 @@ test('renders boundaries, labels, trout and access, retaining a layer after a fa
   await toggleLayer(page,'PA State Game Lands');
   await expect(page.locator('.sglLabel')).toHaveText('SGL 229');
   await expect(page.locator('.sglLabel')).toBeInViewport();
+  await expect(page.locator('.sglLabel')).toHaveCSS('color','rgb(23, 61, 36)');
+  await expect(page.locator('.sglLabel')).toHaveCSS('font-weight','800');
+  await expect(page.locator('.wmuLabel')).toHaveCSS('color','rgb(34, 34, 34)');
   await toggleLayer(page,'Trout — stocked waters');
   await toggleLayer(page,'Fishing and boating access');
   const fish=page.locator('svg path[stroke="#38baff"]');
