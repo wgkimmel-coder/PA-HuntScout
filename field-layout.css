@@ -126,7 +126,7 @@ dialog form{float:right;margin-left:5px}
 }
 @media(max-height:520px) and (pointer:coarse){
  #panel[data-sheet="partial"] #sheetScroll{height:20dvh}
- #northIndicator{display:none}
+ #northIndicator{top:63px}
  header{display:none}
  #workspace{height:100dvh}
  #gpsRail{left:auto;right:75px}

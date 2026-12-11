@@ -93,6 +93,7 @@ test('Samsung-sized touch layouts fit in portrait and landscape with three scrol
     await expect(page.locator('#panel')).toHaveAttribute('data-sheet','collapsed');
     const map=page.locator('#topo');
     const collapsed=(await map.boundingBox()).height;
+    await expect(page.locator('#northIndicator')).toBeVisible();
     const sizing=await page.evaluate(selectors=>{
       const controls=selectors.flatMap(selector=>[...document.querySelectorAll(selector)]);
       const rects=controls.map(el=>el.getBoundingClientRect());
