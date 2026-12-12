@@ -39,7 +39,9 @@
 <label>Slope conditions <select id="scoutThermal"><option value="">Not entered</option>
  <option value="warming">Sun-warmed · light wind</option><option value="cooling">Cooling · light wind</option>
 </select></label>
-<a href="https://www.weather.gov/" target="_blank" rel="noopener noreferrer">Check National Weather Service wind</a>
+<a href="https://www.weather.gov/" target="_blank" rel="noopener noreferrer">National Weather Service</a>
+<button type="button" id="scoutWindLookup" disabled>Load NWS wind forecast</button>
+<p id="scoutWindStatus" role="status"></p>
 <button type="button" id="scoutAccessCheck" disabled>Check mapped access</button><p id="scoutAccessStatus" role="status"></p><label>Access <select id="accessFilter"><option value="all">All</option><option>Easy</option><option>Moderate</option><option>Difficult</option><option>Very difficult</option><option value="unknown">Unknown</option></select></label> <label>Preference <select id="accessPreference"><option value="species">Terrain priority</option><option value="potential">Overall scouting potential</option><option value="easy">Easier access</option><option value="remote">Farther from reference point</option></select></label><p id="potentialNote" hidden>Overall potential uses experimental terrain weights. Access remains separate.</p></details><p style="font-size:.85rem">Analyze requests elevation from the public USGS service. Terrain clues are not proof of deer activity.</p><div id="resultsList"></div><p id="accessStatus">Set parking independently of your scouting area. Distance works outside the scan; approach grade requires elevation coverage.</p><p id="habitatStatus" role="status"></p><div id="candidateDetails" style="padding:12px;border:1px solid #849985;border-radius:8px" hidden></div><details><summary>Technical analysis details</summary><p id="profile"></p><canvas id="section" width="465" height="160" hidden></canvas><pre id="status" role="status">Ready</pre><canvas id="map" width="465" height="465"></canvas></details><details><summary>Map legend &amp; limitations</summary><p>Orange: saddle; green: bench; red: ridge; blue: drainage. Verify access and hunting permission.</p></details></div></section>
 <section id="savedView" aria-label="Saved" hidden><h2>Saved</h2><p id="savedSummary"></p><div id="savedProperties"></div></section>
 <section id="journalView" aria-label="Journal" hidden><h2>Journal</h2><p>The journal is unavailable in this field-test preview.</p></section>
@@ -392,10 +394,14 @@ function whitetailProfile(){
 let openCandidate=null;
 function candidateWind(p){
  const entered=document.getElementById('scoutWind').value;
- const from=entered===''?null:Number(entered);
+ const forecast=activeScan?.wind;
+ const forecastActive=forecast&&Date.now()<forecast.until;
+ const from=entered!==''?Number(entered):forecastActive?forecast.direction:null;
  const start=startPoint?L.latLng(toLL(startPoint.east,startPoint.north)):null;
  const direction=start&&map.distance(start,p.ll)>1?bearingTo(start,L.latLng(p.ll)):null;
- return keystoneWhitetail.windHint(p.terrain?.aspect,from,direction,document.getElementById('scoutThermal').value);
+ const hints=keystoneWhitetail.windHint(p.terrain?.aspect,from,direction,document.getElementById('scoutThermal').value);
+ if(entered===''&&forecastActive)hints.unshift(forecast.label);
+ return hints;
 }
 function angularDetails(point){
  if(!activeScan)return [];
@@ -499,6 +505,51 @@ const accessSources=[
 ];
 let activeScan=null,accessRequest=null;
 const scoutAccess=document.getElementById('scoutAccessCheck'),scoutAccessStatus=document.getElementById('scoutAccessStatus');
+const windLookup=document.getElementById('scoutWindLookup'),windStatus=document.getElementById('scoutWindStatus');
+const nwsDirections=['N','NNE','NE','ENE','E','ESE','SE','SSE','S','SSW','SW','WSW','W','WNW','NW','NNW'];
+let windRequest;
+windLookup.onclick=async()=>{
+ const scan=activeScan;
+ if(!scan)return;
+ const controller=windRequest=new AbortController();
+ const signal=AbortSignal.any([controller.signal,AbortSignal.timeout(12000)]);
+ windLookup.disabled=true;
+ windStatus.textContent='Checking the National Weather Service…';
+ const [lat,lon]=toLL(scan.center.east,scan.center.north);
+ async function nws(url){
+  const response=await fetch(url,{signal,headers:{Accept:'application/geo+json'}});
+  if(!response.ok)throw Error('NWS unavailable');
+  return (await response.json()).properties;
+ }
+ try{
+  const point=await nws('https://api.weather.gov/points/'+lat.toFixed(4)+','+lon.toFixed(4));
+  const hourly=new URL(point.forecastHourly);
+  if(hourly.origin!=='https://api.weather.gov'||!/^\/gridpoints\/[A-Z]+\/\d+,\d+\/forecast\/hourly$/.test(hourly.pathname))
+   throw Error('Invalid NWS forecast location');
+  const data=await nws(hourly);
+  const now=Date.now();
+  const period=data.periods.find(p=>Date.parse(p.startTime)<=now&&now<Date.parse(p.endTime));
+  const compass=nwsDirections.indexOf(period?.windDirection);
+  if(compass<0||!Number.isFinite(parseFloat(period.windSpeed))||parseFloat(period.windSpeed)<=0)throw Error('Current forecast direction unavailable');
+  if(scan!==activeScan||signal.aborted)return;
+  scan.wind={direction:compass*22.5,until:Date.parse(period.endTime),
+   label:'NWS hourly forecast · '+period.windDirection+' at '+period.windSpeed+
+    ' · valid until '+period.endTime+' · regional forecast; verify at the site.'};
+  windStatus.textContent=scan.wind.label+' Select Not entered under Wind from to use this forecast.';
+  if(openCandidate)showCandidate(openCandidate);
+ }catch{
+  if(scan===activeScan&&!controller.signal.aborted){
+   scan.wind=null;
+   windStatus.textContent='Current NWS wind unavailable. Enter a direction to use a local scenario.';
+   if(openCandidate)showCandidate(openCandidate);
+  }
+ }finally{
+  if(windRequest===controller){
+   windRequest=null;
+   windLookup.disabled=!activeScan;
+  }
+ }
+};
 function projectGeometry(feature){
  const project=coordinate=>proj4('EPSG:4326',projection,coordinate.slice(0,2));
  const {type,coordinates}=feature.geometry;
@@ -841,7 +892,7 @@ for(const [name,layer] of Object.entries({Topographic:topo,Satellite:satellite,S
  layer.on('remove',()=>reportLayer(layer));
 }
 topo.addTo(map);
-L.control.scale({imperial:true,metric:false}).addTo(map);document.getElementById('explore').onclick=()=>{document.getElementById('topo').scrollIntoView({block:'start'})};document.getElementById('scout').onclick=()=>{document.getElementById('scoutControls').scrollIntoView({block:'start'})};let startPoint=null,startMarker=null,settingStart=false,locked=false,rankedResults=[];const list=document.getElementById('resultsList');function resetList(){scoutLinks.clearLayers();accessRequest?.abort();activeScan=openCandidate=null;scoutAccess.disabled=true;scoutAccessStatus.textContent='';rankedResults=[];list.replaceChildren()}document.getElementById('changeArea').onclick=()=>{if(document.getElementById('run').disabled)return;map.closePopup();cancelDrawing();huntRing=null;huntOutline.setLatLngs([]);document.getElementById('drawArea').textContent='Draw hunt boundary';document.getElementById('clearArea').hidden=true;areaChosen=false;selection.remove();locked=false;settingStart=false;measuring=false;document.getElementById('measureTool').textContent='Measure';markers.clearLayers();boundary.clearLayers();resetList();clearProfile();document.getElementById('selected').textContent='Tap map to set the new orange scouting point.'};const accessStatus=document.getElementById('accessStatus');
+L.control.scale({imperial:true,metric:false}).addTo(map);document.getElementById('explore').onclick=()=>{document.getElementById('topo').scrollIntoView({block:'start'})};document.getElementById('scout').onclick=()=>{document.getElementById('scoutControls').scrollIntoView({block:'start'})};let startPoint=null,startMarker=null,settingStart=false,locked=false,rankedResults=[];const list=document.getElementById('resultsList');function resetList(){scoutLinks.clearLayers();accessRequest?.abort();windRequest?.abort();windRequest=null;windStatus.textContent='';windLookup.disabled=true;activeScan=openCandidate=null;scoutAccess.disabled=true;scoutAccessStatus.textContent='';rankedResults=[];list.replaceChildren()}document.getElementById('changeArea').onclick=()=>{if(document.getElementById('run').disabled)return;map.closePopup();cancelDrawing();huntRing=null;huntOutline.setLatLngs([]);document.getElementById('drawArea').textContent='Draw hunt boundary';document.getElementById('clearArea').hidden=true;areaChosen=false;selection.remove();locked=false;settingStart=false;measuring=false;document.getElementById('measureTool').textContent='Measure';markers.clearLayers();boundary.clearLayers();resetList();clearProfile();document.getElementById('selected').textContent='Tap map to set the new orange scouting point.'};const accessStatus=document.getElementById('accessStatus');
 document.getElementById('clearStart').onclick=()=>{
  if(document.getElementById('run').disabled)return;
  startPoint=null;
@@ -857,7 +908,7 @@ result.allows=(x,y)=>{
  const east=result.bbox[0]+(x+.5)*result.spacing,north=result.bbox[3]-(y+.5)*result.spacing;
  return (!boundaryCoords||ringContains(boundaryCoords,east,north))&&(!confirmedLand||landContains(confirmedLand,...toLL(east,north)));
 };
-scoutAccess.disabled=!ranked.length;ranked.forEach((p,i)=>{p.recommendation=terrainReason(p)[2];p.marker.bindTooltip(String(i+1),{permanent:true,direction:'center',className:'rank-label'});p.marker.setPopupContent(guidePopup('Spot '+(i+1)+' · '+terrainReason(p)[0]+' — '+terrainReason(p)[1],p.ll));if(p.marker.isPopupOpen())showCandidate(p)});renderResults();if(ranked.length)list.scrollIntoView({block:'nearest'});if(!ranked.length)list.textContent='No strong terrain features found. Try a different area or radius.';habitatStatus.textContent=ranked.length+' potential terrain spots found. Verify in the field.';status.textContent='Decoded '+result.n+' × '+result.n+' cells; elevation '+min.toFixed(1)+'–'+max.toFixed(1)+' m. Candidates: '+groups.length+' (not validated).'}catch(e){const message=abort.signal.aborted&&abort.signal.reason?.name==='AbortError'?'Analysis cancelled.':'Analysis failed: '+(abort.signal.aborted?abort.signal.reason:e).message;status.textContent=message;habitatStatus.textContent=message;}finally{clearTimeout(timer);scanAbort=null;cancelScan.hidden=true;scoutProgress.hidden=true;scanProgress.hidden=true;btn.textContent='Find hunting spots';btn.disabled=false}};
+scoutAccess.disabled=!ranked.length;windLookup.disabled=!ranked.length;ranked.forEach((p,i)=>{p.recommendation=terrainReason(p)[2];p.marker.bindTooltip(String(i+1),{permanent:true,direction:'center',className:'rank-label'});p.marker.setPopupContent(guidePopup('Spot '+(i+1)+' · '+terrainReason(p)[0]+' — '+terrainReason(p)[1],p.ll));if(p.marker.isPopupOpen())showCandidate(p)});renderResults();if(ranked.length)list.scrollIntoView({block:'nearest'});if(!ranked.length)list.textContent='No strong terrain features found. Try a different area or radius.';habitatStatus.textContent=ranked.length+' potential terrain spots found. Verify in the field.';status.textContent='Decoded '+result.n+' × '+result.n+' cells; elevation '+min.toFixed(1)+'–'+max.toFixed(1)+' m. Candidates: '+groups.length+' (not validated).'}catch(e){const message=abort.signal.aborted&&abort.signal.reason?.name==='AbortError'?'Analysis cancelled.':'Analysis failed: '+(abort.signal.aborted?abort.signal.reason:e).message;status.textContent=message;habitatStatus.textContent=message;}finally{clearTimeout(timer);scanAbort=null;cancelScan.hidden=true;scoutProgress.hidden=true;scanProgress.hidden=true;btn.textContent='Find hunting spots';btn.disabled=false}};
 // Read-only view of existing app data. Never write or sync from this preview.
 const propertySelect=document.getElementById('propertySelect'),propertyStatus=document.getElementById('propertyStatus'),propertyLayer=L.layerGroup().addTo(map);
 const isolatedPreview=document.documentElement.hasAttribute('data-isolated-preview');

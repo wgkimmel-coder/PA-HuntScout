@@ -1030,6 +1030,17 @@ test('point scouting needs no start and recomputes optional access without refet
     const [size]=url.searchParams.get('size').split(',').map(Number);
     await route.fulfill({json:{size}});
   });
+  let weatherRequests=0,weatherOutage=false;
+  await page.route('https://api.weather.gov/**',route=>{
+    weatherRequests++;
+    const url=new URL(route.request().url());
+    if(weatherOutage)return route.fulfill({status:503,json:{}});
+    const now=Date.now();
+    return route.fulfill({json:{properties:url.pathname.startsWith('/points/')?
+      {forecastHourly:'https://api.weather.gov/gridpoints/CTP/120,56/forecast/hourly'}:
+      {periods:[{startTime:new Date(now-60000).toISOString(),endTime:new Date(now+1800000).toISOString(),windDirection:'WNW',windSpeed:'9 mph'}]},
+    }});
+  });
   await page.goto(preview);
   await page.evaluate(()=>{
     window.GeoTIFF={fromArrayBuffer:async bytes=>{
@@ -1069,9 +1080,24 @@ test('point scouting needs no start and recomputes optional access without refet
   await expect(details).toContainText('Alternative mapped parking');
   await expect(details).toContainText('Listed 2026-09-18 to 2027-04-09');
   await expect(details).toContainText('Verify current openings and gates with DCNR');
+  expect(weatherRequests).toBe(0);
+  await page.getByRole('button',{name:'Load NWS wind forecast'}).click();
+  await expect(details).toContainText('NWS hourly forecast · WNW at 9 mph');
+  expect(weatherRequests).toBe(2);
+  await page.getByLabel('Wind from').selectOption('270');
+  await expect(details).not.toContainText('NWS hourly forecast');
+  await page.getByLabel('Wind from').selectOption('');
+  await expect(details).toContainText('NWS hourly forecast');
+  weatherOutage=true;
+  await page.getByRole('button',{name:'Load NWS wind forecast'}).click();
+  await expect(page.locator('#scoutWindStatus')).toContainText('Current NWS wind unavailable');
+  await expect(details).not.toContainText('NWS hourly forecast');
   await scoutStep(page,'start');
   await page.locator('#start').click();
-  await tapMap(page,.48,.42);
+  await expect(page.locator('#selected')).toContainText('Tap map to set starting point');
+  await page.waitForFunction(()=>!map._panAnim?._inProgress&&!map._animatingZoom);
+  await tapMap(page,.48,.32);
+  await expect(page.locator('#selected')).toContainText('Starting point set');
   if(mobile)await page.locator('#mobileScout').tap();
   await expect(card).toContainText('from starting point');
   await expect(card).toContainText('approach');
