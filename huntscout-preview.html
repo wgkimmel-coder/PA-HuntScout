@@ -70,7 +70,29 @@
  <h2 id="toolsTitle">Field tools</h2>
  <section class="toolsSection" aria-label="Map and GPS tools"><h3>Map and GPS</h3><div id="mapTools"><button id="measureTool">Measure</button><button id="clearMeasure" hidden>Clear measure</button><button id="copyPoint" hidden>Copy point</button><button id="offlineOpen" hidden>Offline maps</button><button id="testRecordsOpen" hidden>Test records</button><button id="settingsOpen" type="button">Settings</button></div></section>
  <section id="mobileToolLinks" class="toolsSection" aria-label="Field resources" hidden><h3>Field resources</h3><button type="button" data-screen="mobileSavedScreen">Saved locations</button><button type="button" data-screen="mobileJournalScreen">Journal</button><button type="button" data-screen="fieldGuide">Field guide</button></section>
- <section class="toolsSection toolsGuides" aria-label="Field guides"><h3>Field guides</h3><button type="button" data-guide="camp">Bushcraft</button><button type="button" data-guide="edibles">Wild Edibles</button><button type="button" data-guide="regulations">PA Regulations</button></section>
+ <section class="toolsSection toolsGuides" aria-label="Field guides"><h3>Field guides</h3><button type="button" data-guide="camp">Bushcraft</button><button type="button" data-guide="edibles">Wild Edibles</button><button type="button" data-guide="regulations">PA Regulations</button><button type="button" id="callsOpen">Wildlife Calls</button></section>
+</dialog>
+<dialog id="wildlifeCalls" class="mobileScreen" aria-labelledby="callTitle">
+ <form method="dialog" class="screenReturn"><button>Back to map</button></form>
+ <h2 id="callTitle">Wildlife Calls</h2>
+ <p>Educational listening and indoor practice. Identify cadence and pitch before practicing with a hand call.</p>
+ <details><summary>Pennsylvania electronic-calling rules</summary>
+  <p>PGC regulations generally prohibit electronic devices for hunting. The 2026–27 digest lists electronic callers for hunting bobcats, coyotes, foxes, raccoons, crows and snow geese in the conservation season. Deer and spring and fall turkey hunting do not permit electronic callers. Verify the specific target, regulations, season, location and method. Checked December 12, 2026.</p>
+  <p id="callAuthorities"></p>
+ </details>
+ <p><label for="callCategory">Category</label> <select id="callCategory"></select> <label for="callName">Call</label> <select id="callName"></select></p>
+ <p id="callDescription"></p>
+ <p id="callMissing" hidden>No verified recording available.</p>
+ <section id="callSound" aria-label="Recording" hidden>
+  <audio id="callAudio" preload="none"></audio>
+  <button type="button" id="callPlay">Play recording</button><button type="button" id="callStop">Stop</button>
+  <p><label>Volume <input id="callVolume" type="range" min="0" max="100" value="75"></label>
+  <label hidden><input id="callRepeat" type="checkbox"> Repeat for indoor practice</label></p>
+  <p id="callAttribution"></p>
+  <p id="callSize"></p>
+  <button type="button" id="callOffline">Download audio</button><button type="button" id="callRemove" hidden>Delete downloaded audio</button>
+ </section>
+ <p id="callStatus" role="status"></p>
 </dialog>
 <dialog id="testRecords" aria-labelledby="testRecordsTitle">
  <form method="dialog"><button>Back to map</button></form>
@@ -179,7 +201,7 @@
  <article id="guideRuleBody" aria-live="polite"></article>
 </section>
 </dialog>
-<script src="field-layout.js"></script><script src="field-offline.js"></script><script src="field-records.js"></script><script src="field-plants.js"></script><script src="field-guide.js"></script><script src="field-gps.js"></script><script src="field-orientation.js"></script><script src="scouting-geometry.js"></script><script src="whitetail-scouting.js"></script><script>// USGS experimental adapter. Decoder injected; no storage or production access.
+<script src="field-layout.js"></script><script src="field-offline.js"></script><script src="field-records.js"></script><script src="field-plants.js"></script><script src="field-guide.js"></script><script src="field-calls.js"></script><script src="field-gps.js"></script><script src="field-orientation.js"></script><script src="scouting-geometry.js"></script><script src="whitetail-scouting.js"></script><script>// USGS experimental adapter. Decoder injected; no storage or production access.
 const terrainContextCells=4,terrainProfileMeters=40;
 function elevationRequest({east,north,radius=457.2,spacing=10}){
  if(![east,north,radius,spacing].every(Number.isFinite)||radius<=0||radius>1000||spacing<5||spacing>30)throw Error('Invalid grid bounds');
@@ -1070,6 +1092,7 @@ const gps=keystoneFieldGps.initialize({map,L,onChange:state=>{orientation.update
 document.getElementById('guideStop').onclick=stopGuide;
 const offline=keystoneOffline.initialize({map,L,gps,navigate:(name,point)=>startGuide(point,name)});
 keystoneTestRecords.initialize();
+keystoneFieldCalls.initialize();
 function initializeSettings(){
  const get=id=>document.getElementById(id);
  const key='keystone-field-settings:'+new URL('./',location.href).pathname;

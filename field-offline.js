@@ -21,17 +21,24 @@
     });
   }
 
+  function sameDownload(left,right){
+    return (left.pixels||1440)===right.pixels&&[...left.min,...left.max]
+      .every((value,i)=>Math.abs(value-(i<2?right.min[i]:right.max[i-2]))<2);
+  }
+
   function saveArea(db,area){
     return new Promise((resolve,reject)=>{
       const tx=db.transaction('maps','readwrite'), maps=tx.objectStore('maps');
-      let full=false;
-      const count=maps.count();
-      count.onsuccess=()=>{
-        full=count.result>=limit;
+      let full=false, duplicate=false;
+      const saved=maps.getAll();
+      saved.onsuccess=()=>{
+        duplicate=saved.result.some(item=>sameDownload(item,area));
+        if(duplicate)return;
+        full=saved.result.length>=limit;
         if(full)tx.abort();
         else maps.add(area);
       };
-      tx.oncomplete=resolve;
+      tx.oncomplete=()=>resolve(!duplicate);
       tx.onabort=()=>reject(full?new Error('Delete an area before saving another (six-area limit).'):tx.error);
     });
   }
@@ -181,6 +188,7 @@
       const resolution=resolutions[quality.value];
       const xy=grid.project(point);
       const min=[xy.x-half,xy.y-half],max=[xy.x+half,xy.y+half];
+      const coverage={min,max,pixels:resolution.size};
       const query=new URLSearchParams({f:'image',bbox:[...min,...max].join(','),bboxSR:'3857',
         imageSR:'3857',size:resolution.size+','+resolution.size,format:'jpg',dpi:'96'});
       const signal=(controller=new AbortController()).signal;
@@ -188,7 +196,13 @@
       save.disabled=true;
       status.textContent='Preparing offline app…';
       try{
-        if((await refresh()).length>=limit)throw new Error('Delete an area before saving another (six-area limit).');
+        const saved=await refresh();
+        signal.throwIfAborted();
+        if(saved.some(area=>sameDownload(area,coverage))){
+          status.textContent='This area and detail level are already saved.';
+          return;
+        }
+        if(saved.length>=limit)throw new Error('Delete an area before saving another (six-area limit).');
         const registration=await navigator.serviceWorker.register(new URL('preview-offline-worker.js',scope),{scope:scope.pathname});
         const deadline=Date.now()+45000;
         while(registration.active?.state!=='activated'){
@@ -203,9 +217,10 @@
         });
         signal.throwIfAborted();
         const label=point.lat.toFixed(4)+', '+point.lng.toFixed(4)+' · '+(2*Number(radius.value))+' km';
-        await saveArea(await db(),{id:crypto.randomUUID(),created:Date.now(),label,min,max,pixels:resolution.size,blob});
+        const savedNew=await saveArea(await db(),{id:crypto.randomUUID(),created:Date.now(),label,...coverage,blob});
         await refresh();
-        status.textContent='Downloaded '+Math.ceil(blob.size/1024)+' KiB. Use Show area to view it.';
+        status.textContent=savedNew?'Downloaded '+Math.ceil(blob.size/1024)+' KiB. Use Show area to view it.':
+          'This area and detail level are already saved.';
       }catch(error){
         status.textContent=signal.aborted?'Download cancelled.':error?.message||'Map storage unavailable.';
       }finally{
