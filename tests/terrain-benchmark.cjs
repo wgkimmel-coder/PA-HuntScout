@@ -158,6 +158,10 @@ if(require.main===module)(async()=>{
       const {addConnectedCols}=require('./terrain-connected-col.cjs');
       next.detectFeatures=(grid,resolution)=>addConnectedCols(grid,resolution,original(grid,resolution));
     }
+    else if(model==='flow-axis'&&context>=80){
+      const {addFlowAxes}=require('./terrain-flow.cjs');
+      next.detectFeatures=(grid,resolution)=>addFlowAxes(grid,resolution,original(grid,resolution));
+    }
     else if(model)throw Error('Unknown model or insufficient terrain context');
     if(rank==='balanced')next.shortlist=balancedShortlist;
     else if(rank)throw Error('Unknown experimental ranking '+rank);

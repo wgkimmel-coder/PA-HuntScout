@@ -62,6 +62,14 @@ KEYSTONE_TERRAIN_CORPUS=extended KEYSTONE_TERRAIN_SPLIT=validation \
   node --use-env-proxy tests/terrain-benchmark.cjs huntscout-preview.html
 ```
 
+### Drainage-specific flow experiment
+
+The lab compares an eight-neighbor downslope graph with the released profile classifier. It uses strict descent, clipped within-window contributing area of at least 3,000 m² and two bank rises of at least 1.5 m at the local cross section. A synthetic convergent valley passed and flat and sloping planes produced no candidate. Flats, pits and absent inflow beyond the map bound limit interpretation. This is a terrain-axis hypothesis with no hydrological conditioning or crossing assessment. [Experimental detector](tests/terrain-flow.cjs)
+
+Using the same padded 10 m rasters and reference windows, development retained 1 of 5 raw and displayed mapped-channel matches. Validation retained 6 of 7 raw and 2 of 7 displayed. The experiment added six unscored displayed picks in development and two in validation, without an increase in scored matches. Median elapsed compute was about 49 ms for both on development, and 47 ms baseline versus 46 ms experimental on validation. Run-to-run timing variation is larger than the small apparent difference. No holdout was used. Keep the model in the lab.
+
+Both legacy USGS NHD and current 3DHP vector queries returned centerlines within the frozen tolerance at all 12 mapped-channel anchors in these two partitions. Those vectors and USGS Topo may share source lineage. This demonstrates provider geometry and local coverage, with no independent confirmation of terrain, bank height, safety or navigability. Treat mapped water and DEM-derived valley confinement as separate observations. [3DHP vector metadata](https://hydro.nationalmap.gov/arcgis/rest/services/3DHP_all/MapServer/50) · [NHD vector metadata](https://hydro.nationalmap.gov/arcgis/rest/services/nhd/MapServer/6) · [Coverage audit](tests/hydrography-audit.cjs)
+
 ### Weiser and road coverage
 
 A new USGS Topo export in the Lower Anthracite district adds four interpreted windows. The DCNR subtype query put the South Branch feeder bend and planar flank anchors inside the Weiser boundary. The closed contour near Upper Evergreen Lane and the road-margin control were outside the returned State Forest polygon. The three scored windows used the development partition. The baseline displayed the closed crest at 41.2 m, missed the channel before shortlisting, and made no pick inside the planar control. The corpus now holds 68 interpreted windows across 18 maps. This is still single-reviewer map interpretation, and boundary membership does not establish public access or permission to hunt. [Reference data](tests/terrain-lab-expansion.json) · [DCNR State Forest layer](https://www.gis.dcnr.pa.gov/agsprod/rest/services/BOF/State_Forests/MapServer/4)

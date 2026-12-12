@@ -296,3 +296,14 @@ test('terrain audit separates candidate, classification and shortlist decisions'
   }});
   assert.equal(ranked.stage,'Shortlist: spacing-suppressed');
 });
+
+
+test('bounded flow accumulation preserves routing mass and favors a convergent valley',()=>{
+  const {flowNetwork,addFlowAxes}=require('./terrain-flow.cjs');
+  const valley=grid((x,y)=>.6*x*x-y);
+  const {area,downstream}=flowNetwork(valley,10);
+  assert.equal(area.reduce((sum,value,i)=>sum+(downstream[i]===-1?value:0),0),valley.length**2*100);
+  assert.ok(addFlowAxes(valley,10,[]).some(p=>p.x===10&&p.y===10));
+  assert.equal(addFlowAxes(grid((x,y)=>x-y),10,[]).length,0);
+  assert.equal(addFlowAxes(grid(()=>2),10,[]).length,0);
+});

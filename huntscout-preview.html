@@ -1122,9 +1122,10 @@ document.getElementById('start').onclick=()=>{if(document.getElementById('run').
    abort.signal.throwIfAborted();
    pool=pool.filter(p=>keystoneWhitetail.screenRoads(p,[result.bbox[0]+(p.x+.5)*result.spacing,
     result.bbox[3]-(p.y+.5)*result.spacing],lines));
-   roadStatus.textContent=missing.length?
-    'Road coverage incomplete. Unavailable: '+missing.join(', ')+'. Available roads were used.':
-    'Candidates within 25 m of known mapped roads were excluded. Other roads may be present.';
+   const coverage=missing.length?'Road coverage incomplete. Unavailable: '+missing.join(', ')+'. ':'';
+   roadStatus.textContent=coverage+(lines.length?
+    'Candidates within 25 m of known mapped roads were excluded. Other roads may be present.':
+    'No mapped road centerlines were returned. Results are unscreened for roads.');
   }
  }
  abort.signal.throwIfAborted();const groups=shortlist(pool,result.n,result.spacing,Infinity,filter).slice(0,5);let known=0;for(const p of groups){const ll=toLL(result.bbox[0]+(p.x+.5)*result.spacing,result.bbox[3]-(p.y+.5)*result.spacing);const marker=L.circleMarker(ll,{radius:17,bubblingMouseEvents:false,color:'white',weight:1,fillOpacity:.9,fillColor:{saddle:'orange',bench:'limegreen',ridge:'red',drainage:'deepskyblue',habitat:'#b69cff'}[p.type]}).bindPopup(p.type+' candidate · '+p.elevation.toFixed(1)+' m elevation · '+p.grade.toFixed(1)+'% local grade').on('click',()=>{showProfile(result.grid,p,result.spacing);showCandidate(p)}).addTo(markers);p.marker=marker;p.ll=ll;p.openDetails=()=>{showProfile(result.grid,p,result.spacing);showCandidate(p)};ctx.fillStyle={saddle:'orange',bench:'limegreen',ridge:'red',drainage:'deepskyblue',habitat:'#b69cff'}[p.type];ctx.beginPath();ctx.arc((p.x+.5)*scale,(p.y+.5)*scale,3,0,Math.PI*2);ctx.fill()}const ranked=groups;rankedResults=ranked;activeScan=result;result.center={...center};updateResultAccess(false);

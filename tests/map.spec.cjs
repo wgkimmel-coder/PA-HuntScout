@@ -1203,6 +1203,8 @@ test('point scouting needs no start and recomputes optional access without refet
   const card=page.locator('.scoutResult').first();
   await expect(card).toContainText('from scouting center');
   await expect(card).not.toContainText(/approach|Access difficulty/);
+  await expect(page.locator('#roadScoutStatus')).toContainText('No mapped road centerlines were returned');
+  await expect(page.locator('#roadScoutStatus')).toContainText('Results are unscreened for roads');
   expect(requests).toBe(3);
   await card.click();
   await page.getByText('Filter results and whitetail profile',{exact:true}).click();
@@ -1243,6 +1245,7 @@ test('point scouting needs no start and recomputes optional access without refet
   await page.locator('#run').click();
   await expect(page.locator('#roadScoutStatus')).toContainText('Road coverage incomplete');
   await expect(page.locator('#roadScoutStatus')).toContainText('USFS motor vehicle roads');
+  await expect(page.locator('#roadScoutStatus')).toContainText('Candidates within 25 m of known mapped roads were excluded');
   await expect(page.locator('.scoutResult')).toHaveCount(0);
   await expect(page.locator('#resultsList')).toContainText('No strong terrain features found');
   expect(errors).toEqual([]);
