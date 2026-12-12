@@ -18,6 +18,7 @@ const {auditWindow,writeAudit}=require('./terrain-audit.cjs');
 const split=process.env.KEYSTONE_TERRAIN_SPLIT||'pilot';
 const spacing=Number(process.env.KEYSTONE_TERRAIN_SPACING||10);
 const selected=process.env.KEYSTONE_TERRAIN_SITE;
+const selectedReference=process.env.KEYSTONE_TERRAIN_REFERENCE;
 const model=process.env.KEYSTONE_TERRAIN_MODEL;
 const context=Number(process.env.KEYSTONE_TERRAIN_CONTEXT||40);
 const rank=process.env.KEYSTONE_TERRAIN_RANK;
@@ -176,7 +177,7 @@ if(require.main===module)(async()=>{
   const sites=resolvedSites();
   for(const site of sites){
     for(const reference of site.points){
-      if(reference.scored===false)continue;
+      if(reference.scored===false||(selectedReference&&reference.label!==selectedReference))continue;
       const [east,north]=coordinates(site,reference.pixel);
       let raster;
       const sample=await acquire(next,east,north,async bytes=>{
@@ -196,7 +197,11 @@ if(require.main===module)(async()=>{
         let hydro;
         if(process.env.KEYSTONE_TERRAIN_HYBRID){
           const {flowlines,sources}=require('./hydrography-audit.cjs');
-          hydro=await flowlines([east,north],sources[1],radius+30);
+          try{
+            hydro=await flowlines([east,north],sources[1],radius+30);
+          }catch(error){
+            throw Error('USGS 3DHP unavailable for '+reference.label+': '+error.message,{cause:error});
+          }
         }
         nextResult.geomorphons=require('./terrain-geomorphon-audit.cjs').auditGeomorphons(geomorphon,sample,reference,hydro);
       }
@@ -207,6 +212,7 @@ if(require.main===module)(async()=>{
       console.log(site.landscape,reference.label,reference.type||'control',result);
     }
   }
+  if(!nextRows.length)throw Error('No matching scored terrain references');
   const summarize=rows=>({overall:summary(rows),byLandscape:grouped(rows,row=>row.landscape),
     byCategory:grouped(rows,row=>row.reference.category||row.reference.type||'control')});
   if(baseline)console.log('Baseline benchmark',summary(baselineRows));
