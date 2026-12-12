@@ -1,5 +1,15 @@
 # Keystone Fieldcraft development report
 
+## Operation FUNGUS V12 · Navigation and research
+
+Development branch `stabilization-v1.3`. Checkpoint `c3df8ec` adds straight-line guidance from a temporary map selection or address result, with explicit Stop and no automatic save. Checkpoint `659c54d` enables explicit starting-point and mark workflows alongside guidance and supplies the Pennsylvania Bigfoot archive link in Layers. The link opens an external archive of alleged reports. No redistributable report dataset was verified, so it currently has no sighting markers, offline report data or scouting inputs. [Source review](BIGFOOT_DATA_REVIEW.md)
+
+The first full navigation run passed 61 cases with two expected profile skips and one phone case failure. The newly marked waypoint and a starting-point pin at identical coordinates overlapped and blocked a tap. The follow-up opens the new mark's navigation popup directly and restores that popup when selecting a mark from Saved. The report records the final regression and deployment separately below when verified. [Field checklist](FIELD_VALIDATION.md)
+
+Research checkpoint `05a7929` records 13 findings across nine whitetail research domains, with applicability, limitations and versioned lab-only rules. The observation experiment uses explicit synthetic visits and effort. Its output is disconnected from live ranking. Thirty-two unit and synthetic synchronization checks passed in the local environment, including the new evidence tests. [Knowledge base](WHITETAIL_KNOWLEDGE_BASE.md) · [Research](SCOUTING_RESEARCH.md)
+
+The provider evaluation compares public Pennsylvania data, premium visual layers, commercial imagery and parcels. The native Tremont probe measured 0.00571 m RMS agreement with the same source's export over 32,400 cells. This checks source consistency and provides no evidence of improved detector accuracy. No measured benefit justified a purchase. Audio research verified the 2026–27 rules in the current Pennsylvania digest and inventoried all 20 entries. Two packaged recordings remain. The 18 open slots require exact, individually licensed recordings. [Provider review](GEOSPATIAL_PROVIDER_REVIEW.md) · [Audio inventory](WILDLIFE_AUDIO_RESEARCH.md)
+
 ## Operation FUNGUS V11 · Terrain and illustrated field guide
 
 The V10 road-coverage release `07e38cf` was verified from the public HTML and worker before resuming. The terrain laboratory compared a superlevel merge tree with the released candidates, and measured mapped landform classes from the actual upstream WhiteboxTools geomorphon classifier. Topological prominence did not recover either mapped saddle. The 80 m geomorphon classified a valley within tolerance at all 12 mapped channel anchors and produced useful crest coverage. The lab findings have no measured shortlist gain. No terrain classifier was promoted. [Terrain measurements](TERRAIN_VALIDATION.md) · [V10 preview baseline](https://github.com/wgkimmel-coder/Keystone-Fieldcraft-Preview/commit/07e38cfa6583a3a7e736efd2b932f560926b3eb4)

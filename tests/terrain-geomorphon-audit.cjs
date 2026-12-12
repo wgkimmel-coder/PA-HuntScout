@@ -29,6 +29,32 @@ function classify(executable,{grid,n,spacing,bbox},meters){
   }finally{rmSync(folder,{recursive:true,force:true})}
 }
 
+// Four-neighbor connectivity avoids joining cells that only touch at a corner.
+function groupChannelCells(cells,n,spacing){
+  const remaining=new Set(cells);
+  const groups=[];
+  while(remaining.size){
+    const origin=remaining.values().next().value;
+    const members=[origin];
+    remaining.delete(origin);
+    let sumX=0,sumY=0,minX=n,minY=n,maxX=0,maxY=0;
+    for(let cursor=0;cursor<members.length;cursor++){
+      const index=members[cursor],x=index%n,y=Math.floor(index/n);
+      sumX+=x;sumY+=y;
+      minX=Math.min(minX,x);minY=Math.min(minY,y);
+      maxX=Math.max(maxX,x);maxY=Math.max(maxY,y);
+      const neighbors=[index-n,index+n,x>0?index-1:-1,x<n-1?index+1:-1];
+      for(const neighbor of neighbors)if(remaining.delete(neighbor))members.push(neighbor);
+    }
+    const centerX=sumX/members.length,centerY=sumY/members.length;
+    const distance=index=>Math.hypot(index%n-centerX,Math.floor(index/n)-centerY);
+    const representative=members.reduce((best,index)=>distance(index)<distance(best)?index:best);
+    groups.push({representative,members,cellCount:members.length,
+      extentMeters:[(maxX-minX+1)*spacing,(maxY-minY+1)*spacing]});
+  }
+  return groups;
+}
+
 function auditGeomorphons(binary,sample,reference,hydro){
   const allowed=equivalents[reference.category];
   const {n,spacing}=sample,center=(n-1)/2;
@@ -39,7 +65,8 @@ function auditGeomorphons(binary,sample,reference,hydro){
     const nearest=matches.length?Math.min(...matches):null;
     let hybrid;
     if(reach===80&&hydro){
-      let closest=null,supportedCells=0;
+      let closest=null;
+      const supported=[];
       for(const [i,form] of forms.entries()){
         if(form!==9)continue;
         const x=i%n,y=Math.floor(i/n),offset=Math.hypot(x-center,y-center)*spacing;
@@ -47,10 +74,19 @@ function auditGeomorphons(binary,sample,reference,hydro){
         const cell=[sample.bbox[0]+(x+.5)*spacing,sample.bbox[3]-(y+.5)*spacing];
         const mapped=nearestLine(cell,hydro.projected);
         if(!mapped||mapped.distance>20)continue;
-        supportedCells++;
+        supported.push(i);
         if(closest===null||offset<closest)closest=offset;
       }
-      hybrid={nearest:closest,supportedCells,withinTolerance:closest!==null&&closest<=reference.toleranceMeters};
+      const groups=groupChannelCells(supported,n,spacing);
+      const offset=i=>Math.hypot(i%n-center,Math.floor(i/n)-center)*spacing;
+      const representatives=groups.map(group=>({
+        cells:group.cellCount,extentMeters:group.extentMeters,
+        nearestMember:Math.min(...group.members.map(offset)),offset:offset(group.representative),
+      }));
+      hybrid={nearest:closest,supportedCells:supported.length,
+        withinTolerance:closest!==null&&closest<=reference.toleranceMeters,
+        groups:representatives,
+        representativeWithinTolerance:representatives.some(item=>item.offset<=reference.toleranceMeters)};
     }
     return {reach,elapsedMs,hybrid,centerClass:formNames[forms[center*n+center]]||'no data',
       equivalentClasses:allowed?.map(i=>formNames[i])||[],nearest,
@@ -58,4 +94,4 @@ function auditGeomorphons(binary,sample,reference,hydro){
   });
 }
 
-module.exports={auditGeomorphons};
+module.exports={auditGeomorphons,groupChannelCells};
