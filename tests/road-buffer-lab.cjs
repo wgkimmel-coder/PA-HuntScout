@@ -24,8 +24,10 @@ async function distances(point){
   });
   return globalThis.keystoneWhitetail.nearest(point,projected)?.distance??Infinity;
  }));
- return {distance:Math.min(...data.filter(x=>x.status==='fulfilled').map(x=>x.value)),
-  unavailable:data.filter(x=>x.status==='rejected').length};
+ const available=data.flatMap((result,i)=>result.status==='fulfilled'&&Number.isFinite(result.value)
+   ?[{source:roads[i][2],distance:result.value}]:[]);
+ return {distance:Math.min(...available.map(result=>result.distance)),nearbySources:available,
+  unavailable:data.flatMap((result,i)=>result.status==='rejected'?[roads[i][2]]:[])};
 }
 (async()=>{
  const references=[
@@ -43,5 +45,6 @@ async function distances(point){
   positiveExcluded:rows.filter(r=>r.positive&&r.distance<=buffer).length,
   negativeExcluded:rows.filter(r=>!r.positive&&r.distance<=buffer).length,
   positives:rows.filter(r=>r.positive).length,negatives:controls.length,
-  incomplete:rows.filter(r=>r.unavailable).length});
+  incomplete:rows.filter(r=>r.unavailable.length).length,
+  controlsWithoutCenterlines:rows.filter(r=>!r.positive&&!Number.isFinite(r.distance)).length});
 })().catch(error=>{console.error(error);process.exitCode=1});

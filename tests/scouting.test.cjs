@@ -266,3 +266,33 @@ test('mapped road screening excludes the chosen buffer and keeps distance separa
   assert.ok(candidate.roadRankStrength<10);
   assert.equal(screenRoads({strength:10},[0,50],[]),true);
 });
+
+
+test('connected col requires two connected high lobes and opposing low lobes',()=>{
+  const {addConnectedCols}=require('./terrain-connected-col.cjs');
+  const center=fn=>addConnectedCols(grid(fn),10,[]).find(p=>p.x===10&&p.y===10);
+  const saddle=center((x,y)=>(x*x*(x<0?.27:.5)-y*y*.24));
+  assert.equal(saddle?.type,'saddle');
+  assert.equal(saddle.terrain.lobes.length,4);
+  assert.equal(center((x,y)=>(x*x+y*y)*.5),undefined);
+  assert.equal(center((x,y)=>x*2),undefined);
+  assert.equal(center((x,y)=>(x*x-y*y)*.01),undefined);
+});
+
+test('terrain audit separates candidate, classification and shortlist decisions',()=>{
+  const {auditWindow}=require('./terrain-audit.cjs');
+  const reference={type:'saddle',toleranceMeters:10};
+  const sample={n:3,spacing:10,grid:[[0,0,0],[0,0,0],[0,0,0]]};
+  const result={matched:false,rawNearest:null,trace:{
+    decisions:[{x:1,y:1,grade:5,high:0,low:3,reason:'no-eligible-profile'}],raw:[],displayed:[],columns:[],selection:[],
+  }};
+  const report=auditWindow({site:{id:'fixture'},reference,sample,result,radius:180});
+  assert.equal(report.stage,'No same-class candidate in search area');
+  assert.equal(report.reasons['Opposing relief below 3 m or inner shoulders fail'],1);
+  assert.equal(report.reasons['Outside detector neighborhood'],4);
+  assert.equal(report.measurements[1][1].slope,0);
+  const ranked=auditWindow({site:{id:'fixture'},reference,sample,radius:180,result:{
+    ...result,rawNearest:10,trace:{...result.trace,selection:[{type:'saddle',decision:'spacing-suppressed'}]},
+  }});
+  assert.equal(ranked.stage,'Shortlist: spacing-suppressed');
+});

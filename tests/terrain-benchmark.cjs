@@ -12,6 +12,8 @@ const projection='+proj=utm +zone=18 +datum=NAD83 +units=m +no_defs';
 const current=new URL('../huntscout-preview.html','file://'+__filename);
 const radius=180;
 const diagnostic=process.env.KEYSTONE_TERRAIN_TRACE;
+const audit=process.env.KEYSTONE_TERRAIN_AUDIT;
+const {auditWindow,writeAudit}=require('./terrain-audit.cjs');
 const split=process.env.KEYSTONE_TERRAIN_SPLIT||'pilot';
 const spacing=Number(process.env.KEYSTONE_TERRAIN_SPACING||10);
 const selected=process.env.KEYSTONE_TERRAIN_SITE;
@@ -67,7 +69,7 @@ function evaluate(engine,sample,reference){
   const center=(sample.n-1)/2;
   const distance=p=>Math.hypot(p.x-center,p.y-center)*sample.spacing;
   let trace;
-  if(diagnostic){
+  if(diagnostic||audit){
     const decisions=[],selection=[];
     const measured=engine.detectFeatures(sample.grid,sample.spacing,row=>{
       if(distance(row)<=reference.toleranceMeters)decisions.push(row);
@@ -83,7 +85,7 @@ function evaluate(engine,sample,reference){
         return [Math.hypot(x-center,y-center)*sample.spacing*Math.sign(step),sample.grid[y]?.[x]??null];
       })};
     });
-    trace={decisions,selection,columns,displayed:picks};
+    trace={decisions,selection,columns,displayed:picks,raw};
   }
   const nearest=points=>{
     const distances=points.filter(p=>p.type===reference.type).map(distance).filter(d=>d<=radius);
@@ -152,12 +154,16 @@ if(require.main===module)(async()=>{
       next.detectFeatures=(grid,resolution)=>addSaddles(grid,resolution,original(grid,resolution));
     else if(model==='curvature-col'&&context>=80)
       next.detectFeatures=(grid,resolution)=>addCurvatureCols(grid,resolution,original(grid,resolution));
+    else if(model==='connected-col'&&context>=80){
+      const {addConnectedCols}=require('./terrain-connected-col.cjs');
+      next.detectFeatures=(grid,resolution)=>addConnectedCols(grid,resolution,original(grid,resolution));
+    }
     else if(model)throw Error('Unknown model or insufficient terrain context');
     if(rank==='balanced')next.shortlist=balancedShortlist;
     else if(rank)throw Error('Unknown experimental ranking '+rank);
   }
   const baseline=process.argv[2]?detector(process.argv[2]):null;
-  const nextRows=[],baselineRows=[];
+  const nextRows=[],baselineRows=[],audits=[];
   const sites=resolvedSites();
   for(const site of sites){
     for(const reference of site.points){
@@ -177,6 +183,7 @@ if(require.main===module)(async()=>{
         Math.abs(raster.resolution[0]-sample.spacing)>.001||Math.abs(raster.resolution[1]+sample.spacing)>.001))
         throw Error('Unexpected USGS alignment for '+reference.label);
       const nextResult=evaluate(next,sample,reference);
+      if(audit)audits.push(auditWindow({site,reference,sample,result:nextResult,raster,radius}));
       nextRows.push({...nextResult,reference,site:site.id,split:site.split,landscape:site.landscape,center:[east,north],sample:{n:sample.n,bbox:sample.bbox,spacing:sample.spacing,url:sample.url,raster}});
       if(baseline)baselineRows.push({...evaluate(baseline,sample,reference),reference,site:site.id,split:site.split,landscape:site.landscape});
       const {trace,...result}=nextResult;
@@ -191,6 +198,7 @@ if(require.main===module)(async()=>{
     if(baseline)console.log('Baseline groups',JSON.stringify(summarize(baselineRows)));
     console.log('Current groups',JSON.stringify(summarize(nextRows)));
   }
+  if(audit)writeAudit(audit,audits);
   const output=diagnostic||process.env.KEYSTONE_TERRAIN_RESULTS;
   if(output)writeFileSync(output,JSON.stringify({split,corpus,model:model||'current',rank:rank||'current',spacing,context,
     current:nextRows,baseline:baselineRows,currentSummary:summarize(nextRows),baselineSummary:summarize(baselineRows)},null,2)+'\n');

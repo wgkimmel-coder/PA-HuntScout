@@ -1,5 +1,47 @@
 [
-  {"site":"maxatawny","label":"US 222 graded highway margin","pixel":[441,433],"basis":"Official topo shows divided highway beside changing contours. Construction effect is a screening hypothesis."},
-  {"site":"tuscarora","label":"Doubling Gap Road steep-slope margin","pixel":[118,65],"basis":"Official topo shows paved road through close parallel contours. No field inspection of the road cut."},
-  {"site":"jacks-mountain","label":"William Penn Highway below Jacks Mountain","pixel":[801,643],"basis":"Official topo places the highway against the steep gorge wall. Included as a road-adjacent negative control."}
+  {
+    "site": "maxatawny",
+    "label": "US 222 graded highway margin",
+    "pixel": [
+      441,
+      433
+    ],
+    "basis": "Official topo shows divided highway beside changing contours. Construction effect is a screening hypothesis."
+  },
+  {
+    "site": "tuscarora",
+    "label": "Doubling Gap Road steep-slope margin",
+    "pixel": [
+      118,
+      65
+    ],
+    "basis": "Official topo shows paved road through close parallel contours. No field inspection of the road cut."
+  },
+  {
+    "site": "jacks-mountain",
+    "label": "William Penn Highway below Jacks Mountain",
+    "pixel": [
+      801,
+      643
+    ],
+    "basis": "Official topo places the highway against the steep gorge wall. Included as a road-adjacent negative control."
+  },
+  {
+    "site": "weiser-lower-anthracite",
+    "label": "Oak Lane / Upper Evergreen mapped junction",
+    "pixel": [
+      755,
+      518
+    ],
+    "basis": "Topographic road junction near a crest shoulder. The map does not establish grading depth."
+  },
+  {
+    "site": "weiser-lower-anthracite",
+    "label": "Mountain Side Lane junction below PA 42",
+    "pixel": [
+      653,
+      354
+    ],
+    "basis": "Topographic road junction below the mapped highway bend, adjacent to changing slope contours. Construction effects remain unverified."
+  }
 ]

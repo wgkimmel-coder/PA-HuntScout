@@ -1,5 +1,73 @@
 # Project Whitetail terrain validation
 
+## V10 candidate-generation audit · December 12, 2026
+
+The released detector was traced on the frozen extended corpus, using all scored windows in the existing development, validation and test splits. Preserve the reserve sites for a future independent check. The earlier test sites are now part of the root-cause review and must not be reused as a blind holdout. All ten official USGS Topo exports matched the hashes recorded with the annotations. The audit reviewed map crops around the missed references, raster cell alignment, local derivatives, the four scaled profiles, local candidate gates and the production shortlist. One reviewer made the original interpretations. This audit adds no second reviewer, field survey or modified annotation.
+
+| Partition | Scored windows | Raw positive matches | Displayed positive matches | Median released compute |
+| --- | ---: | ---: | ---: | ---: |
+| Development | 13 | 2 / 10 | 2 / 10 | 30 ms |
+| Validation | 16 | 7 / 12 | 3 / 12 | 33 ms |
+| Previous test | 12 | 4 / 9 | 1 / 9 | 36 ms |
+
+The released detector missed 25 of 31 positives on display. Eighteen misses had no same-class candidate within tolerance. Seven passed candidate generation and failed during type caps or spacing suppression. There were zero scored unsupported picks and zero scored duplicates. The 45 out-of-window picks were unscored. Window-scoped precision cannot be extrapolated to a landscape-wide false-positive rate. The nominal 10 m downloads were 66,695 bytes each for 41 raster windows, about 2.74 MB total excluding topo image exports. Each raw elevation response was 45 × 45 cells. The lab measured compute wall time and transfer bytes. Peak browser memory remains unmeasured.
+
+Both saddle coordinates had enough surrounding grid cells for the 40 m detector and had grades within the 25% saddle limit. At the annotation center neither had a qualifying opposed-rise or opposed-drop profile. Topo review shows a low divide amid tilted contours at East Big Flat Ridge and a broader open divide between steep shoulders at Blue Knob. Neither has independently measured width or axis. Broad closed crowns can lack paired drops in 40 m, and mapped bends in broad channels can lack paired rising banks at this scale. Those channel references mark mapped water, which differs from the classifier’s definition of steep-sided concave terrain. Neither result establishes a bad coordinate, a native-resolution limit or a crossing opportunity. Blue Knob summit grading and the road margins at Jacks Narrows need separate artifact validation. The release raster traces do not identify a measured road cut those classifications.
+
+### Missed windows
+
+Center signals are from the released 40 m gate. Up and down are qualifying paired profile strengths. A zero can reflect magnitude, the inner shoulder test or monotonicity. The audit HTML includes each window’s profile points, rejection counts and displayed picks for that distinction.
+
+| Partition | Independent reference | Failure stage | Center signal |
+| --- | --- | --- | --- |
+| Development | Good Spring Creek broad bend | No same-class candidate within 180 m | 9.0%, 0.0 m up, 0.0 m down |
+| Development | Ram Hill enclosed crown | No same-class candidate within 180 m | 0.1%, 0.0 m up, 0.0 m down |
+| Development | Strausbaugh Hill lower crown | No same-class candidate within 180 m | 2.4%, 0.0 m up, 0.0 m down |
+| Development | East Big Flat Ridge col | No same-class candidate within 180 m | 10.2%, 0.0 m up, 0.0 m down |
+| Development | Birch Run near trail junction | No same-class candidate within 180 m | 2.9%, 0.0 m up, 0.0 m down |
+| Development | Birch Run western spur termination | Nearest same-class candidate 80.6 m | 23.0%, 0.0 m up, 0.0 m down |
+| Development | Juniata at Jacks Narrows | No same-class candidate within 180 m | 0.0%, 0.0 m up, 0.0 m down |
+| Development | East north-wall spur nose | Nearest same-class candidate 155.2 m | 37.6%; rejected before profiles |
+| Validation | Potter Run lower bend | Spacing suppression | 8.5%, 0.0 m up, 0.0 m down |
+| Validation | Pohopoco Creek wide bend | Nearest same-class candidate 107.7 m | 0.5%, 0.0 m up, 0.0 m down |
+| Validation | Ellicott Run lower bend | Type cap | 53.0%; rejected before profiles |
+| Validation | Ellicott Run upper incision | Spacing suppression | 28.7%, 19.1 m up, 0.0 m down |
+| Validation | Ellicott Run tributary junction | Type cap | 15.6%, 2.7 m up, 0.0 m down |
+| Validation | Western ridge 2100 ft crown | Nearest same-class candidate 67.1 m | 1.8%, 0.0 m up, 0.0 m down |
+| Validation | Herman Point closed crest | Nearest same-class candidate 142.1 m | 9.6%, 0.0 m up, 0.0 m down |
+| Validation | Blue Knob summit crown | No same-class candidate within 180 m | 8.3%, 0.0 m up, 0.0 m down |
+| Validation | Herman Point to Blue Knob divide | No same-class candidate within 180 m | 11.2%, 0.0 m up, 0.0 m down |
+| Test | West rim 1900 ft closed crest | No same-class candidate within 180 m | 10.6%, 0.0 m up, 0.0 m down |
+| Test | East rim nested closed crest | No same-class candidate within 180 m | 2.9%, 0.0 m up, 2.7 m down |
+| Test | Stowell Run northward bend | Spacing suppression | 27.6%, 18.0 m up, 0.0 m down |
+| Test | West tributary closed 600 ft crest | Spacing suppression | 2.9%, 0.0 m up, 0.0 m down |
+| Test | Northwest 540 ft crown | No same-class candidate within 180 m | 7.9%, 0.0 m up, 1.9 m down |
+| Test | Upper Doubling Gap Creek | No same-class candidate within 180 m | 4.6%, 0.0 m up, 0.0 m down |
+| Test | Lower Doubling Gap Creek | No same-class candidate within 180 m | 5.2%, 0.0 m up, 0.0 m down |
+| Test | McCabe Run bend | Type cap | 5.1%, 4.0 m up, 0.0 m down |
+
+### Connected-contour saddle experiment
+
+The lab traces four-connected above- and below-center components inside 80 m. It requires opposing, alternating high and low lobes with a near-center connection and outer relief. The synthetic asymmetric saddle passed and a plane, bowl and weak-relief case produced no saddle at their centers. On identical padded rasters, neither independently annotated saddle was recovered at candidate generation, and neither development nor validation changed raw or displayed matches. Median compute increased from 49 to 63 ms in development and 41 to 66 ms in validation. No holdout was used for the experiment. The model stays in the lab. The results suggest a wider connected-landform interpretation is worth investigating, but this local excursion-component design supplied no evidence for promotion.
+
+For the next variant, freeze class definitions and tolerances first. Require it to improve candidate recall and localization for its targeted class on geographically separate validation and new held-out sites, with no new scored road-control false positives or material deterioration in other classes. Confirm that final display preserves the benefit, and measure runtime, payload and peak browser memory at the usual Scout radius before promotion.
+
+```sh
+KEYSTONE_TERRAIN_CORPUS=extended KEYSTONE_TERRAIN_SPLIT=validation \
+  KEYSTONE_TERRAIN_AUDIT=/tmp/terrain-audit.html KEYSTONE_TERRAIN_TRACE=/tmp/terrain-trace.json \
+  node --use-env-proxy tests/terrain-benchmark.cjs
+
+KEYSTONE_TERRAIN_CORPUS=extended KEYSTONE_TERRAIN_SPLIT=validation \
+  KEYSTONE_TERRAIN_CONTEXT=80 KEYSTONE_TERRAIN_MODEL=connected-col \
+  node --use-env-proxy tests/terrain-benchmark.cjs huntscout-preview.html
+```
+
+### Weiser and road coverage
+
+A new USGS Topo export in the Lower Anthracite district adds four interpreted windows. The DCNR subtype query put the South Branch feeder bend and planar flank anchors inside the Weiser boundary. The closed contour near Upper Evergreen Lane and the road-margin control were outside the returned State Forest polygon. The three scored windows used the development partition. The baseline displayed the closed crest at 41.2 m, missed the channel before shortlisting, and made no pick inside the planar control. The corpus now holds 68 interpreted windows across 18 maps. This is still single-reviewer map interpretation, and boundary membership does not establish public access or permission to hunt. [Reference data](tests/terrain-lab-expansion.json) · [DCNR State Forest layer](https://www.gis.dcnr.pa.gov/agsprod/rest/services/BOF/State_Forests/MapServer/4)
+
+Adding two mapped road-junction controls in the Weiser vicinity produced a coverage failure. All five providers responded at both points, but none returned a centerline inside the search window. Each tested buffer still excluded the original 3 of 5 controls. The 25 and 50 m buffers excluded 0 of 12 natural positives; 100 m excluded 2 of 12. Widening the exclusion would remove genuine terrain while leaving the provider gaps. Keep the released 25 m rule. These controls establish mismatches between road layers and the reference map; the amount or cause of grading requires independent evidence. [Road annotations](tests/road-buffer-references.json) · [Road-buffer lab](tests/road-buffer-lab.cjs)
+
 ## V9 road screen · December 12, 2026
 
 The calibration used 12 existing geographically separated validation positives and three additional mapped road-margin controls interpreted against USGS maps: Jacks Mountain highway gorge, Maxatawny US 222 and Tuscarora Doubling Gap Road. Single-reviewer interpretation still applies. These are road-margin controls. They do not individually verify a detector false positive, ground grading or the natural extent of a nearby bench. The lab projects official centerline vertices into UTM 18N and measures point-to-segment distance. No classification thresholds or reference match tolerances were changed. [Road controls](tests/road-buffer-references.json) · [Reproducible lab](tests/road-buffer-lab.cjs)

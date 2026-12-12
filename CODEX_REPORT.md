@@ -1,5 +1,15 @@
 # Keystone Fieldcraft development report
 
+## Operation FUNGUS V10 · Candidate generation and validation
+
+Development branch `stabilization-v1.3`. The released algorithm was traced on 41 scored windows. It displayed 6 of 31 positives. Of the 25 misses, 18 lacked a same-class candidate within the frozen tolerance and seven were eliminated by type caps or spacing. The audit includes the official topo image, a coordinate and tolerance frame, elevation and derivative maps, cross sections, candidate and shortlist locations, and per-cell rejection counts. The ten archived map exports used in the comparison matched their stored hashes. [Per-reference results and reproduction](TERRAIN_VALIDATION.md)
+
+The experimental connected-contour classifier passed asymmetric synthetic terrain and still missed both independently mapped saddles. It did not improve either comparison partition and took more compute time. It remains in the lab. New Weiser-vicinity annotations raised corpus coverage to 68 windows across 18 maps. Two added road controls had no corresponding centerline in the five loaded sources. The default road buffer remains 25 m. No new claims about road grading or hunting permission are supported. [Terrain and road evidence](TERRAIN_VALIDATION.md)
+
+The local live suite passed 56 browser cases with two profile-specific skips. The unit and synthetic synchronization suite passed 27 tests. All 44 provider health contracts passed. The V10 packaged runtime compared byte for byte with the published V9 runtime. The laboratory changes do not generate a new preview deployment. The public application remains pinned to the verified V9 release. [Current preview](https://wgkimmel-coder.github.io/Keystone-Fieldcraft-Preview/?mode=Map) · [Published commit](https://github.com/wgkimmel-coder/Keystone-Fieldcraft-Preview/commit/6302a9223edbd506bd3712c6745ba623bf412cc3)
+
+Open work includes a broader terrain architecture with new held-out sites, independent review and at least 100 defensible reference windows, road-artifact validation and authoritative road coverage, parcel-scale State Forest eligibility, and the illustrated mushroom guide. No production files or records were changed.
+
 ## Operation FUNGUS V9 · December 12, 2026
 
 Development branch `stabilization-v1.3`.
