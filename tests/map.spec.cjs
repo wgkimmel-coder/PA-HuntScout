@@ -595,6 +595,11 @@ test('synthetic test records persist, reject unknown backups and preserve sync c
   await dialog.getByRole('button',{name:'Save synthetic observation'}).click();
   await expect(status).toContainText('Synthetic observation saved');
   await expect(dialog.locator('#testObservations')).toContainText('Trail camera observation · high confidence');
+  await dialog.getByText('Synthetic settings',{exact:true}).click();
+  await dialog.getByLabel('Fixture settings preset').selectOption('scout');
+  await dialog.getByRole('button',{name:'Save test preset'}).click();
+  await expect(status).toHaveText('Synthetic settings saved.');
+  await expect(dialog.locator('#testSettingsSummary')).toContainText('Local preset: Scout');
   await page.reload();
   await fieldTool(page,'#testRecordsOpen');
   await expect(dialog.getByText('Waypoints · 1 local, 0 replica')).toBeVisible();
@@ -607,6 +612,8 @@ test('synthetic test records persist, reject unknown backups and preserve sync c
   const backup=await (await download).path();
   const exported=JSON.parse(fs.readFileSync(backup,'utf8'));
   expect(exported.records.points[0].site).toBe('Synthetic property 1');
+  expect(exported.records.settings).toEqual({name:'Scout',orientation:'heading',radius:'914.4',zoom:14});
+  expect(await page.locator('#radius').inputValue()).toBe('457.2');
   expect(exported.records.observations[0]).toMatchObject({
     type:'Trail camera observation',confidence:'High',timestamp:'2026-10-01T12:00:00Z',lat:40.09,lon:-77.09,
   });
@@ -633,6 +640,8 @@ test('synthetic test records persist, reject unknown backups and preserve sync c
   await dialog.getByLabel('Test account').selectOption('b');
   await expect(dialog.getByText('Properties · 0 local, 0 replica')).toBeVisible();
   await expect(dialog.getByText('Observations · 0 local, 0 replica')).toBeVisible();
+  await dialog.getByText('Synthetic settings',{exact:true}).click();
+  await expect(dialog.locator('#testSettingsSummary')).toHaveText('Local preset: none · Replica preset: none');
   await restore.setInputFiles(input(exported));
   await expect(status).toContainText('another test account');
   await dialog.getByText('Synthetic field observations',{exact:true}).click();

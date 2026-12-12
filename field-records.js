@@ -3,7 +3,11 @@
  const fixtureLimit=3;
  const observationTypes=['Deer sighting','Tracks','Bed','Rub','Scrape','Active trail','Feeding evidence','Hunter activity','Trail camera observation'];
  const confidenceLevels=['Low','Medium','High'];
- const emptyRecords=()=>({properties:[],points:[],logs:[],observations:[]});
+ const settingsFixtures={
+  walk:{name:'Walk',orientation:'north',radius:'457.2',zoom:15},
+  scout:{name:'Scout',orientation:'heading',radius:'914.4',zoom:14},
+ };
+ const emptyRecords=()=>({properties:[],points:[],logs:[],observations:[],settings:null});
  function observation(type,confidence){
   const i=observationTypes.indexOf(type);
   if(i<0||!confidenceLevels.includes(confidence))throw Error('Choose a synthetic observation and confidence.');
@@ -39,6 +43,11 @@
    if(JSON.stringify(item)!==JSON.stringify(fixture))throw Error('Backup contains an unknown or modified synthetic observation.');
    return fixture;
   });
+  if(value.records?.settings!=null){
+   const settings=Object.values(settingsFixtures).find(preset=>JSON.stringify(preset)===JSON.stringify(value.records.settings));
+   if(!settings)throw Error('Backup contains an unknown synthetic settings preset.');
+   records.settings=structuredClone(settings);
+  }
   if([...records.points,...records.logs].some(row=>!records.properties.includes(row.site)))
    throw Error('Backup contains a waypoint or journal entry without its property.');
   return records;
@@ -63,6 +72,8 @@
     state=request.result||{local:emptyRecords(),replica:emptyRecords(),localEdited:false,replicaEdited:false};
     state.local.observations??=[];
     state.replica.observations??=[];
+    state.local.settings??=null;
+    state.replica.settings??=null;
     if(!action)return;
     try{
      action(state);
@@ -106,6 +117,8 @@
     item.textContent=name+' · '+state.local[key].length+' local, '+state.replica[key].length+' replica';
     list.append(item);
    }
+   get('testSettingsSummary').textContent='Local preset: '+(state.local.settings?.name||'none')+
+    ' · Replica preset: '+(state.replica.settings?.name||'none');
    const observations=get('testObservations');
    observations.replaceChildren();
    for(const row of state.local.observations){
@@ -129,6 +142,7 @@
    selection++;
    list.replaceChildren();
    get('testObservations').replaceChildren();
+   get('testSettingsSummary').textContent='';
    status.textContent='Loading synthetic fixtures…';
    perform(null,'Synthetic fixtures ready.');
   };
@@ -152,6 +166,13 @@
    else state.local.observations[previous]=row;
    state.localEdited=true;
    },'Synthetic observation saved.');
+  };
+  get('testSettingsSave').onclick=()=>{
+   const preset=settingsFixtures[get('testSettingsPreset').value];
+   perform(state=>{
+    state.local.settings=structuredClone(preset);
+    state.localEdited=true;
+   },'Synthetic settings saved.');
   };
   get('testReplicaEdit').onclick=()=>perform(state=>{
    append(state.replica,'properties');
