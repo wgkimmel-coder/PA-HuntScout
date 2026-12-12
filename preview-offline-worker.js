@@ -6,7 +6,7 @@ const versioned = new Set([/* VERSIONED_FILES */]);
 const marker='data-shell-version="'+version+'"';
 const shell = [
   'index.html', 'field-layout.css', 'field-layout.js', 'field-gps.js','field-location.js', 'field-orientation.js', 'vendor/leaflet-rotate.js', 'field-guide.js', 'field-calls.js', 'field-plants.js','field-mushrooms.js',
-  'field-offline.js', 'field-records.js', 'scouting-geometry.js', 'whitetail-scouting.js', 'assets/leaflet.css', 'assets/leaflet.js',
+  'field-offline.js', 'field-records.js','field-bigfoot.js', 'scouting-geometry.js', 'whitetail-scouting.js', 'assets/leaflet.css', 'assets/leaflet.js',
   'assets/proj4.js', 'assets/geotiff.js', 'assets/images/layers.png',
   'assets/images/layers-2x.png', 'assets/images/marker-icon.png',
   'assets/images/marker-icon-2x.png', 'assets/images/marker-shadow.png',

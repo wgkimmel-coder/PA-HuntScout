@@ -246,3 +246,6 @@ dialog form{float:right;margin-left:5px}
 #mushroomBody figcaption{font-size:.8rem;margin-top:5px}
 
 #mapLayersMenu .layerCoverage a{display:inline-flex;align-items:center;min-height:48px;color:var(--accent)}
+.bigfoot-marker{display:grid;place-items:center;background:#18221c;border:1px solid #bab08d;color:#fff1be;border-radius:12px;font-weight:700;white-space:nowrap}
+#mapLayersMenu details{margin:.4rem 0;white-space:normal;overflow-wrap:anywhere}
+#mapLayersMenu details input[type=file]{max-width:100%}

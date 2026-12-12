@@ -822,7 +822,7 @@ test('offline preview cancels, downloads and navigates after a disconnected relo
     await page.getByRole('button',{name:'Layers',exact:true}).click();
     const offlineLayers=page.locator('#mapLayersMenu');
     await expect(offlineLayers.getByRole('radio')).toHaveCount(3);
-    await expect(offlineLayers.getByRole('checkbox')).toHaveCount(26);
+    await expect(offlineLayers.getByRole('checkbox')).toHaveCount(27);
     if(await compact(page))await page.getByRole('button',{name:'Back to map',exact:true}).click();
     else await page.getByRole('button',{name:'Layers',exact:true}).click();
     await gpsOn(page);
@@ -1742,4 +1742,101 @@ test('temporary map and address selections navigate without scanning or saving',
 
   }
   expect(errors).toEqual([]);
+});
+
+test('personal Bigfoot import clusters, keeps overlapping reports and survives a shell upgrade and disconnected reload',async({page,context},testInfo)=>{
+  const {execFileSync}=require('node:child_process');
+  const {join,relative}=require('node:path');
+  const fs=require('node:fs');
+  const source=join(__dirname,'..'),folder=testInfo.outputPath('bigfoot-preview');
+  fs.mkdirSync(testInfo.outputDir,{recursive:true});
+  execFileSync(process.execPath,[join(source,'scripts/build-preview.cjs'),folder]);
+  const url='/'+relative(source,folder)+'/?mode=Map';
+  const outbound=[];
+  await page.route('https://**/*',route=>{outbound.push(route.request().url());return route.abort()});
+  await page.goto(url);
+  await page.evaluate(()=>navigator.serviceWorker.register('./preview-offline-worker.js'));
+  await page.waitForFunction(()=>!!navigator.serviceWorker.controller);
+  const menu=page.locator('#mapLayersMenu');
+  const toggle=menu.getByLabel('PA Bigfoot Sightings');
+  const file=menu.getByLabel('Import personal Bigfoot KML or KMZ');
+  const open=()=>page.getByRole('button',{name:'Layers',exact:true}).click();
+  const close=async()=>{
+    if(await compact(page))await page.getByRole('button',{name:'Back to map',exact:true}).click();
+    else await open();
+  };
+  const make=body=>`<kml xmlns="http://www.opengis.net/kml/2.2"><Document>${body}</Document></kml>`;
+  const point=(x,y,date)=>`<Placemark><name>PRIVATE HOME NAME</name>
+   <description><![CDATA[Schuylkill County <img src="https://example.invalid/track">]]></description>
+   <TimeStamp><when>${date}</when></TimeStamp><Point><coordinates>${x},${y}</coordinates></Point></Placemark>`;
+  const data=make(point(-76.4008,40.6209,'2020-01-02')+point(-76.401,40.621,'2021-02-03')+
+    Array.from({length:1252},(_,i)=>point((-76.85+(i%38)*.024).toFixed(3),(40.25+Math.floor(i/38)*.023).toFixed(3),'2019-02-03')).join('')+
+    '<Placemark><Point><coordinates>-77,999</coordinates></Point></Placemark><Placemark><Polygon/></Placemark>');
+  const input=(name,text)=>file.setInputFiles({name,mimeType:'application/octet-stream',buffer:Buffer.from(text)});
+  await open();
+  await expect(toggle).toBeDisabled();
+  await menu.locator('summary').click();
+  await input('fixture.kml',data);
+  await expect(menu).toContainText('1254 imported sightings');
+  await expect(toggle).not.toBeChecked();
+  await page.evaluate(()=>map.setView([40.62,-76.40],9,{animate:false}));
+  await toggle.check();
+  await close();
+  await expect.poll(()=>page.locator('.bigfoot-marker').count()).toBeGreaterThan(0);
+  expect(await page.locator('.bigfoot-marker').count()).toBeLessThan(100);
+  const profile=testInfo.project.name==='mobile';
+  if(profile)await page.setViewportSize({width:915,height:412});
+  await page.evaluate(()=>map.setView([40.62,-76.40],16,{animate:false}));
+  await page.locator('.bigfoot-marker[title="2 reported Bigfoot sightings"]').click();
+  await expect(page.locator('.leaflet-popup')).toContainText('2020-01-02');
+  await page.locator('.leaflet-popup').getByRole('button',{name:'Next'}).click();
+  await expect(page.locator('.leaflet-popup')).toContainText('2021-02-03');
+  await expect(page.locator('.leaflet-popup')).not.toContainText('PRIVATE HOME NAME');
+  await page.evaluate(()=>map.closePopup());
+  await open();
+  await input('entity.kml','<!DOCTYPE kml [<!ENTITY test SYSTEM "https://example.invalid/a">]>'+make(''));
+  await expect(menu).toContainText('entities are unsupported');
+  await input('large.kml',Buffer.alloc(10*1024*1024+1,32));
+  await expect(menu).toContainText('10 MiB or less');
+  await close();
+  const oldVersion=await page.locator('html').getAttribute('data-shell-version');
+  const newVersion='b1600f007123456789ab';
+  for(const name of ['index.html','preview-offline-worker.js']){
+    const asset=join(folder,name);
+    fs.writeFileSync(asset,fs.readFileSync(asset,'utf8').replaceAll(oldVersion,newVersion));
+  }
+  await page.evaluate(async version=>{
+    const registration=await navigator.serviceWorker.ready;
+    await new Promise((resolve,reject)=>{
+      navigator.serviceWorker.addEventListener('controllerchange',resolve,{once:true});
+      registration.update().catch(reject);
+    });
+    if(!(await caches.keys()).some(key=>key.endsWith(version)))throw Error('The test shell did not update');
+  },newVersion);
+  expect(outbound.some(url=>url.includes('example.invalid'))).toBe(false);
+  const stored=await page.evaluate(()=>localStorage.getItem(Object.keys(localStorage).find(key=>key.startsWith('keystone-personal-bigfoot-v1:'))));
+  expect(stored).not.toContain('PRIVATE HOME NAME');
+  expect(stored).not.toContain('76.4008');
+  await context.setOffline(true);
+  const response=await page.reload({waitUntil:'domcontentloaded'});
+  expect(response.fromServiceWorker()).toBe(true);
+  await expect(page.locator('html')).toHaveAttribute('data-shell-version',newVersion);
+  await open();
+  await expect(toggle).not.toBeChecked();
+  await menu.locator('summary').click();
+  await expect(menu).toContainText('1254 imported sightings');
+  function kmz(path){
+    return execFileSync('python3',['-c','import io,sys,zipfile; b=io.BytesIO(); z=zipfile.ZipFile(b,"w",zipfile.ZIP_DEFLATED); z.writestr(sys.argv[1],sys.stdin.buffer.read()); z.close(); sys.stdout.buffer.write(b.getvalue())',path],
+      {input:make(point(-76.40,40.62,'2022-01-02'))});
+  }
+  await input('unsafe.kmz',kmz('../doc.kml'));
+  await expect(menu).toContainText('Invalid or unsupported KMZ');
+  await input('replacement.kmz',kmz('doc.kml'));
+  await expect(menu).toContainText('1 imported sightings');
+  await toggle.check();
+  await toggle.uncheck();
+  await expect(page.locator('.bigfoot-marker')).toHaveCount(0);
+  await menu.getByRole('button',{name:'Remove imported sightings'}).click();
+  await expect(toggle).toBeDisabled();
+  await expect(menu).toContainText('No personal sightings imported');
 });
