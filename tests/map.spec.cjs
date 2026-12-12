@@ -408,8 +408,7 @@ test('GPS handles permission denial, weak and stale fixes, recovery and watch cl
   await page.evaluate(()=>startGuide([40.63,-76.39],'Synthetic target'));
   await expect(page.locator('#guideText')).toContainText('straight-line');
   expect(await page.evaluate(()=>testGps.watches)).toBe(2);
-  if(await compact(page))await fieldTool(page,'#guideStop');
-  else await page.locator('#guideStop').click();
+  await page.locator('#guideStop').click();
   expect(await page.evaluate(()=>testGps.cleared)).toEqual([1]);
   await page.evaluate(()=>dispatchEvent(new PageTransitionEvent('pagehide')));
   expect(await page.evaluate(()=>testGps.cleared)).toEqual([1,2]);
@@ -1643,4 +1642,64 @@ test('one-shot opening GPS uses saved zoom and ignores a fix after search',async
   expect(await page.evaluate(()=>typeof window.openingFix)).toBe('undefined');
   expect(await page.evaluate(()=>[map.getZoom(),gps.active])).toEqual([16,false]);
   expect(await page.evaluate(()=>map.getCenter().lat)).toBeCloseTo(40.628,4);
+});
+
+test('temporary map and address selections navigate without scanning or saving',async({page,context},testInfo)=>{
+  const errors=await setup(page,route=>route.fulfill({json:collection([])}));
+  await page.addInitScript(()=>{
+    const stub=window.navigationFixture={watches:0,cleared:[]};
+    Object.defineProperty(navigator.geolocation,'watchPosition',{value:(fix,fail)=>{
+      Object.assign(stub,{fix,fail});return ++stub.watches;
+    }});
+    Object.defineProperty(navigator.geolocation,'clearWatch',{value:id=>stub.cleared.push(id)});
+  });
+  await page.route('https://photon.komoot.io/**',route=>route.fulfill({json:collection([
+    feature('Point',[-76.405,40.635],{name:'Fixture address',state:'Pennsylvania',housenumber:'500',street:'Test Road'}),
+  ])}));
+  const paths=testInfo.project.name==='mobile'?[{width:390,height:844},{width:915,height:412}]:[{width:1280,height:900}];
+  for(const viewport of paths){
+    await page.setViewportSize(viewport);
+    await context.setOffline(false);
+    await page.goto(preview);
+    const before=await page.evaluate(()=>JSON.stringify(localStorage));
+    await expect(page.locator('#navigateSelected')).toBeHidden();
+    await tapMap(page,.49,.51);
+    const selected=await page.evaluate(()=>[fieldPoint.lat,fieldPoint.lng]);
+    expect(await page.evaluate(()=>navigationFixture.watches)).toBe(0);
+    await page.locator('#navigateSelected').click();
+    expect(await page.evaluate(()=>[guideTarget.lat,guideTarget.lng])).toEqual(selected);
+    await page.evaluate(()=>navigationFixture.fail({code:1}));
+    await expect(page.locator('#guideText')).toContainText('Location permission denied');
+    await page.locator('#guideStop').click();
+    await fieldTool(page,'#locationOpen');
+    await page.getByRole('searchbox').fill('500 Test Road Pennsylvania');
+    await page.getByRole('button',{name:'Search',exact:true}).click();
+    await page.getByRole('button',{name:/500 Test Road/}).click();
+    await fieldTool(page,'#locationOpen');
+    await page.locator('#locationNavigate').click();
+    expect(await page.evaluate(()=>[guideTarget.lat,guideTarget.lng])).toEqual([40.635,-76.405]);
+    await page.evaluate(coords=>navigationFixture.fix({coords:{...coords,accuracy:5},timestamp:Date.now()}),publicCenter);
+    await expect(page.locator('#guideText')).toContainText(/straight-line.*°/);
+    await context.setOffline(true);
+    await tapMap(page,.28,.75);
+    await page.locator('#navigateSelected').click();
+    expect(await page.evaluate(()=>[guideTarget.lat,guideTarget.lng])).not.toEqual([40.635,-76.405]);
+    expect(await page.evaluate(()=>navigationFixture.watches)).toBe(2);
+    await expect(page.locator('#guideText')).toContainText('straight-line');
+    await page.locator('#guideStop').click();
+    await expect(page.locator('#guideBox')).toBeHidden();
+    expect(await page.evaluate(()=>navigationFixture.cleared)).toEqual([1,2]);
+    expect(await page.evaluate(()=>JSON.stringify(localStorage))).toBe(before);
+    expect(await page.evaluate(()=>rankedResults.length)).toBe(0);
+    await fieldTool(page,'#startSelected');
+    await expect(page.getByText('Starting point',{exact:true})).toBeVisible();
+    await page.locator((await compact(page))?'#mobileMark':'#markSelected').click();
+    await page.getByRole('button',{name:'Mark selected location'}).click();
+    await page.locator('.leaflet-interactive[fill="#397cda"]').click();
+    await page.getByRole('button',{name:'Navigate here'}).click();
+    expect(await page.evaluate(()=>navigationFixture.watches)).toBe(3);
+    await page.locator('#guideStop').click();
+
+  }
+  expect(errors).toEqual([]);
 });

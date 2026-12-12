@@ -69,7 +69,7 @@
   group();
   map.on('layeradd layerremove',()=>requestAnimationFrame(group));
  }
- function initializeMobile({map,L,gps,layersMenu,isExploring,getDrawing,getScoutStatus}){
+ function initializeMobile({map,L,gps,layersMenu,isExploring,getDrawing,getScoutStatus,getFieldPoint,guidePopup}){
   const find=id=>document.getElementById(id);
   const scout=find('mobileScoutScreen'),tools=find('toolsDialog'),strip=find('mobileDrawing');
   const summary=find('mobileScoutSummary'),markList=find('mobileMarks');
@@ -122,7 +122,9 @@
   find('mobileLayers').onclick=()=>{layersMenu.hidden=false;find('mobileLayersScreen').showModal()};
   find('mobileGps').onclick=()=>gps.active?gps.resume():gps.start();
   find('mobileMark').onclick=()=>{
-   markCenter=map.getCenter();
+   const point=getFieldPoint();
+   markCenter=point||map.getCenter();
+   find('mobileMarkSave').textContent=point?'Mark selected location':'Mark map center';
    find('mobileMarkPosition').textContent=markCenter.lat.toFixed(5)+', '+markCenter.lng.toFixed(5);
    find('mobileMarkName').value='';
    find('mobileMarkScreen').showModal();
@@ -134,7 +136,7 @@
    markCount++;
    const label=document.createElement('span');
    label.textContent=name;
-   L.circleMarker(point,{radius:8,color:'#fff',weight:2,fillColor:'#397cda',fillOpacity:1}).bindTooltip(label).addTo(map);
+   L.circleMarker(point,{radius:8,color:'#fff',weight:2,fillColor:'#397cda',fillOpacity:1}).bindTooltip(label).bindPopup(()=>guidePopup(name,point)).addTo(map);
    const button=document.createElement('button');
    button.type='button';
    button.textContent=name;
@@ -179,7 +181,6 @@
     [find('propertyStatus'),find('mobileSavedProperties')],
     [layersMenu,find('mobileLayersContent')],
     [find('gpsTool'),find('mapTools')],
-    [find('guideStop'),find('mapTools')],
     [find('gpsStatus'),find('mobileGpsStatus')],
     [find('gpsPanel'),find('mobileGpsSettings')],
    ];
@@ -193,14 +194,8 @@
    }else{
     find('mapView').hidden=false;
    }
-   updateGuideControl();
    syncDrawing();
   }
-  function updateGuideControl(){
-   find('guideStop').textContent=isMobile()?'Stop guidance':'Stop';
-   find('guideStop').hidden=isMobile()&&find('guideBox').hidden;
-  }
-  new MutationObserver(updateGuideControl).observe(find('guideBox'),{attributes:true,attributeFilter:['hidden']});
   let wasCompact=isMobile();
   root.addEventListener('resize',()=>{
    const compact=isMobile();

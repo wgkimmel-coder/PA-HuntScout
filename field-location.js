@@ -8,7 +8,7 @@
   const match=text.match(/^([+-]?(?:\d+(?:\.\d*)?|\.\d+))\s*(?:,\s*|\s+)([+-]?(?:\d+(?:\.\d*)?|\.\d+))$/);
   return match?{point:point(Number(match[1]),Number(match[2]))}:null;
  }
- function initialize({map,L,gps,onScout,onStart}){
+ function initialize({map,L,gps,onScout,onStart,onSelect,onClear,onNavigate}){
   const dialog=get('locationSearch'),query=get('locationQuery'),status=get('locationStatus'),results=get('locationResults');
   const marker=L.circleMarker([0,0],{className:'search-location-marker',radius:10,color:'#fff',weight:3,fillColor:'#9735aa',fillOpacity:1,interactive:false});
   const cache=new Map();
@@ -19,9 +19,10 @@
    gps.suspend();
    selected=L.latLng(result.point);
    marker.setLatLng(selected).addTo(map);
+   onSelect(selected);
    map.setView(selected,result.zoom,{animate:false});
    get('locationClear').hidden=false;
-   for(const id of ['locationScout','locationStart','locationMark'])get(id).disabled=false;
+   for(const id of ['locationScout','locationStart','locationMark','locationNavigate'])get(id).disabled=false;
    dialog.close();
   }
   function render(matches){
@@ -44,17 +45,23 @@
   dialog.addEventListener('close',stop);
   query.addEventListener('input',()=>{stop();results.replaceChildren();status.textContent=''});
   get('locationClear').onclick=()=>{
+   onClear(selected);
    selected=null;
    marker.remove();
    get('locationClear').hidden=true;
-   for(const id of ['locationScout','locationStart','locationMark'])get(id).disabled=true;
+   for(const id of ['locationScout','locationStart','locationMark','locationNavigate'])get(id).disabled=true;
    status.textContent='Search marker cleared.';
   };
   get('locationScout').onclick=()=>{if(selected&&onScout(selected))dialog.close()};
+  get('locationNavigate').onclick=()=>{
+   if(!selected)return;
+   dialog.close();
+   onNavigate(selected);
+  };
   get('locationStart').onclick=()=>{if(selected&&onStart(selected))dialog.close()};
   get('locationMark').onclick=()=>{
    if(!selected)return;
-   map.panTo(selected,{animate:false});
+   onSelect(selected);
    dialog.close();
    get('mobileMark').click();
   };

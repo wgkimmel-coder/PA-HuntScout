@@ -68,6 +68,8 @@ body.embedded header{display:none}
 #currentWMU{color:#ffdf76}
 #guideBox{pointer-events:auto;width:100%;font-size:12px;max-height:108px;overflow:auto}
 #guideStop{float:right;margin-left:4px}
+#selectedActions{display:flex;gap:4px;pointer-events:auto}
+.fieldMobile #markSelected{display:none}
 #gpsRail{position:absolute;bottom:27px;left:8px;z-index:550;display:flex;align-items:flex-end;gap:5px}
 #gpsTool{font-size:13px}
 #gpsPanel{max-width:min(290px,calc(100vw - 170px));font-size:12px}
