@@ -95,15 +95,16 @@
    }
    const {hasArea,hasStart}=getScoutStatus();
    summary.textContent=step==='area'?(hasArea?'Scouting area set.':'Choose a point or draw a boundary.'):
-    step==='start'?(hasStart?'Starting point set.':'Choose parking or another starting point.'):
-     'Review filters, then find hunting spots.';
+    step==='start'?(hasStart?'Starting point set.':'Add parking or another starting point for an access estimate.'):
+     'Review terrain results or change scouting options.';
    scout.scrollTop=0;
   }
   function openScout(){
    if(isExploring())root.setHuntMode('Scout');
-   const {hasArea,hasStart}=getScoutStatus();
-   chooseStep(!hasStart?'start':!hasArea?'area':'results');
+   const {hasArea,hasResults}=getScoutStatus();
+   chooseStep(hasArea?'results':'area');
    scout.showModal();
+   if(hasArea&&!hasResults)find('run').click();
   }
   function syncDrawing(){
    const drawing=isMobile()&&getDrawing();
@@ -114,6 +115,9 @@
    strip.hidden=!drawing;
   }
   find('mobileScout').onclick=openScout;
+  scout.querySelector('.screenReturn').addEventListener('submit',()=>{
+   if(!find('run').disabled)root.setHuntMode('Map');
+  });
   find('mobileTools').onclick=()=>tools.showModal();
   find('mobileLayers').onclick=()=>{layersMenu.hidden=false;find('mobileLayersScreen').showModal()};
   find('mobileGps').onclick=()=>gps.active?gps.resume():gps.start();
@@ -153,13 +157,6 @@
     find(button.dataset.screen).showModal();
    };
   }
-  find('run').addEventListener('click',event=>{
-   if(!isMobile())return;
-   const {hasArea,hasStart}=getScoutStatus();
-   if(hasArea&&hasStart)return;
-   event.stopImmediatePropagation();
-   chooseStep(hasStart?'area':'start');
-  },true);
   for(const id of ['start','changeArea']){
    find(id).addEventListener('click',()=>{
     if(isMobile()&&scout.open&&!find('run').disabled)scout.close();

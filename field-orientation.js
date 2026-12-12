@@ -70,12 +70,13 @@
   }
 
   map.on('rotate',()=>{needle.style.transform='rotate('+map.getBearing()+'deg)'});
-  button.onclick=()=>{
-   north=!north;
-   try{localStorage.setItem(key,north?'north':'heading')}catch{}
+  function setMode(mode){
+   north=mode==='north';
    if(latest)update(latest);
-  };
-  return {update};
+  }
+  const getMode=()=>north?'north':'heading';
+  button.onclick=()=>setMode(north?'heading':'north');
+  return {update,getMode,setMode};
  }
  root.keystoneFieldOrientation={initialize};
 })(globalThis);

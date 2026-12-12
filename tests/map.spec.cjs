@@ -77,7 +77,17 @@ async function openGuide(page){
 
 async function scoutStep(page,step){
   if(await compact(page)){
-    if(!(await page.locator('#mobileScoutScreen').isVisible()))await page.locator('#mobileScout').click();
+    if(!(await page.locator('#mobileScoutScreen').isVisible())){
+      await page.evaluate(()=>{
+        window.testSuppressScan=event=>event.stopImmediatePropagation();
+        document.getElementById('run').addEventListener('click',window.testSuppressScan,true);
+      });
+      await page.locator('#mobileScout').click();
+      await page.evaluate(()=>{
+        const run=document.getElementById('run');
+        run.removeEventListener('click',window.testSuppressScan,true);
+      });
+    }
     await page.locator('[data-scout-step='+step+']').click();
   }
 }
@@ -181,14 +191,10 @@ test('phone map fills the screen with five controls and a compass and keeps its 
     await page.getByRole('button',{name:'Back to map',exact:true}).tap();
     await page.locator('#mobileScout').tap();
     await expect(page.getByRole('dialog',{name:'Scout area',exact:true})).toBeVisible();
-    await expect(page.locator('#start')).toBeVisible();
     await expect(page.locator('#run')).toBeHidden();
-    await page.locator('[data-scout-step=results]').tap();
-    await expect(page.locator('#run')).toBeVisible();
-    await page.locator('#run').tap();
-    await expect(page.locator('#start')).toBeVisible();
-    await page.locator('[data-scout-step=area]').tap();
     await expect(page.locator('#drawArea')).toBeVisible();
+    await page.locator('[data-scout-step=start]').tap();
+    await expect(page.locator('#start')).toBeVisible();
     await page.getByRole('button',{name:'Back to map',exact:true}).tap();
     for(const [label,mode] of [['Bushcraft','camp'],['Wild Edibles','edibles']]){
       await page.locator('#mobileTools').tap();
@@ -354,6 +360,8 @@ test('heading-up follows trusted GPS course and keeps rotated taps and pinch ali
   await compass.click();
   await expect(compass).toHaveAttribute('aria-label',/^North up/);
   expect(await bearing()).toBe(0);
+  await fieldTool(page,'#settingsOpen');
+  await page.getByRole('button',{name:'Save as Default'}).click();
   await page.reload();
   await expect(compass).toHaveAttribute('aria-label',/^North up/);
   await gpsOn(page);
@@ -993,3 +1001,103 @@ for(const {id,lat,lng} of gameLands){
   expect(errors).toEqual([]);
  });
 }
+
+test('point scouting needs no start and recomputes optional access without refetching terrain',async({page})=>{
+  let requests=0, hold=true, release;
+  const wait=new Promise(resolve=>{release=resolve});
+  const errors=await setup(page,async(route,url)=>{
+    if(!url.pathname.endsWith('/exportImage'))return route.fulfill({json:collection([])});
+    requests++;
+    if(hold)await wait;
+    const [size]=url.searchParams.get('size').split(',').map(Number);
+    await route.fulfill({json:{size}});
+  });
+  await page.goto(preview);
+  await page.evaluate(()=>{
+    window.GeoTIFF={fromArrayBuffer:async bytes=>{
+      const {size}=JSON.parse(new TextDecoder().decode(bytes));
+      const middle=(size-1)/2;
+      const values=Array.from({length:size*size},(_,i)=>{
+        const x=i%size-middle,y=Math.floor(i/size)-middle;
+        return 400+35*Math.exp(-((x+6)**2+(y-2)**2)/45)+25*Math.exp(-((x-10)**2+(y+6)**2)/30);
+      });
+      return {getImage:async()=>({getWidth:()=>size,getHeight:()=>size,getGDALNoData:()=>null,readRasters:async()=>values})};
+    }};
+    map.setView([40.628,-76.388],16);
+  });
+  const mobile=await compact(page);
+  await tapMap(page,.51,.43);
+  if(mobile)await page.locator('#mobileScout').tap();
+  else{
+    await page.locator('#modeToggle').click();
+    await page.locator('#run').click();
+  }
+  await expect(page.locator('#scoutProgress')).toContainText('Downloading elevation');
+  await expect.poll(()=>requests).toBe(1);
+  await page.locator('#cancelScan').click();
+  hold=false;
+  release();
+  await expect(page.locator('#habitatStatus')).toHaveText('Analysis cancelled.');
+  await expect(page.locator('.scoutResult')).toHaveCount(0);
+  await page.locator('#run').click();
+  const card=page.locator('.scoutResult').first();
+  await expect(card).toContainText('from scouting center');
+  await expect(card).not.toContainText(/approach|Access difficulty/);
+  expect(requests).toBe(2);
+  await scoutStep(page,'start');
+  await page.locator('#start').click();
+  await tapMap(page,.48,.42);
+  if(mobile)await page.locator('#mobileScout').tap();
+  await expect(card).toContainText('from starting point');
+  await expect(card).toContainText('approach');
+  await scoutStep(page,'start');
+  await page.locator('#clearStart').click();
+  await scoutStep(page,'results');
+  await expect(card).toContainText('from scouting center');
+  expect(requests).toBe(2);
+  expect(errors).toEqual([]);
+});
+
+test('saved defaults survive reload and retired layers without saving temporary changes',async({page})=>{
+  const errors=await setup(page,route=>route.fulfill({json:collection([])}));
+  await page.goto(preview);
+  await page.evaluate(()=>{
+    localStorage.setItem('keystone-map-orientation:/','north');
+    localStorage.setItem('pahuntscout1','production sentinel');
+  });
+  await page.reload();
+  await expect(page.locator('#northIndicator')).toHaveAttribute('aria-label',/^North up/);
+  await page.getByRole('button',{name:'Layers',exact:true}).click();
+  await page.getByLabel('Satellite',{exact:true}).click();
+  await page.getByLabel('PA State Game Lands',{exact:true}).click();
+  if(await compact(page))await page.getByRole('button',{name:'Back to map',exact:true}).click();
+  else await page.getByRole('button',{name:'Layers',exact:true}).click();
+  const values={radius:'914.4',whitetailSeason:'rut',whitetailLandscape:'plateau',accessFilter:'Moderate',accessPreference:'easy'};
+  await page.evaluate(values=>{
+    for(const [id,value] of Object.entries(values))document.getElementById(id).value=value;
+    map.setZoom(16,{animate:false});
+  },values);
+  await fieldTool(page,'#settingsOpen');
+  await page.getByRole('button',{name:'Save as Default'}).click();
+  await expect(page.locator('#settingsStatus')).toContainText('saved as defaults');
+  const key='keystone-field-settings:/';
+  await page.evaluate(async key=>{
+    const prefs=JSON.parse(localStorage.getItem(key));
+    prefs.overlays.push('Retired layer');
+    localStorage.setItem(key,JSON.stringify(prefs));
+    document.getElementById('radius').value='228.6';
+    map.setZoom(12,{animate:false});
+  },key);
+  await page.reload();
+  await expect(page.locator('#northIndicator')).toHaveAttribute('aria-label',/^North up/);
+  expect(await page.evaluate(()=>[map.getZoom(),map.hasLayer(satellite),map.hasLayer(gameLands)])).toEqual([16,true,true]);
+  for(const [id,value] of Object.entries(values))await expect(page.locator('#'+id)).toHaveValue(value);
+  await fieldTool(page,'#settingsOpen');
+  await page.getByRole('button',{name:'Restore Defaults'}).click();
+  await expect(page.locator('#settingsStatus')).toHaveText('App defaults restored.');
+  expect(await page.evaluate(()=>[map.getZoom(),map.hasLayer(topo),map.hasLayer(gameLands),localStorage.pahuntscout1])).toEqual([14,true,false,'production sentinel']);
+  await page.reload();
+  await expect(page.locator('#radius')).toHaveValue('457.2');
+  await expect(page.locator('#northIndicator')).toHaveAttribute('aria-label',/^Heading up/);
+  expect(errors).toEqual([]);
+});

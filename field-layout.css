@@ -183,10 +183,10 @@ dialog form{float:right;margin-left:5px}
 #mobileScoutSteps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;clear:both}
 #mobileScoutSteps button[aria-pressed=true]{background:var(--accent);color:#19251a}
 #mobileScoutScreen[data-step=area] #panelContent>:not(#scoutControls),
-#mobileScoutScreen[data-step=area] :is(#start,#run),
+#mobileScoutScreen[data-step=area] :is(#start,#clearStart,#run),
 #mobileScoutScreen[data-step=start] #panelContent>:not(#scoutControls),
-#mobileScoutScreen[data-step=start] #scoutControls>:not(#start),
-#mobileScoutScreen[data-step=results] #scoutControls>:not(#run),
+#mobileScoutScreen[data-step=start] #scoutControls>:not(#start,#clearStart),
+#mobileScoutScreen[data-step=results] #scoutControls>:not(#run,#cancelScan,#scoutProgress),
 #mobileScoutScreen #propertyStatus{display:none!important}
 #mobileLayersContent{clear:both}
 #mobileLayersContent #mapLayersMenu:not([hidden]){display:block;height:auto!important;overflow:visible}

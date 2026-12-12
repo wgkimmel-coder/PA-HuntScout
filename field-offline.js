@@ -218,10 +218,25 @@
     root.addEventListener('online',coverageStatus);
     root.addEventListener('offline',coverageStatus);
     coverageStatus();
+    let startupZoom;
     if(!navigator.onLine)refresh().then(saved=>{
       const area=saved.find(item=>item.id===lastArea())||saved[0];
-      if(area)show(area);
+      if(area){
+        show(area);
+        if(startupZoom!==undefined)map.setZoom(startupZoom,{animate:false});
+      }
     }).catch(()=>{});
+    return {
+      hasOnlineLayer:layer=>map.hasLayer(layer)||layersBefore.includes(layer),
+      setOnlineLayer(layer,enabled){
+        if(active&&layer instanceof L.TileLayer){
+          layersBefore=layersBefore.filter(item=>item!==layer);
+          if(enabled)layersBefore.push(layer);
+        }else if(enabled)map.addLayer(layer);
+        else map.removeLayer(layer);
+      },
+      setStartupZoom:zoom=>{startupZoom=zoom},
+    };
   }
   root.keystoneOffline={initialize};
 })(globalThis);
