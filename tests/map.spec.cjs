@@ -763,6 +763,20 @@ test('offline preview cancels, downloads and navigates after a disconnected relo
     await expect.poll(()=>page.evaluate(()=>map.getCenter().lat)).toBeCloseTo(40.630,4);
     await expect(page.locator('.leaflet-image-layer')).toBeVisible();
     expect(await page.evaluate(()=>gps.active)).toBe(false);
+    await fieldTool(page,'[data-guide="mushrooms"]');
+    const mushroomGuide=page.locator('#fieldGuide');
+    await expect(mushroomGuide.getByRole('link',{name:'Poison Control at 1-800-222-1222'})).toBeVisible();
+    await expect(page.locator('#mushroomSpecies')).toHaveValue('Grifola frondosa');
+    await expect.poll(()=>page.locator('#mushroomBody img').evaluateAll(images=>
+      images.length===2&&images.every(image=>image.complete&&image.naturalWidth>0))).toBe(true);
+    await page.getByLabel('Search mushrooms').fill('maitake');
+    await expect(page.locator('#mushroomStatus')).toHaveText('1 guide entry');
+    await page.getByLabel('Search mushrooms').fill('destroying angel');
+    await expect(page.locator('#mushroomBody')).toContainText('Deadly poisonous');
+    await expect.poll(()=>page.locator('#mushroomBody img').evaluate(image=>image.naturalWidth)).toBeGreaterThan(0);
+    await page.getByLabel('Fruiting season').selectOption('Spring');
+    await expect(page.locator('#mushroomStatus')).toContainText('No matching guide entries');
+    await mushroomGuide.getByRole('button',{name:'Close field guide'}).click();
     await page.evaluate(()=>map.setView([40.69,-76.388],14));
     await expect(page.locator('#offlineCoverage')).toHaveText('Downloaded USGS map');
     await page.getByRole('button',{name:'Layers',exact:true}).click();

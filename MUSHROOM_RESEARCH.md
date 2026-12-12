@@ -1,5 +1,30 @@
 # Pennsylvania Mushroom Field Guide research
 
+## V11 illustrated starter collection
+
+The preview packages 11 profiles and 13 photographs, about 970 kB total. The selection covers Ram’s Head, both regional polypore lookalikes, Yellow Morel, Smooth Chanterelle, Chicken of the Woods, Lion’s Mane, Oyster Mushroom, Eastern Destroying Angel, Funeral Bell and Eastern Jack-o’-Lantern. Each file was matched to its individually licensed species source and visually checked. The images were resized and re-encoded as WebP. The app retains creator, source and license, including the applicable share-alike terms. The U.S. Poison Control number and specified 911 triggers are readable offline. The tool provides no specimen-level determination or collection permission.
+
+The Yellow Morel profile uses *Morchella americana*, with *M. esculentoides* listed as a synonym in the linked description. The Funeral Bell photograph was published as *Galerina autumnalis*, treated under *G. marginata* by the linked description. UK and European image provenance is identified by those source records and does not establish a Pennsylvania occurrence. Source photographs show reference specimens rather than proof of all field characteristics. [Yellow Morel](https://www.mushroomexpert.com/morchella_esculentoides.html) · [Funeral Bell](https://www.mushroomexpert.com/galerina_marginata.html) · [Poison Control](https://www.poison.org/articles/wild-mushroom-warning)
+
+| Packaged photograph | Credit | License and source |
+| --- | --- | --- |
+| rams-head | Katja Schulz | [CC BY 2.0](https://creativecommons.org/licenses/by/2.0) · [Commons file](https://commons.wikimedia.org/wiki/File:Grifola_frondosa_(23230514905).jpg) |
+| rams-head-cluster | George Chernilevsky | [Public domain](https://commons.wikimedia.org/wiki/Commons:Licensing#Public_domain) · [Commons file](https://commons.wikimedia.org/wiki/File:Grifola_frondosa_2014_G1.jpg) |
+| black-staining-polypore | Katja Schulz | [CC BY 2.0](https://creativecommons.org/licenses/by/2.0) · [Commons file](https://commons.wikimedia.org/wiki/File:Black-staining_Polypore_-_Flickr_-_treegrow.jpg) |
+| berkeleys-polypore | Jason Hollinger | [CC BY 2.0](https://creativecommons.org/licenses/by/2.0) · [Commons file](https://commons.wikimedia.org/wiki/File:Berkeley%27s_Polypore.jpg) |
+| berkeleys-polypore-detail | Jason Hollinger | [CC BY 2.0](https://creativecommons.org/licenses/by/2.0) · [Commons file](https://commons.wikimedia.org/wiki/File:Berkeley%27s_Polypore_detail.jpg) |
+| destroying-angel | Dan Molter | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0) · [Commons file](https://commons.wikimedia.org/wiki/File:Amanita_bisporigera_17932.jpg) |
+| chicken-of-the-woods | Ian Goddard | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0) · [Commons file](https://commons.wikimedia.org/wiki/File:L._sulphureus_01.jpg) |
+| lions-mane | Jim Champion | [CC BY-SA 2.0](https://creativecommons.org/licenses/by-sa/2.0) · [Commons file](https://commons.wikimedia.org/wiki/File:Hericium_erinaceum_on_an_old_tree_in_Shave_Wood,_New_Forest_-_geograph.org.uk_-_254892.jpg) |
+| yellow-morel | Luke Smithson | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) · [Commons file](https://commons.wikimedia.org/wiki/File:Morchella_americana_67918011.jpg) |
+| smooth-chanterelle | Dan Molter | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0) · [Commons file](https://commons.wikimedia.org/wiki/File:Cantharellus_lateritius_51632.jpg) |
+| oyster | Charl de Mille-Isles | [CC BY 2.0](https://creativecommons.org/licenses/by/2.0) · [Commons file](https://commons.wikimedia.org/wiki/File:2011-10-19_Pleurotus_ostreatus.jpg) |
+| funeral-bell | Jason Hollinger | [CC BY 2.0](https://creativecommons.org/licenses/by/2.0) · [Commons file](https://commons.wikimedia.org/wiki/File:Deadly_Galerina_(4501855396).jpg) |
+| jack-o-lantern | Jason Hollinger | [CC BY 2.0](https://creativecommons.org/licenses/by/2.0) · [Commons file](https://commons.wikimedia.org/wiki/File:2007-08-05_Omphalotus_illudens_(Schwein.)_Bresinsky_%26_Besl_1017356893.jpg) |
+
+
+Nineteen additional profiles remain toward the 30-species target. Candidates for verification include Black Morel, Half-free Morel, a commonly encountered false morel, golden and black trumpet relatives, pale-pored Chicken of the Woods, Bear’s Head Tooth, Coral Tooth, a second oyster species, Giant Puffball, a toxic earthball, Shaggy Mane, Honey Mushroom, a sulfur tuft, a poisonous webcap, a deadly Lepiota, Death Cap where regional occurrence is documented, Green-spored Parasol and a dangerous white Clitocybe. Verify taxonomy, Mid-Atlantic status, comparison traits, and each photographer’s reuse terms before publishing any of these.
+
 ## Source and image intake · December 12, 2026
 
 **Ram’s Head** is the requested display name for *Grifola frondosa*. Hen of the Woods and Maitake are alternate search names. Michael Kuo’s morphology reference supplies a starting description of the overlapping fan-shaped caps, branching common base, and pore-bearing underside. Compare the article’s similar polypores before writing a profile. The article is a morphology reference and the owner’s naming direction supplies the local display name. [MushroomExpert species profile](https://www.mushroomexpert.com/grifola_frondosa.html)

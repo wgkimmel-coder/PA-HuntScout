@@ -1,5 +1,11 @@
 # Keystone Fieldcraft development report
 
+## Operation FUNGUS V11 · Terrain and illustrated field guide
+
+The V10 road-coverage release `07e38cf` was verified from the public HTML and worker before resuming. The terrain laboratory compared a superlevel merge tree with the released candidates, and measured mapped landform classes from the actual upstream WhiteboxTools geomorphon classifier. Topological prominence did not recover either mapped saddle. The 80 m geomorphon classified a valley within tolerance at all 12 mapped channel anchors and produced useful crest coverage. The lab findings have no measured shortlist gain. No terrain classifier was promoted. [Terrain measurements](TERRAIN_VALIDATION.md) · [V10 preview baseline](https://github.com/wgkimmel-coder/Keystone-Fieldcraft-Preview/commit/07e38cfa6583a3a7e736efd2b932f560926b3eb4)
+
+Tools → Mushroom Guide adds a starter collection of 11 illustrated profiles and 13 verified and licensed photos. Search uses common, regional and scientific names. Seasonal filtering, emergency guidance, links and the cached photo shell work with the existing offline workflow. The collection includes the requested Ram’s Head, representative morel, chanterelle, oyster, chicken-of-the-woods and lion’s mane, plus dangerous lookalikes. Nineteen profiles remain for the 30-species target. [Sources and photo licenses](MUSHROOM_RESEARCH.md) · [Field checklist](FIELD_VALIDATION.md)
+
 ## Operation FUNGUS V10 · Candidate generation and validation
 
 Development branch `stabilization-v1.3`. The released algorithm was traced on 41 scored windows. It displayed 6 of 31 positives. Of the 25 misses, 18 lacked a same-class candidate within the frozen tolerance and seven were eliminated by type caps or spacing. The audit includes the official topo image, a coordinate and tolerance frame, elevation and derivative maps, cross sections, candidate and shortlist locations, and per-cell rejection counts. The ten archived map exports used in the comparison matched their stored hashes. [Per-reference results and reproduction](TERRAIN_VALIDATION.md)

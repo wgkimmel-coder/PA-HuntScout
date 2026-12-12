@@ -315,6 +315,8 @@
    }
    instructions.replaceChildren(...visual,...paragraphs,...citations);
   }
+  const mushroomPanel=document.getElementById('guideMushrooms');
+  const filterMushrooms=keystoneMushrooms.initialize(officialLink);
   const ediblePanel=document.getElementById('guideEdibles');
   const plantPicker=document.getElementById('guidePlant');
   const plantBody=document.getElementById('guidePlantBody');
@@ -351,6 +353,8 @@
    huntingPanel.hidden=mode.value!=='species';
    campPanel.hidden=mode.value!=='camp';
    ediblePanel.hidden=mode.value!=='edibles';
+   mushroomPanel.hidden=mode.value!=='mushrooms';
+   if(!mushroomPanel.hidden)filterMushrooms();
    document.getElementById('guideRegulations').hidden=mode.value!=='regulations';
    if(!ediblePanel.hidden&&!plantBody.firstChild)renderPlant();
   };

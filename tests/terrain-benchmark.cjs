@@ -13,6 +13,7 @@ const current=new URL('../huntscout-preview.html','file://'+__filename);
 const radius=180;
 const diagnostic=process.env.KEYSTONE_TERRAIN_TRACE;
 const audit=process.env.KEYSTONE_TERRAIN_AUDIT;
+const geomorphon=process.env.KEYSTONE_GEOMORPHON_BIN;
 const {auditWindow,writeAudit}=require('./terrain-audit.cjs');
 const split=process.env.KEYSTONE_TERRAIN_SPLIT||'pilot';
 const spacing=Number(process.env.KEYSTONE_TERRAIN_SPACING||10);
@@ -162,6 +163,10 @@ if(require.main===module)(async()=>{
       const {addFlowAxes}=require('./terrain-flow.cjs');
       next.detectFeatures=(grid,resolution)=>addFlowAxes(grid,resolution,original(grid,resolution));
     }
+    else if(model==='prominence-tree'){
+      const {addProminenceFeatures}=require('./terrain-prominence.cjs');
+      next.detectFeatures=(grid,resolution)=>addProminenceFeatures(grid,resolution,original(grid,resolution));
+    }
     else if(model)throw Error('Unknown model or insufficient terrain context');
     if(rank==='balanced')next.shortlist=balancedShortlist;
     else if(rank)throw Error('Unknown experimental ranking '+rank);
@@ -187,6 +192,7 @@ if(require.main===module)(async()=>{
         Math.abs(raster.resolution[0]-sample.spacing)>.001||Math.abs(raster.resolution[1]+sample.spacing)>.001))
         throw Error('Unexpected USGS alignment for '+reference.label);
       const nextResult=evaluate(next,sample,reference);
+      if(geomorphon)nextResult.geomorphons=require('./terrain-geomorphon-audit.cjs').auditGeomorphons(geomorphon,sample,reference);
       if(audit)audits.push(auditWindow({site,reference,sample,result:nextResult,raster,radius}));
       nextRows.push({...nextResult,reference,site:site.id,split:site.split,landscape:site.landscape,center:[east,north],sample:{n:sample.n,bbox:sample.bbox,spacing:sample.spacing,url:sample.url,raster}});
       if(baseline)baselineRows.push({...evaluate(baseline,sample,reference),reference,site:site.id,split:site.split,landscape:site.landscape});

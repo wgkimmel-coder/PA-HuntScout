@@ -307,3 +307,16 @@ test('bounded flow accumulation preserves routing mass and favors a convergent v
   assert.equal(addFlowAxes(grid((x,y)=>x-y),10,[]).length,0);
   assert.equal(addFlowAxes(grid(()=>2),10,[]).length,0);
 });
+
+
+test('prominence tree identifies the connecting pass and lower summit without a fixed profile radius',()=>{
+  const {prominenceEvents,addProminenceFeatures}=require('./terrain-prominence.cjs');
+  const surface=grid((x,y)=>Math.max(24-((x+5)**2+y*y),20-((x-4)**2+y*y)));
+  const merges=prominenceEvents(surface);
+  const col=merges.find(event=>event.peak[0]===14&&event.peak[1]===10);
+  assert.deepEqual(col.higherPeak,[5,10]);
+  assert.equal(col.pass[1],10);
+  assert.equal(col.prominence,16);
+  assert.deepEqual(addProminenceFeatures(surface,10,[]).map(p=>p.type),['ridge','saddle']);
+  assert.deepEqual(addProminenceFeatures(grid(()=>4),10,[]),[]);
+});

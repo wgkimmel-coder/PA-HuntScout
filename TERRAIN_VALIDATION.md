@@ -1,5 +1,29 @@
 # Project Whitetail terrain validation
 
+## V11 · Topological prominence and upstream geomorphons
+
+The laboratory independently implemented a descending superlevel merge tree. When two higher connected regions join, the lower peak’s elevation above the merge measures local prominence. The model tests component area and rejects peaks on the raster edge. This differs from a fixed-radius directional profile. A synthetic two-peak ridge produced the expected pass and lower summit. On the same USGS 10 m rasters, development stayed at 3/12 raw and 3/12 displayed positives. Validation stayed at 7/12 raw and 3/12 displayed. Both mapped saddles remained unmatched within tolerance. Median build and ranking time went from 34 to 39 ms in development and from 30 to 30 ms in validation. The retained variant is a bounded local analysis, with no assumption that tile-edge prominence equals mountain prominence. [Merge-tree implementation](tests/terrain-prominence.cjs)
+
+The optional lab adapter ran upstream WhiteboxTools Geomorphons with 40 m and 80 m searches and 1.5° flatness on the exact elevation samples from the released detector’s padded windows. The adapter checked output raster cell centers against NAD83 / UTM 18N. Class equivalents were fixed as peak for closed crest, ridge or spur for ridge end, and valley for mapped channel. The taxonomy has no saddle class. These results measure raster class availability near each annotation. They cannot be counted as discrete shortlist precision, recall, or F1.
+
+| Reference category | Development 40 / 80 m | Validation 40 / 80 m |
+| --- | --- | --- |
+| Closed crest | 2/4 · 2/4 | 2/4 · 3/4 |
+| Ridge end | 1/2 · 1/2 | No references |
+| Mapped channel | 4/5 · 5/5 | 7/7 · 7/7 |
+
+The 80 m classes are evidence for a subsequent hybrid channel experiment when intersected with verified flowlines and a bank or valley measurement. The dataset currently establishes centerline agreement and nearby geomorphon support separately. It does not establish crossing safety, improved display, or independent validation of deer movement. No V11 alternative was run on held-out sites. End-to-end lab classification took about 71–77 ms median per reference per scale, including executable launch, export and grid registration checks. No extra provider download was needed for the classifier. This does not measure browser compute or peak browser memory.
+
+GRASS GIS describes geomorphons as adaptive line-of-sight surface patterns, distributed as part of its GPL codebase. WhiteboxTools publishes a separate MIT implementation. SAGA’s documented terrain metrics and landform tools remain useful reference points for a multiscale comparison. External binaries and their dependencies are lab-only. No external source was imported into the mobile bundle. [GRASS manual](https://grass.osgeo.org/grass-stable/manuals/r.geomorphon.html) · [GRASS license](https://github.com/OSGeo/grass/blob/main/COPYING) · [WhiteboxTools implementation](https://github.com/jblindsay/whitebox-tools/blob/master/whitebox-tools-app/src/tools/terrain_analysis/geomorphons.rs) · [WhiteboxTools license](https://github.com/jblindsay/whitebox-tools/blob/master/LICENSE.txt) · [SAGA tool library](https://saga-gis.sourceforge.io/saga_tool_doc/9.11.0/ta_morphometry.html) · [Jasiewicz and Stepinski](https://doi.org/10.1016/j.geomorph.2012.11.005)
+
+Reproduce the upstream class audit with a local WhiteboxTools executable and GDAL command line.
+
+```sh
+KEYSTONE_TERRAIN_CORPUS=extended KEYSTONE_TERRAIN_SPLIT=validation \
+  KEYSTONE_TERRAIN_CONTEXT=80 KEYSTONE_GEOMORPHON_BIN=/absolute/path/to/whitebox_tools \
+  KEYSTONE_TERRAIN_RESULTS=/tmp/geomorphons.json node --use-env-proxy tests/terrain-benchmark.cjs
+```
+
 ## V10 candidate-generation audit · December 12, 2026
 
 The released detector was traced on the frozen extended corpus, using all scored windows in the existing development, validation and test splits. Preserve the reserve sites for a future independent check. The earlier test sites are now part of the root-cause review and must not be reused as a blind holdout. All ten official USGS Topo exports matched the hashes recorded with the annotations. The audit reviewed map crops around the missed references, raster cell alignment, local derivatives, the four scaled profiles, local candidate gates and the production shortlist. One reviewer made the original interpretations. This audit adds no second reviewer, field survey or modified annotation.
