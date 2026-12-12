@@ -40,3 +40,23 @@ The analysis has 40 m of context outside the requested radius at usual resolutio
 ### Acceptance criteria
 
 Freeze tolerances and labels before scoring. Measure raw detection and final ranking separately. Report true matches, false positives, missed references and duplicates by class and landscape. Use geographic partitions with nonoverlapping analysis footprints. Compare to the original baseline on identical inputs. Require an improvement on independent, geographically separated validation and held-out areas without new false positives in matched controls before shipping a detector tuned on development evidence. Compare runtime and peak allocation at the standard radius. Priority experiments are broader crest support and asymmetric valley structure. Verified hydrography is needed for any creek-crossing assessment. Detector results address terrain recognition only.
+
+## Geographic benchmark lab
+
+Seven new map areas add 27 hand-annotated windows with evidence recorded before running model variants. The lab has 18 scored positives, seven controls and two unscored mapped road or trail intersections with waterways. The unscored crossings are future map-feature references, with no claim about road ownership, safe crossing or access. The pilot remains a separate development record. The three geographic splits keep different map areas apart and allow at least 1,200 projected meters between their map extents. Development uses the Tremont area. Validation uses Seven Mountains, Pohopoco and Sinnemahoning. Test uses Pine Creek, Maxatawny and Tuscarora. The split is fixed and should never be reassigned based on results. The test set has no independent second reviewer. [Frozen annotations and map hashes](tests/terrain-lab-references.json)
+
+The label stores an exact pixel in the exported topo image, evidence, confidence, match tolerance, and an approximate contour footprint where visible. Its reproducible point coordinates come from the recorded map bounds and pixel center. Approximate footprints represent map contours. Native elevation source spacing is recorded as unknown when source identification is unavailable. The 100-reference target remains open. Categories that cannot be assigned defensibly from the available maps, such as a verified military crest, pinch point or ford, remain unscored.
+
+```sh
+KEYSTONE_TERRAIN_SPLIT=all KEYSTONE_TERRAIN_RESULTS=/tmp/lab-v4.json \
+  node --use-env-proxy tests/terrain-benchmark.cjs /tmp/keystone-original.html
+KEYSTONE_TERRAIN_SPLIT=validation KEYSTONE_TERRAIN_CONTEXT=80 \
+  KEYSTONE_TERRAIN_MODEL=broad-crest KEYSTONE_TERRAIN_RESULTS=/tmp/broad-crest-validation.json \
+  node --use-env-proxy tests/terrain-benchmark.cjs /tmp/keystone-original.html
+```
+
+The benchmark reports results by reference class and landscape, raw candidate nearest offset, recall, window-scoped precision, F1, duplicates, and computation time. Picks beyond an annotated window are unscored and counted separately. Region-wide precision would require exhaustive reference-area labeling. A geographically separated test set can evaluate the frozen version once. A subsequent variant informed by these results needs a new holdout.
+
+### Experimental closed crests
+
+The isolated lab candidate requires a grade at or below 12%, a local crown checked 20 m away in eight directions, and 80 m relative relief averaging at least 3 m with at least six directions dropping 2 m. A sector rising more than 1 m vetoes a closed crest. At least five sectors must also descend at 40 m. These conditions encode a broad, mostly enclosed crown. They do not identify branching ridges, narrow ridges or a true prominence surface. Angular sampling can interpolate between cells. The model adds candidates to the unchanged ranking for the comparison. It does not run in the public app. Both detectors receive 80 m of context during this comparison, including at the search edge.

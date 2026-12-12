@@ -153,3 +153,16 @@ test('modeled alternatives require distinct ground and retain narrow-boundary fa
   const narrow=terrainAlternatives(level,10,[3,10],[17,10],(x,y)=>y===10);
   assert.equal(narrow.length,1);
 });
+
+test('experimental broad crests need an enclosed local high with full context',()=>{
+  const {addBroadCrests}=require('./terrain-lab-model.cjs');
+  const broad=grid((x,y)=>(-x*x-y*y)/10);
+  const flat=grid(()=>0),tilted=grid(x=>x/2);
+  const center=rows=>rows.find(p=>p.x===10&&p.y===10);
+  assert.equal(center(addBroadCrests(broad,10,[]))?.form,'Broad crown');
+  assert.equal(addBroadCrests(flat,10,[]).length,0);
+  assert.equal(addBroadCrests(tilted,10,[]).length,0);
+  assert.equal(addBroadCrests(broad.slice(0,15),10,[]).length,0);
+  const existing={x:10,y:10,type:'ridge'};
+  assert.equal(center(addBroadCrests(broad,10,[existing])),existing);
+});
