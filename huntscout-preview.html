@@ -228,17 +228,29 @@ function detectFeatures(grid,spacing=10){
   if(a*b>=0||Math.max(Math.abs(innerA),Math.abs(innerB))>terrainProfileMeters*.06)return 0;
   return Math.min(Math.abs(a),Math.abs(b),Math.abs(a-innerA),Math.abs(b-innerB));
  }
- function sustainedShelf(x,y,angle){
-  const tangent={x:-Math.sin(angle),y:Math.cos(angle)};
+ function shelfSpan(x,y,angle){
   const normal={x:Math.cos(angle),y:Math.sin(angle)};
-  const lateral=20/spacing,shoulder=10/spacing;
-  for(const offset of [-lateral,lateral]){
-   const cx=x+tangent.x*offset,cy=y+tangent.y*offset;
-   const rise=elevation(cx+normal.x*shoulder,cy+normal.y*shoulder)-
-    elevation(cx-normal.x*shoulder,cy-normal.y*shoulder);
-   if(Math.abs(rise)>20*.14)return false;
+  const tangent={x:-normal.y,y:normal.x};
+  const shoulder=10/spacing;
+  const inside=(cx,cy)=>cx>=shoulder&&cy>=shoulder&&cx<=width-1-shoulder&&cy<=height-1-shoulder;
+  function canContinue(cx,cy){
+   if(!inside(cx,cy))return false;
+   const left=elevation(cx-normal.x*shoulder,cy-normal.y*shoulder);
+   const right=elevation(cx+normal.x*shoulder,cy+normal.y*shoulder);
+   return Math.abs(right-left)<=2.8;
   }
-  return true;
+  const step=Math.max(1,10/spacing);
+  const lengths=[];
+  for(const direction of [-1,1]){
+   let length=0;
+   for(let offset=step;offset*spacing<=80;offset+=step){
+    const cx=x+direction*tangent.x*offset,cy=y+direction*tangent.y*offset;
+    if(!canContinue(cx,cy))break;
+    length+=step*spacing;
+   }
+   lengths.push(length);
+  }
+  return lengths;
  }
  for(let y=padding;y<height-padding;y++)for(let x=padding;x<width-padding;x++){
   const z=grid[y][x];
@@ -250,7 +262,8 @@ function detectFeatures(grid,spacing=10){
   const saddle=grade<=25&&high.high>=3&&low.low>=3&&crossing(high,low);
   const shelf=grade<=12?profiles.map(profile=>({...profile,strength:benchStrength(profile)})):null;
   const bench=shelf&&bestProfile(shelf,'strength');
-  const isBench=bench&&bench.strength>=7&&sustainedShelf(x,y,bench.angle);
+  const shelfLengths=bench?.strength>=7?shelfSpan(x,y,bench.angle):null;
+  const isBench=shelfLengths?.every(length=>length>=20);
   const type=saddle?'saddle':isBench?'bench':low.low>=5&&low.low>high.high?'ridge':high.high>=5?'drainage':null;
   if(!type)continue;
 
@@ -275,6 +288,7 @@ function detectFeatures(grid,spacing=10){
   const broadSupport=form==='Broad saddle'||Boolean(broad&&(
    type==='ridge'&&broad[low.index].low>=5||type==='drainage'&&broad[high.index].high>=5));
   const terrain={
+   benchSpan:type==='bench'?shelfLengths[0]+shelfLengths[1]:null,
    broadSupport,tpi20:meanRelative(profiles,true),tpi40:meanRelative(profiles),tpi80:broad?meanRelative(broad):null,
    aspect:grade>=1?(Math.atan2(-dx,dy)*180/Math.PI+360)%360:null,
    curvature:(grid[y-1][x]+grid[y+1][x]+grid[y][x-1]+grid[y][x+1]-4*z)/(spacing*spacing),
@@ -282,6 +296,31 @@ function detectFeatures(grid,spacing=10){
   features.push({x,y,type,form,axis,grade,elevation:z,strength,terrain});
  }
  return features;
+}
+function angularTerrain(grid,x,y,spacing,reach){
+ if(!(spacing>0&&reach>=spacing))return null;
+ const origin=grid[y]?.[x];
+ if(!Number.isFinite(origin))return null;
+ const rays=[[1,0],[1,1],[0,1],[-1,1],[-1,0],[-1,-1],[0,-1],[1,-1]];
+ const flatness=1.5;
+ const signs=rays.map(([dx,dy])=>{
+  const interval=Math.hypot(dx,dy)*spacing;
+  const steps=Math.floor(reach/interval);
+  if(!steps)return null;
+  let zenith=0,nadir=0;
+  for(let i=1;i<=steps;i++){
+   const height=grid[y+dy*i]?.[x+dx*i];
+   if(!Number.isFinite(height))return null;
+   const angle=Math.atan2(height-origin,interval*i)*180/Math.PI;
+   zenith=Math.max(zenith,angle);
+   nadir=Math.min(nadir,angle);
+  }
+  const dominance=zenith+nadir;
+  return dominance>flatness?1:dominance< -flatness?-1:0;
+ });
+ if(signs.includes(null))return null;
+ return {higher:signs.filter(sign=>sign===1).length,
+  lower:signs.filter(sign=>sign===-1).length,level:signs.filter(sign=>sign===0).length};
 }
 function shortlist(points,n,spacing=10,radius=457.2,filter='all'){
  const inside=points.filter(p=>Math.hypot(p.x-(n-1)/2,p.y-(n-1)/2)*spacing<=radius&&(filter==='all'||p.type===filter));
@@ -358,10 +397,21 @@ function candidateWind(p){
  const direction=start&&map.distance(start,p.ll)>1?bearingTo(start,L.latLng(p.ll)):null;
  return keystoneWhitetail.windHint(p.terrain?.aspect,from,direction,document.getElementById('scoutThermal').value);
 }
+function angularDetails(point){
+ if(!activeScan)return [];
+ const {grid,spacing}=activeScan;
+ return [40,80].flatMap(range=>{
+  const sectors=angularTerrain(grid,point.x,point.y,spacing,range);
+  return sectors?[['p','Directional relief within '+range+' m · '+sectors.higher+' rising · '+
+   sectors.lower+' falling · '+sectors.level+' level or mixed sectors']]:[];
+ });
+}
 function showCandidate(p){openCandidate=p;const d=document.getElementById('candidateDetails');d.hidden=false;d.replaceChildren();const [name,behavior,why]=terrainReason(p);const profile=whitetailProfile();for(const [tag,value] of [['strong',name],
  ['p','Potential whitetail use: '+(profile.use||behavior)],['p',why],...([profile.check,profile.landscape].filter(Boolean).map(text=>['p',text])),['p',resultDistance(p)],...(p.terrain?[['p','Measured from the DEM · slope '+p.grade.toFixed(1)+'% · 40 m relative elevation '+p.terrain.tpi40.toFixed(1)+' m'+
  (p.terrain.tpi80===null?'': ' · 80 m relative elevation '+p.terrain.tpi80.toFixed(1)+' m')]]:[]),
  ...((p.accessContext||[]).map(({label,text})=>['p',label+' · '+text])),
+ ...(p.terrain?.benchSpan?[['p','Bench continuity · '+p.terrain.benchSpan+' m of sampled low cross-slope along the shelf.']]:[]),
+ ...angularDetails(p),
  ...candidateWind(p).map(text=>['p','Wind scenario · '+text]),
  ...(p.terrain?[['p','Terrain support · '+(p.terrain.broadSupport?'Directional relief extends to 80 m.':
  'Local directional profile; wider support is absent or unmeasured.')]]:[]),

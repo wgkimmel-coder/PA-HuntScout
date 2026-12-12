@@ -33,7 +33,7 @@ const html=readFileSync(new URL('../huntscout-preview.html','file://'+__filename
 const adapter=html.slice(html.indexOf('const terrainContextCells='),html.indexOf('function validateElevation('));
 const terrain=html.slice(html.indexOf('function detectFeatures('),html.indexOf('function terrainReason('));
 const access=html.slice(html.indexOf('function approach('),html.indexOf('function renderResults('));
-const {elevationRequest,detectFeatures,shortlist,approach}=runInNewContext(adapter+terrain+access+';({elevationRequest,detectFeatures,shortlist,approach})');
+const {elevationRequest,detectFeatures,shortlist,approach,angularTerrain}=runInNewContext(adapter+terrain+access+';({elevationRequest,detectFeatures,shortlist,approach,angularTerrain})');
 const grid=fn=>Array.from({length:21},(_,y)=>Array.from({length:21},(_,x)=>200+fn(x-10,y-10)));
 
 test('production preview detector distinguishes flat ground, ridges, drainages and saddles',()=>{
@@ -124,4 +124,22 @@ test('modeled terrain links use connected cells and reject steep or excluded cro
     assert.ok(result.distance>60);
   }
   assert.equal(terrainLink(grid,10,[2,5],[8,5],(x,y)=>allowed(x,y)&&y>=4),null);
+});
+
+test('angular terrain uses full raster rays and marks incomplete neighborhoods unavailable',()=>{
+  const at=fn=>angularTerrain(grid(fn),10,10,10,80);
+  assert.equal(at((x,y)=>-x*x-y*y).lower,8);
+  assert.equal(at((x,y)=>x*x+y*y).higher,8);
+  assert.equal(at(()=>0).level,8);
+  assert.equal(at((x,y)=>x*x-y*y).higher,2);
+  assert.equal(at((x,y)=>x*x-y*y).lower,2);
+  assert.equal(angularTerrain(grid(()=>0),3,10,10,80),null);
+});
+
+test('bench dimensions require uninterrupted low cross-slope in both directions',()=>{
+  const shelf=x=>Math.sign(x)*Math.max(0,Math.abs(x)-2)*5;
+  const continuous=detectFeatures(grid(shelf)).find(p=>p.x===10&&p.y===10);
+  assert.equal(continuous.terrain.benchSpan,160);
+  const interrupted=detectFeatures(grid((x,y)=>y===1?x*5:shelf(x))).find(p=>p.x===10&&p.y===10);
+  assert.notEqual(interrupted?.type,'bench');
 });
