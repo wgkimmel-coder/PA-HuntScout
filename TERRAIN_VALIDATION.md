@@ -95,3 +95,20 @@ The native tile response accepted byte ranges. Three bounded ranges reserved at 
 | 1 m | 1,049,863 B | 2,969 ms | 145,856 KiB | 1 / 2 |
 
 Each comparison used the same 180 m scoring radius and at least 40 m of edge context. The grid sizes were 45, 149 and 441 pixels per side. Peak RSS includes Node, dependencies, network buffers and two or three small runs. It is not a handset memory measurement. A 10 m grid remains the preview choice. The higher-resolution trial had higher cost and showed no final match gain on these three windows.
+
+### Additional feature references and saddle trial
+
+Six supplemental maps added 28 further annotations. There are now 64 annotated windows across 17 map exports, including the pilot. Of these, 46 describe positives, 15 are controls and three are unscored mapped crossings. The combined count includes 13 windows in locally reviewed reserve areas for later scoring. No detector output determined the annotations, and a second human review and the 100-reference target remain open. Two visually identified crest cols are medium confidence. The source spacing stays unknown where unverified. Their footprints, names and relation to connected higher ground are approximate map interpretations. [Supplementary evidence and geographic partitions](tests/terrain-lab-expansion.json)
+
+The experimental saddle shape requires opposite vertical signs along perpendicular axes at 40 m and 80 m, local 20 m support, and a maximum grade of 25%. It records the minimum rise toward the two flanks, descent in the transverse directions and the distance between two 2 m descent points. The last value is a reproducible cross-span, rather than a claim about the usable width of the terrain. Synthetic saddles pass while a plane, knoll and weak saddle are rejected. The Michaux development window returned zero col matches within the fixed tolerance for both versions, out of one annotated col and five total positives. The first Blue Knob independent validation attempt was incomplete after USGS export retries. The experiment stays outside the app.
+
+### Corridor checks
+
+Two independent topo axes were digitized before running the existing route model. The 55 m scoring buffer represents cartographic alignment only. The share of vertices inside it is a measure of proximity to a terrain axis.
+
+| Map reference | Lower-grade path within 55 m | Contour-biased path within 55 m |
+|---|---:|---:|
+| Tuscarora ridge axis | 90 / 91, median offset 36.7 m | 91 / 91, median offset 19.5 m |
+| Ellicott Run valley axis | 109 / 109, median offset 11.4 m | 61 / 109, median offset 29.0 m |
+
+In the valley, the contour-biased path kept more similar elevation by leaving the mapped valley corridor. The experiment supports retaining both cost interpretations with clear descriptions. No support was established for selecting a best deer travel route or applying seasonal path weights. Actual creek passability requires independent field or authoritative route evidence. [Frozen terrain axes](tests/terrain-corridor-references.json)

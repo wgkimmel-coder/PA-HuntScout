@@ -1,5 +1,23 @@
 # Keystone Fieldcraft development report
 
+## Operation FUNGUS V5 · Project Whitetail
+
+December 12, 2026 · `stabilization-v1.3`
+
+The original 0-of-6 pilot was reproduced and traced to candidate generation. Every USGS GeoTIFF matched the requested dimensions, registration and bounds. No class candidate occurred within the positive windows. Broad and asymmetric terrain failed the fixed 40 m profile at these references. This release adds a guard for any future misplaced grid. A shifted-raster browser fixture verified that Scout refuses the data, leaves the results empty and recovers on retry. Source `106518a` was published to isolated preview `880beee`. Actual point-first scouting, topo and saved zoom were verified on portrait, landscape and desktop. Actual USGS offline elevation and the NWS lookup also passed on the published build. [Release CI](https://github.com/wgkimmel-coder/PA-HuntScout/actions/runs/48917217351)
+
+The validation lab now records 64 independently interpreted windows across 17 USGS map exports. The original scored lab had 19 positives. V4 detected 11 before ranking and displayed four. An experimental closed-crest pass displayed eight with one duplicate, using identical padded rasters. It did not improve the total on the validation split. Valley-axis and crest-col trials did not recover displayed matches on their development checks. The confidence-first ranking recovered one more validation match and has no new independent test result. Experimental classifiers and rank weights remain in the lab. More multi-reviewer, geographically separated references are needed toward the 100-reference target. [Benchmark, diagnostics, failed experiments and source costs](TERRAIN_VALIDATION.md)
+
+A bounded read of the actual 1 m Pennsylvania USGS product used under 1.51 MB of requested ranges. A mosaic export locked to the same tile matched that small native crop within roughly 0.01 m maximum difference. Ordinary 1 m and 3 m output grids increased runtime, memory and transfer and did not change the final matches in the three reference windows compared. The app retains its 10 m sample spacing. Adult movement and hunting-observation evidence was expanded without changing season weights. Independent route comparisons found that the preferred cost depends on whether the reference is a ridge or a valley. [Research](SCOUTING_RESEARCH.md) · [Handset checklist](FIELD_VALIDATION.md)
+
+Scout also gained dated DCNR hiking-access clues and regional wind context relative to measured drainage direction. These cues do not establish route legality, actual pressure or local airflow. An official provider returned a dated Rocky Knob Trail access record and the regression verified date handling. Source `29e7111` and isolated preview `f273d00` passed the full suite. [Access release CI](https://github.com/wgkimmel-coder/PA-HuntScout/actions/runs/48918094815)
+
+Adjacent offline elevation downloads can now combine where their grids share registration and spacing. The app rejects gaps and preserves a usable legacy download by itself. Browser tests on phone and desktop disconnected after storing two downloads, then analyzed across the seam and refused outside coverage. Broader and finer offline elevation downloads, recreation downloads and offline public-land boundary checks remain open. [Offline release CI](https://github.com/wgkimmel-coder/PA-HuntScout/actions/runs/48918391909)
+
+A loopback-only authenticated rehearsal uses ephemeral synthetic credentials. Tests verify ownership, missing revision preconditions, simultaneous edits, a failed request that preserves the prior snapshot, and rollback that preserves legacy fields. No hosted identity or synchronization service was created. [Rehearsal](tests/sync-rehearsal.test.cjs)
+
+Audio research found additional licensed turkey files with general agitated or juvenile vocalizations. They did not verify an exact missing call category. The two existing recordings and all 20 entries are preserved. DCNR public campsite metadata includes a generic Camping Area type that supplies no verified dispersed-camping boundaries. All five existing recreation layers remain. The PFBC calendar still omits cross-origin access and the official link remains available. The current PGC dedicated food-plot count is zero. [Official stocking calendar](https://fbweb.pa.gov/TroutStocking) · [PGC food-plot query](https://pgcmaps.pa.gov/arcgis/rest/services/PGC/PGC_PUBLIC/MapServer/15/query?where=1%3D1&returnCountOnly=true&f=json)
+
 ## Operation FUNGUS V4 · Wildlife Calls and offline scouting release
 
 December 12, 2026 · `stabilization-v1.3` · audio and storage `e4a8b8e` · offline terrain `646f784` · preview `e1b28d2`
