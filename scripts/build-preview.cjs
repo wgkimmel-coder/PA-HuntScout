@@ -28,7 +28,7 @@ cpSync(join(source,'node_modules/leaflet/dist/images'),join(assets,'images'),{re
 for(const [pkg,license] of [['leaflet','LICENSE'],['proj4','LICENSE.md'],['geotiff','LICENSE']]){
   copyFileSync(join(source,'node_modules',pkg,license),join(assets,pkg+'-LICENSE.txt'));
 }
-for(const name of ['scouting-geometry.js','whitetail-scouting.js','field-guide.js','field-calls.js','field-plants.js','field-gps.js','field-orientation.js','field-layout.js','field-layout.css','field-offline.js','field-records.js'])copyFileSync(join(source,name),join(output,name));
+for(const name of ['scouting-geometry.js','whitetail-scouting.js','field-guide.js','field-calls.js','field-plants.js','field-gps.js','field-location.js','field-orientation.js','field-layout.js','field-layout.css','field-offline.js','field-records.js'])copyFileSync(join(source,name),join(output,name));
 writeFileSync(join(output,'index.html'),html);
 const photos='field-guide-photos';
 cpSync(join(source,photos),join(output,photos),{recursive:true});
@@ -37,7 +37,7 @@ const photoPaths=readdirSync(join(source,photos)).sort().map(name=>photos+'/'+na
 cpSync(join(source,'vendor'),join(output,'vendor'),{recursive:true});
 const hash=createHash('sha256');
 const shellVersionFiles=['index.html','field-offline.js','field-records.js','field-layout.js','field-layout.css',
-  'field-guide.js','field-calls.js','field-plants.js','field-gps.js','field-orientation.js','vendor/leaflet-rotate.js','scouting-geometry.js','whitetail-scouting.js',...photoPaths,...dependencies.map(([, ,name])=>'assets/'+name)];
+  'field-guide.js','field-calls.js','field-plants.js','field-gps.js','field-location.js','field-orientation.js','vendor/leaflet-rotate.js','scouting-geometry.js','whitetail-scouting.js',...photoPaths,...dependencies.map(([, ,name])=>'assets/'+name)];
 const versionedFiles=shellVersionFiles.filter(name=>/\.(css|js)$/.test(name));
 const worker=readFileSync(join(source,'preview-offline-worker.js'),'utf8');
 hash.update(worker);

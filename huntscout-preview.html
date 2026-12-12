@@ -68,9 +68,28 @@
 <dialog id="toolsDialog" aria-labelledby="toolsTitle">
  <form method="dialog"><button type="submit" aria-label="Close field tools">Back to map</button></form>
  <h2 id="toolsTitle">Field tools</h2>
- <section class="toolsSection" aria-label="Map and GPS tools"><h3>Map and GPS</h3><div id="mapTools"><button id="measureTool">Measure</button><button id="clearMeasure" hidden>Clear measure</button><button id="copyPoint" hidden>Copy point</button><button id="offlineOpen" hidden>Offline maps</button><button id="testRecordsOpen" hidden>Test records</button><button id="settingsOpen" type="button">Settings</button></div></section>
+ <section class="toolsSection" aria-label="Map and GPS tools"><h3>Map and GPS</h3><div id="mapTools"><button id="measureTool">Measure</button><button id="clearMeasure" hidden>Clear measure</button><button id="copyPoint" hidden>Copy point</button><button id="offlineOpen" hidden>Offline maps</button><button id="testRecordsOpen" hidden>Test records</button><button id="locationOpen" type="button">Find location</button><button id="settingsOpen" type="button">Settings</button></div></section>
  <section id="mobileToolLinks" class="toolsSection" aria-label="Field resources" hidden><h3>Field resources</h3><button type="button" data-screen="mobileSavedScreen">Saved locations</button><button type="button" data-screen="mobileJournalScreen">Journal</button><button type="button" data-screen="fieldGuide">Field guide</button></section>
  <section class="toolsSection toolsGuides" aria-label="Field guides"><h3>Field guides</h3><button type="button" data-guide="camp">Bushcraft</button><button type="button" data-guide="edibles">Wild Edibles</button><button type="button" data-guide="regulations">PA Regulations</button><button type="button" id="callsOpen">Wildlife Calls</button></section>
+</dialog>
+<dialog id="locationSearch" class="mobileScreen" aria-labelledby="locationTitle">
+ <form method="dialog" class="screenReturn"><button>Back to map</button></form>
+ <h2 id="locationTitle">Find location</h2>
+ <form id="locationForm">
+  <label for="locationQuery">Address, place, ZIP code or coordinates</label>
+  <input type="search" id="locationQuery" placeholder="40.62, -76.39" maxlength="160" autocomplete="off">
+  <button type="submit">Search</button>
+ </form>
+ <p>Submitted text goes to Photon. Avoid confidential addresses. Decimal coordinates stay on this device.</p>
+ <p><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a> · <a href="https://github.com/komoot/photon" target="_blank" rel="noopener">Photon</a></p>
+ <p id="locationStatus" role="status"></p>
+ <div id="locationResults"></div>
+ <div>
+  <button type="button" id="locationScout" disabled>Use as scout area</button>
+  <button type="button" id="locationStart" disabled>Set starting point</button>
+  <button type="button" id="locationMark" disabled>Mark this location</button>
+  <button type="button" id="locationClear" hidden>Clear search marker</button>
+ </div>
 </dialog>
 <dialog id="wildlifeCalls" class="mobileScreen" aria-labelledby="callTitle">
  <form method="dialog" class="screenReturn"><button>Back to map</button></form>
@@ -209,7 +228,7 @@
  <article id="guideRuleBody" aria-live="polite"></article>
 </section>
 </dialog>
-<script src="field-layout.js"></script><script src="field-offline.js"></script><script src="field-records.js"></script><script src="field-plants.js"></script><script src="field-guide.js"></script><script src="field-calls.js"></script><script src="field-gps.js"></script><script src="field-orientation.js"></script><script src="scouting-geometry.js"></script><script src="whitetail-scouting.js"></script><script>// USGS experimental adapter. Decoder injected; no storage or production access.
+<script src="field-layout.js"></script><script src="field-offline.js"></script><script src="field-records.js"></script><script src="field-plants.js"></script><script src="field-guide.js"></script><script src="field-calls.js"></script><script src="field-gps.js"></script><script src="field-location.js"></script><script src="field-orientation.js"></script><script src="scouting-geometry.js"></script><script src="whitetail-scouting.js"></script><script>// USGS experimental adapter. Decoder injected; no storage or production access.
 const terrainContextCells=4,terrainProfileMeters=40;
 function elevationRequest({east,north,radius=457.2,spacing=10}){
  if(![east,north,radius,spacing].every(Number.isFinite)||radius<=0||radius>1000||spacing<5||spacing>30)throw Error('Invalid grid bounds');
@@ -1248,5 +1267,27 @@ keystoneFieldLayout.initializeMobile({
  isExploring:()=>exploreMode,
  getDrawing:()=>drawing,
  getScoutStatus:()=>({hasArea:areaChosen,hasStart:Boolean(startPoint),hasResults:Boolean(activeScan)}),
+});
+keystoneFieldLocation.initialize({map,L,gps,
+ onScout(point){
+  if(btn.disabled||!inScoutingRegion(point.lat,point.lng)){
+   document.getElementById('locationStatus').textContent='Choose a Pennsylvania-area location when Scout is idle.';
+   return false;
+  }
+  window.setHuntMode('Map');
+  measuring=false;
+  document.getElementById('measureTool').textContent='Measure';
+  map.fire('click',{latlng:point});
+  if(!keystoneFieldLayout.isMobile())window.setHuntMode('Scout');
+  return true;
+ },
+ onStart(point){
+  if(btn.disabled||!inScoutingRegion(point.lat,point.lng)){
+   document.getElementById('locationStatus').textContent='Choose a Pennsylvania-area location when Scout is idle.';
+   return false;
+  }
+  setStart(point);
+  return true;
+ },
 });
 </script></html>
