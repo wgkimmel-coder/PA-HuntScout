@@ -1266,13 +1266,14 @@ function cancelDrawing(){if(!drawing)return;drawing=false;undoCorner.hidden=true
 document.getElementById('savedSummary').textContent=propertyStatus.textContent;
 initializeSettings();
 keystoneFieldLayout.initialize(map);
-gps.openAtLocation(document.getElementById('openingMapLocation').value);
 keystoneFieldLayout.initializeMobile({
  map,L,gps,layersMenu,
  isExploring:()=>exploreMode,
  getDrawing:()=>drawing,
  getScoutStatus:()=>({hasArea:areaChosen,hasStart:Boolean(startPoint),hasResults:Boolean(activeScan)}),
 });
+map.invalidateSize({pan:false});
+gps.openAtLocation(document.getElementById('openingMapLocation').value);
 keystoneFieldLocation.initialize({map,L,gps,
  onScout(point){
   if(btn.disabled||!inScoutingRegion(point.lat,point.lng)){

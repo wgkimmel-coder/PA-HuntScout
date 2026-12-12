@@ -110,7 +110,7 @@
   }
   function openAtLocation(mode){
    if(!document.documentElement.hasAttribute('data-isolated-preview'))return;
-   const key='keystone-last-map-center:'+new URL('./',location.href).pathname;
+   const key='keystone-last-map-center:'+new URL('./',root.location.href).pathname;
    try{
     const saved=JSON.parse(localStorage.getItem(key));
     if(Array.isArray(saved)&&saved.length===2&&saved.every(Number.isFinite)&&Math.abs(saved[0])<=85&&Math.abs(saved[1])<=180)

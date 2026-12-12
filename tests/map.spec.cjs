@@ -1377,3 +1377,63 @@ test('optional stored elevation supports a bounded terrain scan after a disconne
   await expect(page.locator('.scoutResult')).toHaveCount(0);
   expect(errors).toEqual([]);
 });
+
+test('location lookup submits explicitly, prioritizes Pennsylvania and leaves marking optional',async({page})=>{
+  await setup(page,route=>route.fulfill({json:collection([])}));
+  let calls=0;
+  await page.route('https://photon.komoot.io/**',route=>{
+    calls++;
+    return route.fulfill({json:collection([
+      feature('Point',[-121.49,38.58],{name:'Sacramento',state:'California',country:'United States'}),
+      feature('Point',[-76.61,40.64],{name:'Sacramento',state:'Pennsylvania',country:'United States'}),
+    ])});
+  });
+  await page.goto(preview);
+  await fieldTool(page,'#locationOpen');
+  const screen=page.getByRole('dialog',{name:'Find location'});
+  await screen.getByRole('searchbox').fill('Sacramento');
+  expect(calls).toBe(0);
+  await screen.getByRole('button',{name:'Search',exact:true}).click();
+  await expect(screen.locator('#locationResults button').first()).toContainText('Pennsylvania');
+  await screen.locator('#locationResults button').first().click();
+  await expect(page.locator('.search-location-marker')).toBeInViewport();
+  expect(await page.evaluate(()=>map.getCenter().lat)).toBeCloseTo(40.64,4);
+  expect(await page.evaluate(()=>gps.active)).toBe(false);
+  await fieldTool(page,'#locationOpen');
+  await screen.getByRole('button',{name:'Use as scout area'}).click();
+  expect(await page.evaluate(()=>Boolean(explorePoint||areaChosen))).toBe(true);
+  await fieldTool(page,'#locationOpen');
+  await screen.getByRole('searchbox').fill('40.628, -76.388');
+  await screen.getByRole('button',{name:'Search',exact:true}).click();
+  expect(await page.evaluate(()=>map.getCenter().lng)).toBeCloseTo(-76.388,4);
+  expect(calls).toBe(1);
+  await fieldTool(page,'#locationOpen');
+  await screen.getByRole('button',{name:'Clear search marker'}).click();
+  await expect(page.locator('.search-location-marker')).toHaveCount(0);
+});
+
+test('one-shot opening GPS uses saved zoom and ignores a fix after search',async({page},testInfo)=>{
+  const {execFileSync}=require('node:child_process'),{join,relative}=require('node:path');
+  const fs=require('node:fs'),source=join(__dirname,'..'),folder=testInfo.outputPath('opening-location');
+  fs.mkdirSync(testInfo.outputDir,{recursive:true});
+  execFileSync(process.execPath,[join(source,'scripts/build-preview.cjs'),folder]);
+  const path='/'+relative(source,folder)+'/';
+  await page.addInitScript(path=>{
+    localStorage.setItem('keystone-field-settings:'+path,JSON.stringify({version:1,zoom:16}));
+    localStorage.setItem('keystone-last-map-center:'+path,JSON.stringify([40.628,-76.388]));
+    Object.defineProperty(navigator.geolocation,'getCurrentPosition',{value:callback=>{window.openingFix=callback}});
+    Object.defineProperty(navigator.geolocation,'watchPosition',{value:()=>{throw Error('Unexpected continuous GPS')}});
+  },path);
+  await setup(page,route=>route.fulfill({json:collection([])}));
+  await page.goto(path+'?mode=Map');
+  const locate=()=>page.evaluate(()=>openingFix({coords:{latitude:40.65,longitude:-76.39,accuracy:8},timestamp:Date.now()}));
+  expect(await page.evaluate(()=>map.getCenter().lat)).toBeCloseTo(40.628,4);
+  await locate();
+  expect(await page.evaluate(()=>[map.getCenter().lat,map.getZoom(),gps.active])).toEqual([40.65,16,false]);
+  await page.reload();
+  await fieldTool(page,'#locationOpen');
+  await page.getByRole('searchbox').fill('40.61, -76.41');
+  await page.getByRole('button',{name:'Search',exact:true}).click();
+  await locate();
+  expect(await page.evaluate(()=>[map.getCenter().lat,map.getZoom(),gps.active])).toEqual([40.61,16,false]);
+});
