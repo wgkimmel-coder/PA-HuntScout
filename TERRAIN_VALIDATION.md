@@ -24,6 +24,10 @@ KEYSTONE_TERRAIN_CORPUS=extended KEYSTONE_TERRAIN_SPLIT=validation \
   KEYSTONE_TERRAIN_RESULTS=/tmp/geomorphons.json node --use-env-proxy tests/terrain-benchmark.cjs
 ```
 
+### Shortlist verification
+
+On the same 68-window corpus, the existing experimental balanced score and spacing rules left raw recall unchanged and held the five-marker limit. Development displayed 3/12 positives with either ranking. Validation displayed 4/12 with the balanced score versus 3/12 with the release. There were zero scored unsupported or duplicate picks in both. Out-of-window picks fell from 10 to 9 in development and from 21 to 20 in validation. This is a rerun on reference partitions already inspected by the team. It does not supply new held-out evidence. Keep the release ranking and test a frozen variant on fresh geographically separated sites. The original seven audited shortlist misses remain recorded under V10.
+
 ## V10 candidate-generation audit · December 12, 2026
 
 The released detector was traced on the frozen extended corpus, using all scored windows in the existing development, validation and test splits. Preserve the reserve sites for a future independent check. The earlier test sites are now part of the root-cause review and must not be reused as a blind holdout. All ten official USGS Topo exports matched the hashes recorded with the annotations. The audit reviewed map crops around the missed references, raster cell alignment, local derivatives, the four scaled profiles, local candidate gates and the production shortlist. One reviewer made the original interpretations. This audit adds no second reviewer, field survey or modified annotation.

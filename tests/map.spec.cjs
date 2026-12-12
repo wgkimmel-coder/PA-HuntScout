@@ -1050,6 +1050,72 @@ test('official contour and hydrography tiles load',async({page})=>{
   expect(errors).toEqual([]);
 });
 
+test('forest and combined boundary filters union parcels and exclude mapped private inholdings',async({page,context})=>{
+  let outage=false;
+  const errors=await setup(page,(route,url)=>{
+    if(url.pathname.includes('/State_Forests/MapServer/4/query')){
+      expect(url.searchParams.get('where')).toBe('SubType=1 OR SubType=4');
+      if(outage)return route.fulfill({status:503,json:{error:'fixture outage'}});
+      return route.fulfill({json:collection([
+        feature('Polygon',[box(-76.41,40.61,-76.39,40.65)],{SubType:1}),
+        feature('Polygon',[box(-76.39,40.61,-76.37,40.65)],{SubType:1}),
+        feature('Polygon',[box(-76.393,40.625,-76.386,40.631)],{SubType:4}),
+      ])});
+    }
+    return route.fulfill({json:collection([feature('Polygon',[box(-76.42,40.61,-76.405,40.65)],{SGL:229})])});
+  });
+  await page.goto(preview);
+  async function check(mode){
+    return page.evaluate(async value=>{
+      const [east,north]=proj4('EPSG:4326',projection,[-76.39,40.628]);
+      const bbox=[east-500,north-500,east+500,north+500];
+      const inside=await scanLand({bbox},value,new AbortController().signal);
+      return [[40.635,-76.39],[40.628,-76.39],[40.635,-76.415],[40.635,-76.36]].map(point=>inside(...point));
+    },mode);
+  }
+  expect(await check('forest')).toEqual([true,false,false,false]);
+  expect(await check('public')).toEqual([true,false,true,false]);
+  outage=true;
+  await expect(check('public')).rejects.toThrow('No public-land recommendations issued');
+  await context.setOffline(true);
+  await expect(check('forest')).rejects.toThrow('Public-land boundary screening is unavailable offline');
+  expect(errors).toEqual([]);
+});
+
+test('live Weiser State Forest boundary screen uses public elevation and mapped forest data',async({page})=>{
+  test.skip(!process.env.KEYSTONE_LIVE_MAP,'Run the live provider test explicitly');
+  test.setTimeout(70000);
+  const errors=await setup(page,route=>route.continue(),{tiles:true});
+  const point=[40.8387,-76.3976];
+  await page.goto('/huntscout-preview.html?embedded=1&mode=Scout');
+  await page.evaluate(point=>map.setView(point,15),point);
+  await toggleLayer(page,'PA State Forests');
+  await expect(page.locator('svg path[stroke="#369766"]').first()).toBeInViewport({timeout:18000});
+  await scoutStep(page,'area');
+  await page.locator('#changeArea').click();
+  await page.evaluate(point=>map.fire('click',{latlng:L.latLng(point)}),point);
+  await expect(page.locator('#selected')).toContainText('Scouting area set');
+  await scoutStep(page,'area');
+  await page.getByText('Optional search settings').click();
+  await page.locator('#landMode').selectOption('forest');
+  await expect(page.locator('#scoutLandNotice')).toContainText('Check local hunting closures');
+  const source=page.waitForResponse(r=>r.ok()&&r.url().includes('State_Forests/MapServer/4/query')&&
+    new URL(r.url()).searchParams.get('where')==='SubType=1 OR SubType=4');
+  await scoutStep(page,'results');
+  await page.locator('#run').click();
+  await expect(page.locator('#status')).toContainText(/Decoded 101 × 101 cells/, {timeout:55000});
+  const boundaries=await (await source).json();
+  expect(boundaries.features.some(f=>f.properties.SubType===1)).toBe(true);
+  const mask=await page.evaluate(features=>({
+    allowed:activeScan.allows(50,50),
+    constrained:rankedResults.every(p=>activeScan.allows(p.x,p.y)&&
+      landContains(features.filter(f=>f.properties.SubType===1),...p.ll)&&
+      !landContains(features.filter(f=>f.properties.SubType===4),...p.ll)),
+  }),boundaries.features);
+  expect(mask).toEqual({allowed:true,constrained:true});
+  expect(errors).toEqual([]);
+});
+
 const gameLands=[
   {id:229,lat:40.62454,lng:-76.36951},
   {id:176,lat:40.77268,lng:-77.96240},
