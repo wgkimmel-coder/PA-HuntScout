@@ -58,3 +58,25 @@ Giant Puffball and Shaggy Mane add two profile and photograph pairs, bringing th
 | Shaggy Mane | [MushroomExpert](https://www.mushroomexpert.com/coprinus_comatus.html) | [Coprinus comatus](https://commons.wikimedia.org/wiki/File:Coprinus_comatus.jpg), A. Uciechowska, [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) |
 
 Fifteen profiles remain toward 30.
+
+## V14 · Thirty-profile guide
+
+The guide now contains 30 profiles and 33 individually licensed photos. The 15 new species profiles include poisonous lookalikes, related oyster and tooth fungi, morels, chanterelles and inedible brackets. Individual file descriptions and morphological references were checked and each new photograph was inspected after resizing. Source photos may come from outside Pennsylvania and cannot establish local occurrence or identify a specimen. Regional species boundaries in the false-morel and hoof-conk groups need qualified examination. The new assets are bundled offline, with source and license retained. Existing poisoning guidance and Pennsylvania collection sources remain in the guide.
+
+| Species | Morphology source | Photograph and credit |
+| --- | --- | --- |
+| Laetiporus cincinnatus | [MushroomExpert](https://www.mushroomexpert.com/laetiporus_cincinnatus.html) | [Walt Sturgeon](https://commons.wikimedia.org/wiki/File:Laetiporus_cincinnatus_(Morgan)_Burdsall,_Banik,_%26_Volk_342547.jpg) · CC BY-SA 3.0 |
+| Hericium americanum | [MushroomExpert](https://www.mushroomexpert.com/hericium_americanum.html) | [John Carl Jacobs](https://commons.wikimedia.org/wiki/File:Hericium_americanum_59312.jpg) · CC BY-SA 3.0 |
+| Hericium coralloides | [MushroomExpert](https://www.mushroomexpert.com/hericium_coralloides.html) | [Patrick Harvey](https://commons.wikimedia.org/wiki/File:2009-09-25_Hericium_coralloides_(Scop.)_Pers_58068_crop.jpg) · CC BY-SA 3.0 |
+| Pleurotus pulmonarius | [MushroomExpert](https://www.mushroomexpert.com/pleurotus_pulmonarius.html) | [Richard Kneal](https://commons.wikimedia.org/wiki/File:2012-08-07_Pleurotus_pulmonarius_(Jacq.)_P._Kumm_246231.jpg) · CC BY-SA 3.0 |
+| Armillaria mellea | [MushroomExpert](https://www.mushroomexpert.com/armillaria_mellea.html) | [Stu’s Images](https://commons.wikimedia.org/wiki/File:Armillaria_mellea,_Honey_Fungus,_UK_1.jpg) · CC BY-SA 3.0 |
+| Hypholoma fasciculare | [MushroomExpert](https://www.mushroomexpert.com/hypholoma_fasciculare.html) | [Jörg Hempel](https://commons.wikimedia.org/wiki/File:Hypholoma_fasciculare_LC0091.jpg) · CC BY-SA 2.0 Germany |
+| Coprinopsis atramentaria | [MushroomExpert](https://www.mushroomexpert.com/coprinopsis_atramentaria.html) | [James Lindsey](https://commons.wikimedia.org/wiki/File:Coprinopsis_atramentaria_3_-_Lindsey.jpg) · CC BY-SA 2.5 |
+| Gyromitra esculenta | [MushroomExpert](https://www.mushroomexpert.com/gyromitra_esculenta.html) | [Lebrac, cropped by Ak ccm](https://commons.wikimedia.org/wiki/File:2007-04-02_Gyromitra_esculenta_cropped.jpg) · CC BY-SA 3.0 |
+| Morchella punctipes | [MushroomExpert](https://www.mushroomexpert.com/morchella_punctipes.html) | [Jason Hollinger](https://commons.wikimedia.org/wiki/File:Morchella_punctipes_205457.jpg) · CC BY-SA 3.0 |
+| Craterellus fallax | [MushroomExpert](https://www.mushroomexpert.com/craterellus_fallax.html) | [Jsunseri85](https://commons.wikimedia.org/wiki/File:Craterellus_fallax_.jpg) · CC BY-SA 4.0 |
+| Cantharellus cinnabarinus | [MushroomExpert](https://www.mushroomexpert.com/cantharellus_cinnabarinus.html) | [Eric Smith](https://commons.wikimedia.org/wiki/File:Cantharellus_cinnabarinus_93293.jpg) · CC BY-SA 3.0 |
+| Fomes fomentarius | [MushroomExpert](https://www.mushroomexpert.com/fomes_fomentarius.html) | [Dr. Hans-Günter Wagner](https://commons.wikimedia.org/wiki/File:Fomes_fomentarius_(46906865784).jpg) · CC BY-SA 2.0 |
+| Trametes versicolor | [MushroomExpert](https://www.mushroomexpert.com/trametes_versicolor.html) | [Ecornerdropshop](https://commons.wikimedia.org/wiki/File:Stumpfungus.jpg) · Public domain |
+| Ganoderma applanatum | [MushroomExpert](https://www.mushroomexpert.com/ganoderma_applanatum.html) | [George Chernilevsky](https://commons.wikimedia.org/wiki/File:Ganoderma_applanatum_2010_G1.jpg) · Public domain |
+| Sparassis spathulata | [MushroomExpert](https://www.mushroomexpert.com/sparassis_spathulata.html) | [00Amanita00](https://commons.wikimedia.org/wiki/File:Sparassis.spathulata.001..jpg) · CC BY-SA 3.0 |

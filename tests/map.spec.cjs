@@ -816,6 +816,15 @@ test('offline preview cancels, downloads and navigates after a disconnected relo
       await expect(page.locator('#mushroomBody')).toContainText('expert');
       await expect.poll(()=>page.locator('#mushroomBody img').evaluate(image=>image.naturalWidth)).toBeGreaterThan(0);
     }
+    await page.getByLabel('Search mushrooms').fill('');
+    await page.getByLabel('Fruiting season').selectOption('');
+    const species=page.locator('#mushroomSpecies');
+    await expect(species.locator('option')).toHaveCount(30);
+    for(const taxon of await species.locator('option').evaluateAll(options=>options.map(o=>o.value))){
+      await species.selectOption(taxon);
+      await expect.poll(()=>page.locator('#mushroomBody img').evaluateAll(images=>
+        images.length>0&&images.every(image=>image.complete&&image.naturalWidth>0))).toBe(true);
+    }
     await mushroomGuide.getByRole('button',{name:'Close field guide'}).click();
     await page.evaluate(()=>map.setView([40.69,-76.388],14));
     await expect(page.locator('#offlineCoverage')).toHaveText('Downloaded USGS map');
