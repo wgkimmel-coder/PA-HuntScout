@@ -142,7 +142,7 @@ if(require.main===module)(async()=>{
   const next=detector(current);
   if(model||rank){
     if(diagnostic)throw Error('Use the ordinary detector and ranker for candidate-level traces');
-    const {addBroadCrests,addValleyAxes,addSaddles,balancedShortlist}=require('./terrain-lab-model.cjs');
+    const {addBroadCrests,addValleyAxes,addSaddles,addCurvatureCols,balancedShortlist}=require('./terrain-lab-model.cjs');
     const original=next.detectFeatures;
     if(model==='broad-crest'&&context>=80)
       next.detectFeatures=(grid,resolution)=>addBroadCrests(grid,resolution,original(grid,resolution));
@@ -150,6 +150,8 @@ if(require.main===module)(async()=>{
       next.detectFeatures=(grid,resolution)=>addValleyAxes(grid,resolution,original(grid,resolution));
     else if(model==='saddle-shape'&&context>=80)
       next.detectFeatures=(grid,resolution)=>addSaddles(grid,resolution,original(grid,resolution));
+    else if(model==='curvature-col'&&context>=80)
+      next.detectFeatures=(grid,resolution)=>addCurvatureCols(grid,resolution,original(grid,resolution));
     else if(model)throw Error('Unknown model or insufficient terrain context');
     if(rank==='balanced')next.shortlist=balancedShortlist;
     else if(rank)throw Error('Unknown experimental ranking '+rank);

@@ -211,6 +211,22 @@ test('experimental saddle shape requires opposing high and low axes at two scale
   assert.equal(local((x,y)=>(x*x-y*y)/80),undefined);
 });
 
+test('curvature col finds a rotated saddle and rejects a dome, plane and weak relief',()=>{
+  const {addCurvatureCols}=require('./terrain-lab-model.cjs');
+  const local=fn=>addCurvatureCols(grid(fn),10,[]).find(p=>p.x===10&&p.y===10);
+  const angle=.39;
+  const rotated=(x,y)=>[(x*Math.cos(angle)+y*Math.sin(angle)),(-x*Math.sin(angle)+y*Math.cos(angle))];
+  const saddle=local((x,y)=>{
+    const [across,along]=rotated(x,y);
+    return (across**2-along**2)/3;
+  });
+  assert.equal(saddle?.type,'saddle');
+  assert.ok(Math.abs(saddle.axis-angle)<.05);
+  assert.equal(local((x,y)=>x+y),undefined);
+  assert.equal(local((x,y)=>-(x*x+y*y)),undefined);
+  assert.equal(local((x,y)=>(x*x-y*y)/80),undefined);
+});
+
 test('wind context uses an undirected drainage axis and requires an entered wind',()=>{
   const {windHint}=globalThis.keystoneWhitetail;
   const context=(from,axis)=>windHint(90,from,null,'',axis).find(line=>line.includes('drainage axis'));

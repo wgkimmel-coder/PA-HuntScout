@@ -12,6 +12,22 @@ The calibration used 12 existing geographically separated validation positives a
 
 Use 25 m as the provisional hard exclusion. Apply a linear within-type rank penalty from 25 to 100 m, beginning at 25% and falling to zero. This leaves measured terrain strength intact. The five sources were PennDOT state and local centerlines, PGC Game Lands roads, DCNR deer-season roads, and USFS motor vehicle roads. There is no comprehensive inventory of logging, unrecorded and restricted roads. The experiment assessed proximity to reference points. Candidate precision and recall with road screening, independently classified road-cut and graded-bench controls, and Weiser calibration remain open. No claims of improved natural-terrain or deer-use accuracy follow from these results.
 
+## V9 curvature-col experiment · December 12, 2026
+
+The laboratory estimates the signed Hessian on a 30 m stencil. Opposing principal curvatures orient an upslope and a downslope axis continuously. Direct paired profile checks require at least 2 m of relief in each direction at 30 m and at least 4 m at 80 m. A 25% local grade cutoff excludes ordinary steep slope cells. Axis interpolation does not increase DEM resolution. Synthetic fixtures passed for a 22° rotated saddle and rejected a plane, a dome and weak relief.
+
+Compare the experiment and baseline on the same padded 10 m grids. The original development and validation partitions contain no scored saddles. They serve as specificity checks, not saddle recall evidence. Development matched 1 of 2 positive windows before and after. Original validation matched 2 of 8 displayed and 6 of 8 before shortlist in both runs. Neither run produced an additional scored false positive or duplicate. Median classifier plus ranking time increased from approximately 49 to 74 ms and 47 to 58 ms in those partitions. This excludes download and decoding.
+
+The independently interpreted East Big Flat Ridge col in Michaux and Herman Point to Blue Knob divide were scored with the same code and unchanged reference tolerances. Neither had a same-class saddle candidate within its window before ranking, so the misses occurred before shortlist selection. Across all Michaux windows baseline and experiment both displayed 0 of 5 positives. Across Blue Knob both displayed 1 of 4 positives. The experiment stays in the lab. The inherited annotation limits apply and the held-out split was not evaluated.
+
+```sh
+KEYSTONE_TERRAIN_MODEL=curvature-col KEYSTONE_TERRAIN_CONTEXT=80 \
+  KEYSTONE_TERRAIN_CORPUS=extended KEYSTONE_TERRAIN_SPLIT=development \
+  KEYSTONE_TERRAIN_SITE=michaux node --use-env-proxy tests/terrain-benchmark.cjs huntscout-preview.html
+```
+
+Repeat with `KEYSTONE_TERRAIN_SPLIT=validation KEYSTONE_TERRAIN_SITE=blue-knob` for the separately located scored col. The next experiment should trace local and broader profile failures by direction at these windows and compare candidate position to the enclosing divide. Do not relax the benchmark tolerances.
+
 ## Diagnostic milestone · December 12, 2026
 
 The frozen pilot has six positive references and two control windows on four USGS topo exports. It scores a 180 m search radius, a 55 m positive match tolerance and a 40 m control tolerance, with the first five displayed candidates. It predates the diagnostic code. Treat the pilot as development evidence. All references have already been inspected, and none can serve as held-out evidence. A single reviewer read the contours and hydrography. Field surveys and independent second-reviewer annotations are pending. [Reference pixels, map bounds and exact export URLs](tests/terrain-benchmark-references.json)

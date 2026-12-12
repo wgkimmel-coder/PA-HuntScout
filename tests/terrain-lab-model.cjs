@@ -109,6 +109,41 @@ function addSaddles(grid,spacing,original){
   return original.concat(added);
 }
 
+// Experimental local quadratic model: compare opposing curvature across
+// scales, then check actual elevations rather than trusting the fitted surface.
+function addCurvatureCols(grid,spacing,original){
+  const inner=Math.round(30/spacing),outer=Math.round(80/spacing);
+  if(inner<2||outer<=inner)return original;
+  const sample=makeSampler(grid),width=grid[0].length,height=grid.length;
+  const existing=new Set(original.map(p=>p.y*width+p.x));
+  const added=[];
+  for(let y=outer;y<height-outer;y++)for(let x=outer;x<width-outer;x++){
+    if(existing.has(y*width+x))continue;
+    const z=grid[y][x];
+    const grade=50*Math.hypot(grid[y][x+1]-grid[y][x-1],grid[y+1][x]-grid[y-1][x])/spacing;
+    if(grade>25)continue;
+    const dxx=grid[y][x-inner]+grid[y][x+inner]-2*z;
+    const dyy=grid[y-inner][x]+grid[y+inner][x]-2*z;
+    const dxy=(grid[y+inner][x+inner]+grid[y-inner][x-inner]-
+      grid[y-inner][x+inner]-grid[y+inner][x-inner])/4;
+    const mean=(dxx+dyy)/2;
+    const spread=Math.hypot((dxx-dyy)/2,dxy);
+    if(mean+spread<4||mean-spread>-4)continue;
+    const axis=Math.atan2(2*dxy,dxx-dyy)/2;
+    const dx=Math.cos(axis),dy=Math.sin(axis);
+    const relief=(steps,sign)=>Math.min(
+      sign*(sample(x+steps*(sign>0?dx:-dy),y+steps*(sign>0?dy:dx))-z),
+      sign*(sample(x-steps*(sign>0?dx:-dy),y-steps*(sign>0?dy:dx))-z));
+    const local=Math.min(relief(inner,1),relief(inner,-1));
+    if(local<2)continue;
+    const flankRelief=relief(outer,1),sideRelief=relief(outer,-1);
+    if(Math.min(flankRelief,sideRelief)<4)continue;
+    added.push({x,y,grade,elevation:z,type:'saddle',form:'Curvature col',strength:local,axis,
+      terrain:{broadSupport:true,flankRelief,sideRelief}});
+  }
+  return original.concat(added);
+}
+
 function balancedShortlist(points,n,spacing,radius){
   const threshold={saddle:3,bench:7,ridge:5,drainage:5};
   const center=(n-1)/2;
@@ -132,4 +167,4 @@ function balancedShortlist(points,n,spacing,radius){
   return selected;
 }
 
-module.exports={addBroadCrests,addValleyAxes,addSaddles,balancedShortlist};
+module.exports={addBroadCrests,addValleyAxes,addSaddles,addCurvatureCols,balancedShortlist};

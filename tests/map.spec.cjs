@@ -1104,9 +1104,17 @@ for(const {id,lat,lng} of gameLands){
 }
 
 test('point scouting needs no start and recomputes optional access without refetching terrain',async({page})=>{
-  let requests=0, hold=true, shiftRaster=false, release;
+  let requests=0, hold=true, shiftRaster=false, roadGrid=false, release;
   const wait=new Promise(resolve=>{release=resolve});
   const errors=await setup(page,async(route,url)=>{
+    if(roadGrid&&url.pathname.includes('/PennDOT/MapServer/3/query')){
+      const lines=Array.from({length:41},(_,i)=>{
+        const lon=-76.396+i*.0004;
+        return [[lon,40.61],[lon,40.65]];
+      });
+      return route.fulfill({json:collection([feature('MultiLineString',lines)])});
+    }
+    if(roadGrid&&url.pathname.includes('/EDW_MVUM_01/MapServer/1/query'))return route.abort('failed');
     if(url.pathname.includes('State_Forests/MapServer/1/query')){
       expect(url.searchParams.get('outFields')).toContain('UPDATE_');
       return route.fulfill({json:collection([feature('Point',[-76.388,40.628],{
@@ -1215,6 +1223,12 @@ test('point scouting needs no start and recomputes optional access without refet
   await scoutStep(page,'results');
   await expect(card).toContainText('from scouting center');
   expect(requests).toBe(3);
+  roadGrid=true;
+  await page.locator('#run').click();
+  await expect(page.locator('#roadScoutStatus')).toContainText('Road coverage incomplete');
+  await expect(page.locator('#roadScoutStatus')).toContainText('USFS motor vehicle roads');
+  await expect(page.locator('.scoutResult')).toHaveCount(0);
+  await expect(page.locator('#resultsList')).toContainText('No strong terrain features found');
   expect(errors).toEqual([]);
 });
 
@@ -1430,6 +1444,42 @@ test('location lookup submits explicitly, prioritizes Pennsylvania and leaves ma
   await fieldTool(page,'#locationOpen');
   await screen.getByRole('button',{name:'Clear search marker'}).click();
   await expect(page.locator('.search-location-marker')).toHaveCount(0);
+});
+
+test('location lookup handles missing results, rate limits and disconnected coordinates',async({page,context})=>{
+  await setup(page,route=>route.fulfill({json:collection([])}));
+  let calls=0;
+  await page.route('https://photon.komoot.io/**',route=>{
+    calls++;
+    return calls===1?route.fulfill({json:collection([])}):
+      route.fulfill({status:429,headers:{'Retry-After':'30'}});
+  });
+  await page.clock.install();
+  await page.goto(preview);
+  await fieldTool(page,'#locationOpen');
+  const query=page.getByRole('searchbox'),submit=page.getByRole('button',{name:'Search',exact:true});
+  const status=page.locator('#locationStatus');
+  await query.fill('zzzzzz nonexistent fixture');
+  await submit.click();
+  await expect(status).toHaveText('No locations matched.');
+  await page.clock.fastForward(1200);
+  await query.fill('Harrisburg');
+  await submit.click();
+  await expect(status).toContainText('Search provider is busy');
+  await query.fill('Philadelphia');
+  await submit.click();
+  await expect(status).toContainText('Please wait before searching again');
+  expect(calls).toBe(2);
+  await context.setOffline(true);
+  await submit.click();
+  await expect(status).toContainText('Online search is unavailable');
+  await query.fill('99, -76.388');
+  await submit.click();
+  await expect(status).toContainText('outside the map range');
+  await query.fill('40.628, -76.388');
+  await submit.click();
+  await expect(page.locator('.search-location-marker')).toBeInViewport();
+  expect(calls).toBe(2);
 });
 
 test('one-shot opening GPS uses saved zoom and ignores a fix after search',async({page},testInfo)=>{
