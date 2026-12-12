@@ -8,6 +8,8 @@ const fish=pasda+'/PAFishBoat/MapServer';
 const stateForest='https://www.gis.dcnr.pa.gov/agsprod/rest/services/BOF/HuntStateForest/MapServer';
 const pheasant='https://services1.arcgis.com/k8yxvICm95iIFicb/arcgis/rest/services/Pheasant_Hunting_Pennsylvania/FeatureServer';
 const fishMirror='https://services.pasda.psu.edu/arcgis/rest/services/pasda/PAFishBoat/MapServer';
+const mvum='https://apps.fs.usda.gov/arcx/rest/services/EDW/EDW_MVUM_01/MapServer';
+const camping='https://www.gis.dcnr.pa.gov/agsprod/rest/services/BOF/Camping/MapServer';
 const fishLayers=[
   [0,/^Access /,'Point','ACC_NAME',true],
   [1,/^Stocked Trout Waterbodies pt /,'Point','GNIS_NAME'],
@@ -24,6 +26,9 @@ const fishLayers=[
   [31,/^Wilderness Trout Streams /,'Polyline','WtrName'],
 ];
 const contracts=[
+  [mvum,1,/^Motor Vehicle Use Map: Roads$/,'Polyline','passengervehicle',true,'-79.1,41.56,-78.96,41.68'],
+  [mvum,2,/^Motor Vehicle Use Map: Trails$/,'Polyline','atv_datesopen',true,'-79.04,41.48,-78.84,41.7'],
+  [camping,0,/^Designated Campsites$/,'Point','ShowOnPublicMap',true,'-78.2,41.12,-77.85,41.4'],
   [pgc,21,/^Wildlife Management Units$/,'Polygon','WMU_ID',true],
   [pgcPasda,4,/^PGC State Gameland /,'Polygon','SGL',true],
   [pgcPasda,5,/^PGC BND Wildlife Management Units /,'Polygon','WMU_ID',true],

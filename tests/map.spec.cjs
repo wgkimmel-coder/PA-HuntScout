@@ -185,7 +185,7 @@ test('phone map fills the screen with five controls and a compass and keeps its 
       finally{run.disabled=false}
     });
     await expect(layers.getByRole('radio')).toHaveCount(3);
-    await expect(layers.getByRole('checkbox')).toHaveCount(19);
+    await expect(layers.getByRole('checkbox')).toHaveCount(24);
     await expect(layers.getByLabel('Topographic',{exact:true})).toBeVisible();
     await page.getByLabel('PA Wildlife Management Units',{exact:true}).check();
     await page.getByRole('button',{name:'Back to map',exact:true}).tap();
@@ -733,7 +733,7 @@ test('offline preview cancels, downloads and navigates after a disconnected relo
     await page.getByRole('button',{name:'Layers',exact:true}).click();
     const offlineLayers=page.locator('#mapLayersMenu');
     await expect(offlineLayers.getByRole('radio')).toHaveCount(3);
-    await expect(offlineLayers.getByRole('checkbox')).toHaveCount(19);
+    await expect(offlineLayers.getByRole('checkbox')).toHaveCount(24);
     if(await compact(page))await page.getByRole('button',{name:'Back to map',exact:true}).click();
     else await page.getByRole('button',{name:'Layers',exact:true}).click();
     await gpsOn(page);
@@ -900,6 +900,47 @@ test('official MRLC cover, DCNR openings and PGC pheasant allocation sites rende
   await page.evaluate(()=>map.setView([39.89467,-78.2121],14));
   await toggleLayer(page,'PGC pheasant allocation sites');
   await expect(page.locator('svg path[fill="#eecd67"]').first()).toBeInViewport({timeout:25000});
+  expect(errors).toEqual([]);
+});
+
+test('official motorized routes and public campsites render with designation details',async({page})=>{
+  test.skip(!process.env.KEYSTONE_LIVE_MAP,'Run the live provider test explicitly');
+  test.setTimeout(85000);
+  const errors=await setup(page,route=>route.continue());
+  await page.goto(preview);
+  const cases=[
+    ['DCNR deer-season access roads',41.32,-79.046,'stroke','#caacff','Published seasonal access'],
+    ['USFS full-size vehicle roads',41.605,-79.0422,'stroke','#e2a35d',/vehicle|Truck/i],
+    ['USFS designated ATV trails',41.5435,-78.97554,'stroke','#a9dd79','ATV'],
+    ['DCNR designated motorized campsites',41.1991,-78.15182,'fill','#ffbe71','Motorized'],
+    ['DCNR designated primitive sites',40.4391,-76.98328,'fill','#9ed9ee','Primitive'],
+  ];
+  for(const [name,lat,lng,attribute,color,detail] of cases){
+    await page.evaluate(([lat,lng])=>map.setView([lat,lng],13,{animate:false}),[lat,lng]);
+    await toggleLayer(page,name);
+    await expect.poll(()=>page.locator('svg path['+attribute+'="'+color+'"]').evaluateAll(paths=>
+      paths.some(path=>{
+        const b=path.getBoundingClientRect(),m=document.getElementById('topo').getBoundingClientRect();
+        return b.right>m.left&&b.left<m.right&&b.bottom>m.top&&b.top<m.bottom;
+      })),{timeout:18000}).toBe(true);
+    const flags=await page.evaluate(name=>{
+      const active=overlayChoices[name];
+      const bounds=map.getBounds().pad(-.15);
+      const inView=item=>(item.getLatLng?[item.getLatLng()]:item.getLatLngs().flat(Infinity))
+        .find(point=>bounds.contains(point));
+      const shape=active.getLayers().find(inView);
+      shape.fire('click',{latlng:inView(shape)});
+      return shape.feature.properties;
+    },name);
+    await expect(page.locator('.leaflet-popup')).toContainText(detail);
+    if(name.includes('campsites')||name.includes('primitive sites'))expect(flags.ShowOnPublicMap).toBe('Yes');
+    if(name.includes('deer-season'))expect(flags.Date_Opened).toBeTruthy();
+    if(name.includes('full-size'))expect([flags.passengervehicle,flags.highclearancevehicle,flags.truck]).toContain('open');
+    if(name.includes('ATV'))expect(flags.atv).toBe('open');
+    await expect(page.locator('.leaflet-popup')).toBeInViewport();
+    await page.evaluate(()=>map.closePopup());
+    await expect(page.locator('.leaflet-popup')).toHaveCount(0);
+  }
   expect(errors).toEqual([]);
 });
 

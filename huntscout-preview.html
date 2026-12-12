@@ -552,6 +552,16 @@ function projectGeometry(feature){
  if(type==='LineString')return [coordinates.map(project)];
  return coordinates.map(line=>line.map(project));
 }
+function seasonalRoadSchedule(properties={}){
+ const stamp=value=>Number.isFinite(value)?new Date(value).toISOString().slice(0,10):null;
+ const {Date_Opened,Date_Closed,Date_ReOpened,Date_ReClosed,LastEditedDate}=properties;
+ const periods=[[Date_Opened,Date_Closed],[Date_ReOpened,Date_ReClosed]].map(pair=>pair.map(stamp))
+  .filter(pair=>pair.some(Boolean));
+ const lines=periods.map(([open,close])=>'Listed '+(open||'start unknown')+' to '+(close||'end unknown'));
+ if(!lines.length)lines.push('Schedule unavailable');
+ if(LastEditedDate)lines.push('Provider edit '+LastEditedDate);
+ return lines;
+}
 function accessHints(candidate,groups,scan){
  const {bbox,spacing,grid}=scan;
  const east=bbox[0]+(candidate.x+.5)*spacing,north=bbox[3]-(candidate.y+.5)*spacing;
@@ -560,7 +570,6 @@ function accessHints(candidate,groups,scan){
  const describeProfile=profile=>profile?[
   profile.difficulty+' direct profile',Math.round(profile.gain)+' m gain',Math.round(profile.maxGrade)+'% maximum grade',
  ]:['Elevation profile unavailable'];
- const date=value=>Number.isFinite(value)?new Date(value).toISOString().slice(0,10):null;
  const hints=groups.map(({source,features})=>{
   if(!features)return {label:source.label,text:'Provider unavailable'};
   const ordered=features.map(({lines,properties})=>({
@@ -571,13 +580,8 @@ function accessHints(candidate,groups,scan){
   const text=[distance(nearest.distance)];
   let direct,alternatives=[];
   if(source.root){
-   const {Name,Date_Opened,Date_Closed,Date_ReOpened,Date_ReClosed,LastEditedDate}=properties||{};
-   const periods=[[Date_Opened,Date_Closed],[Date_ReOpened,Date_ReClosed]].map(pair=>pair.map(date))
-    .filter(pair=>pair.some(Boolean));
-   if(Name)text.unshift(Name);
-   for(const [open,close] of periods)text.push('Listed '+(open||'start unknown')+' to '+(close||'end unknown'));
-   if(!periods.length)text.push('Schedule unavailable');
-   if(LastEditedDate)text.push('Provider edit '+LastEditedDate);
+   if(properties?.Name)text.unshift(properties.Name);
+   text.push(...seasonalRoadSchedule(properties));
    text.push('Verify current openings and gates with DCNR');
   }else{
    text.push('PGC mapped '+source.vintage);
@@ -721,7 +725,7 @@ function fishLayer(ids,label,{color='#38baff',trout=true,stocked=false,best=fals
  }});
 }
 
-function vectorOverlay(sources,color,label,{minZoom=0,kind,details}={}){
+function vectorOverlay(sources,color,label,{minZoom=0,kind,details,where,fields}={}){
  const layer=L.geoJSON(null,{
   interactive:Boolean(details),bubblingMouseEvents:false,
   style:feature=>['Point','MultiPoint'].includes(feature.geometry.type)
@@ -785,6 +789,8 @@ function vectorOverlay(sources,color,label,{minZoom=0,kind,details}={}){
   const controller=request=new AbortController(),bounds=map.getBounds();
   const extent=[bounds.getWest(),bounds.getSouth(),bounds.getEast(),bounds.getNorth()];
   const query=arcQuery(extent);
+  if(where)query.set('where',where);
+  if(fields)query.set('outFields',fields.join(','));
   if(!layer.getLayers().length&&lastFeatures.length)showFeatures(lastFeatures);
   positionLabels(extent);
   if(kind)query.set('maxAllowableOffset',kind==='wmu'?'.00015':'.00002');
@@ -811,7 +817,79 @@ const landCover=L.tileLayer.wms('https://www.mrlc.gov/geoserver/mrlc_display/NLC
  layers:'NLCD_2021_Land_Cover_L48',version:'1.1.1',format:'image/png',transparent:true,
  opacity:.7,maxZoom:19,attribution:'USGS / MRLC 2021 NLCD',
 });
+const seasonalRoadSource=accessSources.find(source=>source.root);
+const mvumRoot='https://apps.fs.usda.gov/arcx/rest/services/EDW/EDW_MVUM_01/MapServer';
+const campsiteRoot='https://www.gis.dcnr.pa.gov/agsprod/rest/services/BOF/Camping/MapServer';
+const mvumVehicles=[
+ ['passengervehicle','Passenger vehicle','passengervehicle_datesopen'],
+ ['highclearancevehicle','High-clearance vehicle','highclearancevehicle_datesopen'],
+ ['truck','Truck','truck_datesopen'],
+ ['atv','ATV','atv_datesopen'],
+ ['motorcycle','Motorcycle','motorcycle_datesopen'],
+ ['otherwheeled_ohv','Other wheeled OHV','otherwheeled_ohv_datesopen'],
+];
+function officialMotorLayer(id,color,atv){
+ const name=atv?'USFS designated ATV trails':'USFS full-size vehicle roads';
+ const conditions=atv?"trailstatus='EX - EXISTING' AND atv='open'":
+  "routestatus='EX - EXISTING' AND (passengervehicle='open' OR highclearancevehicle='open' OR truck='open')";
+ const fields=['id','name','forestname',...mvumVehicles.flatMap(([flag,,dates])=>[flag,dates])];
+ return vectorOverlay([[mvumRoot,[id]]],color,name,{minZoom:12,where:conditions,fields,details:properties=>{
+  const heading=[properties?.id,properties?.name].filter(Boolean).join(' · ')||name;
+  const details=featureDetails(heading,'USFS Motor Vehicle Use Map · '+(properties?.forestname||'Verify the local forest map'),
+   'Official USFS route layer and metadata',mvumRoot+'/'+id);
+  const items=document.createElement('ul');
+  for(const [flag,label,dates] of mvumVehicles){
+   if(properties?.[flag]!=='open')continue;
+   const item=document.createElement('li');
+   item.textContent=label+' · '+(properties[dates]?'Published dates '+properties[dates]:'Dates unavailable');
+   items.append(item);
+  }
+  const note=document.createElement('p');
+  note.textContent='Map source checked December 11, 2026. Check current closures, gates, vehicle-width rules and permits with the forest before travel.';
+  details.append(items,note);
+  return details;
+ }});
+}
+function officialCampsiteLayer(motorized,color){
+ const label=motorized?'DCNR designated motorized campsites':'DCNR designated primitive sites';
+ const where="ShowOnPublicMap='Yes' AND "+(motorized?"Type='Motorized'":"Type IN ('Primitive','Primitive (Water Trail)','Primitive (Trail Shelter)')");
+ const fields=['Name','Type','Permit','TrailerAccess','NumberVehicles','CampingArea','LastEditedDate','ShowOnPublicMap'];
+ return vectorOverlay([[campsiteRoot,[0]]],color,label,{minZoom:12,where,fields,details:properties=>{
+  const details=featureDetails(properties?.Name||label,properties?.Type||label,'Official PA State Parks and Forests reservations',
+   'https://pennsylvaniastateparks.reserveamerica.com/');
+  const info=[
+   properties?.CampingArea,properties?.Permit?'Map permit field: '+properties.Permit:null,
+   properties?.TrailerAccess?'Trailer access field: '+properties.TrailerAccess:null,
+   Number.isFinite(properties?.NumberVehicles)?'Vehicle capacity field: '+properties.NumberVehicles:null,
+   typeof properties?.LastEditedDate==='string'?'Site record last edited '+properties.LastEditedDate.slice(0,10).replaceAll('.','-'):null,
+   'Confirm reservation, fees, permits and current restrictions with DCNR. The point identifies a designated site.',
+  ];
+  for(const text of info.filter(Boolean)){const line=document.createElement('p');line.textContent=text;details.append(line)}
+  details.append(keystoneFieldGuide.officialLink('Pennsylvania state forest camping rules',
+   'https://www.pacodeandbulletin.gov/Display/pacode?file=/secure/pacode/data/017/chapter21/s21.117.html'));
+  return details;
+ }});
+}
+function seasonalRoadLayer(){
+ const {root,id,fields}=seasonalRoadSource;
+ return vectorOverlay([[root,[id]]],'#caacff','DCNR deer-season access roads',{
+  minZoom:12,fields,where:'Date_Opened IS NOT NULL AND Date_Closed IS NOT NULL',
+  details:properties=>{
+   const details=featureDetails(properties?.Name||'DCNR deer-season road','Published seasonal access',
+    'Official DCNR deer-season road source',root+'/'+id);
+   for(const text of [...seasonalRoadSchedule(properties),'Confirm current gate status, closures and vehicle restrictions with DCNR.']){
+    const note=document.createElement('p');note.textContent=text;details.append(note);
+   }
+   return details;
+  },
+ });
+}
 const overlayChoices={
+ 'DCNR deer-season access roads':seasonalRoadLayer(),
+ 'USFS full-size vehicle roads':officialMotorLayer(1,'#e2a35d',false),
+ 'USFS designated ATV trails':officialMotorLayer(2,'#a9dd79',true),
+ 'DCNR designated motorized campsites':officialCampsiteLayer(true,'#ffbe71'),
+ 'DCNR designated primitive sites':officialCampsiteLayer(false,'#9ed9ee'),
  'USGS land cover (2021)':landCover,
  'State Forest openings':vectorOverlay([['https://www.gis.dcnr.pa.gov/agsprod/rest/services/BOF/HuntStateForest/MapServer',[4]]],
   '#d1a54a','DCNR State Forest openings',{minZoom:12}),
@@ -872,7 +950,8 @@ keystoneFieldLayout.groupLayers(map,layersContainer,{
  Terrain:['USGS contours','Terrain shading','USGS hydrography'],
  Hunting:['PA State Game Lands','PA Wildlife Management Units','PGC parking and gates','PGC roads and trails (preview)','PGC pheasant allocation sites'],
  Fishing:['Trout — stocked waters','Trout — stocked sections','PFBC Best Fishing Waters','Trout — Class A wild streams','Trout — natural reproduction','Trout — wilderness streams','Fishing and boating access','Fishing special regulations'],
- Habitat:['USGS land cover (2021)','State Forest openings','PGC ponds and wetlands (preview)']
+ Habitat:['USGS land cover (2021)','State Forest openings','PGC ponds and wetlands (preview)'],
+ 'Motorized Recreation and Camping':['DCNR deer-season access roads','USFS full-size vehicle roads','USFS designated ATV trails','DCNR designated motorized campsites','DCNR designated primitive sites']
 });
 // Prevent quick successive menu taps from reaching Leaflet's double-tap zoom handler.
 L.DomEvent.on(layersContainer,'click dblclick',L.DomEvent.stopPropagation);
