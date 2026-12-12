@@ -102,7 +102,7 @@ async function gpsOff(page){
 }
 async function gpsOption(page,id,method='click'){
   const mobile=await compact(page);
-  if(mobile)await fieldTool(page,'[data-screen=mobileSettingsScreen]');
+  if(mobile)await fieldTool(page,'#settingsOpen');
   await page.locator(id)[method]();
   if(mobile)await page.getByRole('button',{name:'Back to map',exact:true}).click();
 }
@@ -690,6 +690,13 @@ test('offline preview cancels, downloads and navigates after a disconnected relo
   await page.locator('#offlineDownload').click();
   await expect(page.locator('#offlineStorage')).toContainText('2 of 6 areas saved');
   await page.locator('#offlineList li').filter({hasText:'40.6280'}).getByRole('button',{name:'Show area'}).click();
+  await page.evaluate(()=>{
+    map.setZoom(15,{animate:false});
+    document.getElementById('radius').value='914.4';
+  });
+  await fieldTool(page,'#settingsOpen');
+  await page.getByRole('button',{name:'Save as Default'}).click();
+  await page.getByRole('button',{name:'Back to map',exact:true}).click();
   await context.setOffline(true);
   const {renameSync}=require('node:fs');
   const shellVersion=await page.locator('html').getAttribute('data-shell-version');
@@ -701,6 +708,8 @@ test('offline preview cancels, downloads and navigates after a disconnected relo
     await expect(page.locator('html')).toHaveAttribute('data-shell-version',shellVersion);
     await expect(page.locator('.leaflet-map-pane')).toBeAttached();
     await expect(page.locator('.leaflet-image-layer')).toBeVisible();
+    await expect(page.locator('#radius')).toHaveValue('914.4');
+    expect(await page.evaluate(()=>map.getZoom())).toBe(15);
     await expect.poll(()=>page.evaluate(()=>map.getCenter().lat)).toBeCloseTo(40.628,3);
     await page.evaluate(()=>map.setView([40.69,-76.388],14));
     await expect(page.locator('#offlineCoverage')).toHaveText('Downloaded USGS map');
