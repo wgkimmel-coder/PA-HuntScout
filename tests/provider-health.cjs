@@ -33,6 +33,7 @@ const contracts=[
   [pgcPasda,13,/^PGC Gameland Trails /,'Polyline','TRAIL_TYPE',true],
   [pgc,12,/^Wetland$/,'Polygon','WETLD_TYPE',true],
   [pgc,13,/^Impoundment or Pond$/,'Polygon','IMPD_TYPE',true],
+  [stateForest,9,/^Roads Opened for Deer Season$/,'Polyline','Date_Opened',true,'-79.09,41.29,-79.03,41.34'],
   [stateForest,4,/^Meadows, Food Plots, and Other Herb\. Openings$/,'Polygon','Habitat_Type',true,'-78.07,39.73,-78.02,39.76'],
   [pheasant,100,/^Pheasant Stocking Point Locations$/,'Point','property_name',true,'-78.24,39.87,-78.18,39.92'],
   ...[fish,fishMirror].flatMap(root=>fishLayers.map(layer=>[root,...layer])),

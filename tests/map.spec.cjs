@@ -1015,6 +1015,15 @@ test('point scouting needs no start and recomputes optional access without refet
   let requests=0, hold=true, release;
   const wait=new Promise(resolve=>{release=resolve});
   const errors=await setup(page,async(route,url)=>{
+    if(url.pathname.includes('HuntStateForest/MapServer/9/query')){
+      expect(url.searchParams.get('outFields')).toContain('Date_Opened');
+      return route.fulfill({json:collection([feature('LineString',[[-76.389,40.628],[-76.387,40.628]],{
+        Name:'Season road fixture',Date_Opened:Date.UTC(2026,8,18),Date_Closed:Date.UTC(2027,3,9),
+        LastEditedDate:'2026.08.11 08:34',
+      })])});
+    }
+    if(url.pathname.includes('PennsylvaniaGameCommission/MapServer/9/query'))
+      return route.fulfill({json:collection([-.001,0,.001].map(dx=>feature('Point',[-76.388+dx,40.628])))});
     if(!url.pathname.endsWith('/exportImage'))return route.fulfill({json:collection([])});
     requests++;
     if(hold)await wait;
@@ -1053,6 +1062,13 @@ test('point scouting needs no start and recomputes optional access without refet
   await expect(card).toContainText('from scouting center');
   await expect(card).not.toContainText(/approach|Access difficulty/);
   expect(requests).toBe(2);
+  await card.click();
+  await page.getByText('Filter results and whitetail profile',{exact:true}).click();
+  await page.getByRole('button',{name:'Check mapped access'}).click();
+  const details=page.locator('#candidateDetails');
+  await expect(details).toContainText('Alternative mapped parking');
+  await expect(details).toContainText('Listed 2026-09-18 to 2027-04-09');
+  await expect(details).toContainText('Verify current openings and gates with DCNR');
   await scoutStep(page,'start');
   await page.locator('#start').click();
   await tapMap(page,.48,.42);
