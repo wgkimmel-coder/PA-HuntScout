@@ -1,0 +1,21 @@
+split,label,category,toleranceMeters,matchingRaster,baseline,supportedCells,diagonalGroups,diagonalHits,diagonalNearest,reachGroups,reachHits,reachNearest
+development,Good Spring Creek broad bend,mapped-channel,55,True,False,33,7,2,22.360679774997898,5,1,14.142135623730951
+development,Fountain Mountain main flank,planar-flank,40,True,False,0,0,0,,0,0,
+development,Birch Run near trail junction,mapped-channel,55,True,False,68,3,1,22.360679774997898,4,1,28.284271247461902
+development,Michaux southeast hillside,planar-flank,40,True,False,0,0,0,,0,0,
+development,Juniata at Jacks Narrows,mapped-channel,55,True,False,22,3,0,,3,0,
+development,North wall uniform interior slope,planar-flank,40,True,False,0,0,0,,0,0,
+development,North fork valley above Dark Hollow,mapped-channel,55,True,True,53,1,1,42.42640687119285,1,1,44.721359549995796
+development,South Branch feeder bend above McWilliams Reservoir,mapped-channel,55,True,False,75,6,3,31.622776601683796,5,3,42.42640687119285
+development,Weiser sidehill planar control,planar-flank,40,True,False,0,0,0,,0,0,
+validation,Potter Run lower bend,mapped-channel,55,True,False,38,3,2,22.360679774997898,1,0,
+validation,Bald Mountain uniform flank,planar-flank,40,True,False,0,0,0,,0,0,
+validation,Sawmill Run mid-valley,mapped-channel,55,True,True,77,7,2,14.142135623730951,2,1,22.360679774997898
+validation,Pohopoco Creek wide bend,mapped-channel,55,True,False,71,4,0,,2,1,50.990195135927856
+validation,Northwest hillside slope,planar-flank,40,True,False,0,0,0,,0,0,
+validation,Ellicott Run lower bend,mapped-channel,55,True,False,103,1,1,14.142135623730951,1,1,10
+validation,Ellicott Run upper incision,mapped-channel,55,True,False,79,1,1,10,1,1,0
+validation,Ellicott Run tributary junction,mapped-channel,55,True,False,118,1,1,10,3,0,
+validation,Southeastern uniform upland surface,planar-flank,40,True,False,0,0,0,,0,0,
+validation,Big Lick Branch upper convergence,mapped-channel,55,True,True,84,1,1,41.23105625617661,5,1,53.851648071345046
+validation,Blue Knob southwest planar flank,planar-flank,40,True,False,0,0,0,,0,0,

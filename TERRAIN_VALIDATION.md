@@ -1,5 +1,17 @@
 # Project Whitetail terrain validation
 
+## V13 · Centerline-reach grouping
+
+Each previously supported valley cell was projected to the closest segment of the official USGS flowline. The lab grouped by along-line station on the same polyline. Runs split across more than two native grid steps and emitted the supported sample nearest the run midpoint. Flowline parts and branches remain independent. The experiment does not measure banks, ford suitability or safe passage. It uses the same 20 exact V12 recorded responses with the same frozen tolerances and no reserve evaluation.
+
+| Reference group | Released displayed matches | Shared-corner components / localized references / extra in-window representatives | Centerline runs / localized references / extra in-window representatives |
+| --- | ---: | ---: | ---: |
+| Development channels (5) | 1 | 20 / 4 / 3 | 18 / 4 / 2 |
+| Validation channels (7) | 2 | 18 / 6 / 2 | 15 / 5 / 0 |
+| Planar controls (8) | 0 | 0 / 0 / 0 | 0 / 0 / 0 |
+
+Centerline grouping removed three extra in-window candidates overall but lost one validation reference. Juniata at Jacks Narrows, Potter Run lower bend and Ellicott Run tributary junction did not have in-tolerance centerline-run representatives. The centerline method localized Pohopoco Creek wide bend, which the shared-corner method missed. The mean nearest matched validation error rose from 18.6 m to 27.4 m. This trade-off does not justify promotion. The benchmark corpus stays at 77 windows and the production and preview terrain algorithms keep their existing behavior. [Per-window results](research/terrain-channel-reaches-v13.csv) · [Experiment](tests/terrain-channel-reaches.cjs)
+
 ## V12 · Connected hydrography candidate experiment
 
 The lab now groups four-neighbor 80 m geomorphon valley cells after the existing 20 m 3DHP support screen. Each component records cell count and map-aligned extent. Its representative is the supported cell nearest the centroid. The benchmark reports both nearest member and representative distance against the original frozen tolerance, so a long component cannot claim waypoint-level localization simply because one pixel intersects the reference. Bounding-box extent measures footprint span. Neither component size nor its representative establishes a traversable crossing, channel origin or animal use. Closely spaced channels may merge in coarse rasters and diagonal structures may fragment.

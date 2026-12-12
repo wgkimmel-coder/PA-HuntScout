@@ -22,3 +22,19 @@ test('the alternate corner-connected grouping joins a diagonal without wrapping 
   const groups=groupChannelCells([2,7,8,13],4,10,true);
   assert.deepEqual(groups.map(group=>group.members),[[2,7],[8,13]]);
 });
+
+const {nearestReachPoint,groupAlongReaches}=require('./terrain-channel-reaches.cjs');
+
+test('centerline stations follow bends and stay distinct at close parallel reaches',()=>{
+  const reaches=[[[0,0],[0,10],[10,10]],[[0,13],[10,13]]];
+  assert.deepEqual(nearestReachPoint([7,9],reaches),{reach:0,station:17,distance:1});
+  assert.deepEqual(nearestReachPoint([8,13],reaches),{reach:1,station:8,distance:0});
+});
+
+test('centerline runs bridge a small gap but leave different reaches and larger gaps separate',()=>{
+  const cells=[[0,0,2],[0,15,4],[0,50,7],[1,14,8]].map(([reach,station,index])=>({reach,station,index,distance:0}));
+  const groups=groupAlongReaches(cells,10);
+  assert.deepEqual(groups.map(group=>[group.reach,group.members,group.lengthMeters]),[
+    [0,[2,4],15],[0,[7],0],[1,[8],0],
+  ]);
+});

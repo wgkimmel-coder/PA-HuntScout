@@ -6,6 +6,7 @@ const {tmpdir}=require('node:os');
 const {performance}=require('node:perf_hooks');
 require('../whitetail-scouting');
 const {nearest:nearestLine}=globalThis.keystoneWhitetail;
+const {nearestReachPoint,groupAlongReaches}=require('./terrain-channel-reaches.cjs');
 
 const formNames=['unknown','flat','peak','ridge','shoulder','spur','slope','hollow','footslope','valley','pit'];
 const equivalents={'closed-crest':[2],'ridge-end':[3,5],'mapped-channel':[9]};
@@ -70,7 +71,8 @@ function auditGeomorphons(binary,sample,reference,hydro){
     let hybrid;
     if(reach===80&&hydro){
       let closest=null;
-      const supported=[];
+      const supported=[],stationed=[];
+      const reaches=hydro.projected.flat();
       for(const [i,form] of forms.entries()){
         if(form!==9)continue;
         const x=i%n,y=Math.floor(i/n),offset=Math.hypot(x-center,y-center)*spacing;
@@ -79,6 +81,8 @@ function auditGeomorphons(binary,sample,reference,hydro){
         const mapped=nearestLine(cell,hydro.projected);
         if(!mapped||mapped.distance>20)continue;
         supported.push(i);
+        const reach=nearestReachPoint(cell,reaches);
+        if(reach)stationed.push({index:i,...reach});
         if(closest===null||offset<closest)closest=offset;
       }
       const offset=i=>Math.hypot(i%n-center,Math.floor(i/n)-center)*spacing;
@@ -88,9 +92,12 @@ function auditGeomorphons(binary,sample,reference,hydro){
       }));
       const representatives=describe(groupChannelCells(supported,n,spacing));
       const diagonalGroups=describe(groupChannelCells(supported,n,spacing,true));
+      const reachesGroups=groupAlongReaches(stationed,spacing).map(({members,representative,...group})=>({
+        ...group,nearestMember:Math.min(...members.map(offset)),offset:offset(representative),
+      }));
       hybrid={nearest:closest,supportedCells:supported.length,
         withinTolerance:closest!==null&&closest<=reference.toleranceMeters,
-        groups:representatives,diagonalGroups,
+        groups:representatives,diagonalGroups,reachGroups:reachesGroups,
         representativeWithinTolerance:representatives.some(item=>item.offset<=reference.toleranceMeters)};
     }
     return {reach,elapsedMs,hybrid,centerClass:formNames[forms[center*n+center]]||'no data',
