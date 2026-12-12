@@ -131,7 +131,7 @@
 <dialog id="offlineMaps" aria-labelledby="offlineTitle">
  <form method="dialog"><button>Back to map</button></form>
  <h2 id="offlineTitle">Offline maps</h2>
- <p>Download a USGS topographic image around the map center. Add elevation to a 2 km area to scout within its coverage. Live overlays and land-boundary checks require a connection.</p>
+ <p>Download a USGS topographic image around the map center. Add elevation to a 2 km area for offline Scout. Adjacent aligned downloads can combine their coverage. Live overlays and land-boundary checks require a connection.</p>
  <p>Map center <output id="offlineCenter"></output></p>
  <label>Area width <select id="offlineRadius"><option value="1">2 km</option><option value="2">4 km</option><option value="4">8 km</option></select></label>
  <label>Map detail <select id="offlineQuality"><option value="standard">Standard</option><option value="detail">Higher detail</option></select></label>
@@ -1065,7 +1065,7 @@ result.allows=(x,y)=>{
  const east=result.bbox[0]+(x+.5)*result.spacing,north=result.bbox[3]-(y+.5)*result.spacing;
  return (!boundaryCoords||ringContains(boundaryCoords,east,north))&&(!confirmedLand||landContains(confirmedLand,...toLL(east,north)));
 };
-scoutAccess.disabled=!ranked.length;windLookup.disabled=!ranked.length;ranked.forEach((p,i)=>{p.recommendation=terrainReason(p)[2];p.marker.bindTooltip(String(i+1),{permanent:true,direction:'center',className:'rank-label'});p.marker.setPopupContent(guidePopup('Spot '+(i+1)+' · '+terrainReason(p)[0]+' — '+terrainReason(p)[1],p.ll));if(p.marker.isPopupOpen())showCandidate(p)});renderResults();if(ranked.length)list.scrollIntoView({block:'nearest'});if(!ranked.length)list.textContent='No strong terrain features found. Try a different area or radius.';habitatStatus.textContent=ranked.length+' potential terrain spots found. Verify in the field.';status.textContent=(result.offline?'Decoded downloaded USGS elevation · ':'Decoded ')+result.n+' × '+result.n+' cells; elevation '+min.toFixed(1)+'–'+max.toFixed(1)+' m. Candidates: '+groups.length+' (not validated).'}catch(e){const message=abort.signal.aborted&&abort.signal.reason?.name==='AbortError'?'Analysis cancelled.':'Analysis failed: '+(abort.signal.aborted?abort.signal.reason:e).message;status.textContent=message;habitatStatus.textContent=message;}finally{clearTimeout(timer);scanAbort=null;cancelScan.hidden=true;scoutProgress.hidden=true;scanProgress.hidden=true;btn.textContent='Find hunting spots';btn.disabled=false}};
+scoutAccess.disabled=!ranked.length;windLookup.disabled=!ranked.length;ranked.forEach((p,i)=>{p.recommendation=terrainReason(p)[2];p.marker.bindTooltip(String(i+1),{permanent:true,direction:'center',className:'rank-label'});p.marker.setPopupContent(guidePopup('Spot '+(i+1)+' · '+terrainReason(p)[0]+' — '+terrainReason(p)[1],p.ll));if(p.marker.isPopupOpen())showCandidate(p)});renderResults();if(ranked.length)list.scrollIntoView({block:'nearest'});if(!ranked.length)list.textContent='No strong terrain features found. Try a different area or radius.';habitatStatus.textContent=ranked.length+' potential terrain spots found. Verify in the field.';status.textContent=(result.offline?'Decoded downloaded USGS elevation · '+(result.coverageAreas>1?result.coverageAreas+' areas · ':''):'Decoded ')+result.n+' × '+result.n+' cells; elevation '+min.toFixed(1)+'–'+max.toFixed(1)+' m. Candidates: '+groups.length+' (not validated).'}catch(e){const message=abort.signal.aborted&&abort.signal.reason?.name==='AbortError'?'Analysis cancelled.':'Analysis failed: '+(abort.signal.aborted?abort.signal.reason:e).message;status.textContent=message;habitatStatus.textContent=message;}finally{clearTimeout(timer);scanAbort=null;cancelScan.hidden=true;scoutProgress.hidden=true;scanProgress.hidden=true;btn.textContent='Find hunting spots';btn.disabled=false}};
 // Read-only view of existing app data. Never write or sync from this preview.
 const propertySelect=document.getElementById('propertySelect'),propertyStatus=document.getElementById('propertyStatus'),propertyLayer=L.layerGroup().addTo(map);
 const isolatedPreview=document.documentElement.hasAttribute('data-isolated-preview');
@@ -1155,7 +1155,7 @@ document.getElementById('guideStop').onclick=stopGuide;
 const offline=keystoneOffline.initialize({map,L,gps,navigate:(name,point)=>startGuide(point,name),
  async captureElevation(point,signal){
   const [east,north]=proj4('EPSG:4326',projection,[point.lng,point.lat]);
-  const {bbox,spacing,n,grid}=await loadElevation({east,north,radius:1000},decodeScoutElevation,
+  const {bbox,spacing,n,grid}=await loadElevation({east:Math.round(east/10)*10,north:Math.round(north/10)*10,radius:1000},decodeScoutElevation,
    AbortSignal.any([signal,AbortSignal.timeout(45000)]));
   return {bbox,spacing,n,samples:Float32Array.from(grid.flat())};
  },

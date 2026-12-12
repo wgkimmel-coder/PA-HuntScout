@@ -1330,7 +1330,18 @@ test('optional stored elevation supports a bounded terrain scan after a disconne
   await page.locator('#offlineDownload').click();
   await expect(page.locator('#offlineStatus')).toContainText('plus scouting elevation');
   await expect(page.locator('#offlineList li')).toContainText('scouting elevation');
+  const originalLabel=await page.locator('#offlineList li span').innerText();
   await page.getByRole('button',{name:'Show area'}).click();
+  const seam=await page.evaluate(({latitude,longitude})=>{
+    const [east,north]=proj4('EPSG:4326',projection,[longitude,latitude]);
+    map.setView(toLL(east+1900,north),16,{animate:false});
+    return toLL(east+950,north);
+  },publicCenter);
+  await fieldTool(page,'#offlineOpen');
+  await page.locator('#offlineDownload').click();
+  await expect(page.locator('#offlineStatus')).toContainText('plus scouting elevation');
+  await expect(page.locator('#offlineStorage')).toContainText('2 of 6 areas saved');
+  await page.locator('#offlineList li').filter({hasText:originalLabel}).getByRole('button',{name:'Show area'}).click();
   await context.setOffline(true);
   await page.reload();
   await expect(page.locator('.leaflet-image-layer')).toBeVisible();
@@ -1343,6 +1354,16 @@ test('optional stored elevation supports a bounded terrain scan after a disconne
   }
   await expect(page.locator('#status')).toContainText('Decoded downloaded USGS elevation');
   await expect(page.locator('.scoutResult').first()).toContainText('from scouting center');
+  if(mobile)await page.getByRole('button',{name:'Back to map',exact:true}).click();
+  else await page.locator('#modeToggle').click();
+  await page.evaluate(seam=>map.setView(seam,16,{animate:false}),seam);
+  await tapMap(page,.5,.5);
+  if(mobile)await page.locator('#mobileScout').tap();
+  else{
+    await page.locator('#modeToggle').click();
+    await page.locator('#run').click();
+  }
+  await expect(page.locator('#status')).toContainText('Decoded downloaded USGS elevation · 2 areas');
   if(mobile)await page.getByRole('button',{name:'Back to map',exact:true}).click();
   else await page.locator('#modeToggle').click();
   await page.evaluate(()=>map.panBy([2100,0],{animate:false}));

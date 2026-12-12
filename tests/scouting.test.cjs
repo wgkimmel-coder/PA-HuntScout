@@ -221,3 +221,20 @@ test('wind context uses an undirected drainage axis and requires an entered wind
   assert.equal(context(null,0),undefined);
   assert.equal(context(90,undefined),undefined);
 });
+
+test('offline elevation combines aligned neighbors without interpolation or coverage gaps',()=>{
+  require('../field-offline');
+  const {elevationCoverage}=globalThis.keystoneOffline;
+  const tile=(west,north,value)=>({spacing:10,n:4,bbox:[west,north-40,west+40,north],
+    samples:new Float32Array(16).fill(value)});
+  const original=tile(10,70,12),east=tile(50,70,20);
+  const request={spacing:10,n:4,bbox:[30,30,70,70]};
+  const combined=elevationCoverage([original,east],request);
+  assert.equal(combined.coverageAreas,2);
+  assert.deepEqual(combined.bbox,request.bbox);
+  assert.deepEqual(combined.grid,Array.from({length:4},()=>[12,12,20,20]));
+  assert.equal(elevationCoverage([original,tile(60,70,20)],request),null);
+  assert.equal(elevationCoverage([original,tile(49,70,20)],request),null);
+  const legacy=tile(10.3,70.4,23);
+  assert.equal(elevationCoverage([legacy],{spacing:10,n:2,bbox:[20,40,40,60]}).coverageAreas,1);
+});

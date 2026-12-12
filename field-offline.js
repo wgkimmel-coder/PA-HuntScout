@@ -50,6 +50,42 @@
     });
   }
 
+  function elevationCoverage(areas,request){
+    const {spacing,n,bbox:requested}=request;
+    const tiles=areas.filter(tile=>tile?.spacing===spacing&&tile.samples?.length===tile.n*tile.n);
+    const span=n*spacing;
+    for(const anchor of tiles){
+      const west=anchor.bbox[0]+Math.round((requested[0]-anchor.bbox[0])/spacing)*spacing;
+      const north=anchor.bbox[3]-Math.round((anchor.bbox[3]-requested[3])/spacing)*spacing;
+      const pieces=tiles.flatMap(tile=>{
+        const eastOffset=tile.bbox[0]-west,southOffset=north-tile.bbox[3];
+        const x=Math.round(eastOffset/spacing),y=Math.round(southOffset/spacing);
+        if(Math.abs(eastOffset-x*spacing)>.01||Math.abs(southOffset-y*spacing)>.01)return [];
+        if(x>=n||y>=n||x+tile.n<=0||y+tile.n<=0)return [];
+        return [{...tile,x,y}];
+      });
+      const single=pieces.find(part=>part.x<=0&&part.y<=0&&part.x+part.n>=n&&part.y+part.n>=n);
+      const using=single?[single]:pieces;
+      const used=new Set(),grid=[];
+      for(let row=0;row<n;row++){
+        const line=[];
+        for(let column=0;column<n;){
+          const part=using.find(piece=>column>=piece.x&&column<piece.x+piece.n&&row>=piece.y&&row<piece.y+piece.n);
+          if(!part)break;
+          const offset=(row-part.y)*part.n+column-part.x;
+          const width=Math.min(n,part.x+part.n)-column;
+          line.push(...part.samples.subarray(offset,offset+width));
+          used.add(part);
+          column+=width;
+        }
+        if(line.length!==n||line.some(value=>!Number.isFinite(value)))break;
+        grid.push(line);
+      }
+      if(grid.length===n)return {...request,bbox:[west,north-span,west+span,north],grid,offline:true,coverageAreas:used.size};
+    }
+    return null;
+  }
+
   async function imageDownload(url,{size,cap},signal,onProgress){
     const response=await fetch(url,{signal:AbortSignal.any([signal,AbortSignal.timeout(45000)])});
     if(!response.ok||!/^image\/jpeg\b/i.test(response.headers.get('content-type')||'')||!response.body)
@@ -264,21 +300,8 @@
     return {
       async findElevation(request){
         const maps=await store(await db(),'readonly',os=>os.getAll());
-        for(const area of maps){
-          const elevation=area.elevation;
-          if(elevation?.spacing!==request.spacing)continue;
-          const {bbox,spacing,n,samples}=elevation;
-          const x=Math.round((request.bbox[0]-bbox[0])/spacing);
-          const y=Math.round((bbox[3]-request.bbox[3])/spacing);
-          if(x<0||y<0||x+request.n>n||y+request.n>n)continue;
-          const west=bbox[0]+x*spacing,north=bbox[3]-y*spacing,span=request.n*spacing;
-          const grid=Array.from({length:request.n},(_,row)=>{
-            const offset=(y+row)*n+x;
-            return Array.from(samples.subarray(offset,offset+request.n));
-          });
-          return {...request,bbox:[west,north-span,west+span,north],grid,offline:true};
-        }
-        return null;
+        maps.sort((a,b)=>b.created-a.created);
+        return elevationCoverage(maps.map(area=>area.elevation),request);
       },
       hasOnlineLayer:layer=>map.hasLayer(layer)||layersBefore.includes(layer),
       setOnlineLayer(layer,enabled){
@@ -291,5 +314,5 @@
       setStartupZoom:zoom=>{startupZoom=zoom},
     };
   }
-  root.keystoneOffline={initialize};
+  root.keystoneOffline={initialize,elevationCoverage};
 })(globalThis);
