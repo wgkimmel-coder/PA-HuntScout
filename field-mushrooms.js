@@ -1,5 +1,20 @@
 (function(root){
  const photos={
+  'common-earthball':{
+   file:'mushroom-common-earthball.webp',credit:'Herbert Baker',license:'CC BY-SA 3.0',
+   licenseUrl:'https://creativecommons.org/licenses/by-sa/3.0/',
+   source:'https://commons.wikimedia.org/wiki/File:2009-09-03_Scleroderma_citrinum_Pers_55647.jpg',
+  },
+  'green-spored-parasol':{
+   file:'mushroom-green-spored-parasol.webp',credit:'Brian Adamo',license:'CC BY-SA 3.0',
+   licenseUrl:'https://creativecommons.org/licenses/by-sa/3.0/',
+   source:'https://commons.wikimedia.org/wiki/File:2011-09-14_Chlorophyllum_molybdites_(G._Mey.-_Fr.)_Massee_169973.jpg',
+  },
+  'green-spored-parasol-detail':{
+   file:'mushroom-green-spored-parasol-detail.webp',credit:'Brian Adamo',license:'CC BY-SA 3.0',
+   licenseUrl:'https://creativecommons.org/licenses/by-sa/3.0/',
+   source:'https://commons.wikimedia.org/wiki/File:2011-09-14_Chlorophyllum_molybdites_(G._Mey.-_Fr.)_Massee_169974.jpg',
+  },
   "rams-head": {
     "file": "mushroom-rams-head.webp",
     "credit": "Katja Schulz",
@@ -192,6 +207,24 @@
    classification:'Poisonous. Can cause serious gastrointestinal illness. Call Poison Control after suspected ingestion.',
    comparisons:'Golden chanterelles usually have low ridges or a nearly smooth underside. Chicken of the Woods has pores. Orange color alone is unreliable.',
    photos:[['jack-o-lantern','A documented cluster of orange eastern jack-o’-lantern mushrooms']],
+  },
+  {
+   name:'Green-spored Parasol',aliases:'False parasol, green-gilled parasol',taxon:'Chlorophyllum molybdites',
+   reference:'chlorophyllum_molybdites',seasons:['Summer','Fall'],
+   traits:'A pale cap with brown central scales opens into a broad parasol. The pale stem has a substantial ring. Crowded gills are white when young and can become gray-green at maturity. Mature spore deposits are dull green.',
+   habitat:'Fruits from soil in lawns, meadows and grassy openings, sometimes in rings. It is a decomposer with no required tree association. Reported widely in North America in summer and fall.',
+   classification:'Poisonous. May cause severe vomiting and diarrhea. Call Poison Control promptly after suspected ingestion.',
+   comparisons:'Shaggy parasols and other pale lawn mushrooms can look similar. Young gills may still be white, so a lack of green does not rule it out. A photograph cannot establish spore color or safety.',
+   photos:[['green-spored-parasol-detail','Pale caps with brown scales at several stages in grass'],['green-spored-parasol','A ring of fruiting bodies in a grassy opening']],
+  },
+  {
+   name:'Common Earthball',aliases:'Pigskin poison puffball, common earthball',taxon:'Scleroderma citrinum',
+   reference:'scleroderma_citrinum',seasons:['Summer','Fall'],
+   traits:'A firm round or flattened fruiting body without a conventional cap, stem or gills. A thick yellow-brown rind bears coarse dark scales. The interior often becomes dark purple-black before breaking into spores.',
+   habitat:'On mossy soil in mixed and hardwood woods, often with oaks and sometimes among eastern hemlock. It associates with tree roots and typically fruits in summer or fall.',
+   classification:'Poisonous. Do not eat. Call Poison Control after suspected ingestion.',
+   comparisons:'True puffballs can resemble an earthball. Young earthballs may have pale interiors, and an immature gilled mushroom can also look round. Interior color alone cannot establish identity or safety.',
+   photos:[['common-earthball','Scaly earthballs and cut specimens showing a dark interior and thick rind']],
   },
  ];
 

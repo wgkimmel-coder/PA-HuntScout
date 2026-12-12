@@ -800,6 +800,16 @@ test('offline preview cancels, downloads and navigates after a disconnected relo
     await expect.poll(()=>page.locator('#mushroomBody img').evaluate(image=>image.naturalWidth)).toBeGreaterThan(0);
     await page.getByLabel('Fruiting season').selectOption('Spring');
     await expect(page.locator('#mushroomStatus')).toContainText('No matching guide entries');
+    await page.getByLabel('Fruiting season').selectOption('Fall');
+    await page.getByLabel('Search mushrooms').fill('false parasol');
+    await expect(page.locator('#mushroomSpecies')).toHaveValue('Chlorophyllum molybdites');
+    await expect(page.locator('#mushroomBody')).toContainText('Poisonous');
+    await expect.poll(()=>page.locator('#mushroomBody img').evaluateAll(images=>
+      images.length===2&&images.every(image=>image.complete&&image.naturalWidth>0))).toBe(true);
+    await page.getByLabel('Search mushrooms').fill('pigskin poison puffball');
+    await expect(page.locator('#mushroomSpecies')).toHaveValue('Scleroderma citrinum');
+    await expect(page.locator('#mushroomBody')).toContainText('Poisonous');
+    await expect.poll(()=>page.locator('#mushroomBody img').evaluate(image=>image.naturalWidth)).toBeGreaterThan(0);
     await mushroomGuide.getByRole('button',{name:'Close field guide'}).click();
     await page.evaluate(()=>map.setView([40.69,-76.388],14));
     await expect(page.locator('#offlineCoverage')).toHaveText('Downloaded USGS map');
