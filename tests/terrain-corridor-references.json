@@ -1,0 +1,18 @@
+[
+  {
+    "site": "tuscarora",
+    "name": "Tuscarora ridge-axis segment",
+    "kind": "ridge",
+    "pixels": [[450, 755], [554, 676], [620, 626], [712, 553], [811, 488]],
+    "bufferMeters": 55,
+    "reason": "The contour divide aligns with the mapped county boundary along this segment. The guide line describes the divide and has no trail or legal-access meaning."
+  },
+  {
+    "site": "sinne-mahoning",
+    "name": "Ellicott Run valley-axis segment",
+    "kind": "drainage",
+    "pixels": [[510, 786], [555, 731], [609, 603], [619, 498], [651, 401], [721, 329]],
+    "bufferMeters": 55,
+    "reason": "The official map shows an incised channel with a pronounced surrounding valley. Centerline comparison measures terrain proximity, never stream passability."
+  }
+]

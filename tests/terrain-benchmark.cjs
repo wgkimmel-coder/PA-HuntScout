@@ -137,7 +137,7 @@ function grouped(rows,key){
   }
   return Object.fromEntries([...groups].map(([tag,results])=>[tag,summary(results)]));
 }
-(async()=>{
+if(require.main===module)(async()=>{
   const {fromArrayBuffer}=await import('geotiff');
   const next=detector(current);
   if(model||rank){
@@ -193,3 +193,5 @@ function grouped(rows,key){
   if(output)writeFileSync(output,JSON.stringify({split,corpus,model:model||'current',rank:rank||'current',spacing,context,
     current:nextRows,baseline:baselineRows,currentSummary:summarize(nextRows),baselineSummary:summarize(baselineRows)},null,2)+'\n');
 })().catch(error=>{console.error(error.message);process.exitCode=1});
+
+module.exports={coordinates,detector};
