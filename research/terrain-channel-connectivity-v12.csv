@@ -1,0 +1,21 @@
+i,split,label,category,toleranceMeters,missing,matchingRaster,baseline,supportedCells,cellsMatch,groups,representativesInTolerance,nearest,diagonalGroups,diagonalHits,diagonalNearest,elapsedMs,demBytes,flowBytes
+0,"development","Good Spring Creek broad bend","mapped-channel",55,,true,false,33,true,14,6,22.360679774997898,7,2,22.360679774997898,70.21586299999996,66695,10235
+1,"development","Fountain Mountain main flank","planar-flank",40,,true,false,0,false,0,0,,0,0,,77.345156,66695,42
+2,"development","Birch Run near trail junction","mapped-channel",55,,true,false,68,true,8,4,20,3,1,22.360679774997898,75.28842900000001,66695,10186
+3,"development","Michaux southeast hillside","planar-flank",40,,true,false,0,false,0,0,,0,0,,79.78434199999998,66695,42
+4,"development","Juniata at Jacks Narrows","mapped-channel",55,,true,false,22,true,3,0,,3,0,,68.89018100000001,66695,2233
+5,"development","North wall uniform interior slope","planar-flank",40,,true,false,0,false,0,0,,0,0,,100.85662799999997,66695,42
+6,"development","North fork valley above Dark Hollow","mapped-channel",55,,true,true,53,true,3,1,44.721359549995796,1,1,42.42640687119285,70.64864999999998,66695,1284
+7,"development","South Branch feeder bend above McWilliams Reservoir","mapped-channel",55,,true,false,75,true,14,6,28.284271247461902,6,3,31.622776601683796,66.485412,66695,5144
+8,"development","Weiser sidehill planar control","planar-flank",40,,true,false,0,false,0,0,,0,0,,67.65001099999998,66695,42
+9,"validation","Potter Run lower bend","mapped-channel",55,,true,false,38,true,3,2,22.360679774997898,3,2,22.360679774997898,65.548923,66695,1943
+10,"validation","Bald Mountain uniform flank","planar-flank",40,,true,false,0,false,0,0,,0,0,,75.96252600000003,66695,42
+11,"validation","Sawmill Run mid-valley","mapped-channel",55,,true,true,77,true,10,2,14.142135623730951,7,2,14.142135623730951,64.360454,66695,1500
+12,"validation","Pohopoco Creek wide bend","mapped-channel",55,,true,false,71,true,4,0,,4,0,,65.70822200000003,66695,1663
+13,"validation","Northwest hillside slope","planar-flank",40,,true,false,0,false,0,0,,0,0,,72.78656299999997,66695,42
+14,"validation","Ellicott Run lower bend","mapped-channel",55,,true,false,103,true,1,1,14.142135623730951,1,1,14.142135623730951,67.12493299999997,66695,1335
+15,"validation","Ellicott Run upper incision","mapped-channel",55,,true,false,79,true,1,1,10,1,1,10,72.768766,66695,1418
+16,"validation","Ellicott Run tributary junction","mapped-channel",55,,true,false,118,true,2,1,14.142135623730951,1,1,10,68.338356,66695,3629
+17,"validation","Southeastern uniform upland surface","planar-flank",40,,true,false,0,false,0,0,,0,0,,70.05150999999998,66695,42
+18,"validation","Big Lick Branch upper convergence","mapped-channel",55,,true,true,84,true,2,1,41.23105625617661,1,1,41.23105625617661,67.93319399999999,66695,23225
+19,"validation","Blue Knob southwest planar flank","planar-flank",40,,true,false,0,false,0,0,,0,0,,68.12772100000001,66695,42

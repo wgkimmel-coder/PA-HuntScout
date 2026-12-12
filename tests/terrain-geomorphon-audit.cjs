@@ -29,8 +29,8 @@ function classify(executable,{grid,n,spacing,bbox},meters){
   }finally{rmSync(folder,{recursive:true,force:true})}
 }
 
-// Four-neighbor connectivity avoids joining cells that only touch at a corner.
-function groupChannelCells(cells,n,spacing){
+// Compare shared-edge connectivity with allowing shared corners.
+function groupChannelCells(cells,n,spacing,diagonal=false){
   const remaining=new Set(cells);
   const groups=[];
   while(remaining.size){
@@ -44,6 +44,10 @@ function groupChannelCells(cells,n,spacing){
       minX=Math.min(minX,x);minY=Math.min(minY,y);
       maxX=Math.max(maxX,x);maxY=Math.max(maxY,y);
       const neighbors=[index-n,index+n,x>0?index-1:-1,x<n-1?index+1:-1];
+      if(diagonal){
+        if(x>0)neighbors.push(index-n-1,index+n-1);
+        if(x<n-1)neighbors.push(index-n+1,index+n+1);
+      }
       for(const neighbor of neighbors)if(remaining.delete(neighbor))members.push(neighbor);
     }
     const centerX=sumX/members.length,centerY=sumY/members.length;
@@ -77,15 +81,16 @@ function auditGeomorphons(binary,sample,reference,hydro){
         supported.push(i);
         if(closest===null||offset<closest)closest=offset;
       }
-      const groups=groupChannelCells(supported,n,spacing);
       const offset=i=>Math.hypot(i%n-center,Math.floor(i/n)-center)*spacing;
-      const representatives=groups.map(group=>({
+      const describe=groups=>groups.map(group=>({
         cells:group.cellCount,extentMeters:group.extentMeters,
         nearestMember:Math.min(...group.members.map(offset)),offset:offset(group.representative),
       }));
+      const representatives=describe(groupChannelCells(supported,n,spacing));
+      const diagonalGroups=describe(groupChannelCells(supported,n,spacing,true));
       hybrid={nearest:closest,supportedCells:supported.length,
         withinTolerance:closest!==null&&closest<=reference.toleranceMeters,
-        groups:representatives,
+        groups:representatives,diagonalGroups,
         representativeWithinTolerance:representatives.some(item=>item.offset<=reference.toleranceMeters)};
     }
     return {reach,elapsedMs,hybrid,centerClass:formNames[forms[center*n+center]]||'no data',

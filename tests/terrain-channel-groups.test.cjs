@@ -17,3 +17,8 @@ test('a bent channel representative stays on a supported cell',()=>{
   assert.deepEqual(group.extentMeters,[40,40]);
   assert.deepEqual(groupChannelCells([],4,10),[]);
 });
+
+test('the alternate corner-connected grouping joins a diagonal without wrapping a row',()=>{
+  const groups=groupChannelCells([2,7,8,13],4,10,true);
+  assert.deepEqual(groups.map(group=>group.members),[[2,7],[8,13]]);
+});
