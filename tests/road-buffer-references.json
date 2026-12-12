@@ -1,0 +1,5 @@
+[
+  {"site":"maxatawny","label":"US 222 graded highway margin","pixel":[441,433],"basis":"Official topo shows divided highway beside changing contours. Construction effect is a screening hypothesis."},
+  {"site":"tuscarora","label":"Doubling Gap Road steep-slope margin","pixel":[118,65],"basis":"Official topo shows paved road through close parallel contours. No field inspection of the road cut."},
+  {"site":"jacks-mountain","label":"William Penn Highway below Jacks Mountain","pixel":[801,643],"basis":"Official topo places the highway against the steep gorge wall. Included as a road-adjacent negative control."}
+]

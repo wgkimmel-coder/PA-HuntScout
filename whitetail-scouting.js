@@ -154,5 +154,20 @@
   const relief=Math.min(2,Math.log2(1+Math.max(0,candidate.strength))/2);
   return relief+(candidate.terrain?.broadSupport ? .6 : 0)+(candidate.form ? .2 : 0);
  }
- root.keystoneWhitetail={profile,nearest,windHint,terrainLink,terrainAlternatives,potential};
+ const roadSources=[
+ ['https://mapservices.pasda.psu.edu/server/rest/services/pasda/PennDOT/MapServer',3,'PennDOT local roads'],
+ ['https://mapservices.pasda.psu.edu/server/rest/services/pasda/PennDOT/MapServer',4,'PennDOT state roads'],
+ ['https://mapservices.pasda.psu.edu/server/rest/services/pasda/PennsylvaniaGameCommission/MapServer',8,'PGC Game Lands roads'],
+ ['https://www.gis.dcnr.pa.gov/agsprod/rest/services/BOF/HuntStateForest/MapServer',9,'DCNR seasonal roads'],
+ ['https://apps.fs.usda.gov/arcx/rest/services/EDW/EDW_MVUM_01/MapServer',1,'USFS motor vehicle roads'],
+];
+ function screenRoads(candidate,coordinate,lines){
+  const distance=nearest(coordinate,lines)?.distance;
+  if(distance===undefined)return true;
+  if(distance<=25)return false;
+  candidate.roadDistance=distance;
+  candidate.roadRankStrength=candidate.strength*(.75+.25*Math.min(1,(distance-25)/75));
+  return true;
+ }
+ root.keystoneWhitetail={profile,nearest,windHint,terrainLink,terrainAlternatives,potential,roadSources,screenRoads};
 })(globalThis);

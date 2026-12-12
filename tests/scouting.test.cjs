@@ -238,3 +238,15 @@ test('offline elevation combines aligned neighbors without interpolation or cove
   const legacy=tile(10.3,70.4,23);
   assert.equal(elevationCoverage([legacy],{spacing:10,n:2,bbox:[20,40,40,60]}).coverageAreas,1);
 });
+
+test('mapped road screening excludes the chosen buffer and keeps distance separate from terrain strength',()=>{
+  const {screenRoads}=globalThis.keystoneWhitetail;
+  const roads=[[[[0,0],[0,100]]]];
+  const candidate={strength:10};
+  assert.equal(screenRoads(candidate,[25,50],roads),false);
+  assert.equal(screenRoads(candidate,[50,50],roads),true);
+  assert.equal(candidate.roadDistance,50);
+  assert.equal(candidate.strength,10);
+  assert.ok(candidate.roadRankStrength<10);
+  assert.equal(screenRoads({strength:10},[0,50],[]),true);
+});
