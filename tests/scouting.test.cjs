@@ -197,3 +197,16 @@ test('check projected TIFF registration and signed spacing before trusting terra
     {geoKeys:{...aligned.geoKeys,GTRasterTypeGeoKey:2}},
   ])assert.throws(()=>validateElevationAlignment(request,{...aligned,...changed}),/does not align/);
 });
+
+test('experimental saddle shape requires opposing high and low axes at two scales',()=>{
+  const {addSaddles}=require('./terrain-lab-model.cjs');
+  const local=fn=>addSaddles(grid(fn),10,[]).find(p=>p.x===10&&p.y===10);
+  const saddle=local((x,y)=>(x*x-y*y)/8);
+  assert.equal(saddle?.type,'saddle');
+  assert.equal(saddle.terrain.flankRelief,8);
+  assert.equal(saddle.terrain.sideRelief,8);
+  assert.equal(saddle.terrain.crossSpan,80);
+  assert.equal(local((x,y)=>x+y),undefined);
+  assert.equal(local((x,y)=>-(x*x+y*y)),undefined);
+  assert.equal(local((x,y)=>(x*x-y*y)/80),undefined);
+});

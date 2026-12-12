@@ -6,6 +6,7 @@ const proj4=require('proj4');
 const {createHash}=require('node:crypto');
 const pilot=require('./terrain-benchmark-references.json');
 const lab=require('./terrain-lab-references.json');
+const extension=require('./terrain-lab-expansion.json');
 
 const projection='+proj=utm +zone=18 +datum=NAD83 +units=m +no_defs';
 const current=new URL('../huntscout-preview.html','file://'+__filename);
@@ -17,12 +18,15 @@ const selected=process.env.KEYSTONE_TERRAIN_SITE;
 const model=process.env.KEYSTONE_TERRAIN_MODEL;
 const context=Number(process.env.KEYSTONE_TERRAIN_CONTEXT||40);
 const rank=process.env.KEYSTONE_TERRAIN_RANK;
+const corpus=process.env.KEYSTONE_TERRAIN_CORPUS||'original';
 
 function resolvedSites(){
-  const partitions=['development','validation','test'];
-  for(const [i,a] of lab.entries()){
+  if(!['original','extended'].includes(corpus))throw Error('Unknown terrain corpus '+corpus);
+  const partitions=['development','validation','test','reserve'];
+  const sources=corpus==='extended'?[...lab,...extension]:lab;
+  for(const [i,a] of sources.entries()){
     if(!partitions.includes(a.split))throw Error('Invalid site partition '+a.id);
-    for(const b of lab.slice(i+1)){
+    for(const b of sources.slice(i+1)){
       if(a.split===b.split)continue;
       const [w,s,e,n]=a.extent3857,[w2,s2,e2,n2]=b.extent3857;
       if(Math.hypot(Math.max(0,w-e2,w2-e),Math.max(0,s-n2,s2-n))<1200)
@@ -31,7 +35,7 @@ function resolvedSites(){
   }
   if(split==='pilot')return pilot;
   if(!['all',...partitions].includes(split))throw Error('Unknown terrain partition '+split);
-  const subset=lab.filter(site=>(split==='all'||site.split===split)&&(!selected||site.id===selected));
+  const subset=sources.filter(site=>(split==='all'?site.split!=='reserve':site.split===split)&&(!selected||site.id===selected));
   if(!subset.length)throw Error('No matching terrain sites');
   return subset;
 }
@@ -138,12 +142,14 @@ function grouped(rows,key){
   const next=detector(current);
   if(model||rank){
     if(diagnostic)throw Error('Use the ordinary detector and ranker for candidate-level traces');
-    const {addBroadCrests,addValleyAxes,balancedShortlist}=require('./terrain-lab-model.cjs');
+    const {addBroadCrests,addValleyAxes,addSaddles,balancedShortlist}=require('./terrain-lab-model.cjs');
     const original=next.detectFeatures;
     if(model==='broad-crest'&&context>=80)
       next.detectFeatures=(grid,resolution)=>addBroadCrests(grid,resolution,original(grid,resolution));
     else if(model==='valley-axis'&&context>=90)
       next.detectFeatures=(grid,resolution)=>addValleyAxes(grid,resolution,original(grid,resolution));
+    else if(model==='saddle-shape'&&context>=80)
+      next.detectFeatures=(grid,resolution)=>addSaddles(grid,resolution,original(grid,resolution));
     else if(model)throw Error('Unknown model or insufficient terrain context');
     if(rank==='balanced')next.shortlist=balancedShortlist;
     else if(rank)throw Error('Unknown experimental ranking '+rank);
@@ -184,6 +190,6 @@ function grouped(rows,key){
     console.log('Current groups',JSON.stringify(summarize(nextRows)));
   }
   const output=diagnostic||process.env.KEYSTONE_TERRAIN_RESULTS;
-  if(output)writeFileSync(output,JSON.stringify({split,model:model||'current',rank:rank||'current',spacing,context,
+  if(output)writeFileSync(output,JSON.stringify({split,corpus,model:model||'current',rank:rank||'current',spacing,context,
     current:nextRows,baseline:baselineRows,currentSummary:summarize(nextRows),baselineSummary:summarize(baselineRows)},null,2)+'\n');
 })().catch(error=>{console.error(error.message);process.exitCode=1});

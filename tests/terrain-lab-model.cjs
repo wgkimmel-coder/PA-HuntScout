@@ -70,6 +70,45 @@ function addValleyAxes(grid,spacing,original){
   return original.concat(added);
 }
 
+// Experimental crest col with perpendicular, multiscale relief checks.
+function addSaddles(grid,spacing,original){
+  const padding=Math.ceil(80/spacing);
+  const width=grid[0].length,height=grid.length,sample=makeSampler(grid);
+  const existing=new Set(original.map(p=>p.y*width+p.x));
+  const added=[];
+  for(let y=padding;y<height-padding;y++)for(let x=padding;x<width-padding;x++){
+    if(existing.has(y*width+x))continue;
+    const elevation=grid[y][x];
+    const grade=100*Math.hypot(grid[y][x+1]-grid[y][x-1],grid[y+1][x]-grid[y-1][x])/(2*spacing);
+    if(grade>25)continue;
+    let best;
+    for(const [dx,dy] of rays.slice(0,4)){
+      const offsets=(meters,perpendicular)=>{
+        const [u,v]=perpendicular?[-dy,dx]:[dx,dy];
+        return [-1,1].map(sign=>sample(x+sign*u*meters/spacing,y+sign*v*meters/spacing)-elevation);
+      };
+      if(Math.min(...offsets(20,false))<-.25||Math.max(...offsets(20,true))>.5)continue;
+      const rise=Math.min(...offsets(40,false)),drop=-Math.max(...offsets(40,true));
+      if(rise<1.5||drop<2)continue;
+      const flankRelief=Math.min(...offsets(80,false)),sideRelief=-Math.max(...offsets(80,true));
+      if(flankRelief<4||sideRelief<4)continue;
+      const strength=Math.min(rise,drop);
+      if(best&&best.strength>=strength)continue;
+      const widthBySide=[null,null];
+      for(let meters=spacing;meters<=80;meters+=spacing){
+        offsets(meters,true).forEach((height,i)=>{
+          if(widthBySide[i]===null&&height<=-2)widthBySide[i]=meters;
+        });
+        if(widthBySide.every(value=>value!==null))break;
+      }
+      const crossSpan=widthBySide.every(value=>value!==null)?widthBySide[0]+widthBySide[1]:null;
+      best={strength,axis:Math.atan2(dy,dx),terrain:{broadSupport:true,flankRelief,sideRelief,crossSpan}};
+    }
+    if(best)added.push({x,y,grade,elevation,type:'saddle',form:'Broad crest col',...best});
+  }
+  return original.concat(added);
+}
+
 function balancedShortlist(points,n,spacing,radius){
   const threshold={saddle:3,bench:7,ridge:5,drainage:5};
   const center=(n-1)/2;
@@ -93,4 +132,4 @@ function balancedShortlist(points,n,spacing,radius){
   return selected;
 }
 
-module.exports={addBroadCrests,addValleyAxes,balancedShortlist};
+module.exports={addBroadCrests,addValleyAxes,addSaddles,balancedShortlist};
