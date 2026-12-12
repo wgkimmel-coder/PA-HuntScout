@@ -1,5 +1,27 @@
 # Keystone Fieldcraft development report
 
+## Operation FUNGUS V4 · Wildlife Calls and offline scouting release
+
+December 12, 2026 · `stabilization-v1.3` · audio and storage `e4a8b8e` · offline terrain `646f784` · preview `e1b28d2`
+
+Tools → Wildlife Calls has all 20 requested entries and two verified recordings. The Wild Turkey gobble is Jonathon Jongsma’s XC136045, licensed CC BY-SA 3.0. The coyote group howl is credited to Neal Herbert and the National Park Service, with NPS public-domain terms. Both sources were re-encoded to mono MP3 with credit intact. The app labels the other 18 recordings unavailable. It offers explicit playback, stop, volume, individual downloads and deletion. Repeat is available for indoor practice on the coyote recording. Turkey has no repeat. Playback stops on leaving the screen or hiding the page. The digest distinguishes authorized target-specific uses from the educational library. No field caller mode is implemented. [PGC 2026–27 Digest](https://www.pa.gov/content/dam/copapwp-pagov/en/pgc/documents/hunttrap/law/pa%20game%20hunttrap%20digest%2026-27.pdf) · [Turkey recording](https://commons.wikimedia.org/wiki/File:Meleagris_gallopavo_-_Wild_Turkey_XC136045.ogg) · [Coyote recording](https://www.nps.gov/yell/learn/photosmultimedia/sounds-coyote.htm)
+
+The existing 1,440- and 2,560-pixel topo choices remain. Duplicate area and detail downloads skip the network and keep the existing record. An optional 2 km download saves a bounded USGS 3DEP sample at 10 m spacing, typically about 171 KiB before browser storage overhead. Adding elevation to an existing matching map reuses the topo image. Offline Scout crops stored samples without adding interpolated detail, checks the actual requested hunt geometry, and reports when complete elevation coverage is unavailable. Public-land-only analysis and live overlays still require a connection. The official National Map product record describes 3DEP products as public domain. A native 1 m tile checked near Tremont covers 10 × 10 km and is about 345 MB. [National Map product API](https://tnmaccess.nationalmap.gov/api/v1/products?datasets=Digital%20Elevation%20Model%20%28DEM%29%201%20meter&bbox=-76.4,40.62,-76.38,40.64&max=1)
+
+The full Ubuntu release run passed 48 browser tests with two project-specific skips, 15 scouting unit tests, 41 of 41 live provider contracts and the six GNIS references. Public Chromium used real NWS and USGS requests, downloaded elevation, switched the network off, reloaded under the isolated worker, analyzed stored terrain, and played the credited audio from local storage. A separate returning-user rehearsal upgraded from `67d1a1c` and retained the prior 1,440-pixel download, zoom and all 24 overlays with the server files removed. Served HTML and worker matched `e1b28d22562e57ecc119897acc40ef13a41fd4d6`. [CI](https://github.com/wgkimmel-coder/PA-HuntScout/actions/runs/48914650137) · [Preview](https://wgkimmel-coder.github.io/Keystone-Fieldcraft-Preview/?mode=Map)
+
+## Operation FUNGUS V4 · Integration readiness and outstanding data
+
+December 12, 2026 · fixture settings source `91888b0`
+
+Synthetic settings presets now participate in the two-copy synchronization and account-scoped backup format. They are separate from actual preview defaults and production keys. Older backups without settings remain accepted for their original fixture account. Focused desktop and mobile tests passed. The next integration rehearsal would use an isolated authenticated service with server-side account ownership, revision preconditions and an audited migration dry run before any live rollout. The existing migration and rollback plan below still applies. [Species architecture and validation boundaries](SCOUTING_RESEARCH.md)
+
+On December 12, the official PFBC calendar responded, but its browser routes expose no supported cross-origin data feed. The official live link remains. The direct PGC food-plot count returned zero, and the DCNR openings field still has one combined habitat category. No dedicated plots were inferred. Current land-cover service remains available and has intermittent upstream tile errors. Live tests retain those provider checks. [PFBC stocking calendar](https://fbweb.pa.gov/TroutStocking) · [PGC food-plot count](https://pgcmaps.pa.gov/arcgis/rest/services/PGC/PGC_PUBLIC/MapServer/15/query?where=1%3D1&returnCountOnly=true&f=json) · [DCNR openings](https://www.gis.dcnr.pa.gov/agsprod/rest/services/BOF/HuntStateForest/MapServer/4)
+
+Independent terrain recognition and actual deer use remain separate. The highest unresolved issue is the 0-of-6 positive topo pilot. The next independent set should annotate saddles, continuous benches, ridge junctions, drainage heads and actual creek crossings across the four landscapes. Measure missed features, unsupported candidates and localization at predeclared tolerances before changing seasonal ranking. Earlier releases below are historical milestones.
+
+Production main was verified at `96206d2a06ef06f22b481bb8e1236234120f7077`. Production entry files, the production worker, saved records, Supabase and billing were outside the changes. All releases went to Keystone-Fieldcraft-Preview.
+
 ## Operation FUNGUS V4 · Point-first Scout and saved defaults
 
 December 12, 2026 · `stabilization-v1.3` · application `ffaaca1`
