@@ -60,3 +60,38 @@ The benchmark reports results by reference class and landscape, raw candidate ne
 ### Experimental closed crests
 
 The isolated lab candidate requires a grade at or below 12%, a local crown checked 20 m away in eight directions, and 80 m relative relief averaging at least 3 m with at least six directions dropping 2 m. A sector rising more than 1 m vetoes a closed crest. At least five sectors must also descend at 40 m. These conditions encode a broad, mostly enclosed crown. They do not identify branching ridges, narrow ridges or a true prominence surface. Angular sampling can interpolate between cells. The model adds candidates to the unchanged ranking for the comparison. It does not run in the public app. Both detectors receive 80 m of context during this comparison, including at the search edge.
+
+### Baseline and comparative lab measurements
+
+| Fixed sample | Detector | Raw positive matches | Displayed positive matches | Unsupported / duplicates | Window F1 | Median compute |
+|---|---|---:|---:|---:|---:|---:|
+| All 19 new positives, standard 40 m context | Original `b8875ae` | 11 | 5 | 1 / 0 | 0.400 | 34.6 ms |
+| Same areas and context | V4 | 11 | 4 | 0 / 0 | 0.348 | 32.3 ms |
+| All 19 new positives, 80 m context | V4 | 11 | 4 | 0 / 0 | 0.348 | 45.3 ms |
+| Same areas and context | V4 plus broad crests | 15 | 8 | 0 / 1 | 0.571 | 57.3 ms |
+| Eight validation positives, 80 m context | V4 plus broad crests | 7 | 3 | 0 / 0 | 0.545 | 52.6 ms |
+| Nine test positives, 80 m context | V4 plus broad crests | 7 | 4 | 0 / 1 | 0.571 | 50.7 ms |
+
+On the 26 scored lab windows, V4 window precision was 1.00 and recall was 0.211, versus 0.833 and 0.263 for the original. Mean offset was 30.3 m versus 28.2 m. V4 displayed 36 picks outside the scored windows, so the apparent perfect precision applies only to scored windows. The seven V4 raw-to-display losses had four spacing suppressions and three per-type-cap losses by reference. Both paths need attention. [Source of attached windows](tests/terrain-lab-references.json)
+
+Broad crests found two of six previously missed pilot positives. Against the same 80 m context, the eight new matches included a duplicate in one scored window, and the extra crest class displaced some drainage picks. On the frozen validation split, three references matched the original and three matched the experiment, with a change in which were selected and worse mean localization. The published detector and scoring rules stay at V4 pending further evaluation.
+
+The valley-axis experiment evaluated two-sided cross-sections at three stations along a monotonic axis. It raised pilot raw recall from 0 of 6 to 1 of 6 and left displayed recall at 0 of 6. The balanced-rank experiment left candidate generation fixed and scored normalized relief with a 0.25 bonus for wider support. It compared three class groups at the original spacing limit and recovered one more validation reference than V4, improving F1 from 0.400 to 0.545 across eight positives. This one small validation comparison does not establish a deployable ranker. Neither experiment reused the previously scored holdout for model selection.
+
+### Native source and bounded sampling costs
+
+The [USGS product metadata](https://www.sciencebase.gov/catalog/item/6ae2abd51ba49b24c59852bc) identifies a native 1 m lidar-derived bare-earth product that overlaps Tremont. The [3DEP mosaic](https://elevation.nationalmap.gov/arcgis/rest/services/3DEPElevation/ImageServer?f=pjson) also listed a 1/3 arc-second approximately 10 m source and older overlaps. Searches returned no local native 1/9 arc-second product. The 3 m comparison is an output grid. These mosaic observations do not identify the underlying source of each ordinary export cell.
+
+```sh
+node --use-env-proxy tests/terrain-native-source.cjs
+```
+
+The native tile response accepted byte ranges. Three bounded ranges reserved at most 1,507,331 bytes of the 344,842,114-byte file. Native TIFF metadata confirmed 1 × 1 m cells and UTM zone 18N. A 180 × 180 sample aligned to the original cells was compared to a 1 m ImageServer export locked to catalog raster 130700. The locked export used 263,335 bytes. Across 32,400 samples, RMS difference was 0.0057 m and the maximum difference was 0.0100 m. This is a provider consistency check over one window and says nothing about absolute vertical survey accuracy or statewide coverage.
+
+| Output sampling, same three Tremont development windows | Typical TIFF per window | Median compute | Peak Node RSS, separate run | Displayed positive matches |
+|---|---:|---:|---:|---:|
+| 10 m | 66,695 B | about 33 ms | 81,320 KiB | 1 / 2 |
+| 3 m | 263,335 B | 325 ms | 90,896 KiB | 1 / 2 |
+| 1 m | 1,049,863 B | 2,969 ms | 145,856 KiB | 1 / 2 |
+
+Each comparison used the same 180 m scoring radius and at least 40 m of edge context. The grid sizes were 45, 149 and 441 pixels per side. Peak RSS includes Node, dependencies, network buffers and two or three small runs. It is not a handset memory measurement. A 10 m grid remains the preview choice. The higher-resolution trial had higher cost and showed no final match gain on these three windows.
