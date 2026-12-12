@@ -237,7 +237,7 @@ async function loadElevation(bounds,decode,signal){
  if(raster.width!==req.n||raster.height!==req.n)throw Error('Unexpected raster dimensions');
  return {...req,grid:validateElevation(raster.values,req.n,raster.noData)};
 }
-function detectFeatures(grid,spacing=10){
+function detectFeatures(grid,spacing=10,trace){
  const features=[], radius=terrainProfileMeters/spacing;
  const padding=Math.ceil(radius),width=grid[0].length,height=grid.length;
  const directions=Array.from({length:8},(_,i)=>{
@@ -295,7 +295,10 @@ function detectFeatures(grid,spacing=10){
   const z=grid[y][x];
   const dx=(grid[y][x+1]-grid[y][x-1])/(2*spacing),dy=(grid[y+1][x]-grid[y-1][x])/(2*spacing);
   const grade=100*Math.hypot(dx,dy);
-  if(grade>35)continue;
+  if(grade>35){
+   trace?.({x,y,grade,elevation:z,reason:"grade-over-35"});
+   continue;
+  }
   const profiles=profilesAt(x,y,z,radius);
   const high=bestProfile(profiles,'high'),low=bestProfile(profiles,'low');
   const saddle=grade<=25&&high.high>=3&&low.low>=3&&crossing(high,low);
@@ -304,6 +307,9 @@ function detectFeatures(grid,spacing=10){
   const shelfLengths=bench?.strength>=7?shelfSpan(x,y,bench.angle):null;
   const isBench=shelfLengths?.every(length=>length>=20);
   const type=saddle?'saddle':isBench?'bench':low.low>=5&&low.low>high.high?'ridge':high.high>=5?'drainage':null;
+  if(trace)trace({x,y,grade,elevation:z,type,reason:type?'classified':'no-eligible-profile',
+   high:high.high,low:low.low,highAngle:high.angle,lowAngle:low.angle,
+   crossing:crossing(high,low),bench:bench?.strength??null,shelfLengths,profiles});
   if(!type)continue;
 
   const outer=radius*2;
@@ -361,15 +367,22 @@ function angularTerrain(grid,x,y,spacing,reach){
  return {higher:signs.filter(sign=>sign===1).length,
   lower:signs.filter(sign=>sign===-1).length,level:signs.filter(sign=>sign===0).length};
 }
-function shortlist(points,n,spacing=10,radius=457.2,filter='all'){
+function shortlist(points,n,spacing=10,radius=457.2,filter='all',trace){
  const inside=points.filter(p=>Math.hypot(p.x-(n-1)/2,p.y-(n-1)/2)*spacing<=radius&&(filter==='all'||p.type===filter));
  const priority={saddle:0,bench:1,ridge:2,drainage:3};
  const ranked=inside.sort((a,b)=>priority[a.type]-priority[b.type]||b.strength-a.strength);
  const picked=[];
  for(const p of ranked){
-  if(picked.length>=8)break;
-  if(picked.filter(q=>q.type===p.type).length>=3)continue;
-  const nearby=picked.some(q=>{
+  if(picked.length>=8){
+   if(!trace)break;
+   trace(p,'internal-cap');
+   continue;
+  }
+  if(picked.filter(q=>q.type===p.type).length>=3){
+   trace?.(p,'type-cap');
+   continue;
+  }
+  const nearby=picked.find(q=>{
    const dx=(q.x-p.x)*spacing,dy=(q.y-p.y)*spacing;
    const distance=Math.hypot(dx,dy);
    if(distance<80)return true;
@@ -378,7 +391,11 @@ function shortlist(points,n,spacing=10,radius=457.2,filter='all'){
    return Math.abs(Math.sin(angle-p.axis))*distance<25&&
     Math.abs(Math.cos(angle-q.axis))>.92;
   });
-  if(!nearby)picked.push(p);
+  if(nearby)trace?.(p,'spacing-suppressed',nearby);
+  else{
+   trace?.(p,picked.length>=5?'below-display-cutoff':'displayed');
+   picked.push(p);
+  }
  }
  return picked;
 }

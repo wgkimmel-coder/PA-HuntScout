@@ -1,0 +1,42 @@
+# Project Whitetail terrain validation
+
+## Diagnostic milestone · December 12, 2026
+
+The frozen pilot has six positive references and two control windows on four USGS topo exports. It scores a 180 m search radius, a 55 m positive match tolerance and a 40 m control tolerance, with the first five displayed candidates. It predates the diagnostic code. Treat the pilot as development evidence. All references have already been inspected, and none can serve as held-out evidence. A single reviewer read the contours and hydrography. Field surveys and independent second-reviewer annotations are pending. [Reference pixels, map bounds and exact export URLs](tests/terrain-benchmark-references.json)
+
+### Reproduce
+
+```sh
+git show b8875ae:huntscout-preview.html > /tmp/keystone-original.html
+KEYSTONE_TERRAIN_TRACE=/tmp/keystone-terrain-trace.json node --use-env-proxy tests/terrain-benchmark.cjs /tmp/keystone-original.html
+```
+
+The optional JSON contains the USGS URL, source hash, TIFF georeference, accepted and rejected cell profiles inside the tolerance window, four cross-sections through the reference, and the shortlist. It distinguishes rejection during classification from suppression by spacing, per-type limits and display cutoffs. Traced and ordinary shortlists must match. The benchmark runs inference on the same decoded grid for the original and current detector. Measurements exclude network, decoding and trace generation. The eight exports had the expected NAD83 / UTM zone 18N projection, pixel-area registration, 10 m spacing and exact expected TIFF bounds. The feature coordinate is the cell center, half a sample inward from its corresponding pixel edges. Returned grid spacing describes the export, and the individual source resolutions underlying the mosaic remain unconfirmed.
+
+### Results and causes
+
+| Metric | Original `b8875ae` | Instrumented V4 |
+|---|---:|---:|
+| Positive matches within 55 m | 0 / 6 | 0 / 6 |
+| Misses | 6 | 6 |
+| Unsupported picks in the scored windows | 0 | 0 |
+| F1 | 0 | 0 |
+| Precision, localization error, duplicate rate | Undefined | Undefined |
+| Median detector plus shortlist time | 39.6 ms | 39.0 ms |
+
+Each positive window held 97 cells. The detector classified none of those 582 cells into any candidate class. Three Tionesta cells exceeded the global 35% grade limit. The other 579 had no eligible profile. Existing filters, proximity suppression and ranking cannot recover these misses. In this run the Tionesta example had a raw drainage candidate 70 m away and a shortlisted candidate 81 m away. The other five had no raw candidate of the expected class within 180 m.
+
+| Reference | Diagnostic evidence |
+|---|---|
+| Swatara Creek meander | Best ascending two-sided profile inside tolerance was 1.81 m at 40 m. The mapped channel occupies a broad low floodplain and fails the 5 m two-sided relief requirement. |
+| Bald Hill crest | Best descending two-sided profile was 2.70 m at 40 m. A cross-section shows 8–11 m of drop by roughly 80 m. The closed contour is broader than the classification profile. |
+| Tionesta tributary trough | Best ascending two-sided profile was 4.78 m. Along the mapped channel the terrain descends consistently, while the 40 m cross-profiles are asymmetric near the reference. |
+| Oley closed hilltop | Best descending two-sided profile was 2.47 m. The longer profile shows more relief. The annotated point need not coincide with the highest 10 m cell on the broad crown. |
+| Hokendauqua spur high point | No profile met the two-sided step sequence anywhere inside tolerance. The central cell was near level, and an 80 m cross-section shows approximately 3–5 m of drop across the rounded crest. |
+| Hokendauqua channel bend | Best ascending two-sided profile was 2.30 m. The annotated stream lies near the broad valley bottom with a steep bank on one side. A same-scale symmetric trough requirement is a poor representation of this reach. |
+
+The analysis has 40 m of context outside the requested radius at usual resolution. The existing 80 m broad-support check is optional for interior candidates and cannot rescue a cell rejected by the 40 m classifier. An 80 m detector would need its own explicitly tested context rule. The 180 m benchmark is a restricted window and may differ from the default 457.2 m scouting radius.
+
+### Acceptance criteria
+
+Freeze tolerances and labels before scoring. Measure raw detection and final ranking separately. Report true matches, false positives, missed references and duplicates by class and landscape. Use geographic partitions with nonoverlapping analysis footprints. Compare to the original baseline on identical inputs. Require an improvement on independent, geographically separated validation and held-out areas without new false positives in matched controls before shipping a detector tuned on development evidence. Compare runtime and peak allocation at the standard radius. Priority experiments are broader crest support and asymmetric valley structure. Verified hydrography is needed for any creek-crossing assessment. Detector results address terrain recognition only.
