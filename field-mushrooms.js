@@ -1,5 +1,15 @@
 (function(root){
  const photos={
+  'giant-puffball':{
+   file:'mushroom-giant-puffball.webp',credit:'Sulfur (English Wikipedia original uploader)',license:'CC BY-SA 3.0',
+   licenseUrl:'https://creativecommons.org/licenses/by-sa/3.0/',
+   source:'https://commons.wikimedia.org/wiki/File:Giant_Puffball.jpg',
+  },
+  'shaggy-mane':{
+   file:'mushroom-shaggy-mane.webp',credit:'A. Uciechowska',license:'CC BY-SA 3.0',
+   licenseUrl:'https://creativecommons.org/licenses/by-sa/3.0/',
+   source:'https://commons.wikimedia.org/wiki/File:Coprinus_comatus.jpg',
+  },
   'common-earthball':{
    file:'mushroom-common-earthball.webp',credit:'Herbert Baker',license:'CC BY-SA 3.0',
    licenseUrl:'https://creativecommons.org/licenses/by-sa/3.0/',
@@ -225,6 +235,24 @@
    classification:'Poisonous. Do not eat. Call Poison Control after suspected ingestion.',
    comparisons:'True puffballs can resemble an earthball. Young earthballs may have pale interiors, and an immature gilled mushroom can also look round. Interior color alone cannot establish identity or safety.',
    photos:[['common-earthball','Scaly earthballs and cut specimens showing a dark interior and thick rind']],
+  },
+  {
+   name:'Giant Puffball',aliases:'Giant white puffball',taxon:'Calvatia gigantea',
+   reference:'calvatia_gigantea',seasons:['Summer','Fall'],
+   traits:'A rounded, often large fruiting body with no conventional stem, cap or gills. Its skin starts white, then becomes yellowish to olive-brown. The pale young interior develops into a brown spore mass at maturity.',
+   habitat:'Decomposes organic matter on soil. Found in grass, at meadow edges, beneath brush and in woods, mainly in late summer and early fall. No required host tree.',
+   classification:'An edible species in mycological references. Have a qualified local expert examine the whole specimen before considering consumption.',
+   comparisons:'Poisonous earthballs have a thicker, often scaly rind and may darken inside. An immature Amanita can appear round but has developing cap and gill structures. Size or a pale inside alone does not establish identity.',
+   photos:[['giant-puffball','Rounded pale puffball on leaf litter beside a handheld GPS for scale']],
+  },
+  {
+   name:'Shaggy Mane',aliases:'Lawyer’s wig, shaggy ink cap',taxon:'Coprinus comatus',
+   reference:'coprinus_comatus',seasons:['Summer','Fall'],
+   traits:'In young specimens a tall white cap is covered by coarse shaggy scales. Crowded gills start pale, turn pink and black, then liquefy into a dark ink. The slender white stem is hollow.',
+   habitat:'Decomposes organic matter in lawns, wood chips and disturbed or compacted soil in summer and fall. Often in clusters or lines. No required host tree.',
+   classification:'An edible species in mycological references. Similar ink caps differ in toxicity. Seek qualified expert confirmation before considering consumption.',
+   comparisons:'The common ink cap also dissolves into ink but usually has a smoother gray or gray-brown cap. It can cause illness with alcohol. Mature inky specimens lose useful identification traits.',
+   photos:[['shaggy-mane','Shaggy caps at different stages with darkening edges and pale stems']],
   },
  ];
 

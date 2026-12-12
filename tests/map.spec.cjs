@@ -810,6 +810,12 @@ test('offline preview cancels, downloads and navigates after a disconnected relo
     await expect(page.locator('#mushroomSpecies')).toHaveValue('Scleroderma citrinum');
     await expect(page.locator('#mushroomBody')).toContainText('Poisonous');
     await expect.poll(()=>page.locator('#mushroomBody img').evaluate(image=>image.naturalWidth)).toBeGreaterThan(0);
+    for(const [alias,taxon] of [['giant white puffball','Calvatia gigantea'],["lawyer's wig",'Coprinus comatus']]){
+      await page.getByLabel('Search mushrooms').fill(alias);
+      await expect(page.locator('#mushroomSpecies')).toHaveValue(taxon);
+      await expect(page.locator('#mushroomBody')).toContainText('expert');
+      await expect.poll(()=>page.locator('#mushroomBody img').evaluate(image=>image.naturalWidth)).toBeGreaterThan(0);
+    }
     await mushroomGuide.getByRole('button',{name:'Close field guide'}).click();
     await page.evaluate(()=>map.setView([40.69,-76.388],14));
     await expect(page.locator('#offlineCoverage')).toHaveText('Downloaded USGS map');

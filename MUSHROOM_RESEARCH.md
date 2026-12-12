@@ -47,3 +47,14 @@ Two additional profiles bring the guide to 13 species and 16 photographs. Green-
 | --- | --- | --- |
 | Green-spored Parasol (*Chlorophyllum molybdites*) | [MushroomExpert](https://www.mushroomexpert.com/chlorophyllum_molybdites.html) · [North American Mycological Association](https://namyco.org/interests/toxicology/mushroom-poisoning-syndromes/) | [Wide fairy ring](https://commons.wikimedia.org/wiki/File:2011-09-14_Chlorophyllum_molybdites_(G._Mey.-_Fr.)_Massee_169973.jpg) · [Close caps](https://commons.wikimedia.org/wiki/File:2011-09-14_Chlorophyllum_molybdites_(G._Mey.-_Fr.)_Massee_169974.jpg) · Brian Adamo, [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) |
 | Common Earthball (*Scleroderma citrinum*) | [MushroomExpert](https://www.mushroomexpert.com/scleroderma_citrinum.html) · [First Nature](https://www.first-nature.com/fungi/scleroderma-citrinum.php) | [Whole and cut specimens](https://commons.wikimedia.org/wiki/File:2009-09-03_Scleroderma_citrinum_Pers_55647.jpg) · Herbert Baker, [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) |
+
+## V13 · Puffball and ink cap comparison profiles
+
+Giant Puffball and Shaggy Mane add two profile and photograph pairs, bringing the guide to 15 species and 18 photographs. Species descriptions distinguish developmental stages and lookalikes. Poisonous earthballs, immature Amanitas and alcohol-reactive common ink caps remain distinct from these identification references. Neither photographs nor individual traits certify consumption. Both media files were visually checked and re-encoded as WebP. The authors and share-alike licenses are preserved in the app.
+
+| Profile | Morphology | Photograph |
+| --- | --- | --- |
+| Giant Puffball | [MushroomExpert](https://www.mushroomexpert.com/calvatia_gigantea.html) | [Giant Puffball](https://commons.wikimedia.org/wiki/File:Giant_Puffball.jpg), Sulfur, original uploader, [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) |
+| Shaggy Mane | [MushroomExpert](https://www.mushroomexpert.com/coprinus_comatus.html) | [Coprinus comatus](https://commons.wikimedia.org/wiki/File:Coprinus_comatus.jpg), A. Uciechowska, [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) |
+
+Fifteen profiles remain toward 30.
