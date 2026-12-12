@@ -103,7 +103,44 @@
    render();
   }
 
+  let opening=false,openingTimer;
+  function cancelOpening(){
+   opening=false;
+   clearTimeout(openingTimer);
+  }
+  function openAtLocation(mode){
+   if(!document.documentElement.hasAttribute('data-isolated-preview'))return;
+   const key='keystone-last-map-center:'+new URL('./',location.href).pathname;
+   try{
+    const saved=JSON.parse(localStorage.getItem(key));
+    if(Array.isArray(saved)&&saved.length===2&&saved.every(Number.isFinite)&&Math.abs(saved[0])<=85&&Math.abs(saved[1])<=180)
+     map.setView(saved,map.getZoom(),{animate:false});
+   }catch{}
+   map.on('movestart',cancelOpening);
+   map.getContainer().addEventListener('pointerdown',cancelOpening);
+   root.addEventListener('pagehide',cancelOpening);
+   map.on('moveend',()=>{
+    const center=map.getCenter().wrap();
+    try{localStorage.setItem(key,JSON.stringify([center.lat,center.lng]))}catch{}
+   });
+   if(mode!=='gps'||!location||!root.isSecureContext)return;
+   opening=true;
+   openingTimer=setTimeout(cancelOpening,8000);
+   try{
+    location.getCurrentPosition(position=>{
+     if(!opening)return;
+     cancelOpening();
+     const {latitude,longitude,accuracy}=position.coords;
+     const age=Date.now()-position.timestamp;
+     if(![latitude,longitude,accuracy,age].every(Number.isFinite)||Math.abs(latitude)>85||Math.abs(longitude)>180||
+       accuracy<0||accuracy>accuracyLimit||age>=staleAfter||age< -5000)return;
+     map.setView([latitude,longitude],map.getZoom(),{animate:false});
+    },cancelOpening,{enableHighAccuracy:true,maximumAge:0,timeout:8000});
+   }catch{cancelOpening()}
+  }
+
   function start({follow=true}={}){
+   cancelOpening();
    if(active)return true;
    if(!location||!root.isSecureContext){
     stop('GPS requires HTTPS and a browser with location support.','error');
@@ -154,7 +191,7 @@
   map.on('movestart',suspend);
   root.addEventListener('pagehide',()=>stop());
   render();
-  return {start,stop,suspend,resume,get active(){return active}};
+  return {start,stop,suspend,resume,openAtLocation,cancelOpening,get active(){return active}};
  }
 
  root.keystoneFieldGps={initialize};

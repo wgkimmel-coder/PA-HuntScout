@@ -195,6 +195,8 @@
 <dialog id="mobileSettingsScreen" class="mobileScreen" aria-labelledby="mobileSettingsTitle">
  <form method="dialog" class="screenReturn"><button>Back to map</button></form><h2 id="mobileSettingsTitle">Settings</h2>
  <p>Save the current map, GPS orientation and scouting preferences for future sessions.</p>
+ <label for="openingMapLocation">Opening map location</label>
+ <select id="openingMapLocation"><option value="gps">Current GPS Location</option><option value="last">Last Viewed Location</option></select>
  <button id="settingsSave" type="button">Save as Default</button>
  <button id="settingsRestore" type="button">Restore Defaults</button>
  <p id="settingsStatus" role="status"></p>
@@ -1196,6 +1198,7 @@ function initializeSettings(){
   basemap:Object.keys(basemaps).find(name=>hasLayer(basemaps[name]))||'Topographic',
   overlays:Object.keys(overlayChoices).filter(name=>hasLayer(overlayChoices[name])),
   orientation:orientation.getMode(),
+  openingLocation:get('openingMapLocation').value,
   zoom:map.getZoom(),
   scout:Object.fromEntries(fields.map(id=>[id,get(id).value]))
  });
@@ -1207,6 +1210,7 @@ function initializeSettings(){
   for(const [name,layer] of Object.entries(basemaps))setLayer(layer,name===base);
   for(const [name,layer] of Object.entries(overlayChoices))setLayer(layer,overlays.has(name));
   orientation.setMode(prefs.orientation==='north'?'north':'heading');
+  get('openingMapLocation').value=prefs.openingLocation==='last'?'last':'gps';
   const zoom=Number.isInteger(prefs.zoom)&&prefs.zoom>=map.getMinZoom()&&prefs.zoom<=map.getMaxZoom()?prefs.zoom:defaults.zoom;
   map.setZoom(zoom,{animate:false});
   for(const id of fields){
@@ -1262,6 +1266,7 @@ function cancelDrawing(){if(!drawing)return;drawing=false;undoCorner.hidden=true
 document.getElementById('savedSummary').textContent=propertyStatus.textContent;
 initializeSettings();
 keystoneFieldLayout.initialize(map);
+gps.openAtLocation(document.getElementById('openingMapLocation').value);
 keystoneFieldLayout.initializeMobile({
  map,L,gps,layersMenu,
  isExploring:()=>exploreMode,
