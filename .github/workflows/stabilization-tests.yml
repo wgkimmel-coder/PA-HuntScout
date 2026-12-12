@@ -14,7 +14,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: node --test tests/scouting.test.cjs tests/sync-rehearsal.test.cjs
+      - run: node --test tests/scouting.test.cjs tests/sync-rehearsal.test.cjs tests/whitetail-evidence.test.cjs
       - run: npm install --no-save --package-lock=false @playwright/test@1.51.1 leaflet@1.9.4 proj4@2.12.1 geotiff@2.1.3
       - run: npx playwright install --with-deps chromium
       - run: npx playwright test --workers=1

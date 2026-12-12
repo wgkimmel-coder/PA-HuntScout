@@ -1,0 +1,16 @@
+# Wildlife call recordings and rights
+
+Reviewed December 12, 2026. The catalog contains 20 entries. Two have packaged recordings verified in the previous releases. Unavailable entries remain searchable by category with contextual information. For eventual public distribution, require the individual recording's author, species and exact sound identification, and rights covering commercial redistribution, offline copies and format conversion. Credit original work and document conversions.
+
+| Category | Packaged recordings | Recordings still needed |
+| --- | --- | --- |
+| Whitetail | None | Buck grunt, doe bleat, estrus bleat, snort-wheeze, fawn distress, antler rattling |
+| Wild turkey | Gobble | Yelp, cluck, purr, cutting, kee-kee run, fly-down cackle |
+| Predators | Coyote howl (group) | Coyote challenge bark, pup distress, rabbit distress, rodent squeaks, fox distress, bird distress |
+
+- **Wild turkey gobble.** Jonathon Jongsma, Hyland Lake Park Reserve, Minnesota, XC136045. Individual recording available under CC BY-SA 3.0, including commercial reuse and adaptation under its conditions. Preview uses a mono MP3 conversion and credits the author, source and license. Preserve share-alike when redistributing the converted recording. [Recording](https://commons.wikimedia.org/wiki/File:Meleagris_gallopavo_-_Wild_Turkey_XC136045.ogg) · [License](https://creativecommons.org/licenses/by-sa/3.0/)
+- **Coyote group howl.** Neal Herbert / National Park Service, Yellowstone, January 31, 2014. The existing audio is an NPS-produced public-domain recording re-encoded to mono MP3. The archive includes multiple bouts of howls and yips. These labels do not identify a challenge bark or pup distress. [Archive](https://www.nps.gov/yell/learn/photosmultimedia/sounds-coyote.htm) · [NPS rights](https://www.nps.gov/aboutus/disclaimer.htm)
+- **Turkey cluck and purr.** XC428566 was previously identified as a clucking example but carries CC BY-NC-SA. Pennsylvania XC70534 is labeled purring and carries CC BY-NC-ND. Keep as external references. The commercial-use restriction applies to both, and the latter also restricts sharing adaptations. [Cluck](https://xeno-canto.org/428566) · [Purr](https://xeno-canto.org/70534)
+- **Cornell Macaulay Library.** The official request page distinguishes public listening from research and licensing requests. Require an individual license covering the intended use before packaging. Taxon identification alone is insufficient to establish exact vocalization. This pass did not identify a freely redistributable exact recording there. [Rights and requests](https://www.macaulaylibrary.org/how-to/request-media/)
+
+The 2026–27 Pennsylvania Game Commission digest's general electronic-devices section lists limited exceptions, including calls to hunt coyotes, foxes and certain other named species. The spring and fall turkey sections prohibit electronic callers. Whitetail is absent from the electronic-call exceptions. The guide's deer and turkey entries remain educational. Playback is explicit and the existing coyote repeat option remains subject to current species, season and activity rules. [Official 2026–27 digest](https://www.pa.gov/content/dam/copapwp-pagov/en/pgc/documents/hunttrap/law/pa%20game%20hunttrap%20digest%2026-27.pdf)

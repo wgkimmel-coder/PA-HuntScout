@@ -1,0 +1,418 @@
+{
+  "schemaVersion": 1,
+  "asOf": "2026-12-12",
+  "findings": [
+    {
+      "id": "A-PA-COLLARS",
+      "domain": "adult-movement",
+      "source": {
+        "title": "Deer and Forest Research",
+        "authors": [
+          "Duane Diefenbach",
+          "Penn State Extension"
+        ],
+        "date": null,
+        "url": "https://extension.psu.edu/deer-and-forest-research"
+      },
+      "geography": "North-central and central Pennsylvania",
+      "landscape": "State forest northern hardwoods and oak-hickory",
+      "population": {
+        "description": "Deer-Forest study animals",
+        "age": "Adults described",
+        "sex": null,
+        "sampleSize": null
+      },
+      "methods": "Agency-university interview describing GPS and paired vegetation plots.",
+      "finding": "Provides a local study design for linking deer use and vegetation.",
+      "quantitativeEffect": "Four state-forest areas described.",
+      "limitations": "Outreach interview, no adult male individual-level effect or open records verified.",
+      "conflictingEvidence": null,
+      "pennsylvaniaApplicability": "Strong geographic relevance for designing local evaluation only.",
+      "evidenceStrength": "regional",
+      "applicationUse": "Stratify Pennsylvania evaluation by forest and landscape.",
+      "implementationStatus": "research-only",
+      "validationRequirements": "Obtain aggregate adult male results or independently designed repeated field evidence."
+    },
+    {
+      "id": "A-WI-AGE",
+      "domain": "adult-movement",
+      "source": {
+        "title": "The Breeding Season and Movement Ecology of Male White-Tailed Deer in Southwest Wisconsin",
+        "authors": [
+          "Matthew A. Hunsaker",
+          "Marie L. J. Gilbertson",
+          "Daniel J. Storm",
+          "Wendy C. Turner"
+        ],
+        "date": "2025",
+        "url": "https://doi.org/10.1002/ece3.71589"
+      },
+      "geography": "Southwest Wisconsin",
+      "landscape": "Regional breeding study landscape",
+      "population": {
+        "description": "GPS-collared males",
+        "age": "Yearlings, 2-year-olds, and older males",
+        "sex": "Male",
+        "sampleSize": 188
+      },
+      "methods": "GPS from 2017–20; mixed models and changepoints.",
+      "finding": "Older males showed greater daily movement variability.",
+      "quantitativeEffect": "Two-year-olds exceeded other age groups in hourly rate and daily range; firearm opening weekend rate effect not significant.",
+      "limitations": "Autumn study in one geography; movement rate is not visual detection.",
+      "conflictingEvidence": "Oklahoma treatment study found differing displacement under experimental pressure; methods and settings differ.",
+      "pennsylvaniaApplicability": "Use age uncertainty and repeated independent observations.",
+      "evidenceStrength": "established",
+      "applicationUse": "Avoid a fixed mature-buck daily distance or state breeding-date model.",
+      "implementationStatus": "research-only",
+      "validationRequirements": "Replicate across PA physiographic regions and uncertainty intervals."
+    },
+    {
+      "id": "B-DFS-COVER",
+      "domain": "bedding",
+      "source": {
+        "title": "White-tailed Deer Hide and Seek",
+        "authors": [
+          "Duane Diefenbach",
+          "Penn State Extension"
+        ],
+        "date": null,
+        "url": "https://extension.psu.edu/white-tailed-deer-hide-and-seek"
+      },
+      "geography": "Pennsylvania state forests",
+      "landscape": "Public mountain forests",
+      "population": {
+        "description": "Individual GPS deer examples",
+        "age": null,
+        "sex": null,
+        "sampleSize": null
+      },
+      "methods": "First-party interview discussing GPS paths around hunting seasons.",
+      "finding": "Individual examples suggest cover use and movement can change with hunter activity.",
+      "quantitativeEffect": null,
+      "limitations": "Examples do not classify rests or beds, nor estimate buck versus doe bedding effects.",
+      "conflictingEvidence": null,
+      "pennsylvaniaApplicability": "Relevant as local context only.",
+      "evidenceStrength": "preliminary",
+      "applicationUse": "Keep bedding as an unverified field hypothesis; log vegetation, visibility and escape routes separately.",
+      "implementationStatus": "research-only",
+      "validationRequirements": "Independently classify resting behavior and validate with field-observed bedding, matched seasons and controls."
+    },
+    {
+      "id": "C-PA-FORAGE",
+      "domain": "feeding",
+      "source": {
+        "title": "White-tailed Deer",
+        "authors": [
+          "Pennsylvania Game Commission"
+        ],
+        "date": null,
+        "url": "https://www.pa.gov/agencies/pgc/wildlife/discover-pa-wildlife/white-tailed-deer"
+      },
+      "geography": "Pennsylvania",
+      "landscape": "Statewide agency habitat account",
+      "population": {
+        "description": "White-tailed deer",
+        "age": null,
+        "sex": null,
+        "sampleSize": null
+      },
+      "methods": "Species account.",
+      "finding": "Natural forage availability and use vary in time and by habitat.",
+      "quantitativeEffect": null,
+      "limitations": "Agency synthesis cannot establish present mast, crops, or use at a pixel.",
+      "conflictingEvidence": null,
+      "pennsylvaniaApplicability": "Useful for seasonal field observations, without substituting dates for actual forage.",
+      "evidenceStrength": "regional",
+      "applicationUse": "Record mast and browse on site. A mapped oak group indicates potential availability only.",
+      "implementationStatus": "research-only",
+      "validationRequirements": "Repeated white/red oak mast counts by species, year, plot and phenology; separate crop, browse, cuts and openings."
+    },
+    {
+      "id": "D-GA-HUNTERS",
+      "domain": "hunting-pressure",
+      "source": {
+        "title": "Resource selection of deer hunters in Georgia’s Appalachian Mountains",
+        "authors": [
+          "Jacalyn P. Rosenberger",
+          "Andrew R. Little",
+          "Adam C. Edge",
+          "Cheyenne J. Yates",
+          "David A. Osborn",
+          "Charlie H. Killmaster",
+          "Kristina L. Johannsen",
+          "Karl V. Miller",
+          "Gino J. D’Angelo"
+        ],
+        "date": "2022",
+        "url": "https://doi.org/10.1002/wsb.1356"
+      },
+      "geography": "Northern Georgia",
+      "landscape": "Two Appalachian public WMAs",
+      "population": {
+        "description": "Volunteer GPS-tracked hunters",
+        "age": null,
+        "sex": null,
+        "sampleSize": 58
+      },
+      "methods": "Used-versus-available locations at WMA, hunt-bout, and stand scales.",
+      "finding": "Stands were farther from roads relative to travel paths; covariates varied across scales.",
+      "quantitativeEffect": "Only 5% of total WMA area had modeled relative selection above nonselection in the study interpretation.",
+      "limitations": "Selection is conditional on study access and availability, not absolute pressure or PA hunter density.",
+      "conflictingEvidence": null,
+      "pennsylvaniaApplicability": "Appalachian analog supports measuring entry routes and observation effort, not transferring coefficients.",
+      "evidenceStrength": "regional",
+      "applicationUse": "Present access geometry separately from hunter observations and time.",
+      "implementationStatus": "research-only",
+      "validationRequirements": "Locally replicated hunter effort with comparable access alternatives, timing and legal restrictions."
+    },
+    {
+      "id": "E-MD-EXCURSION",
+      "domain": "breeding",
+      "source": {
+        "title": "Investigation of Adult Male White-Tailed Deer Excursions Outside Their Home Range",
+        "authors": [
+          "G. R. Karns and colleagues"
+        ],
+        "date": "2011",
+        "url": "https://doi.org/10.1656/058.010.0104"
+      },
+      "geography": "Chesapeake Farms, Maryland",
+      "landscape": "Managed Mid-Atlantic property",
+      "population": {
+        "description": "GPS-marked adult bucks",
+        "age": "Adult",
+        "sex": "Male",
+        "sampleSize": 32
+      },
+      "methods": "Tracked excursions outside estimated home ranges across 2003–07.",
+      "finding": "Excursions concentrated immediately before or during the breeding period.",
+      "quantitativeEffect": "37 excursions; 20 animals made at least one immediately before or during breeding.",
+      "limitations": "Excursion definition and property-specific conditions limit transfer. Path timing does not establish motive or doe location.",
+      "conflictingEvidence": null,
+      "pennsylvaniaApplicability": "Useful as a regional hypothesis that regular routes and excursions can coexist.",
+      "evidenceStrength": "regional",
+      "applicationUse": "Offer alternative travel hypotheses alongside observed doe use without a calendar weight.",
+      "implementationStatus": "research-only",
+      "validationRequirements": "Independent adult-buck paths and breeding chronology from multiple Pennsylvania regions."
+    },
+    {
+      "id": "F-OK-WEATHER",
+      "domain": "weather",
+      "source": {
+        "title": "Measuring Fine-Scale White-Tailed Deer Movements and Environmental Influences Using GPS Collars",
+        "authors": [
+          "Stephen L. Webb",
+          "Kenneth L. Gee",
+          "Bronson K. Strickland",
+          "Stephen Demarais",
+          "Randy W. DeYoung"
+        ],
+        "date": "2010",
+        "url": "https://doi.org/10.1155/2010/459610"
+      },
+      "geography": "Oklahoma",
+      "landscape": "Southern latitude study landscape",
+      "population": {
+        "description": "GPS deer with repeated 15-minute attempts",
+        "age": null,
+        "sex": "17 female and 15 male",
+        "sampleSize": 32
+      },
+      "methods": "Compared time, season, reproductive period, moon phase and short-term weather.",
+      "finding": "Movement was primarily crepuscular; weather effects were inconsistent and moon phase effect was not detected.",
+      "quantitativeEffect": "Male daily movement was about 20% greater during rut than post-rut.",
+      "limitations": "No numerical transfer to mountain snow, local thermals, legal daylight or detectability.",
+      "conflictingEvidence": null,
+      "pennsylvaniaApplicability": "Evidence against adopting an unconditional moon, front, or pressure trigger.",
+      "evidenceStrength": "established",
+      "applicationUse": "Use weather for field conditions and uncertainty, not a precise movement prediction.",
+      "implementationStatus": "research-only",
+      "validationRequirements": "Replicated PA tracks with independent weather and snow covariates; distinguish weather, photoperiod, illumination and season."
+    },
+    {
+      "id": "G-PA-BROWSE",
+      "domain": "habitat-structure",
+      "source": {
+        "title": "White-tailed deer impact on the vegetation dynamics of a northern hardwood forest",
+        "authors": [
+          "Stephen B. Horsley",
+          "Susan Laurane Stout",
+          "David S. deCalesta"
+        ],
+        "date": "2003-02",
+        "url": "https://doi.org/10.1890/1051-0761%282003%29013%5B0098%3AWTDIOT%5D2.0.CO%3B2"
+      },
+      "geography": "Northwestern Pennsylvania",
+      "landscape": "Cherry–maple forest, experimental cutting and thinning",
+      "population": {
+        "description": "Experimental enclosed deer densities",
+        "age": null,
+        "sex": null,
+        "sampleSize": null
+      },
+      "methods": "Replicated randomized complete blocks at four sites over ten years.",
+      "finding": "Browsing pressure changed understory communities and tree recruitment, conditional on silviculture and time.",
+      "quantitativeEffect": "Experimental density treatments 4, 8, 15, and 25 deer/km².",
+      "limitations": "Fenced density experiment measured vegetation outcomes rather than mobile bucks or canopy-derived stem density.",
+      "conflictingEvidence": null,
+      "pennsylvaniaApplicability": "Direct Pennsylvania evidence that overhead tree cover is insufficient to infer understory structure.",
+      "evidenceStrength": "regional",
+      "applicationUse": "Separate canopy height, disturbance history, field stem density, and shelter; avoid density or feeding predictions from cover.",
+      "implementationStatus": "research-only",
+      "validationRequirements": "Paired plots with classified LiDAR, measured understory and independent seasonal animal-use validation."
+    },
+    {
+      "id": "H-PA-DISPERSAL",
+      "domain": "terrain-movement",
+      "source": {
+        "title": "Influence of roads, rivers, and mountains on natal dispersal of white-tailed deer",
+        "authors": [
+          "Eric S. Long",
+          "Duane R. Diefenbach",
+          "Arthur S. Wallingford",
+          "Christopher S. Rosenberry"
+        ],
+        "date": "2010",
+        "url": "https://doi.org/10.2193/2009-096"
+      },
+      "geography": "Two Pennsylvania landscapes",
+      "landscape": "Long eastern ridges and western hilly terrain",
+      "population": {
+        "description": "Radio-marked juvenile males",
+        "age": "Juveniles",
+        "sex": "Male",
+        "sampleSize": 363
+      },
+      "methods": "Compared natal dispersal relative to roads, rivers and ridges.",
+      "finding": "Eastern dispersal was oriented along ridges; western bearings lacked a preferred direction.",
+      "quantitativeEffect": "212 confirmed dispersers.",
+      "limitations": "Dispersal is not daily adult behavior. Partial barriers do not imply an impassable road or river.",
+      "conflictingEvidence": "Different eastern and western landscapes produced different patterns.",
+      "pennsylvaniaApplicability": "Geographic relevance to juvenile dispersal only.",
+      "evidenceStrength": "regional",
+      "applicationUse": "Generate alternate hypotheses; never assign adult corridor weight from this evidence.",
+      "implementationStatus": "research-only",
+      "validationRequirements": "Validate both landform placement and adult travel independently."
+    },
+    {
+      "id": "H-V11-CHANNEL",
+      "domain": "terrain-movement",
+      "source": {
+        "title": "V11 hybrid geomorphon and 3DHP terrain benchmark",
+        "authors": [
+          "Keystone Fieldcraft lab"
+        ],
+        "date": "2026-12-12",
+        "url": "https://github.com/wgkimmel-coder/PA-HuntScout/blob/60cc331/TERRAIN_VALIDATION.md"
+      },
+      "geography": "Pennsylvania benchmark windows",
+      "landscape": "Ridge and Valley, Plateau and other sites",
+      "population": {
+        "description": "Single-reviewer map-interpreted terrain windows",
+        "age": null,
+        "sex": null,
+        "sampleSize": 20
+      },
+      "methods": "Intersected valley-class geomorphon cells with 3DHP geometry in a bounded search.",
+      "finding": "Supports terrain and mapped channel overlap without establishing crossing quality.",
+      "quantitativeEffect": "12/12 mapped channels, 0/8 controls; 821 supported cells before grouping.",
+      "limitations": "Single map reviewer, shared lineage possible, dense candidates; no animal observations.",
+      "conflictingEvidence": null,
+      "pennsylvaniaApplicability": "Direct terrain-method evidence only.",
+      "evidenceStrength": "heuristic",
+      "applicationUse": "Keep terrain support and water source provenance separate.",
+      "implementationStatus": "research-only",
+      "validationRequirements": "Freeze grouping and bank measures; test newly held-out sites and field review."
+    },
+    {
+      "id": "I-NWS-THERMAL",
+      "domain": "access-wind",
+      "source": {
+        "title": "National Weather Service local wind training",
+        "authors": [
+          "National Weather Service"
+        ],
+        "date": null,
+        "url": "https://www.weather.gov/source/zhu/ZHU_Training_Page/winds/Wx_Terms/Flight_Environment.htm"
+      },
+      "geography": "General meteorology",
+      "landscape": "Valley and mountain circulation",
+      "population": {
+        "description": "Atmospheric mechanisms",
+        "age": null,
+        "sex": null,
+        "sampleSize": null
+      },
+      "methods": "Technical agency training explanations.",
+      "finding": "Differential heating and cooling can drive upslope and downslope winds.",
+      "quantitativeEffect": "No animal effect or site-specific scent estimate.",
+      "limitations": "Terrain exposure, mixing, inversion, clouds, canopy and broader wind complicate direction.",
+      "conflictingEvidence": null,
+      "pennsylvaniaApplicability": "Qualitative explanation for local verification.",
+      "evidenceStrength": "established",
+      "applicationUse": "Describe wind-relative approaches as conditional orientations; access difficulty and legality are separate.",
+      "implementationStatus": "research-only",
+      "validationRequirements": "Field wind at multiple locations, heights and times alongside valid access observations."
+    },
+    {
+      "id": "B-FIELD-SIGN",
+      "domain": "bedding",
+      "source": {
+        "title": "Deer Scouting Basics",
+        "authors": [
+          "Indiana Department of Natural Resources"
+        ],
+        "date": null,
+        "url": "https://www.in.gov/dnr/fish-and-wildlife/wildlife-resources/animals/white-tailed-deer/deer-scouting-basics/"
+      },
+      "geography": "Indiana",
+      "landscape": "Field instruction",
+      "population": {
+        "description": "Hunter observations of wildlife sign",
+        "age": null,
+        "sex": null,
+        "sampleSize": null
+      },
+      "methods": "Practitioner guidance for inspecting sign and travel.",
+      "finding": "Beds and tracks can prompt return visits and comparison with food and cover.",
+      "quantitativeEffect": null,
+      "limitations": "No controlled inference from isolated signs to frequency, sex or current occupancy.",
+      "conflictingEvidence": null,
+      "pennsylvaniaApplicability": "Useful observation prompts only.",
+      "evidenceStrength": "hunter-observation",
+      "applicationUse": "Preserve sighting, track, bed, rub, scrape and inference as distinct record types.",
+      "implementationStatus": "research-only",
+      "validationRequirements": "Log effort, uncertainty, age of sign, repeated visits and null detections separately."
+    },
+    {
+      "id": "I-REJECT-REMOTE",
+      "domain": "access-wind",
+      "source": {
+        "title": "Unvalidated assumption register: remoteness implies lower pressure",
+        "authors": [
+          "Keystone Fieldcraft lab"
+        ],
+        "date": "2026-12-12",
+        "url": "https://doi.org/10.1002/wsb.1356"
+      },
+      "geography": "Unspecified",
+      "landscape": "Unspecified",
+      "population": {
+        "description": "No confirming Pennsylvania sample",
+        "age": null,
+        "sex": null,
+        "sampleSize": null
+      },
+      "methods": "Assumption rejected for automation; contrasted with hunter GPS study.",
+      "finding": "Distance from access can affect effort but cannot establish pressure by itself.",
+      "quantitativeEffect": null,
+      "limitations": "Distinguishes perceived accessibility from actual visits and displacement.",
+      "conflictingEvidence": "Appalachian hunter stand locations were farther from roads relative to their own paths.",
+      "pennsylvaniaApplicability": "Not suitable as a wildlife or pressure score.",
+      "evidenceStrength": "unsupported",
+      "applicationUse": "Do not implement a remote-equals-low-pressure rule.",
+      "implementationStatus": "research-only",
+      "validationRequirements": "Obtain repeated observations with known effort across access strategies."
+    }
+  ]
+}
