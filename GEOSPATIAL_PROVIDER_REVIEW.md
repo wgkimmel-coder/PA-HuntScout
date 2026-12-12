@@ -61,3 +61,7 @@ No commercial sample with verified analytical and redistribution rights was load
 ### Native DEM reproducibility check
 
 Reran the existing Tremont lab probe against the source-locked USGS export. The 180 × 180 comparison used 32,400 cells. Three tile byte ranges transferred at most 1,507,331 bytes and the corresponding export used 263,335 bytes. RMS difference was 0.00571 m and the largest absolute difference was 0.01001 m. This measures agreement between representations of the same underlying DEM. It does not establish survey accuracy or improved recognition. [Probe](tests/terrain-native-source.cjs)
+
+### Address lookup for a public launch
+
+Photon's operator permits occasional use of its demo and directs other workloads to a self-hosted instance. Availability and behavior can change without notice. A public Nominatim replacement would impose a one-request-per-second aggregate ceiling, attribution, restrictions on autocomplete, and client switching/caching obligations. It is an unsuitable automatic fallback for an unbounded public launch. The existing Census trial did not support the entire named-location workflow. A free public launch should keep offline coordinates, separately evaluate a bounded local gazetteer of authoritative public places, and measure actual on-demand address volume before choosing approved hosting. No production geocoder was selected. [Photon demo terms](https://github.com/komoot/photon#demo-server) · [Nominatim Usage Policy](https://operations.osmfoundation.org/policies/nominatim/)
