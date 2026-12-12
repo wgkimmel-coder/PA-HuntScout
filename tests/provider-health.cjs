@@ -6,6 +6,7 @@ const pasda='https://mapservices.pasda.psu.edu/server/rest/services/pasda';
 const pgcPasda=pasda+'/PennsylvaniaGameCommission/MapServer';
 const fish=pasda+'/PAFishBoat/MapServer';
 const stateForest='https://www.gis.dcnr.pa.gov/agsprod/rest/services/BOF/HuntStateForest/MapServer';
+const stateForestTrails='https://www.gis.dcnr.pa.gov/agsprod/rest/services/BOF/State_Forests/MapServer';
 const pheasant='https://services1.arcgis.com/k8yxvICm95iIFicb/arcgis/rest/services/Pheasant_Hunting_Pennsylvania/FeatureServer';
 const fishMirror='https://services.pasda.psu.edu/arcgis/rest/services/pasda/PAFishBoat/MapServer';
 const mvum='https://apps.fs.usda.gov/arcx/rest/services/EDW/EDW_MVUM_01/MapServer';
@@ -38,6 +39,7 @@ const contracts=[
   [pgcPasda,13,/^PGC Gameland Trails /,'Polyline','TRAIL_TYPE',true],
   [pgc,12,/^Wetland$/,'Polygon','WETLD_TYPE',true],
   [pgc,13,/^Impoundment or Pond$/,'Polygon','IMPD_TYPE',true],
+  [stateForestTrails,1,/^State Forest Hiking Trails Access$/,'Point','UPDATE_',true,'-77.46,39.96,-77.43,39.99'],
   [stateForest,9,/^Roads Opened for Deer Season$/,'Polyline','Date_Opened',true,'-79.09,41.29,-79.03,41.34'],
   [stateForest,4,/^Meadows, Food Plots, and Other Herb\. Openings$/,'Polygon','Habitat_Type',true,'-78.07,39.73,-78.02,39.76'],
   [pheasant,100,/^Pheasant Stocking Point Locations$/,'Point','property_name',true,'-78.24,39.87,-78.18,39.92'],

@@ -455,7 +455,8 @@ function candidateWind(p){
  const from=entered!==''?Number(entered):forecastActive?forecast.direction:null;
  const start=startPoint?L.latLng(toLL(startPoint.east,startPoint.north)):null;
  const direction=start&&map.distance(start,p.ll)>1?bearingTo(start,L.latLng(p.ll)):null;
- const hints=keystoneWhitetail.windHint(p.terrain?.aspect,from,direction,document.getElementById('scoutThermal').value);
+ const axis=p.type==='drainage'&&p.terrain?.broadSupport?p.axis:undefined;
+ const hints=keystoneWhitetail.windHint(p.terrain?.aspect,from,direction,document.getElementById('scoutThermal').value,axis);
  if(entered===''&&forecastActive)hints.unshift(forecast.label);
  return hints;
 }
@@ -555,9 +556,12 @@ const accessSources=[
  {id:12,label:'Mapped gate', vintage:2021, geometry:'points'},
  {id:8,label:'Mapped road', vintage:2020, geometry:'lines'},
  {id:13,label:'Mapped trail', vintage:2021, geometry:'lines'},
- {id:9,label:'DCNR deer-season road',geometry:'lines',
+ {id:9,label:'DCNR deer-season road',geometry:'lines',kind:'seasonalRoad',
   root:'https://www.gis.dcnr.pa.gov/agsprod/rest/services/BOF/HuntStateForest/MapServer',
   fields:['Name','Date_Opened','Date_Closed','Date_ReOpened','Date_ReClosed','LastEditedDate']},
+ {id:1,label:'DCNR hiking trail access',geometry:'points',kind:'hikingAccess',
+  root:'https://www.gis.dcnr.pa.gov/agsprod/rest/services/BOF/State_Forests/MapServer',
+  fields:['NAME01','MGMT','UPDATE_','Skill_Level']},
 ];
 let activeScan=null,accessRequest=null;
 const scoutAccess=document.getElementById('scoutAccessCheck'),scoutAccessStatus=document.getElementById('scoutAccessStatus');
@@ -641,10 +645,17 @@ function accessHints(candidate,groups,scan){
   const [{closest:nearest,properties}]=ordered;
   const text=[distance(nearest.distance)];
   let direct,alternatives=[];
-  if(source.root){
+  if(source.kind==='seasonalRoad'){
    if(properties?.Name)text.unshift(properties.Name);
    text.push(...seasonalRoadSchedule(properties));
    text.push('Verify current openings and gates with DCNR');
+  }else if(source.kind==='hikingAccess'){
+   const {NAME01,MGMT,UPDATE_,Skill_Level}=properties||{};
+   if(NAME01)text.unshift(NAME01);
+   if(MGMT)text.push(MGMT);
+   if(Skill_Level)text.push('DCNR trail listing: '+Skill_Level);
+   text.push(Number.isFinite(UPDATE_)?'Provider record date '+new Date(UPDATE_).toISOString().slice(0,10):'Provider record date unavailable',
+    'Trail access point. Confirm parking, accessibility and current access with DCNR.');
   }else{
    text.push('PGC mapped '+source.vintage);
    if(source.id===9){
@@ -879,7 +890,7 @@ const landCover=L.tileLayer.wms('https://www.mrlc.gov/geoserver/mrlc_display/NLC
  layers:'NLCD_2021_Land_Cover_L48',version:'1.1.1',format:'image/png',transparent:true,
  opacity:.7,maxZoom:19,attribution:'USGS / MRLC 2021 NLCD',
 });
-const seasonalRoadSource=accessSources.find(source=>source.root);
+const seasonalRoadSource=accessSources.find(source=>source.kind==='seasonalRoad');
 const mvumRoot='https://apps.fs.usda.gov/arcx/rest/services/EDW/EDW_MVUM_01/MapServer';
 const campsiteRoot='https://www.gis.dcnr.pa.gov/agsprod/rest/services/BOF/Camping/MapServer';
 const mvumVehicles=[

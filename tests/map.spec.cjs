@@ -1088,6 +1088,12 @@ test('point scouting needs no start and recomputes optional access without refet
   let requests=0, hold=true, shiftRaster=false, release;
   const wait=new Promise(resolve=>{release=resolve});
   const errors=await setup(page,async(route,url)=>{
+    if(url.pathname.includes('State_Forests/MapServer/1/query')){
+      expect(url.searchParams.get('outFields')).toContain('UPDATE_');
+      return route.fulfill({json:collection([feature('Point',[-76.388,40.628],{
+        NAME01:'Fixture forest trail',UPDATE_:Date.UTC(2010,8,20),Skill_Level:'Moderate',MGMT:'Fixture forest',
+      })])});
+    }
     if(url.pathname.includes('HuntStateForest/MapServer/9/query')){
       expect(url.searchParams.get('outFields')).toContain('Date_Opened');
       return route.fulfill({json:collection([feature('LineString',[[-76.389,40.628],[-76.387,40.628]],{
@@ -1161,6 +1167,8 @@ test('point scouting needs no start and recomputes optional access without refet
   await expect(details).toContainText('Alternative mapped parking');
   await expect(details).toContainText('Listed 2026-09-18 to 2027-04-09');
   await expect(details).toContainText('Verify current openings and gates with DCNR');
+  await expect(details).toContainText('DCNR hiking trail access · Fixture forest trail');
+  await expect(details).toContainText('Provider record date 2010-09-20');
   expect(weatherRequests).toBe(0);
   await page.getByRole('button',{name:'Load NWS wind forecast'}).click();
   await expect(details).toContainText('NWS hourly forecast · WNW at 9 mph');

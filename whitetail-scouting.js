@@ -48,7 +48,7 @@
   return closest;
  }
  const separation=(a,b)=>Math.abs((a-b+540)%360-180);
- function windHint(aspect,from,approachBearing,thermal){
+ function windHint(aspect,from,approachBearing,thermal,drainageAxis){
   const result=[];
   if(Number.isFinite(from)){
    if(Number.isFinite(aspect)){
@@ -56,6 +56,12 @@
     const orientation=angle<=45?'Windward-facing':angle>=135?'Leeward-facing':'Crosswind-facing';
     result.push(orientation+' slope relative to the entered wind. Verify local flow.');
    }else result.push('Slope orientation is unavailable at the candidate.');
+   if(Number.isFinite(drainageAxis)){
+    const bearing=(90+drainageAxis*180/Math.PI+360)%360;
+    const difference=Math.min(separation(from,bearing),separation(from,(bearing+180)%360));
+    const relation=difference<=30?'roughly along':difference>=60?'across':'obliquely across';
+    result.push('Regional wind is '+relation+' the measured drainage axis. Check for local channeling or sheltered air.');
+   }
    if(Number.isFinite(approachBearing)&&separation((from+180)%360,approachBearing)<=45)
     result.push('Wind could carry scent from the starting side toward the candidate along the straight-line bearing.');
    else if(Number.isFinite(approachBearing))

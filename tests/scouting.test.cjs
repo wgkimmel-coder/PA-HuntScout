@@ -210,3 +210,14 @@ test('experimental saddle shape requires opposing high and low axes at two scale
   assert.equal(local((x,y)=>-(x*x+y*y)),undefined);
   assert.equal(local((x,y)=>(x*x-y*y)/80),undefined);
 });
+
+test('wind context uses an undirected drainage axis and requires an entered wind',()=>{
+  const {windHint}=globalThis.keystoneWhitetail;
+  const context=(from,axis)=>windHint(90,from,null,'',axis).find(line=>line.includes('drainage axis'));
+  assert.match(context(90,0),/roughly along/);
+  assert.match(context(270,0),/roughly along/);
+  assert.match(context(0,0),/across/);
+  assert.match(context(45,0),/obliquely across/);
+  assert.equal(context(null,0),undefined);
+  assert.equal(context(90,undefined),undefined);
+});
