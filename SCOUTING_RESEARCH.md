@@ -109,3 +109,11 @@ The eight-window independent topo pilot was rerun against the previous detector.
 Every step costs grid distance × (1 + 5 × absolute grade). Grades above 55% are excluded as an experimental limit. The contour scenario adds distance × min(3, absolute elevation difference from the average endpoint height ÷ 20 m). If the contour path overlaps the lower-grade path, the search adds distance × 1.5 inside a one-cell buffer along the interior of that path. A second path must diverge by at least three grid samples or 30 m of samples, whichever is larger. Its length must stay within 1.5× the primary length. Detours may fail on narrow terrain, and the app can return a single route or no connection.
 
 Nodes, edge midpoints, and both neighboring cardinal nodes for diagonal steps must remain inside the hunt-area constraints. These experimental costs have no units of energy or deer likelihood. They contain no stream depth, fence, legal crossing, road, or dynamic pressure data. No season weight is applied to paths without movement evidence. Candidates and visible paths require field verification.
+
+## Future species engine boundaries
+
+Whitetail remains the sole scouting model under development. The wildlife audio library is an educational field reference independent of the Scout engine.
+
+Future turkey, squirrel, rabbit, ruffed grouse and pheasant engines can share elevation acquisition and cropping, landform measurements, hunt-area containment, provider coverage, map rendering, accessibility measurements and the observation record schema. Each engine should take those measured inputs and have its own behavior hypotheses, seasonal logic, habitat evidence and ranking tests. Unknown data must remain explicit. A forest layer has different meaning for different species, and a whitetail terrain weight does not transfer by default.
+
+Validate shared spatial features with independent maps and field review. Validate species-specific associations using observations with recorded effort, season, site and confidence. Check holdout areas by landscape and keep observations from one site or recorder together to avoid leakage. Use synthetic fixture records for compatibility and isolation tests without claiming wildlife-use accuracy.

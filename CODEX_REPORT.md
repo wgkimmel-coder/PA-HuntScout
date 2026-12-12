@@ -18,6 +18,26 @@ An accessible Penn State Extension interview documents adult capture and GPS col
 
 Bench continuity now checks the entire low cross-slope alignment on both sides of a recommendation, up to 80 m per side. Candidate details compare 40 m and 80 m directional sight angles. This simplified comparison does not assign official geomorphon classes. Fourteen scouting tests passed. The independent eight-window benchmark matched 0 of 6 positive sites in both versions, with no unsupported scored marks and about 40 ms median compute time for each. There is no measured gain in field accuracy. Full geomorphon detection, ridge intersections, drainage heads, pinch points and independently verified creek crossings remain open. [Research and methods](SCOUTING_RESEARCH.md)
 
+## Operation FUNGUS V4 · Access, wind, terrain links and isolated accounts
+
+December 12, 2026 · `stabilization-v1.3` · `10e4eca`, `21c8ed5`, `658876c`, `33342c9`
+
+Scout compares up to three distinct mapped PGC parking points. A separate DCNR feed supplies published deer-season road dates and the available source-edit timestamp. The direct profile reports gain and grade only inside loaded elevation. Stale or incomplete sources, actual gates, legal approaches and seasonal pressure remain separate from terrain quality. No adjacent-land route is inferred.
+
+An explicit NWS lookup uses the selected scouting center and the valid hourly forecast period. The app displays direction, wind speed and validity. Manual wind takes precedence. Simulated browser tests verified a forecast, manual override and an outage. The NWS point and hourly endpoints independently returned HTTP 200 with preview-origin CORS. Thermals and scent guidance remain conditional and do not model precise airflow.
+
+Terrain links use the existing grade and boundary constraints. A second link needs measurable separation and a limited detour. Fifteen scouting tests include two routes across an open synthetic grid and a single route where the boundary is narrow. All nine synthetic observation types are kept in separate local and replica snapshots for two fixture accounts. Tests on mobile and desktop verified account switching, cross-account import rejection and restoration of older account-A backups. This is a local data-isolation rehearsal.
+
+The only application failure in the first access run was a synthetic map tap during result panning. The focused regression now waits for the rendered map to settle and verifies the starting point is actually accepted. Earlier CI attempts also saw intermittent MRLC tile outages. Full combined recreation CI passed. [Final combined CI](https://github.com/wgkimmel-coder/PA-HuntScout/actions/runs/48913935069)
+
+## Operation FUNGUS V4 · Motorized recreation and designated camping
+
+December 12, 2026 · source `5fc9e29` · public preview `cafe544`
+
+Layers has a Motorized Recreation and Camping group with five opt-in overlays. USFS full-size roads require a published vehicle designation. USFS ATV trails require the ATV flag and show any separately listed vehicle types. The DCNR deer-season roads require published opening/closing records. Designated DCNR campsite points distinguish motorized sites from primitive sites, including water-trail and trail-shelter subtypes where present. Popups list provider dates or restrictions when supplied and link to official sources. A surface type alone confers no legal access. No verified statewide dispersed-camping polygons or complete full-size, UTV, backpacking or state forest road coverage were found. These overlays currently require a connection.
+
+Live focused Chromium passed three checks with one desktop-only project skip for the phone layout. Both browser projects rendered all five official layers and opened visible designation popups. Full Ubuntu CI passed. Public Chromium displayed three basemaps and 24 overlays and rendered all five recreation datasets with real designation details. Served HTML and worker matched `cafe544c2f8788d441fe386d0b25e6e7b23d7cf3`. [CI](https://github.com/wgkimmel-coder/PA-HuntScout/actions/runs/48913935069) · [USFS motor-vehicle data](https://apps.fs.usda.gov/arcx/rest/services/EDW/EDW_MVUM_01/MapServer) · [DCNR camping data](https://www.gis.dcnr.pa.gov/agsprod/rest/services/BOF/Camping/MapServer/0) · [Public preview](https://wgkimmel-coder.github.io/Keystone-Fieldcraft-Preview/?mode=Map)
+
 ## Operation FUNGUS V3 · Wind, terrain links, ranking and observations
 
 December 11, 2026 · `stabilization-v1.3` · sources `30731bb`, `0920c69`, `19b8419`, `e835b2c` · preview `b49c766`

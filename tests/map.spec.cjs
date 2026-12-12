@@ -1269,3 +1269,64 @@ test('wildlife audio is opt-in, credited, interruptible and independently downlo
   await expect(dialog.getByRole('button',{name:'Download audio'})).toBeVisible();
   expect(errors).toEqual([]);
 });
+
+test('optional stored elevation supports a bounded terrain scan after a disconnected reload',async({page,context},testInfo)=>{
+  const {execFileSync}=require('node:child_process');
+  const {join,relative}=require('node:path');
+  const fs=require('node:fs');
+  const source=join(__dirname,'..'),folder=testInfo.outputPath('terrain-offline');
+  fs.mkdirSync(testInfo.outputDir,{recursive:true});
+  execFileSync(process.execPath,[join(source,'scripts/build-preview.cjs'),folder]);
+  const errors=await setup(page,(route,url)=>{
+    if(!url.pathname.endsWith('exportImage'))return route.fulfill({json:collection([])});
+    const size=Number(url.searchParams.get('size').split(',')[0]);
+    return route.fulfill({json:{size}});
+  });
+  await page.goto('/'+relative(source,folder)+'/?mode=Map');
+  const jpeg=await page.evaluate(({latitude,longitude})=>{
+    map.setView([latitude,longitude],16,{animate:false});
+    window.GeoTIFF={fromArrayBuffer:async bytes=>{
+      const {size}=JSON.parse(new TextDecoder().decode(bytes));
+      const middle=(size-1)/2;
+      const values=Array.from({length:size*size},(_,i)=>{
+        const x=i%size-middle,y=Math.floor(i/size)-middle;
+        return 400+35*Math.exp(-((x+6)**2+(y-2)**2)/45)+25*Math.exp(-((x-10)**2+(y+6)**2)/30);
+      });
+      return {getImage:async()=>({getWidth:()=>size,getHeight:()=>size,getGDALNoData:()=>null,readRasters:async()=>values})};
+    }};
+    const canvas=document.createElement('canvas');
+    canvas.width=canvas.height=1440;
+    return canvas.toDataURL('image/jpeg').split(',')[1];
+  },publicCenter);
+  await page.route('**/USGSTopo/MapServer/export?*',route=>route.fulfill({contentType:'image/jpeg',body:Buffer.from(jpeg,'base64')}));
+  await fieldTool(page,'#offlineOpen');
+  await page.getByLabel('Include 10 m scouting elevation',{exact:false}).check();
+  await page.locator('#offlineDownload').click();
+  await expect(page.locator('#offlineStatus')).toContainText('plus scouting elevation');
+  await expect(page.locator('#offlineList li')).toContainText('scouting elevation');
+  await page.getByRole('button',{name:'Show area'}).click();
+  await context.setOffline(true);
+  await page.reload();
+  await expect(page.locator('.leaflet-image-layer')).toBeVisible();
+  const mobile=await compact(page);
+  await tapMap(page,.5,.48);
+  if(mobile)await page.locator('#mobileScout').tap();
+  else{
+    await page.locator('#modeToggle').click();
+    await page.locator('#run').click();
+  }
+  await expect(page.locator('#status')).toContainText('Decoded downloaded USGS elevation');
+  await expect(page.locator('.scoutResult').first()).toContainText('from scouting center');
+  if(mobile)await page.getByRole('button',{name:'Back to map',exact:true}).click();
+  else await page.locator('#modeToggle').click();
+  await page.evaluate(()=>map.panBy([2100,0],{animate:false}));
+  await tapMap(page,.5,.48);
+  if(mobile)await page.locator('#mobileScout').tap();
+  else{
+    await page.locator('#modeToggle').click();
+    await page.locator('#run').click();
+  }
+  await expect(page.locator('#habitatStatus')).toContainText('No downloaded elevation covers this scouting area');
+  await expect(page.locator('.scoutResult')).toHaveCount(0);
+  expect(errors).toEqual([]);
+});
