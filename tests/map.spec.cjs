@@ -737,10 +737,16 @@ test('offline preview cancels, downloads and navigates after a disconnected relo
   await fieldTool(page,'#settingsOpen');
   await page.getByRole('button',{name:'Save as Default'}).click();
   await page.getByRole('button',{name:'Back to map',exact:true}).click();
+  await context.clearPermissions();
   await context.setOffline(true);
   const {renameSync}=require('node:fs');
   const shellVersion=await page.locator('html').getAttribute('data-shell-version');
   expect(shellVersion).toMatch(/^[a-f0-9]{20}$/);
+  await page.evaluate(()=>map.setView([40.629,-76.388],15,{animate:false}));
+  await expect.poll(()=>page.evaluate(()=>{
+    const key='keystone-last-map-center:'+new URL('./',location.href).pathname;
+    return JSON.parse(localStorage.getItem(key))?.[0];
+  })).toBeCloseTo(40.629,4);
   renameSync(folder,folder+'-disconnected');
   try{
     const response=await page.reload();
@@ -750,7 +756,13 @@ test('offline preview cancels, downloads and navigates after a disconnected relo
     await expect(page.locator('.leaflet-image-layer')).toBeVisible();
     await expect(page.locator('#radius')).toHaveValue('914.4');
     expect(await page.evaluate(()=>map.getZoom())).toBe(15);
-    await expect.poll(()=>page.evaluate(()=>map.getCenter().lat)).toBeCloseTo(40.628,3);
+    await expect.poll(()=>page.evaluate(()=>map.getCenter().lat)).toBeCloseTo(40.629,4);
+    await context.grantPermissions(['geolocation']);
+    await context.setGeolocation({...publicCenter,latitude:40.630,accuracy:9});
+    expect((await page.reload()).fromServiceWorker()).toBe(true);
+    await expect.poll(()=>page.evaluate(()=>map.getCenter().lat)).toBeCloseTo(40.630,4);
+    await expect(page.locator('.leaflet-image-layer')).toBeVisible();
+    expect(await page.evaluate(()=>gps.active)).toBe(false);
     await page.evaluate(()=>map.setView([40.69,-76.388],14));
     await expect(page.locator('#offlineCoverage')).toHaveText('Downloaded USGS map');
     await page.getByRole('button',{name:'Layers',exact:true}).click();
@@ -1493,9 +1505,9 @@ test('one-shot opening GPS uses saved zoom and ignores a fix after search',async
   execFileSync(process.execPath,[join(source,'scripts/build-preview.cjs'),folder]);
   const path='/'+relative(source,folder)+'/';
   await page.addInitScript(path=>{
-    localStorage.setItem('keystone-field-settings:'+path,JSON.stringify({version:1,zoom:16}));
+    localStorage.setItem('keystone-field-settings:'+path,JSON.stringify({version:1,zoom:16,openingLocation:location.search.includes('last=1')?'last':'gps'}));
     localStorage.setItem('keystone-last-map-center:'+path,JSON.stringify([40.628,-76.388]));
-    Object.defineProperty(navigator.geolocation,'getCurrentPosition',{value:callback=>{window.openingFix=callback}});
+    Object.defineProperty(navigator.geolocation,'getCurrentPosition',{value:(callback,failure)=>{window.openingFix=callback;window.openingFailure=failure}});
     Object.defineProperty(navigator.geolocation,'watchPosition',{value:()=>{throw Error('Unexpected continuous GPS')}});
   },path);
   await setup(page,route=>route.fulfill({json:collection([])}));
@@ -1512,4 +1524,18 @@ test('one-shot opening GPS uses saved zoom and ignores a fix after search',async
   await locate();
   expect(await page.evaluate(()=>map.getCenter().lat)).toBeCloseTo(40.61,4);
   expect(await page.evaluate(()=>[map.getZoom(),gps.active])).toEqual([16,false]);
+  for(const [accuracy,age] of [[150,0],[8,45000]]){
+    await page.reload();
+    await page.evaluate(([accuracy,age])=>openingFix({
+      coords:{latitude:40.65,longitude:-76.39,accuracy},timestamp:Date.now()-age,
+    }),[accuracy,age]);
+    expect(await page.evaluate(()=>map.getCenter().lat)).toBeCloseTo(40.628,4);
+  }
+  await page.reload();
+  await page.evaluate(()=>openingFailure({code:1,message:'Permission denied'}));
+  expect(await page.evaluate(()=>map.getCenter().lat)).toBeCloseTo(40.628,4);
+  await page.goto(path+'?mode=Map&last=1');
+  expect(await page.evaluate(()=>typeof window.openingFix)).toBe('undefined');
+  expect(await page.evaluate(()=>[map.getZoom(),gps.active])).toEqual([16,false]);
+  expect(await page.evaluate(()=>map.getCenter().lat)).toBeCloseTo(40.628,4);
 });

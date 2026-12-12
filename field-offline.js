@@ -293,7 +293,7 @@
     if(!navigator.onLine)refresh().then(saved=>{
       const area=saved.find(item=>item.id===lastArea())||saved[0];
       if(area){
-        show(area);
+        show(area,!gps.hasOpeningView);
         if(startupZoom!==undefined)map.setZoom(startupZoom,{animate:false});
       }
     }).catch(()=>{});

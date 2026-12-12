@@ -103,7 +103,7 @@
    render();
   }
 
-  let opening=false,openingTimer;
+  let opening=false,hasOpeningView=false,openingTimer;
   function cancelOpening(){
    opening=false;
    clearTimeout(openingTimer);
@@ -113,11 +113,14 @@
    const key='keystone-last-map-center:'+new URL('./',root.location.href).pathname;
    try{
     const saved=JSON.parse(localStorage.getItem(key));
-    if(Array.isArray(saved)&&saved.length===2&&saved.every(Number.isFinite)&&Math.abs(saved[0])<=85&&Math.abs(saved[1])<=180)
+    if(Array.isArray(saved)&&saved.length===2&&saved.every(Number.isFinite)&&Math.abs(saved[0])<=85&&Math.abs(saved[1])<=180){
+     hasOpeningView=true;
      map.setView(saved,map.getZoom(),{animate:false});
+    }
    }catch{}
-   map.on('movestart',cancelOpening);
-   map.getContainer().addEventListener('pointerdown',cancelOpening);
+   const claimView=()=>{hasOpeningView=true;cancelOpening()};
+   map.on('movestart',claimView);
+   map.getContainer().addEventListener('pointerdown',claimView);
    root.addEventListener('pagehide',cancelOpening);
    map.on('moveend',()=>{
     const center=map.getCenter().wrap();
@@ -134,6 +137,7 @@
      const age=Date.now()-position.timestamp;
      if(![latitude,longitude,accuracy,age].every(Number.isFinite)||Math.abs(latitude)>85||Math.abs(longitude)>180||
        accuracy<0||accuracy>accuracyLimit||age>=staleAfter||age< -5000)return;
+     hasOpeningView=true;
      map.setView([latitude,longitude],map.getZoom(),{animate:false});
     },cancelOpening,{enableHighAccuracy:true,maximumAge:0,timeout:8000});
    }catch{cancelOpening()}
@@ -191,7 +195,7 @@
   map.on('movestart',suspend);
   root.addEventListener('pagehide',()=>stop());
   render();
-  return {start,stop,suspend,resume,openAtLocation,cancelOpening,get active(){return active}};
+  return {start,stop,suspend,resume,openAtLocation,cancelOpening,get hasOpeningView(){return hasOpeningView},get active(){return active}};
  }
 
  root.keystoneFieldGps={initialize};
