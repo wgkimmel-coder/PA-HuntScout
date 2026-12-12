@@ -185,7 +185,7 @@ test('phone map fills the screen with five controls and a compass and keeps its 
       finally{run.disabled=false}
     });
     await expect(layers.getByRole('radio')).toHaveCount(3);
-    await expect(layers.getByRole('checkbox')).toHaveCount(25);
+    await expect(layers.getByRole('checkbox')).toHaveCount(26);
     await expect(layers.getByLabel('Topographic',{exact:true})).toBeVisible();
     await page.getByLabel('PA Wildlife Management Units',{exact:true}).check();
     await page.getByRole('button',{name:'Back to map',exact:true}).tap();
@@ -756,7 +756,7 @@ test('offline preview cancels, downloads and navigates after a disconnected relo
     await page.getByRole('button',{name:'Layers',exact:true}).click();
     const offlineLayers=page.locator('#mapLayersMenu');
     await expect(offlineLayers.getByRole('radio')).toHaveCount(3);
-    await expect(offlineLayers.getByRole('checkbox')).toHaveCount(25);
+    await expect(offlineLayers.getByRole('checkbox')).toHaveCount(26);
     if(await compact(page))await page.getByRole('button',{name:'Back to map',exact:true}).click();
     else await page.getByRole('button',{name:'Layers',exact:true}).click();
     await gpsOn(page);
@@ -926,7 +926,7 @@ test('official MRLC cover, DCNR openings and PGC pheasant allocation sites rende
   expect(errors).toEqual([]);
 });
 
-test('official Weiser State Forest boundary and label render',async({page})=>{
+test('official Weiser State Forest boundary and Michaux trail access render',async({page})=>{
   test.skip(!process.env.KEYSTONE_LIVE_MAP,'Run the live provider test explicitly');
   const errors=await setup(page,route=>route.continue(),{tiles:true});
   await page.goto(preview);
@@ -934,6 +934,10 @@ test('official Weiser State Forest boundary and label render',async({page})=>{
   await toggleLayer(page,'PA State Forests');
   await expect(page.locator('svg path[stroke="#369766"]').first()).toBeInViewport({timeout:20000});
   await expect(page.locator('.forestLabel').filter({hasText:'Weiser State Forest'}).first()).toBeInViewport();
+  await page.evaluate(()=>map.setView([39.975,-77.445],14,{animate:false}));
+  await toggleLayer(page,'DCNR State Forest trails and access');
+  await expect(page.locator('svg path[stroke="#65c9a8"]').first()).toBeInViewport({timeout:20000});
+  await expect(page.locator('svg path[fill="#65c9a8"][stroke="#fff"]').first()).toBeInViewport();
   expect(errors).toEqual([]);
 });
 

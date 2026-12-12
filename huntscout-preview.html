@@ -1000,6 +1000,16 @@ const stateForests=vectorOverlay([[stateForestSource,[4]]],'#369766','DCNR State
   [properties?.DistrictName?'District: '+properties.DistrictName:null,'Boundary from DCNR. Confirm local hunting rules, closures, and legal access.'].filter(Boolean).join('. '),
   'Official DCNR hunting information','https://www.pa.gov/agencies/dcnr/recreation/what-to-do/hunting'),
 });
+const stateForestTrails=vectorOverlay([[stateForestSource,[1,2]]],'#65c9a8','DCNR State Forest hiking trails and access',{
+ minZoom:12,fields:['NAME01','MGMT','UPDATE_','Skill_Level'],
+ details:properties=>{
+  const name=properties?.NAME01||'State Forest hiking trail or access point';
+  const date=Number.isFinite(properties?.UPDATE_)?new Date(properties.UPDATE_).toISOString().slice(0,10):'unavailable';
+  const info=[properties?.MGMT,properties?.Skill_Level?'Published skill level: '+properties.Skill_Level:null,
+   'Provider record date: '+date,'Check local access and closures. A trail access point does not designate parking.'];
+  return featureDetails(name,info.filter(Boolean).join(' · '),'Official DCNR trail and access data',stateForestSource);
+ },
+});
 const overlayChoices={
  'DCNR deer-season access roads':seasonalRoadLayer(),
  'USFS full-size vehicle roads':officialMotorLayer(1,'#e2a35d',false),
@@ -1018,6 +1028,7 @@ const overlayChoices={
  'USGS contours':usContours,
  'PA State Game Lands':gameLands,
  'PA State Forests':stateForests,
+ 'DCNR State Forest trails and access':stateForestTrails,
  'PGC parking and gates':vectorOverlay([[pasdaPgc,[9,12]]],'#65ff65','Parking and gates',{minZoom:12}),
  'PGC roads and trails (preview)':vectorOverlay([[pasdaPgc,[8,13]]],'#d59d63','Game Lands roads and trails',{minZoom:12}),
  'PA Wildlife Management Units':wmu,
@@ -1065,7 +1076,7 @@ layersButton.onclick=()=>showLayers(layersMenu.hidden);
 layersContainer.prepend(layersButton);
 keystoneFieldLayout.groupLayers(map,layersContainer,{
  Terrain:['USGS contours','Terrain shading','USGS hydrography'],
- Hunting:['PA State Game Lands','PA State Forests','PA Wildlife Management Units','PGC parking and gates','PGC roads and trails (preview)','PGC pheasant allocation sites'],
+ Hunting:['PA State Game Lands','PA State Forests','DCNR State Forest trails and access','PA Wildlife Management Units','PGC parking and gates','PGC roads and trails (preview)','PGC pheasant allocation sites'],
  Fishing:['Trout — stocked waters','Trout — stocked sections','PFBC Best Fishing Waters','Trout — Class A wild streams','Trout — natural reproduction','Trout — wilderness streams','Fishing and boating access','Fishing special regulations'],
  Habitat:['USGS land cover (2021)','State Forest openings','PGC ponds and wetlands (preview)'],
  'Motorized Recreation and Camping':['DCNR deer-season access roads','USFS full-size vehicle roads','USFS designated ATV trails','DCNR designated motorized campsites','DCNR designated primitive sites']

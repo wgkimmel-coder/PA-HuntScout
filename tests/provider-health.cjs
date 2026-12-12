@@ -40,6 +40,7 @@ const contracts=[
   [pgc,12,/^Wetland$/,'Polygon','WETLD_TYPE',true],
   [pgc,13,/^Impoundment or Pond$/,'Polygon','IMPD_TYPE',true],
   [stateForestTrails,4,/^State Forests$/,'Polygon','SF_Name',true,'-76.48,40.55,-76.31,40.69','SubType=1'],
+  [stateForestTrails,2,/^State Forest Hiking Trails$/,'Polyline','UPDATE_',true,'-77.46,39.96,-77.43,39.99'],
   [stateForestTrails,1,/^State Forest Hiking Trails Access$/,'Point','UPDATE_',true,'-77.46,39.96,-77.43,39.99'],
   [stateForest,9,/^Roads Opened for Deer Season$/,'Polyline','Date_Opened',true,'-79.09,41.29,-79.03,41.34'],
   [stateForest,4,/^Meadows, Food Plots, and Other Herb\. Openings$/,'Polygon','Habitat_Type',true,'-78.07,39.73,-78.02,39.76'],
