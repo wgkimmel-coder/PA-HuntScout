@@ -33,7 +33,7 @@ const html=readFileSync(new URL('../huntscout-preview.html','file://'+__filename
 const adapter=html.slice(html.indexOf('const terrainContextCells='),html.indexOf('function validateElevation('));
 const terrain=html.slice(html.indexOf('function detectFeatures('),html.indexOf('function terrainReason('));
 const access=html.slice(html.indexOf('function approach('),html.indexOf('function renderResults('));
-const {elevationRequest,detectFeatures,shortlist,approach,angularTerrain}=runInNewContext(adapter+terrain+access+';({elevationRequest,detectFeatures,shortlist,approach,angularTerrain})');
+const {elevationRequest,validateElevationAlignment,detectFeatures,shortlist,approach,angularTerrain}=runInNewContext(adapter+terrain+access+';({elevationRequest,validateElevationAlignment,detectFeatures,shortlist,approach,angularTerrain})');
 const grid=fn=>Array.from({length:21},(_,y)=>Array.from({length:21},(_,x)=>200+fn(x-10,y-10)));
 
 test('production preview detector distinguishes flat ground, ridges, drainages and saddles',()=>{
@@ -184,4 +184,16 @@ test('experimental balanced ranking tests terrain support before class order and
   const drainage={x:11,y:11,type:'drainage',strength:8,terrain:{broadSupport:true}};
   const ridge={x:23,y:23,type:'ridge',strength:5};
   assert.deepEqual(balancedShortlist([saddle,drainage,ridge],41,10,300),[drainage,ridge]);
+});
+
+test('check projected TIFF registration and signed spacing before trusting terrain coordinates',()=>{
+  const request=elevationRequest({east:400000,north:4500000});
+  const aligned={bounds:request.bbox,resolution:[10,-10],geoKeys:{ProjectedCSTypeGeoKey:26918,GTRasterTypeGeoKey:1}};
+  assert.doesNotThrow(()=>validateElevationAlignment(request,aligned));
+  for(const changed of [
+    {bounds:aligned.bounds.map(x=>x+5)},
+    {resolution:[10,10]},
+    {geoKeys:{...aligned.geoKeys,ProjectedCSTypeGeoKey:4326}},
+    {geoKeys:{...aligned.geoKeys,GTRasterTypeGeoKey:2}},
+  ])assert.throws(()=>validateElevationAlignment(request,{...aligned,...changed}),/does not align/);
 });

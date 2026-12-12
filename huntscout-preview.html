@@ -219,21 +219,30 @@ function elevationRequest({east,north,radius=457.2,spacing=10}){
  const q=Object.entries(params).map(([k,v])=>encodeURIComponent(k)+'='+encodeURIComponent(v)).join('&');
  return {url:'https://elevation.nationalmap.gov/arcgis/rest/services/3DEPElevation/ImageServer/exportImage?'+q,n,bbox,spacing};
 }
+function validateElevationAlignment({bbox,spacing},{bounds,resolution,geoKeys}){
+ // This export uses NAD83 UTM 18N, north-up, and pixels registered by area.
+ const same=(actual,expected)=>Number.isFinite(actual)&&Math.abs(actual-expected)<=.01;
+ if(geoKeys?.ProjectedCSTypeGeoKey!==26918||geoKeys?.GTRasterTypeGeoKey!==1||
+  bounds?.length!==4||!bbox.every((edge,i)=>same(bounds[i],edge))||
+  !same(resolution?.[0],spacing)||!same(resolution?.[1],-spacing))
+  throw Error('USGS elevation grid does not align with the requested area.');
+}
 function validateElevation(values,n,noData){
  if(!Number.isInteger(n)||n<5||values.length!==n*n)throw Error('Unexpected raster dimensions');
  if(Array.from(values).some(v=>!Number.isFinite(v)||v===noData||v< -500||v>9000))throw Error('Incomplete or invalid elevation raster');
  return Array.from({length:n},(_,y)=>Array.from(values.slice(y*n,(y+1)*n)));
 }
-async function decodeScoutElevation(bytes){
+async function decodeScoutElevation(bytes,request){
  if(!window.GeoTIFF)throw Error('GeoTIFF library unavailable');
  const image=await (await GeoTIFF.fromArrayBuffer(bytes)).getImage();
+ validateElevationAlignment(request,{bounds:image.getBoundingBox(),resolution:image.getResolution(),geoKeys:image.getGeoKeys()});
  return {width:image.getWidth(),height:image.getHeight(),
   values:await image.readRasters({samples:[0],interleave:true}),noData:image.getGDALNoData()};
 }
 async function loadElevation(bounds,decode,signal){
  const req=elevationRequest(bounds),response=await fetch(req.url,{signal});
  if(!response.ok)throw Error('Elevation service unavailable');
- const raster=await decode(await response.arrayBuffer());
+ const raster=await decode(await response.arrayBuffer(),req);
  if(raster.width!==req.n||raster.height!==req.n)throw Error('Unexpected raster dimensions');
  return {...req,grid:validateElevation(raster.values,req.n,raster.noData)};
 }
@@ -1028,10 +1037,10 @@ document.getElementById('clearStart').onclick=()=>{
  updateResultAccess();
 };
 document.getElementById('start').onclick=()=>{if(document.getElementById('run').disabled)return;map.closePopup();cancelDrawing();settingStart=true;measuring=false;document.getElementById('measureTool').textContent='Measure';accessStatus.textContent='Tap the map to set your starting point.';document.getElementById('selected').textContent='Tap map to set starting point (green marker).'};const scoutLinks=L.layerGroup().addTo(map);const markers=L.layerGroup().addTo(map);const boundary=L.layerGroup().addTo(map);const profile=document.getElementById('profile'),section=document.getElementById('section');function clearProfile(){openCandidate=null;profile.textContent='';section.hidden=true;document.getElementById('candidateDetails').hidden=true}function showProfile(g,p,spacing){const ctx=section.getContext('2d'),series=[[1,0],[0,1]].map(([dx,dy])=>Array.from({length:17},(_,i)=>g[p.y+(i-8)*dy]?.[p.x+(i-8)*dx]));const vals=series.flat().filter(Number.isFinite),min=Math.min(...vals),max=Math.max(...vals);section.hidden=false;ctx.clearRect(0,0,465,160);ctx.fillStyle='#fff';ctx.fillRect(0,0,465,160);series.forEach((a,j)=>{ctx.strokeStyle=j?'#0076c0':'#b64a00';ctx.lineWidth=2;ctx.beginPath();let started=false;a.forEach((v,i)=>{if(!Number.isFinite(v)){started=false;return}const x=15+i*27,y=140-120*(v-min)/Math.max(1,max-min);if(started)ctx.lineTo(x,y);else ctx.moveTo(x,y);started=true});ctx.stroke()});profile.textContent=p.type+' cross-section: orange west–east, blue north–south; center is marker. Elevation '+min.toFixed(1)+'–'+max.toFixed(1)+' m; span '+16*spacing+' m (clipped at raster edges).'}function pinIcon(color){return L.divIcon({className:'hunt-pin',html:'<span style="display:block;width:20px;height:20px;border:3px solid white;border-radius:50% 50% 50% 0;transform:rotate(-45deg);background:'+color+';box-shadow:0 1px 5px #222"></span>',iconSize:[26,26],iconAnchor:[13,26],popupAnchor:[0,-25]})}let drawing=false,drawPoints=[],huntRing=null;const huntOutline=L.polygon([],{color:'#ffad38',weight:3,fillOpacity:.10,interactive:false}).addTo(map);function setStart(ll){const [east,north]=proj4('EPSG:4326',projection,[ll.lng,ll.lat]);startPoint={east,north};document.getElementById('clearStart').hidden=false;settingStart=false;if(startMarker)startMarker.setLatLng(ll);else startMarker=L.marker(ll,{icon:pinIcon('#218c46'),bubblingMouseEvents:false}).bindTooltip('Starting point',{permanent:true}).bindPopup(()=>guidePopup('Starting point',startMarker.getLatLng())).addTo(map);updateResultAccess();accessStatus.textContent='Starting point set.';locked=areaChosen;document.getElementById('selected').textContent=areaChosen?'Starting point set. Find hunting spots.':'Starting point set. Tap scouting area or draw boundary.'}let selection=L.marker(toLL(center.east,center.north),{icon:pinIcon('#e88d20'),bubblingMouseEvents:false});let areaChosen=false;map.on('click',e=>{if(document.getElementById('run').disabled)return;if(!drawing&&!measuring&&(!locked||exploreMode||settingStart))identifyWMU(e.latlng,'Selected point');if(drawing){drawPoints.push(e.latlng);updateDraftBoundary();return}if(settingStart){setStart(e.latlng);return}if(measuring){measurePoints.push(e.latlng);clearMeasure.hidden=false;measureLine.setLatLngs(measurePoints);let meters=0;for(let i=1;i<measurePoints.length;i++)meters+=map.distance(measurePoints[i-1],measurePoints[i]);document.getElementById('selected').textContent='Measured '+Math.round(meters/.9144)+' yd · tap Measure to finish';return}if(exploreMode&&!settingStart&&!measuring){fieldPoint=e.latlng;copyPoint.hidden=false;explorePoint=e.latlng;exploreMarker.setLatLng(e.latlng).addTo(map);document.getElementById('selected').textContent='Spot selected. Tap Scout to analyze this area.';return}if(locked)return;if(!inScoutingRegion(e.latlng.lat,e.latlng.lng)){document.getElementById('selected').textContent='Choose a Pennsylvania-area location.';return}const [east,north]=proj4('EPSG:4326',projection,[e.latlng.lng,e.latlng.lat]);center={east,north};fieldPoint=e.latlng;copyPoint.hidden=false;selection.setLatLng(e.latlng).addTo(map);areaChosen=true;locked=true;resetList();markers.clearLayers();boundary.clearLayers();clearProfile();document.getElementById('habitatStatus').textContent='';document.getElementById('status').textContent='New point selected. Run test.';document.getElementById('map').getContext('2d').clearRect(0,0,465,465);document.getElementById('selected').textContent='Scouting area set. Choose a radius, then Find hunting spots.'});const habitatStatus=document.getElementById('habitatStatus');for(const id of ['whitetailSeason','whitetailLandscape'])document.getElementById(id).onchange=()=>{clearProfile();renderResults()};for(const id of ['scoutWind','scoutThermal'])document.getElementById(id).onchange=()=>{if(openCandidate)showCandidate(openCandidate)};document.getElementById('accessFilter').onchange=()=>{clearProfile();renderResults()};document.getElementById('accessPreference').onchange=()=>{clearProfile();renderResults()};const status=document.getElementById('status'),btn=document.getElementById('run');btn.onclick=async()=>{if(drawing){document.getElementById('selected').textContent='Finish the boundary first.';return}if(!areaChosen){settingStart=false;locked=false;document.getElementById('selected').textContent='Tap map to choose your scouting area.';return}btn.disabled=true;scanProgress.hidden=false;scanStage.textContent='Downloading elevation data…';btn.textContent='Analyzing…';locked=true;settingStart=false;resetList();habitatStatus.textContent='';markers.clearLayers();boundary.clearLayers();clearProfile();const radius=huntRing?huntRing.radius:Number(document.getElementById('radius').value),filter=document.getElementById('filter').value;if(!huntRing)L.circle(toLL(center.east,center.north),{radius,color:'#ffcc55',fillOpacity:.04}).addTo(boundary);const c=document.getElementById('map'),ctx=c.getContext('2d');ctx.clearRect(0,0,c.width,c.height);const abort=scanAbort=new AbortController(),timer=setTimeout(()=>abort.abort(Error('Elevation or boundary provider timed out.')),45000);cancelScan.hidden=false;scoutProgress.hidden=false;try{status.textContent='Downloading USGS raster…';const result=navigator.onLine?
- await loadElevation({...center,radius},bytes=>{
+ await loadElevation({...center,radius},(bytes,request)=>{
   scanStage.textContent='Reading elevation data…';
   status.textContent='Decoding '+bytes.byteLength+' bytes…';
-  return decodeScoutElevation(bytes);
+  return decodeScoutElevation(bytes,request);
  },abort.signal):
  await offline?.findElevation(elevationRequest({...center,radius}));
  if(!result)throw Error('No downloaded elevation covers this scouting area. Download elevation while online.');

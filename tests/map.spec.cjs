@@ -1085,7 +1085,7 @@ for(const {id,lat,lng} of gameLands){
 }
 
 test('point scouting needs no start and recomputes optional access without refetching terrain',async({page})=>{
-  let requests=0, hold=true, release;
+  let requests=0, hold=true, shiftRaster=false, release;
   const wait=new Promise(resolve=>{release=resolve});
   const errors=await setup(page,async(route,url)=>{
     if(url.pathname.includes('HuntStateForest/MapServer/9/query')){
@@ -1101,7 +1101,9 @@ test('point scouting needs no start and recomputes optional access without refet
     requests++;
     if(hold)await wait;
     const [size]=url.searchParams.get('size').split(',').map(Number);
-    await route.fulfill({json:{size}});
+    const bounds=url.searchParams.get('bbox').split(',').map(Number);
+    if(shiftRaster){bounds[0]+=10;bounds[2]+=10}
+    await route.fulfill({json:{size,bounds}});
   });
   let weatherRequests=0,weatherOutage=false;
   await page.route('https://api.weather.gov/**',route=>{
@@ -1117,13 +1119,14 @@ test('point scouting needs no start and recomputes optional access without refet
   await page.goto(preview);
   await page.evaluate(()=>{
     window.GeoTIFF={fromArrayBuffer:async bytes=>{
-      const {size}=JSON.parse(new TextDecoder().decode(bytes));
+      const {size,bounds}=JSON.parse(new TextDecoder().decode(bytes));
       const middle=(size-1)/2;
       const values=Array.from({length:size*size},(_,i)=>{
         const x=i%size-middle,y=Math.floor(i/size)-middle;
         return 400+35*Math.exp(-((x+6)**2+(y-2)**2)/45)+25*Math.exp(-((x-10)**2+(y+6)**2)/30);
       });
-      return {getImage:async()=>({getWidth:()=>size,getHeight:()=>size,getGDALNoData:()=>null,readRasters:async()=>values})};
+      return {getImage:async()=>({getWidth:()=>size,getHeight:()=>size,getGDALNoData:()=>null,getBoundingBox:()=>bounds,
+        getResolution:()=>[10,-10],getGeoKeys:()=>({ProjectedCSTypeGeoKey:26918,GTRasterTypeGeoKey:1}),readRasters:async()=>values})};
     }};
     map.setView([40.628,-76.388],16);
   });
@@ -1141,11 +1144,16 @@ test('point scouting needs no start and recomputes optional access without refet
   release();
   await expect(page.locator('#habitatStatus')).toHaveText('Analysis cancelled.');
   await expect(page.locator('.scoutResult')).toHaveCount(0);
+  shiftRaster=true;
+  await page.locator('#run').click();
+  await expect(page.locator('#habitatStatus')).toContainText('elevation grid does not align');
+  await expect(page.locator('.scoutResult')).toHaveCount(0);
+  shiftRaster=false;
   await page.locator('#run').click();
   const card=page.locator('.scoutResult').first();
   await expect(card).toContainText('from scouting center');
   await expect(card).not.toContainText(/approach|Access difficulty/);
-  expect(requests).toBe(2);
+  expect(requests).toBe(3);
   await card.click();
   await page.getByText('Filter results and whitetail profile',{exact:true}).click();
   await page.getByRole('button',{name:'Check mapped access'}).click();
@@ -1178,7 +1186,7 @@ test('point scouting needs no start and recomputes optional access without refet
   await page.locator('#clearStart').click();
   await scoutStep(page,'results');
   await expect(card).toContainText('from scouting center');
-  expect(requests).toBe(2);
+  expect(requests).toBe(3);
   expect(errors).toEqual([]);
 });
 
@@ -1289,19 +1297,20 @@ test('optional stored elevation supports a bounded terrain scan after a disconne
   const errors=await setup(page,(route,url)=>{
     if(!url.pathname.endsWith('exportImage'))return route.fulfill({json:collection([])});
     const size=Number(url.searchParams.get('size').split(',')[0]);
-    return route.fulfill({json:{size}});
+    return route.fulfill({json:{size,bounds:url.searchParams.get('bbox').split(',').map(Number)}});
   });
   await page.goto('/'+relative(source,folder)+'/?mode=Map');
   const jpeg=await page.evaluate(({latitude,longitude})=>{
     map.setView([latitude,longitude],16,{animate:false});
     window.GeoTIFF={fromArrayBuffer:async bytes=>{
-      const {size}=JSON.parse(new TextDecoder().decode(bytes));
+      const {size,bounds}=JSON.parse(new TextDecoder().decode(bytes));
       const middle=(size-1)/2;
       const values=Array.from({length:size*size},(_,i)=>{
         const x=i%size-middle,y=Math.floor(i/size)-middle;
         return 400+35*Math.exp(-((x+6)**2+(y-2)**2)/45)+25*Math.exp(-((x-10)**2+(y+6)**2)/30);
       });
-      return {getImage:async()=>({getWidth:()=>size,getHeight:()=>size,getGDALNoData:()=>null,readRasters:async()=>values})};
+      return {getImage:async()=>({getWidth:()=>size,getHeight:()=>size,getGDALNoData:()=>null,getBoundingBox:()=>bounds,
+        getResolution:()=>[10,-10],getGeoKeys:()=>({ProjectedCSTypeGeoKey:26918,GTRasterTypeGeoKey:1}),readRasters:async()=>values})};
     }};
     const canvas=document.createElement('canvas');
     canvas.width=canvas.height=1440;
