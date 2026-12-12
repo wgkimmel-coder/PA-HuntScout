@@ -19,8 +19,9 @@
  function fixtureNumber(record,key){
   return numbers.find(n=>JSON.stringify(fields[key](n))===JSON.stringify(record));
  }
- function validateBackup(value){
+ function validateBackup(value,account){
   if(value?.format!==format||value.version!==1)throw Error('Choose a Keystone synthetic backup.');
+  if((value.account??'a')!==account)throw Error('Backup belongs to another test account.');
   const records=emptyRecords();
   for(const key of Object.keys(fields)){
    const data=value.records?.[key];
@@ -51,11 +52,12 @@
    request.onerror=()=>reject(request.error);
   });
  }
- function transaction(db,action){
+ function transaction(db,account,action){
   return new Promise((resolve,reject)=>{
    const tx=db.transaction('state',action?'readwrite':'readonly');
    const store=tx.objectStore('state');
-   const request=store.get('fixtures');
+   const key=account==='a'?'fixtures':'fixtures-b';
+   const request=store.get(key);
    let state,failure;
    request.onsuccess=()=>{
     state=request.result||{local:emptyRecords(),replica:emptyRecords(),localEdited:false,replicaEdited:false};
@@ -64,7 +66,7 @@
     if(!action)return;
     try{
      action(state);
-     store.put(state,'fixtures');
+     store.put(state,key);
     }catch(error){
      failure=error;
      tx.abort();
@@ -87,7 +89,8 @@
   if(!document.documentElement.hasAttribute('data-isolated-preview')||!root.indexedDB)return;
   const get=id=>document.getElementById(id);
   const dialog=get('testRecords'), status=get('testRecordStatus'), list=get('testRecordList');
-  const openButton=get('testRecordsOpen');
+  const openButton=get('testRecordsOpen'),account=get('testAccount');
+  let selection=0;
   const scope=new URL('./',location.href).pathname;
   const observationType=get('testObservationType'),confidence=get('testObservationConfidence');
   observationTypes.forEach(label=>observationType.add(new Option(label,label)));
@@ -111,14 +114,24 @@
     observations.append(item);
    }
   }
-  async function perform(action,success){
+  async function perform(action,success,selectedAccount=account.value){
+   const revision=selection;
    try{
-    render(await transaction(await storage(),action));
+    const state=await transaction(await storage(),selectedAccount,action);
+    if(revision!==selection)return;
+    render(state);
     status.textContent=success;
    }catch(error){
-    status.textContent=error?.message||'Test storage unavailable.';
+    if(revision===selection)status.textContent=error?.message||'Test storage unavailable.';
    }
   }
+  account.onchange=()=>{
+   selection++;
+   list.replaceChildren();
+   get('testObservations').replaceChildren();
+   status.textContent='Loading synthetic fixtures…';
+   perform(null,'Synthetic fixtures ready.');
+  };
   openButton.hidden=false;
   openButton.onclick=()=>{
    get('toolsDialog').close();
@@ -131,13 +144,15 @@
     state.localEdited=true;
    },'Synthetic record saved.');
   });
-  get('testObservationSave').onclick=()=>perform(state=>{
+  get('testObservationSave').onclick=()=>{
    const row=observation(observationType.value,confidence.value);
+   perform(state=>{
    const previous=state.local.observations.findIndex(item=>item.type===row.type);
    if(previous<0)state.local.observations.push(row);
    else state.local.observations[previous]=row;
    state.localEdited=true;
-  },'Synthetic observation saved.');
+   },'Synthetic observation saved.');
+  };
   get('testReplicaEdit').onclick=()=>perform(state=>{
    append(state.replica,'properties');
    state.replicaEdited=true;
@@ -163,9 +178,11 @@
    state.replicaEdited=true;
   },'Previous test replica restored.');
   get('testBackup').onclick=async()=>{
+   const selectedAccount=account.value,revision=selection;
    try{
-    const state=await transaction(await storage());
-    const backup={format,version:1,records:state.local};
+    const state=await transaction(await storage(),selectedAccount);
+    if(revision!==selection)return;
+    const backup={format,version:1,account:selectedAccount,records:state.local};
     const url=URL.createObjectURL(new Blob([JSON.stringify(backup,null,2)],{type:'application/json'}));
     const link=document.createElement('a');
     link.download='keystone-synthetic-backup.json';
@@ -173,20 +190,23 @@
     link.click();
     setTimeout(()=>URL.revokeObjectURL(url),1000);
     status.textContent='Synthetic backup created.';
-   }catch(error){status.textContent=error.message}
+   }catch(error){if(revision===selection)status.textContent=error.message}
   };
   get('testRestore').onchange=async event=>{
    const input=event.currentTarget,file=input.files[0];
+   const selectedAccount=account.value,revision=selection;
    if(!file)return;
    input.value='';
    try{
     if(file.size>65536)throw Error('Synthetic backup exceeds the file-size limit.');
-    const restored=validateBackup(JSON.parse(await file.text()));
+    const json=await file.text();
+    if(revision!==selection)return;
+    const restored=validateBackup(JSON.parse(json),selectedAccount);
     await perform(state=>{
      state.local=restored;
      state.localEdited=true;
-    },'Synthetic backup restored to the local copy.');
-   }catch(error){status.textContent=error.message}
+    },'Synthetic backup restored to the local copy.',selectedAccount);
+   }catch(error){if(revision===selection)status.textContent=error.message}
   };
  }
  root.keystoneTestRecords={initialize};

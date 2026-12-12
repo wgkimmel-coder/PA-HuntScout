@@ -630,6 +630,23 @@ test('synthetic test records persist, reject unknown backups and preserve sync c
   await restore.setInputFiles(input(exported));
   await expect(status).toContainText('Synthetic backup restored');
   await expect(dialog.getByText('Properties · 1 local, 3 replica')).toBeVisible();
+  await dialog.getByLabel('Test account').selectOption('b');
+  await expect(dialog.getByText('Properties · 0 local, 0 replica')).toBeVisible();
+  await expect(dialog.getByText('Observations · 0 local, 0 replica')).toBeVisible();
+  await restore.setInputFiles(input(exported));
+  await expect(status).toContainText('another test account');
+  await dialog.getByText('Synthetic field observations',{exact:true}).click();
+  await dialog.locator('#testObservationType').selectOption('Hunter activity');
+  await dialog.getByRole('button',{name:'Save synthetic observation'}).click();
+  await expect(dialog.locator('#testObservations')).toContainText('Hunter activity');
+  await dialog.getByRole('button',{name:'Sync test copies'}).click();
+  await expect(dialog.getByText('Observations · 1 local, 1 replica')).toBeVisible();
+  await dialog.getByLabel('Test account').selectOption('a');
+  await expect(dialog.locator('#testObservations')).toContainText('Trail camera observation');
+  await expect(dialog.locator('#testObservations')).not.toContainText('Hunter activity');
+  const {account,...legacy}=exported;
+  await restore.setInputFiles(input(legacy));
+  await expect(status).toContainText('Synthetic backup restored');
   expect(await page.evaluate(()=>[window.actualRecordReads,localStorage.pahuntscout1])).toEqual([0,'production sentinel']);
 });
 
