@@ -1,5 +1,31 @@
 # Keystone Fieldcraft development report
 
+## Operation FUNGUS V4 · Point-first Scout and saved defaults
+
+December 12, 2026 · `stabilization-v1.3` · application `ffaaca1`
+
+On mobile, tap a point on the map and then Scout to analyze it with current preferences. The Scout screen still provides advanced hunt areas, an optional starting point and results. Distances identify the reference point. Without a start, results omit the approach grade. Adding or removing a start after analysis reevaluates access from the loaded elevation grid. Analysis shows progress, can be cancelled, and checks for cancellation after provider and rendering waits before using results. Custom boundaries and State Game Lands filtering are preserved. The public preview keeps private records isolated.
+
+Tools → Settings saves a versioned, preview-scoped snapshot of the current basemap, active overlays, compass mode, zoom, radius, season, landscape, access filter and ranking. Unavailable layer names are ignored. Legacy North Up is inherited before the first explicit save. Later temporary changes stay in the current session. Restore Defaults writes only the settings snapshot. Downloaded maps and synthetic records use separate storage.
+
+Focused Chromium passed three workflow and layout cases with one project skip. Two mobile and desktop point-scouting cases canceled a held terrain request, analyzed on retry, then added and removed an optional start without a third terrain request. Two settings cases verified legacy orientation migration, all saved fields, retired layer handling and production sentinel preservation. Full CI and public release verification are recorded below when completed.
+
+## Operation FUNGUS V3 · Wind, terrain links, ranking and observations
+
+December 11, 2026 · `stabilization-v1.3` · sources `30731bb`, `0920c69`, `19b8419`, `e835b2c` · preview `b49c766`
+
+Scout interprets an entered wind direction against DEM slope aspect, displays conditional warming or cooling guidance, and can describe potential conflicts along a direct approach when a start is set. The NWS link supplies an official forecast source. The app does not fetch current wind or simulate site-specific mountain airflow. Two experimental terrain cost models compare lower grade and contour-biased links between nearby shortlisted features within the selected boundary. These lines represent DEM connections. Land access, actual trails and deer use require independent verification.
+
+Optional overall-potential ranking uses experimental terrain-only weights. Easier-access and farther-away rankings remain separate. The synthetic workspace stores all nine observation types with fixture locations, times and confidence, includes them in backup, and rehearses synchronization against a local replica. Production records and services were outside the test.
+
+Focused live scouting and local synthetic observation cases passed. Separate integration runs after terrain links and ranking failed on live USGS contour tiles. Combined Ubuntu CI passed before publishing the isolated bundle. Public HTML and worker matched `b49c766915b057033b7b5c5ad241ab9a21fb329f`. [Combined CI](https://github.com/wgkimmel-coder/PA-HuntScout/actions/runs/48871310742) · [Isolated preview](https://wgkimmel-coder.github.io/Keystone-Fieldcraft-Preview/?mode=Map)
+
+## Operation FUNGUS V3 · Independent terrain benchmark
+
+December 11, 2026 · `stabilization-v1.3` · benchmark `79055b8`
+
+Four official USGS topo exports were independently read and annotated ahead of evaluation, covering Tremont, the Appalachian Plateau, Oley farm country and the Hokendauqua foothills. Neither the baseline nor the multiscale detector matched any of the six positive references within 55 m. Both had zero unsupported marks within scored windows. Precision and localization error were undefined. Median local compute time was 41 ms at baseline and 40 ms on the multiscale detector. Named ridge checks still pass, but the pilot exposed misses that the GNIS checks did not capture. A single reviewer created the annotations. The benchmark measures map-scale topography, with no animal observations collected. [Methods and limitations](SCOUTING_RESEARCH.md)
+
 ## Operation FUNGUS phase 6 · Mapped access context
 
 December 11, 2026 · `stabilization-v1.3` · source `e1fc6d0` · preview `4a38d50`
