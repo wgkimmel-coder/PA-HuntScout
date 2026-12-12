@@ -5,7 +5,7 @@
    ['Doe bleat','A voiced contact call. Pitch and length overlap among calls, so the sound alone does not confirm the animal’s age or activity.'],
    ['Estrus bleat','A term used for a longer, nasal doe-call imitation associated with breeding practice. A bleat alone cannot establish estrus.'],
    ['Snort-wheeze','A forceful nasal sequence associated with buck-to-buck threat displays.'],
-   ['Fawn distress','A high, urgent bleat associated with a distressed fawn.'],
+   ['Fawn distress','A fawn can cry or bleat when separated from its mother. The recording documents a contact cry. The sound alone cannot establish what caused it.'],
    ['Antler rattling','The clatter of antlers making contact during sparring or fighting. This is a physical sound.'],
   ],
   'Wild Turkey':[
@@ -29,6 +29,24 @@
  };
  const digest='https://www.pa.gov/content/dam/copapwp-pagov/en/pgc/documents/hunttrap/law/pa%20game%20hunttrap%20digest%2026-27.pdf';
  const recordings={
+  'Fawn distress':{
+   file:'deer-fawn-annegp-v1.mp3',bytes:254894,
+   credit:'annegp · Fawn calling for its mother · Re-encoded to mono MP3',
+   source:'https://www.inaturalist.org/observations/377032898',
+   license:'CC0 1.0',licenseUrl:'https://creativecommons.org/publicdomain/zero/1.0/',
+  },
+  'Antler rattling':{
+   file:'deer-antlers-smith-v1.mp3',bytes:505983,
+   credit:'Bryan C. Smith · Two bucks sparring · Background siren · Re-encoded to mono MP3',
+   source:'https://www.inaturalist.org/observations/320108453',
+   license:'CC BY 4.0',licenseUrl:'https://creativecommons.org/licenses/by/4.0/',
+  },
+  'Cluck':{
+   file:'turkey-cluck-annegp-v1.mp3',bytes:241728,
+   credit:'annegp · Wild turkey clucks with occasional soft purring · Re-encoded to mono MP3',
+   source:'https://www.inaturalist.org/observations/165915070',
+   license:'CC0 1.0',licenseUrl:'https://creativecommons.org/publicdomain/zero/1.0/',
+  },
   'Gobble':{
    file:'turkey-gobble-jongsma-v1.mp3',bytes:1039063,
    credit:'Jonathon Jongsma · Hyland Lake Park Reserve, Minnesota · XC136045 · Re-encoded to mono MP3',

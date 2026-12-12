@@ -1429,12 +1429,28 @@ test('wildlife audio is opt-in, credited, interruptible and independently downlo
   const category=dialog.getByLabel('Category'),call=dialog.getByLabel('Call',{exact:true});
   await expect(dialog.getByText('No verified recording available.')).toBeVisible();
   await expect(call.locator('option')).toHaveCount(6);
+  await call.selectOption('Fawn distress');
+  await expect(dialog.getByRole('link',{name:'CC0 1.0'})).toBeVisible();
+  await call.selectOption('Antler rattling');
+  await expect(dialog.getByRole('link',{name:'Source recording'}))
+    .toHaveAttribute('href','https://www.inaturalist.org/observations/320108453');
+  await expect(dialog.getByLabel('Repeat for indoor practice')).toBeHidden();
+  expect(mediaRequests).toEqual([]);
+  await dialog.getByRole('button',{name:'Download audio'}).click();
+  await expect(dialog.getByText('Saved for offline listening.')).toBeVisible();
+  expect(mediaRequests.some(url=>url.includes('deer-antlers-smith-v1.mp3'))).toBe(true);
   await category.selectOption('Wild Turkey');
   await expect(call.locator('option')).toHaveCount(7);
+  await call.selectOption('Cluck');
+  await expect(dialog.getByRole('link',{name:'Source recording'}))
+    .toHaveAttribute('href','https://www.inaturalist.org/observations/165915070');
+  expect(mediaRequests.every(url=>url.includes('deer-antlers-smith-v1.mp3'))).toBe(true);
+  await dialog.getByRole('button',{name:'Play recording'}).click();
+  await expect.poll(()=>page.locator('#callAudio').evaluate(a=>a.currentTime)).toBeGreaterThan(0);
   await call.selectOption('Gobble');
   await expect(dialog.getByRole('link',{name:'CC BY-SA 3.0'})).toBeVisible();
   await expect(dialog.getByLabel('Repeat for indoor practice')).toBeHidden();
-  expect(mediaRequests).toEqual([]);
+  expect(mediaRequests.some(url=>url.includes('turkey-gobble-jongsma-v1.mp3'))).toBe(false);
   await dialog.getByRole('button',{name:'Play recording'}).click();
   await expect.poll(()=>page.locator('#callAudio').evaluate(a=>a.currentTime)).toBeGreaterThan(0);
   await dialog.getByRole('button',{name:'Stop',exact:true}).click();
@@ -1447,6 +1463,11 @@ test('wildlife audio is opt-in, credited, interruptible and independently downlo
   await context.setOffline(true);
   await page.reload();
   await fieldTool(page,'#callsOpen');
+  await category.selectOption('Whitetail');
+  await call.selectOption('Antler rattling');
+  await dialog.getByRole('button',{name:'Play recording'}).click();
+  await expect.poll(()=>page.locator('#callAudio').evaluate(a=>a.currentTime)).toBeGreaterThan(0);
+  expect(await page.locator('#callAudio').evaluate(a=>a.currentSrc.startsWith('blob:'))).toBe(true);
   await category.selectOption('Predators');
   await expect(dialog.getByRole('button',{name:'Delete downloaded audio'})).toBeVisible();
   await dialog.getByLabel('Repeat for indoor practice').check();
