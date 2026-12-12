@@ -1,0 +1,526 @@
+[
+  {
+    "id": "blue-knob",
+    "landscape": "Appalachian Plateau",
+    "source": "https://basemap.nationalmap.gov/arcgis/rest/services/USGSTopo/MapServer/export?f=image&bbox=-8747231.835701158%2C4907007.9872740405%2C-8743731.835701158%2C4910507.9872740405&bboxSR=3857&imageSR=3857&size=1100%2C1100&format=png24&dpi=96",
+    "extent3857": [
+      -8747231.835701158,
+      4907007.9872740405,
+      -8743731.835701158,
+      4910507.9872740405
+    ],
+    "size": 1100,
+    "split": "validation",
+    "sha256": "80045f472edfece73b6c47bfc5a5e48e7b0f33c7cc39856873fcfc8fa18bc926",
+    "annotation": "USGS Topo visual interpretation, one reviewer, December 12, 2026",
+    "sourceNativeElevationSpacingMeters": null,
+    "points": [
+      {
+        "label": "Herman Point closed crest",
+        "type": "ridge",
+        "category": "closed-crest",
+        "pixel": [
+          195,
+          358
+        ],
+        "confidence": "high",
+        "reason": "Multiple nested contours close around the named high, separate from the western valley.",
+        "scored": true,
+        "toleranceMeters": 55,
+        "contourDimensionsMeters": {
+          "length": 180,
+          "width": 76
+        }
+      },
+      {
+        "label": "Blue Knob summit crown",
+        "type": "ridge",
+        "category": "closed-crest",
+        "pixel": [
+          533,
+          794
+        ],
+        "confidence": "high",
+        "reason": "Highest closed 3140-ft ring lies amid a developed summit. Structures may affect the map interpretation.",
+        "scored": true,
+        "toleranceMeters": 55,
+        "contourDimensionsMeters": {
+          "length": 135,
+          "width": 92
+        }
+      },
+      {
+        "label": "Herman Point to Blue Knob divide",
+        "type": "saddle",
+        "category": "crest-col",
+        "pixel": [
+          285,
+          575
+        ],
+        "confidence": "medium",
+        "reason": "Two elevated endpoints along the northwest\u2013southeast divide, with contour descent into the hollows southwest and northeast. Broad map estimate awaits profile review.",
+        "scored": true,
+        "toleranceMeters": 55,
+        "contourDimensionsMeters": null
+      },
+      {
+        "label": "Big Lick Branch upper convergence",
+        "type": "drainage",
+        "category": "mapped-channel",
+        "pixel": [
+          592,
+          382
+        ],
+        "confidence": "high",
+        "reason": "Intermittent channel and deep V-shaped contour reentrants coincide.",
+        "scored": true,
+        "toleranceMeters": 55,
+        "contourDimensionsMeters": null
+      },
+      {
+        "label": "Blue Knob southwest planar flank",
+        "type": null,
+        "category": "planar-flank",
+        "pixel": [
+          343,
+          832
+        ],
+        "confidence": "medium",
+        "reason": "Dense subparallel contours without a crest or trough in the scored window.",
+        "scored": true,
+        "toleranceMeters": 40,
+        "contourDimensionsMeters": null
+      }
+    ]
+  },
+  {
+    "id": "michaux",
+    "landscape": "Appalachian foothills",
+    "source": "https://basemap.nationalmap.gov/arcgis/rest/services/USGSTopo/MapServer/export?f=image&bbox=-8619771.01874286%2C4860414.74937262%2C-8616271.01874286%2C4863914.74937262&bboxSR=3857&imageSR=3857&size=1100%2C1100&format=png24&dpi=96",
+    "extent3857": [
+      -8619771.01874286,
+      4860414.74937262,
+      -8616271.01874286,
+      4863914.74937262
+    ],
+    "size": 1100,
+    "split": "development",
+    "sha256": "0b8aea48d36bffbdb6592fe7caea199797fd0e85cce698ee8fab673bc000e59b",
+    "annotation": "USGS Topo visual interpretation, one reviewer, December 12, 2026",
+    "sourceNativeElevationSpacingMeters": null,
+    "points": [
+      {
+        "label": "Ram Hill enclosed crown",
+        "type": "ridge",
+        "category": "closed-crest",
+        "pixel": [
+          890,
+          390
+        ],
+        "confidence": "high",
+        "reason": "Closed local high within a longer ridge toward East Big Flat Ridge.",
+        "scored": true,
+        "toleranceMeters": 55,
+        "contourDimensionsMeters": {
+          "length": 200,
+          "width": 88
+        }
+      },
+      {
+        "label": "Strausbaugh Hill lower crown",
+        "type": "ridge",
+        "category": "closed-crest",
+        "pixel": [
+          550,
+          801
+        ],
+        "confidence": "high",
+        "reason": "A closed local contour surrounds the reference west of the overlook ridge.",
+        "scored": true,
+        "toleranceMeters": 55,
+        "contourDimensionsMeters": {
+          "length": 150,
+          "width": 120
+        }
+      },
+      {
+        "label": "East Big Flat Ridge col",
+        "type": "saddle",
+        "category": "crest-col",
+        "pixel": [
+          751,
+          562
+        ],
+        "confidence": "medium",
+        "reason": "Contour neck between Ram Hill and Strausbaugh Hill on the broad divide. Opposing valleys lower toward Birch Run and Conococheague Creek.",
+        "scored": true,
+        "toleranceMeters": 55,
+        "contourDimensionsMeters": null
+      },
+      {
+        "label": "Birch Run near trail junction",
+        "type": "drainage",
+        "category": "mapped-channel",
+        "pixel": [
+          401,
+          568
+        ],
+        "confidence": "high",
+        "reason": "Mapped channel occupies the valley base near the meeting of both hollows.",
+        "scored": true,
+        "toleranceMeters": 55,
+        "contourDimensionsMeters": null
+      },
+      {
+        "label": "Birch Run western spur termination",
+        "type": "ridge",
+        "category": "ridge-end",
+        "pixel": [
+          307,
+          526
+        ],
+        "confidence": "medium",
+        "reason": "Several contours curve around the south-projecting end of the divide between Fegley Road and Birch Run.",
+        "scored": true,
+        "toleranceMeters": 55,
+        "contourDimensionsMeters": null
+      },
+      {
+        "label": "Michaux southeast hillside",
+        "type": null,
+        "category": "planar-flank",
+        "pixel": [
+          712,
+          962
+        ],
+        "confidence": "medium",
+        "reason": "Tight parallel contours without a distinct high, convergence or crest in the scoring window.",
+        "scored": true,
+        "toleranceMeters": 40,
+        "contourDimensionsMeters": null
+      }
+    ]
+  },
+  {
+    "id": "jacks-mountain",
+    "landscape": "Ridge and Valley",
+    "source": "https://basemap.nationalmap.gov/arcgis/rest/services/USGSTopo/MapServer/export?f=image&bbox=-8673760.971777597%2C4921613.563452624%2C-8670260.971777597%2C4925113.563452624&bboxSR=3857&imageSR=3857&size=1100%2C1100&format=png24&dpi=96",
+    "extent3857": [
+      -8673760.971777597,
+      4921613.563452624,
+      -8670260.971777597,
+      4925113.563452624
+    ],
+    "size": 1100,
+    "split": "development",
+    "sha256": "43b7088edf743c84f45fceba01a8141c562ac09ad043d7e17113fde65babb6db",
+    "annotation": "USGS Topo visual interpretation, one reviewer, December 12, 2026",
+    "sourceNativeElevationSpacingMeters": null,
+    "points": [
+      {
+        "label": "Juniata at Jacks Narrows",
+        "type": "drainage",
+        "category": "mapped-channel",
+        "pixel": [
+          390,
+          763
+        ],
+        "confidence": "high",
+        "reason": "Broad river centerline within the deeply incised water gap. It is scored as drainage.",
+        "scored": true,
+        "toleranceMeters": 55,
+        "contourDimensionsMeters": null
+      },
+      {
+        "label": "East north-wall spur nose",
+        "type": "ridge",
+        "category": "ridge-end",
+        "pixel": [
+          853,
+          576
+        ],
+        "confidence": "medium",
+        "reason": "Repeated contour noses point down the north wall toward the river.",
+        "scored": true,
+        "toleranceMeters": 55,
+        "contourDimensionsMeters": null
+      },
+      {
+        "label": "North wall uniform interior slope",
+        "type": null,
+        "category": "planar-flank",
+        "pixel": [
+          550,
+          594
+        ],
+        "confidence": "medium",
+        "reason": "Closely spaced contours across a uniform steep band well above the river.",
+        "scored": true,
+        "toleranceMeters": 40,
+        "contourDimensionsMeters": null
+      },
+      {
+        "label": "North fork valley above Dark Hollow",
+        "type": "drainage",
+        "category": "mapped-channel",
+        "pixel": [
+          818,
+          83
+        ],
+        "confidence": "high",
+        "reason": "The mapped channel occupies the bottom of a V-shaped reentrant.",
+        "scored": true,
+        "toleranceMeters": 55,
+        "contourDimensionsMeters": null
+      }
+    ]
+  },
+  {
+    "id": "levistown",
+    "landscape": "Ridge and Valley",
+    "source": "https://basemap.nationalmap.gov/arcgis/rest/services/USGSTopo/MapServer/export?f=image&bbox=-8634910.469490746%2C4949130.897400738%2C-8631410.469490746%2C4952630.897400738&bboxSR=3857&imageSR=3857&size=1100%2C1100&format=png24&dpi=96",
+    "extent3857": [
+      -8634910.469490746,
+      4949130.897400738,
+      -8631410.469490746,
+      4952630.897400738
+    ],
+    "size": 1100,
+    "split": "reserve",
+    "sha256": "d9ac63f41f13b9c8ea42c225bd7853e330ae5434a486053f6cd435a48d2920cd",
+    "annotation": "USGS Topo visual interpretation, one reviewer, December 12, 2026",
+    "sourceNativeElevationSpacingMeters": null,
+    "points": [
+      {
+        "label": "North of Jacks Creek closed 600 ft crown",
+        "type": "ridge",
+        "category": "closed-crest",
+        "pixel": [
+          462,
+          146
+        ],
+        "confidence": "high",
+        "reason": "The mapped 600-ft ring encloses a local small hill.",
+        "scored": true,
+        "toleranceMeters": 55,
+        "contourDimensionsMeters": {
+          "length": 126,
+          "width": 76
+        }
+      },
+      {
+        "label": "Jacks Creek southwest turn",
+        "type": "drainage",
+        "category": "mapped-channel",
+        "pixel": [
+          576,
+          291
+        ],
+        "confidence": "high",
+        "reason": "Mapped stream turns at the bottom of repeated cone-shaped contours.",
+        "scored": true,
+        "toleranceMeters": 55,
+        "contourDimensionsMeters": null
+      },
+      {
+        "label": "Juniata entrenched bend",
+        "type": "drainage",
+        "category": "mapped-channel",
+        "pixel": [
+          608,
+          847
+        ],
+        "confidence": "high",
+        "reason": "Mapped river centerline turns between embankments.",
+        "scored": true,
+        "toleranceMeters": 55,
+        "contourDimensionsMeters": null
+      },
+      {
+        "label": "Miller ridge planar flank",
+        "type": null,
+        "category": "planar-flank",
+        "pixel": [
+          872,
+          397
+        ],
+        "confidence": "medium",
+        "reason": "The reference is on regular parallel hillside contours above the river.",
+        "scored": true,
+        "toleranceMeters": 40,
+        "contourDimensionsMeters": null
+      },
+      {
+        "label": "US 22 Jacks Creek crossing",
+        "type": null,
+        "category": "mapped-crossing",
+        "pixel": [
+          466,
+          391
+        ],
+        "confidence": "high",
+        "reason": "The mapped highway crosses the creek. Passability and legal use by the reader were not investigated.",
+        "scored": false,
+        "toleranceMeters": 55,
+        "contourDimensionsMeters": null
+      }
+    ]
+  },
+  {
+    "id": "nescopeck",
+    "landscape": "Appalachian foothills",
+    "source": "https://basemap.nationalmap.gov/arcgis/rest/services/USGSTopo/MapServer/export?f=image&bbox=-8463701.092650691%2C5024171.128107227%2C-8460201.092650691%2C5027671.128107227&bboxSR=3857&imageSR=3857&size=1100%2C1100&format=png24&dpi=96",
+    "extent3857": [
+      -8463701.092650691,
+      5024171.128107227,
+      -8460201.092650691,
+      5027671.128107227
+    ],
+    "size": 1100,
+    "split": "reserve",
+    "sha256": "9e91e33f87a8cd6a9a96290d21d92d87186a76856de9958714cb8daabf985bb5",
+    "annotation": "USGS Topo visual interpretation, one reviewer, December 12, 2026",
+    "sourceNativeElevationSpacingMeters": null,
+    "points": [
+      {
+        "label": "Western closed 1060 ft crown",
+        "type": "ridge",
+        "category": "closed-crest",
+        "pixel": [
+          327,
+          543
+        ],
+        "confidence": "high",
+        "reason": "A closed ring surrounds the small high south of the pond.",
+        "scored": true,
+        "toleranceMeters": 55,
+        "contourDimensionsMeters": {
+          "length": 91,
+          "width": 83
+        }
+      },
+      {
+        "label": "Dorrance tributary lower bend",
+        "type": "drainage",
+        "category": "mapped-channel",
+        "pixel": [
+          427,
+          763
+        ],
+        "confidence": "high",
+        "reason": "Mapped perennial line follows the bottom where tightly packed contour bends converge.",
+        "scored": true,
+        "toleranceMeters": 55,
+        "contourDimensionsMeters": null
+      },
+      {
+        "label": "Wapwallopen Creek adjoining lowland",
+        "type": "drainage",
+        "category": "mapped-channel",
+        "pixel": [
+          782,
+          618
+        ],
+        "confidence": "high",
+        "reason": "Mapped tributary forms a low corridor at the base of the footslope.",
+        "scored": true,
+        "toleranceMeters": 55,
+        "contourDimensionsMeters": null
+      },
+      {
+        "label": "Southern hillside control",
+        "type": null,
+        "category": "planar-flank",
+        "pixel": [
+          895,
+          805
+        ],
+        "confidence": "medium",
+        "reason": "Sustained parallel contours across a single broad slope above the river.",
+        "scored": true,
+        "toleranceMeters": 40,
+        "contourDimensionsMeters": null
+      }
+    ]
+  },
+  {
+    "id": "loyalsock",
+    "landscape": "Appalachian Plateau",
+    "source": "https://basemap.nationalmap.gov/arcgis/rest/services/USGSTopo/MapServer/export?f=image&bbox=-8529713.550691104%2C5081948.628058059%2C-8526213.550691104%2C5085448.628058059&bboxSR=3857&imageSR=3857&size=1100%2C1100&format=png24&dpi=96",
+    "extent3857": [
+      -8529713.550691104,
+      5081948.628058059,
+      -8526213.550691104,
+      5085448.628058059
+    ],
+    "size": 1100,
+    "split": "reserve",
+    "sha256": "cdaf26f3224bbc824c3bbccd328989cce7caf7b1927cd9dea5e3ed77bc50876a",
+    "annotation": "USGS Topo visual interpretation, one reviewer, December 12, 2026",
+    "sourceNativeElevationSpacingMeters": null,
+    "points": [
+      {
+        "label": "Plateau shoulder closed 1880 ft high",
+        "type": "ridge",
+        "category": "closed-crest",
+        "pixel": [
+          520,
+          739
+        ],
+        "confidence": "high",
+        "reason": "The 1880-ft contour forms a closed crown near the plateau edge.",
+        "scored": true,
+        "toleranceMeters": 55,
+        "contourDimensionsMeters": {
+          "length": 79,
+          "width": 82
+        }
+      },
+      {
+        "label": "Forksville lower spur knoll",
+        "type": "ridge",
+        "category": "closed-crest",
+        "pixel": [
+          426,
+          424
+        ],
+        "confidence": "high",
+        "reason": "Small closed inner contour inside successive wider contour outlines on the lower spur.",
+        "scored": true,
+        "toleranceMeters": 55,
+        "contourDimensionsMeters": {
+          "length": 48,
+          "width": 30
+        }
+      },
+      {
+        "label": "Lower northern Loyalsock bend",
+        "type": "drainage",
+        "category": "mapped-channel",
+        "pixel": [
+          909,
+          536
+        ],
+        "confidence": "high",
+        "reason": "The mapped stream makes a sharp bend at the base of the valley wall.",
+        "scored": true,
+        "toleranceMeters": 55,
+        "contourDimensionsMeters": null
+      },
+      {
+        "label": "South wall continuous flank",
+        "type": null,
+        "category": "planar-flank",
+        "pixel": [
+          472,
+          566
+        ],
+        "confidence": "medium",
+        "reason": "Close regular contour spacing with no closure or convergence in the scored window.",
+        "scored": true,
+        "toleranceMeters": 40,
+        "contourDimensionsMeters": null
+      }
+    ]
+  }
+]
