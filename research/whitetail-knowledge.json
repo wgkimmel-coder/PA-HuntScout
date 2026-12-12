@@ -413,6 +413,304 @@
       "applicationUse": "Do not implement a remote-equals-low-pressure rule.",
       "implementationStatus": "research-only",
       "validationRequirements": "Obtain repeated observations with known effort across access strategies."
+    },
+    {
+      "id": "A-WV-SEASON",
+      "domain": "adult-movement",
+      "source": {
+        "title": "Estimating Home Range Size and Density of White-Tailed Deer (Odocoileus virginianus) in West Virginia",
+        "authors": [
+          "Sarah M Pesi"
+        ],
+        "date": "2024",
+        "url": "https://doi.org/10.33915/etd.12451"
+      },
+      "geography": "Three West Virginia study areas",
+      "landscape": "Appalachian study areas",
+      "population": {
+        "description": "GPS-collared deer used in seasonal home-range estimation",
+        "age": "Yearlings and adults",
+        "sex": "Both",
+        "sampleSize": 221
+      },
+      "methods": "GPS studies from 2021–23 with 1,469 seasonal estimates; modeled site, density, age, sex, season and mast.",
+      "finding": "Range size covaried with age, season and mast; spring adult ranges and rut yearling ranges were largest in this sample.",
+      "quantitativeEffect": "350 collars deployed; 221 deer contributed seasonal ranges.",
+      "limitations": "Seasonal polygons cannot specify daylight slope use. Compare GPS cohorts with other West Virginia analyses before assuming independent replication.",
+      "conflictingEvidence": "Breeding-season excursions measured in Maryland are a different response from seasonal home-range area.",
+      "pennsylvaniaApplicability": "Neighboring Appalachian evidence for seasonal and age interactions.",
+      "evidenceStrength": "regional",
+      "applicationUse": "Separate persistent seasonal range, transient excursion and fine-scale movement hypotheses.",
+      "implementationStatus": "research-only",
+      "validationRequirements": "Replicate with independently sampled Pennsylvania deer and quantified mast observations."
+    },
+    {
+      "id": "C-WV-BROWSE",
+      "domain": "feeding",
+      "source": {
+        "title": "Ecology of a central Appalachian white-tailed deer herd at low density",
+        "authors": [
+          "Shawn M. Crimmins"
+        ],
+        "date": "2008",
+        "url": "https://doi.org/10.33915/etd.2666"
+      },
+      "geography": "Central Appalachians, West Virginia",
+      "landscape": "Timber-disturbed forest",
+      "population": {
+        "description": "Low-density white-tailed deer herd and woody browse plots",
+        "age": "Yearlings and adults",
+        "sex": null,
+        "sampleSize": null
+      },
+      "methods": "2006–08 deer range and survival analysis alongside browse plots.",
+      "finding": "Clearcut interior plots contained more browse, while edge plots showed the highest percentage browsed in this study.",
+      "quantitativeEffect": "Estimated herd density 1–3 deer/km² after a reported decline.",
+      "limitations": "Low-density and disturbance-specific context. Percentage browsed is distinct from biomass consumed or preferred travel.",
+      "conflictingEvidence": "More available forage in interiors and a higher browsed fraction at edges answer different questions.",
+      "pennsylvaniaApplicability": "Relevant forest setting with no direct transfer of effect magnitude.",
+      "evidenceStrength": "regional",
+      "applicationUse": "Keep forage availability and field-observed browse in separate evidence fields.",
+      "implementationStatus": "research-only",
+      "validationRequirements": "Independent paired edge/interior field plots across Pennsylvania disturbance age and seasons."
+    },
+    {
+      "id": "D-MS-TIMING",
+      "domain": "hunting-pressure",
+      "source": {
+        "title": "Temporal effects of relative hunter activity on adult male white-tailed deer habitat use",
+        "authors": [
+          "Colby B. Henderson",
+          "Stephen Demarais",
+          "Bronson K. Strickland",
+          "William T. McKinley",
+          "Garrett M. Street"
+        ],
+        "date": "2023-07-06",
+        "url": "https://doi.org/10.1071/wr22145"
+      },
+      "geography": "Mississippi",
+      "landscape": "Managed hunting landscape",
+      "population": {
+        "description": "GPS-collared adult males",
+        "age": "Adult",
+        "sex": "Male",
+        "sampleSize": 42
+      },
+      "methods": "2017–19 firearm seasons, comparing availability and habitat selection by hunter exposure and time of day.",
+      "finding": "Some high-hunter-use habitats were selected less during the day and some food plots more overnight.",
+      "quantitativeEffect": "42 deer in the sample. Local published coefficients are not adopted.",
+      "limitations": "Site-specific vegetation, access rules and hunting program. Selection is not presence probability.",
+      "conflictingEvidence": "Oklahoma treatment estimates measure displacement rather than local habitat selection.",
+      "pennsylvaniaApplicability": "Motivates measuring daylight and nighttime use independently without adopting coefficients.",
+      "evidenceStrength": "established",
+      "applicationUse": "Retain time of day and independently observed effort as separate fields.",
+      "implementationStatus": "research-only",
+      "validationRequirements": "Validate Pennsylvania hunter and wildlife use using independent paired observations by time period."
+    },
+    {
+      "id": "D-OK-TREATMENT",
+      "domain": "hunting-pressure",
+      "source": {
+        "title": "Hunting intensity alters movement behaviour of white-tailed deer",
+        "authors": [
+          "Andrew R. Little",
+          "Stephen L. Webb",
+          "Stephen Demarais",
+          "Kenneth L. Gee",
+          "Samuel K. Riffell",
+          "Joshua A. Gaskamp"
+        ],
+        "date": "2016-06",
+        "url": "https://doi.org/10.1016/j.baae.2015.12.003"
+      },
+      "geography": "Oklahoma",
+      "landscape": "1,861 ha experimental property",
+      "population": {
+        "description": "GPS-collared adult males",
+        "age": "At least 2.5 years",
+        "sex": "Male",
+        "sampleSize": 37
+      },
+      "methods": "Contrasted no, low and high hunting intensity across study periods.",
+      "finding": "Movement and displacement declined over the study and differed by treatment.",
+      "quantitativeEffect": "37 collared males in the analysis.",
+      "limitations": "Experimental regime and geography limit transfer; movement does not measure visual detectability.",
+      "conflictingEvidence": "Wisconsin opening-weekend model did not detect a significant hourly movement effect. Regimes and outcomes differ.",
+      "pennsylvaniaApplicability": "Supports testing risk contrasts, with no quantitative PA rule.",
+      "evidenceStrength": "established",
+      "applicationUse": "Separate observed hunter effort, displacement and visual encounters.",
+      "implementationStatus": "research-only",
+      "validationRequirements": "Replicate with local exposure and correct for daylight and repeated measurements."
+    },
+    {
+      "id": "D-PA-HARVEST",
+      "domain": "hunting-pressure",
+      "source": {
+        "title": "Effect of hunter selectivity on harvest rates of radio‐collared white‐tailed deer in Pennsylvania",
+        "authors": [
+          "Frances E. Buderman",
+          "Duane R. Diefenbach",
+          "Christopher S. Rosenberry",
+          "Bret D. Wallingford",
+          "Eric S. Long"
+        ],
+        "date": "2014-10-09",
+        "url": "https://doi.org/10.1002/jwmg.779"
+      },
+      "geography": "Pennsylvania",
+      "landscape": "Statewide monitoring and hunter survey",
+      "population": {
+        "description": "Deer marked using different devices",
+        "age": "Yearling and adult classes compared",
+        "sex": "Both",
+        "sampleSize": null
+      },
+      "methods": "Harvest-rate comparison and survey on hunter selectivity around conspicuous tags.",
+      "finding": "Device comparisons changed observed age-class patterns; adult and yearling male results differed in the collar-versus-ear-tag comparison.",
+      "quantitativeEffect": "No detected male harvest-rate difference between collar and ear-tag transmitter categories.",
+      "limitations": "Visible marks can influence hunter choices; harvest is not direct measurement of undisturbed use.",
+      "conflictingEvidence": "None verified for the same device groups.",
+      "pennsylvaniaApplicability": "Direct Pennsylvania evidence for treating harvest and behavioral detection separately.",
+      "evidenceStrength": "regional",
+      "applicationUse": "Keep instrument and observer bias fields with harvest-based evidence.",
+      "implementationStatus": "research-only",
+      "validationRequirements": "Audit sampling and device detectability before using marked-deer harvest as an outcome."
+    },
+    {
+      "id": "E-TX-FOCAL",
+      "domain": "breeding",
+      "source": {
+        "title": "Purposeful wanderings: mate search strategies of male white-tailed deer",
+        "authors": [
+          "Aaron M. Foley",
+          "Randy W. DeYoung",
+          "David G. Hewitt",
+          "Mickey W. Hellickson",
+          "Ken L. Gee",
+          "David B. Wester",
+          "Mitch A. Lockwood",
+          "Karl V. Miller"
+        ],
+        "date": "2015-04-25",
+        "url": "https://doi.org/10.1093/jmammal/gyv004"
+      },
+      "geography": "South Texas",
+      "landscape": "Regional breeding study landscape",
+      "population": {
+        "description": "GPS-collared males",
+        "age": "Multiple male age classes",
+        "sex": "Male",
+        "sampleSize": 102
+      },
+      "methods": "Five breeding seasons; measured movement rate, spatial search and repeated focal areas.",
+      "finding": "Most males concentrated search in only part of their range while movement increased in the rut.",
+      "quantitativeEffect": "102 males over five breeding seasons.",
+      "limitations": "South Texas timing and focal-area metrics cannot define Pennsylvania rut dates or terrain preferences.",
+      "conflictingEvidence": "Maryland excursions complement localized recurrent movement; the two processes can coexist.",
+      "pennsylvaniaApplicability": "Design alternative local and longer-travel hypotheses.",
+      "evidenceStrength": "established",
+      "applicationUse": "Preserve competing rut corridor hypotheses and recurrent use.",
+      "implementationStatus": "research-only",
+      "validationRequirements": "Validate under Pennsylvania observation effort and local phenology."
+    },
+    {
+      "id": "G-MO-SCALE",
+      "domain": "habitat-structure",
+      "source": {
+        "title": "Scale-dependent habitat selection is shaped by landscape context in dispersing white-tailed deer",
+        "authors": [
+          "Ryan B. Stephens",
+          "Joshua J. Millspaugh",
+          "Jon T. McRoberts",
+          "David R. Heit",
+          "Kevyn H. Wiskirchen",
+          "Jason A. Sumners",
+          "Jason L. Isabelle",
+          "Remington J. Moll"
+        ],
+        "date": "2024-03-30",
+        "url": "https://doi.org/10.1007/s10980-024-01879-z"
+      },
+      "geography": "Two Missouri regions",
+      "landscape": "Contrasting forest cover and topography",
+      "population": {
+        "description": "Dispersing juvenile males",
+        "age": "Juvenile",
+        "sex": "Male",
+        "sampleSize": null
+      },
+      "methods": "Step-selection at three scales across pre-, active and post-dispersal phases.",
+      "finding": "Habitat selection changed with spatial scale and forest context; valley and ridgeline results differed across landscapes.",
+      "quantitativeEffect": "Three spatial scales compared.",
+      "limitations": "Natal dispersal has a distinct behavior and population; cannot estimate normal adult movement.",
+      "conflictingEvidence": "Contrasting regional patterns arose within the same study design.",
+      "pennsylvaniaApplicability": "Supports stratified sampling and landscape-aware controls only.",
+      "evidenceStrength": "established",
+      "applicationUse": "Do not adopt single-scale selection weights from dispersal studies.",
+      "implementationStatus": "research-only",
+      "validationRequirements": "Evaluate independently tracked adult use before transferring a habitat association."
+    },
+    {
+      "id": "H-GEOMORPHON",
+      "domain": "terrain-movement",
+      "source": {
+        "title": "Geomorphons — a pattern recognition approach to classification and mapping of landforms",
+        "authors": [
+          "Jarosław Jasiewicz",
+          "Tomasz F. Stepinski"
+        ],
+        "date": "2013-01",
+        "url": "https://doi.org/10.1016/j.geomorph.2012.11.005"
+      },
+      "geography": "Method demonstrations",
+      "landscape": "Elevation raster and landform classification",
+      "population": {
+        "description": "Elevation cells and neighborhoods",
+        "age": null,
+        "sex": null,
+        "sampleSize": null
+      },
+      "methods": "Directional line-of-sight comparison for topographic pattern recognition.",
+      "finding": "A landform class can be derived from relative elevation direction without wildlife observations.",
+      "quantitativeEffect": "No quantitative deer association measured.",
+      "limitations": "Search scale changes classes, and local patterns do not establish a traverse or safe creek crossing.",
+      "conflictingEvidence": "The V12 lab found coarse raster support near channel references with residual candidate duplication.",
+      "pennsylvaniaApplicability": "Method is applicable to Pennsylvania DEM benchmarking with scale and raster alignment checks.",
+      "evidenceStrength": "established",
+      "applicationUse": "Compare classifier performance against frozen independent terrain labels.",
+      "implementationStatus": "research-only",
+      "validationRequirements": "Evaluate candidate and shortlist localization independently with held-out Pennsylvania terrain."
+    },
+    {
+      "id": "F-WV-DIEL",
+      "domain": "weather",
+      "source": {
+        "title": "SURVIVAL, CAUSE-SPECIFIC MORTALITY, RESOURCE SELECTION, MOVEMENT RATES, AND POPULATION DYNAMICS OF WHITE-TAILED DEER (ODOCOILEUS VIRGINIANUS) IN WEST VIRGINIA, USA",
+        "authors": [
+          "Brett P Skelly"
+        ],
+        "date": "2026",
+        "url": "https://doi.org/10.33915/etd.13443"
+      },
+      "geography": "Three West Virginia study areas",
+      "landscape": "Appalachian study areas",
+      "population": {
+        "description": "GPS-collared deer in movement and survival analyses",
+        "age": "Age composition varies by analysis",
+        "sex": "Both",
+        "sampleSize": 342
+      },
+      "methods": "2021–24 telemetry comparing time of day, sex, survival status and detection from harvest.",
+      "finding": "Diel and survival differences matter in mobility and resource-selection models, with a collar manufacturer effect on whether some harvest detections entered the sample.",
+      "quantitativeEffect": "342 animals collared across three study areas.",
+      "limitations": "Dissertation abstract evidence; no causal wind or precipitation estimate here. Possible cohort overlap with other regional research.",
+      "conflictingEvidence": "Time-of-day relationships do not imply precise weather causation.",
+      "pennsylvaniaApplicability": "Nearby Appalachian evidence for including explicit observation and device metadata.",
+      "evidenceStrength": "preliminary",
+      "applicationUse": "Keep diel period distinct from weather and detectability.",
+      "implementationStatus": "research-only",
+      "validationRequirements": "Confirm overlap, age composition and local sampling before fitting a Pennsylvania activity model."
     }
   ]
 }
