@@ -71,7 +71,7 @@ function auditGeomorphons(binary,sample,reference,hydro){
     let hybrid;
     if(reach===80&&hydro){
       let closest=null;
-      const supported=[],stationed=[];
+      const supported=[],stationed=[],mappedPoints=new Map();
       const reaches=hydro.projected.flat();
       for(const [i,form] of forms.entries()){
         if(form!==9)continue;
@@ -81,6 +81,7 @@ function auditGeomorphons(binary,sample,reference,hydro){
         const mapped=nearestLine(cell,hydro.projected);
         if(!mapped||mapped.distance>20)continue;
         supported.push(i);
+        mappedPoints.set(i,mapped.point);
         const reach=nearestReachPoint(cell,reaches);
         if(reach)stationed.push({index:i,...reach});
         if(closest===null||offset<closest)closest=offset;
@@ -91,13 +92,21 @@ function auditGeomorphons(binary,sample,reference,hydro){
         nearestMember:Math.min(...group.members.map(offset)),offset:offset(group.representative),
       }));
       const representatives=describe(groupChannelCells(supported,n,spacing));
-      const diagonalGroups=describe(groupChannelCells(supported,n,spacing,true));
+      const diagonalCells=groupChannelCells(supported,n,spacing,true);
+      const diagonalGroups=describe(diagonalCells);
+      // Project only the existing representative. This changes placement, not membership.
+      const centerEast=sample.bbox[0]+(center+.5)*spacing;
+      const centerNorth=sample.bbox[3]-(center+.5)*spacing;
+      const snappedGroups=diagonalCells.map(({representative})=>{
+        const [east,north]=mappedPoints.get(representative);
+        return {offset:Math.hypot(east-centerEast,north-centerNorth)};
+      });
       const reachesGroups=groupAlongReaches(stationed,spacing).map(({members,representative,...group})=>({
         ...group,nearestMember:Math.min(...members.map(offset)),offset:offset(representative),
       }));
       hybrid={nearest:closest,supportedCells:supported.length,
         withinTolerance:closest!==null&&closest<=reference.toleranceMeters,
-        groups:representatives,diagonalGroups,reachGroups:reachesGroups,
+        groups:representatives,diagonalGroups,snappedGroups,reachGroups:reachesGroups,
         representativeWithinTolerance:representatives.some(item=>item.offset<=reference.toleranceMeters)};
     }
     return {reach,elapsedMs,hybrid,centerClass:formNames[forms[center*n+center]]||'no data',

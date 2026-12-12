@@ -1,0 +1,21 @@
+split,label,category,toleranceMeters,matchingRaster,supportedCells,diagonalHits,diagonalNearest,snappedHits,snappedNearest,elapsedMs,demBytes,flowBytes
+development,Good Spring Creek broad bend,mapped-channel,55,True,33,2,22.360679774997898,2,22.691245579540148,69.75625400000001,66695,10235
+development,Fountain Mountain main flank,planar-flank,40,True,0,0,,0,,69.04760299999998,66695,42
+development,Birch Run near trail junction,mapped-channel,55,True,68,1,22.360679774997898,1,21.66559239586819,69.878668,66695,10186
+development,Michaux southeast hillside,planar-flank,40,True,0,0,,0,,66.64292300000002,66695,42
+development,Juniata at Jacks Narrows,mapped-channel,55,True,22,0,,0,,68.05083199999999,66695,2233
+development,North wall uniform interior slope,planar-flank,40,True,0,0,,0,,69.60931500000001,66695,42
+development,North fork valley above Dark Hollow,mapped-channel,55,True,53,1,42.42640687119285,1,36.55401716246654,70.37517899999997,66695,1284
+development,South Branch feeder bend above McWilliams Reservoir,mapped-channel,55,True,75,3,31.622776601683796,4,29.90777269337427,86.78796599999998,66695,5144
+development,Weiser sidehill planar control,planar-flank,40,True,0,0,,0,,72.24368000000001,66695,42
+validation,Potter Run lower bend,mapped-channel,55,True,38,2,22.360679774997898,2,15.687015748075682,70.26626300000001,66695,1943
+validation,Bald Mountain uniform flank,planar-flank,40,True,0,0,,0,,70.40164200000001,66695,42
+validation,Sawmill Run mid-valley,mapped-channel,55,True,77,2,14.142135623730951,2,10.140141200349277,70.74265500000001,66695,1500
+validation,Pohopoco Creek wide bend,mapped-channel,55,True,71,0,,0,,71.50073999999998,66695,1663
+validation,Northwest hillside slope,planar-flank,40,True,0,0,,0,,67.474943,66695,42
+validation,Ellicott Run lower bend,mapped-channel,55,True,103,1,14.142135623730951,1,18.831791641297865,71.607608,66695,1335
+validation,Ellicott Run upper incision,mapped-channel,55,True,79,1,10,1,9.960687083253225,70.06912299999999,66695,1418
+validation,Ellicott Run tributary junction,mapped-channel,55,True,118,1,10,1,11.877351418886413,74.829071,66695,3629
+validation,Southeastern uniform upland surface,planar-flank,40,True,0,0,,0,,77.50173600000002,66695,42
+validation,Big Lick Branch upper convergence,mapped-channel,55,True,84,1,41.23105625617661,1,38.979380351203815,75.03007199999999,66695,23225
+validation,Blue Knob southwest planar flank,planar-flank,40,True,0,0,,0,,74.25657799999999,66695,42

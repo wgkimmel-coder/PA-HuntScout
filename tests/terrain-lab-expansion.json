@@ -58,7 +58,7 @@
           575
         ],
         "confidence": "medium",
-        "reason": "Two elevated endpoints along the northwest\u2013southeast divide, with contour descent into the hollows southwest and northeast. Broad map estimate awaits profile review.",
+        "reason": "Two elevated endpoints along the northwest–southeast divide, with contour descent into the hollows southwest and northeast. Broad map estimate awaits profile review.",
         "scored": true,
         "toleranceMeters": 55,
         "contourDimensionsMeters": null
@@ -768,6 +768,196 @@
         "scored": true,
         "toleranceMeters": 40,
         "contourDimensionsMeters": null
+      }
+    ]
+  },
+  {
+    "id": "ricketts-glen",
+    "source": "https://basemap.nationalmap.gov/arcgis/rest/services/USGSTopo/MapServer/export?f=image&bbox=-8493996.035674082%2C5058297.924937404%2C-8489796.035674082%2C5062497.924937404&bboxSR=3857&imageSR=3857&size=1100%2C1100&format=png24&dpi=96",
+    "extent3857": [
+      -8493996.035674082,
+      5058297.924937404,
+      -8489796.035674082,
+      5062497.924937404
+    ],
+    "size": 1100,
+    "landscape": "Appalachian Plateau",
+    "split": "reserve",
+    "sha256": "a010a089b28259b0a7cd6826544563b0ee0df38d110ebb0bf12e4c124d2b1003",
+    "annotation": "USGS Topo visual interpretation before detector runs, single reviewer, December 12, 2026",
+    "sourceNativeElevationSpacingMeters": null,
+    "points": [
+      {
+        "label": "Kitchen Creek below Murray Reynolds Falls",
+        "type": "drainage",
+        "category": "mapped-channel",
+        "pixel": [
+          857,
+          894
+        ],
+        "confidence": "high",
+        "reason": "Mapped channel stays in the bottom of a deeply incised valley with repeated close contour crossings.",
+        "scored": true,
+        "toleranceMeters": 55,
+        "contourDimensionsMeters": {
+          "length": 190,
+          "width": 35
+        }
+      },
+      {
+        "label": "Glens Leigh and Ganoga Glen junction",
+        "type": "drainage",
+        "category": "mapped-channel",
+        "pixel": [
+          795,
+          692
+        ],
+        "confidence": "high",
+        "reason": "Two mapped watercourses and their contour-defined valleys converge before the southward bend.",
+        "scored": true,
+        "toleranceMeters": 55,
+        "contourDimensionsMeters": {
+          "length": 165,
+          "width": 45
+        }
+      },
+      {
+        "label": "Western plateau knoll above Ganoga Glen",
+        "type": "ridge",
+        "category": "closed-crest",
+        "pixel": [
+          359,
+          591
+        ],
+        "confidence": "moderate",
+        "reason": "A closed contour near the 2,240-foot label makes a small positive relief island on the broad western upland.",
+        "scored": true,
+        "toleranceMeters": 55,
+        "contourDimensionsMeters": {
+          "length": 105,
+          "width": 68
+        }
+      },
+      {
+        "label": "Lake Rose open water control",
+        "type": null,
+        "category": "open-water",
+        "pixel": [
+          228,
+          410
+        ],
+        "confidence": "high",
+        "reason": "Center of the mapped lake, away from bank breaks and dry terrain.",
+        "scored": true,
+        "toleranceMeters": 40
+      },
+      {
+        "label": "East gorge planar flank control",
+        "type": null,
+        "category": "planar-flank",
+        "pixel": [
+          942,
+          619
+        ],
+        "confidence": "moderate",
+        "reason": "Sub-parallel tightly spaced contours on the east flank away from the blue valley bottom and spur noses.",
+        "scored": true,
+        "toleranceMeters": 40
+      }
+    ]
+  },
+  {
+    "id": "kettle-creek",
+    "source": "https://basemap.nationalmap.gov/arcgis/rest/services/USGSTopo/MapServer/export?f=image&bbox=-8677339.237010602%2C5064525.721772788%2C-8673139.237010602%2C5068725.721772788&bboxSR=3857&imageSR=3857&size=1100%2C1100&format=png24&dpi=96",
+    "extent3857": [
+      -8677339.237010602,
+      5064525.721772788,
+      -8673139.237010602,
+      5068725.721772788
+    ],
+    "size": 1100,
+    "landscape": "Appalachian Plateau",
+    "split": "reserve",
+    "sha256": "8bff985449d765d16534801af90dd598df2552d623beae7112f06376fd364226",
+    "annotation": "USGS Topo visual interpretation before detector runs, single reviewer, December 12, 2026",
+    "sourceNativeElevationSpacingMeters": null,
+    "points": [
+      {
+        "label": "Roundtop western spur",
+        "type": "ridge",
+        "category": "ridge-end",
+        "pixel": [
+          825,
+          264
+        ],
+        "confidence": "high",
+        "reason": "Nested contours curve around a west-facing spur connected to higher terrain to the east and southeast.",
+        "scored": true,
+        "toleranceMeters": 55,
+        "contourDimensionsMeters": {
+          "length": 180,
+          "width": 90
+        }
+      },
+      {
+        "label": "Bearfield Run incised channel",
+        "type": "drainage",
+        "category": "mapped-channel",
+        "pixel": [
+          450,
+          166
+        ],
+        "confidence": "high",
+        "reason": "Mapped stream follows a northwestern valley with repeated upstream-pointing contour bends.",
+        "scored": true,
+        "toleranceMeters": 55,
+        "contourDimensionsMeters": {
+          "length": 160,
+          "width": 32
+        }
+      },
+      {
+        "label": "West-side closed crest above Sugar Camp Run",
+        "type": "ridge",
+        "category": "closed-crest",
+        "pixel": [
+          119,
+          179
+        ],
+        "confidence": "moderate",
+        "reason": "Small nested upper contour lies inside a broader lobe north of the mapped trail and channel.",
+        "scored": true,
+        "toleranceMeters": 55,
+        "contourDimensionsMeters": {
+          "length": 115,
+          "width": 60
+        }
+      },
+      {
+        "label": "Kettle Creek dam engineered control",
+        "type": null,
+        "category": "engineered-dam",
+        "pixel": [
+          747,
+          847
+        ],
+        "confidence": "high",
+        "reason": "The explicitly mapped dam structure spans the reservoir outlet. It is an engineered terrain feature.",
+        "scored": true,
+        "toleranceMeters": 40
+      },
+      {
+        "label": "West reservoir slope control",
+        "type": null,
+        "category": "planar-flank",
+        "pixel": [
+          352,
+          638
+        ],
+        "confidence": "moderate",
+        "reason": "Parallel slope contours below the spur and uphill of the shore road, away from mapped tributaries.",
+        "scored": true,
+        "toleranceMeters": 40
       }
     ]
   }

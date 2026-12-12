@@ -1,5 +1,11 @@
 # Project Whitetail terrain validation
 
+## V14 · Frozen reserve expansion and channel placement
+
+Two new 1,100-pixel USGS Topo exports at Ricketts Glen and Kettle Creek add 10 single-reviewer reference windows, bringing the corpus from 77 to 87. The six positives comprise mapped incised channels, a confluence, upland crests and a connected spur. The four controls include open water, planar flanks and an explicitly mapped engineered dam. The dam supplies a clear artificial feature control. It does not validate road cuts or switchbacks. Export URLs, SHA-256 digests, pixel annotations and frozen tolerances are recorded. The new sites are at least 67.7 km and 10.3 km from the nearest nonreserve footprints in map-projected coordinates. They remain held out from detector runs. These are interpreted topo references, with no field check or second reviewer. [Frozen annotations](tests/terrain-lab-expansion.json)
+
+An orthogonal placement experiment projected each existing V12 corner-connected representative point to its supporting official flowline. The experiment changed neither component membership nor candidate count. All 20 prior snapshot checksums matched. On those existing windows, development and validation localization stayed at 4/5 and 6/7, with zero of eight planar controls. Mean nearest matched validation error changed from 18.65 m to 17.58 m. Development gained one extra in-window duplicate and validation duplicates stayed at two. The small error change is insufficient for promotion. The published detector and shortlist remain unchanged. [Per-window comparison](research/terrain-channel-placement-v14.csv)
+
 ## V13 · Centerline-reach grouping
 
 Each previously supported valley cell was projected to the closest segment of the official USGS flowline. The lab grouped by along-line station on the same polyline. Runs split across more than two native grid steps and emitted the supported sample nearest the run midpoint. Flowline parts and branches remain independent. The experiment does not measure banks, ford suitability or safe passage. It uses the same 20 exact V12 recorded responses with the same frozen tolerances and no reserve evaluation.
