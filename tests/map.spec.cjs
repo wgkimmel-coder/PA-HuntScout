@@ -926,6 +926,17 @@ test('official MRLC cover, DCNR openings and PGC pheasant allocation sites rende
   expect(errors).toEqual([]);
 });
 
+test('official Weiser State Forest boundary and label render',async({page})=>{
+  test.skip(!process.env.KEYSTONE_LIVE_MAP,'Run the live provider test explicitly');
+  const errors=await setup(page,route=>route.continue(),{tiles:true});
+  await page.goto(preview);
+  await page.evaluate(()=>map.setView([40.83326,-76.39508],13,{animate:false}));
+  await toggleLayer(page,'PA State Forests');
+  await expect(page.locator('svg path[stroke="#369766"]').first()).toBeInViewport({timeout:20000});
+  await expect(page.locator('.forestLabel').filter({hasText:'Weiser State Forest'}).first()).toBeInViewport();
+  expect(errors).toEqual([]);
+});
+
 test('official motorized routes and public campsites render with designation details',async({page})=>{
   test.skip(!process.env.KEYSTONE_LIVE_MAP,'Run the live provider test explicitly');
   test.setTimeout(85000);
