@@ -65,7 +65,7 @@
   if(thermal==='cooling')result.push('On a cooling slope in light wind, air may drain downslope. Check at the slope and in the drainage.');
   return result;
  }
- function terrainLink(grid,spacing,start,end,allowed,contour=false){
+ function terrainLink(grid,spacing,start,end,allowed,contour=false,penalty){
   const width=grid[0].length,height=grid.length,total=width*height;
   const index=(x,y)=>y*width+x;
   const startIndex=index(...start),endIndex=index(...end);
@@ -114,7 +114,7 @@
     const grade=Math.abs(nextZ-z)/distance;
     if(!Number.isFinite(grade)||grade>.55)continue;
     const deviation=contour?Math.min(3,Math.abs(nextZ-goalElevation)/20):0;
-    const next=current.cost+distance*(1+5*grade+deviation),j=index(u,v);
+    const next=current.cost+distance*(1+5*grade+deviation+(penalty?.(u,v)||0)),j=index(u,v);
     if(next>=cost[j])continue;
     cost[j]=next;previous[j]=i;
     push({index:j,cost:next,priority:next+estimate(u,v)});
@@ -127,9 +127,26 @@
   const distance=points.slice(1).reduce((meters,[x,y],i)=>meters+spacing*Math.hypot(x-points[i][0],y-points[i][1]),0);
   return {points,distance};
  }
+ function terrainAlternatives(grid,spacing,start,end,allowed){
+  const primary=terrainLink(grid,spacing,start,end,allowed);
+  if(!primary)return [];
+  const strip=new Set();
+  for(const [x,y] of primary.points.slice(2,-2)){
+   for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++)strip.add((x+dx)+','+(y+dy));
+  }
+  const nearEnd=(x,y)=>Math.min(Math.hypot(x-start[0],y-start[1]),Math.hypot(x-end[0],y-end[1]))<=2;
+  const acceptable=route=>route&&route.distance<=primary.distance*1.5&&
+   route.points.filter(([x,y])=>!nearEnd(x,y)&&!strip.has(x+','+y)).length>=Math.max(3,Math.ceil(30/spacing));
+  let alternate=terrainLink(grid,spacing,start,end,allowed,true);
+  if(!acceptable(alternate)){
+   alternate=terrainLink(grid,spacing,start,end,allowed,true,(x,y)=>
+    !nearEnd(x,y)&&strip.has(x+','+y)?1.5:0);
+  }
+  return acceptable(alternate)?[primary,alternate]:[primary];
+ }
  function potential(candidate){
   const relief=Math.min(2,Math.log2(1+Math.max(0,candidate.strength))/2);
   return relief+(candidate.terrain?.broadSupport ? .6 : 0)+(candidate.form ? .2 : 0);
  }
- root.keystoneWhitetail={profile,nearest,windHint,terrainLink,potential};
+ root.keystoneWhitetail={profile,nearest,windHint,terrainLink,terrainAlternatives,potential};
 })(globalThis);

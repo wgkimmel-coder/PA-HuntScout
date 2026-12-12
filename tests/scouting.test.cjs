@@ -143,3 +143,13 @@ test('bench dimensions require uninterrupted low cross-slope in both directions'
   const interrupted=detectFeatures(grid((x,y)=>y===1?x*5:shelf(x))).find(p=>p.x===10&&p.y===10);
   assert.notEqual(interrupted?.type,'bench');
 });
+
+test('modeled alternatives require distinct ground and retain narrow-boundary fallback',()=>{
+  const {terrainAlternatives}=globalThis.keystoneWhitetail;
+  const level=grid(()=>0);
+  const wide=terrainAlternatives(level,10,[3,10],[17,10],()=>true);
+  assert.equal(wide.length,2);
+  assert.ok(wide[1].points.filter(([x,y])=>x>5&&x<15&&Math.abs(y-10)>1).length>=3);
+  const narrow=terrainAlternatives(level,10,[3,10],[17,10],(x,y)=>y===10);
+  assert.equal(narrow.length,1);
+});

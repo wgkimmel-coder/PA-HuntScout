@@ -353,12 +353,11 @@ function terrainReason(p){const description=({saddle:['Saddle','Movement','A low
  const details=document.createElement('details'),heading=document.createElement('summary');
  heading.textContent='Modeled terrain links';
  const text=document.createElement('p');
- text.textContent='Compare two DEM-based connections to the nearest shortlisted feature. Verify ground conditions, barriers and access.';
+ text.textContent='Compare DEM-based connections to the nearest shortlisted feature when terrain allows. Verify ground conditions, barriers and access.';
  const compare=document.createElement('button');
  compare.type='button';
  compare.textContent='Compare on map';
  compare.onclick=()=>{
-  const options=[[false,'Lower-grade link','#8ae8ec'],[true,'Contour-biased link','#eccb86']];
   const start=[candidate.x,candidate.y],end=[other.x,other.y];
   const membership=new Map();
   function allowed(x,y){
@@ -366,22 +365,16 @@ function terrainReason(p){const description=({saddle:['Saddle','Movement','A low
    if(!membership.has(key))membership.set(key,scan.allows(x,y));
    return membership.get(key);
   }
-  const routes=options.flatMap(([contour,label,color])=>{
-   const route=keystoneWhitetail.terrainLink(scan.grid,scan.spacing,start,end,allowed,contour);
-   return route?[{...route,label,color}]:[];
-  });
+  const routes=keystoneWhitetail.terrainAlternatives(scan.grid,scan.spacing,start,end,allowed);
   scoutLinks.clearLayers();
   if(!routes.length){text.textContent='No modeled connection with these terrain and boundary constraints.';return}
-  const seen=new Set();
-  for(const route of routes){
-   const shape=JSON.stringify(route.points);
-   if(seen.has(shape))continue;
-   seen.add(shape);
+  routes.forEach((route,i)=>{
    L.polyline(route.points.map(([x,y])=>toLL(scan.bbox[0]+(x+.5)*scan.spacing,scan.bbox[3]-(y+.5)*scan.spacing)),
-    {color:route.color,weight:3,dashArray:'6 5',interactive:false,className:'scout-terrain-link'}).addTo(scoutLinks);
-  }
-  text.textContent=seen.size+' distinct modeled connection'+(seen.size===1?'':'s')+
-   '. Cyan shows lower-grade cost. Tan, where present, favors a similar elevation to the endpoints. Verify terrain and permission on site.';
+    {color:i?'#eccb86':'#8ae8ec',weight:3,dashArray:'6 5',interactive:false,className:'scout-terrain-link'}).addTo(scoutLinks);
+  });
+  text.textContent=routes.length===1?'One modeled connection met the slope and boundary criteria.':
+   'Cyan favors lower grade. Tan favors a similar elevation and may avoid the same corridor.';
+  text.textContent+=' Check actual terrain and permission. These are terrain links.';
   const mobile=document.getElementById('mobileScoutScreen');
   if(mobile.open)mobile.close();
  };
