@@ -4,6 +4,8 @@ const {mkdtempSync,writeFileSync,rmSync}=require('node:fs');
 const {join}=require('node:path');
 const {tmpdir}=require('node:os');
 const {performance}=require('node:perf_hooks');
+require('../whitetail-scouting');
+const {nearest:nearestLine}=globalThis.keystoneWhitetail;
 
 const formNames=['unknown','flat','peak','ridge','shoulder','spur','slope','hollow','footslope','valley','pit'];
 const equivalents={'closed-crest':[2],'ridge-end':[3,5],'mapped-channel':[9]};
@@ -27,7 +29,7 @@ function classify(executable,{grid,n,spacing,bbox},meters){
   }finally{rmSync(folder,{recursive:true,force:true})}
 }
 
-function auditGeomorphons(binary,sample,reference){
+function auditGeomorphons(binary,sample,reference,hydro){
   const allowed=equivalents[reference.category];
   const {n,spacing}=sample,center=(n-1)/2;
   return [40,80].map(reach=>{
@@ -35,7 +37,22 @@ function auditGeomorphons(binary,sample,reference){
     const matches=allowed?forms.flatMap((form,i)=>allowed.includes(form)?
       [Math.hypot(i%n-center,Math.floor(i/n)-center)*spacing]:[]):[];
     const nearest=matches.length?Math.min(...matches):null;
-    return {reach,elapsedMs,centerClass:formNames[forms[center*n+center]]||'no data',
+    let hybrid;
+    if(reach===80&&hydro){
+      let closest=null,supportedCells=0;
+      for(const [i,form] of forms.entries()){
+        if(form!==9)continue;
+        const x=i%n,y=Math.floor(i/n),offset=Math.hypot(x-center,y-center)*spacing;
+        if(offset>180)continue;
+        const cell=[sample.bbox[0]+(x+.5)*spacing,sample.bbox[3]-(y+.5)*spacing];
+        const mapped=nearestLine(cell,hydro.projected);
+        if(!mapped||mapped.distance>20)continue;
+        supportedCells++;
+        if(closest===null||offset<closest)closest=offset;
+      }
+      hybrid={nearest:closest,supportedCells,withinTolerance:closest!==null&&closest<=reference.toleranceMeters};
+    }
+    return {reach,elapsedMs,hybrid,centerClass:formNames[forms[center*n+center]]||'no data',
       equivalentClasses:allowed?.map(i=>formNames[i])||[],nearest,
       covered:allowed?nearest!==null&&nearest<=reference.toleranceMeters:null};
   });

@@ -2,6 +2,9 @@
   const source='https://basemap.nationalmap.gov/arcgis/rest/services/USGSTopo/MapServer/export';
   const resolutions={standard:{size:1440,cap:4},detail:{size:2560,cap:8}};
   const limit=6;
+  const hydroSource='https://hydro.nationalmap.gov/arcgis/rest/services/3DHP_all/MapServer/50/query';
+  const hydroLimit=512*1024;
+  const hydroCredit='USGS 3DHP (downloaded)';
 
   function openDatabase(scope){
     return new Promise((resolve,reject)=>{
@@ -35,8 +38,11 @@
         const previous=saved.result.find(item=>sameDownload(item,area));
         duplicate=Boolean(previous);
         if(previous){
-          if(area.elevation&&!previous.elevation){
-            maps.put({...previous,elevation:area.elevation});
+          const updates={};
+          if(area.elevation&&!previous.elevation)updates.elevation=area.elevation;
+          if(area.hydrography&&!previous.hydrography)updates.hydrography=area.hydrography;
+          if(Object.keys(updates).length){
+            maps.put({...previous,...updates});
             duplicate=false;
           }
           return;
@@ -112,6 +118,56 @@
     return blob;
   }
 
+  async function hydroDownload(L,bounds,signal){
+    const query=new URLSearchParams({
+      f:'geojson',geometry:[bounds.getWest(),bounds.getSouth(),bounds.getEast(),bounds.getNorth()].join(','),
+      geometryType:'esriGeometryEnvelope',spatialRel:'esriSpatialRelIntersects',
+      inSR:'4326',outSR:'4326',where:'1=1',returnGeometry:'true',outFields:'OBJECTID',
+    });
+    const response=await fetch(hydroSource+'?'+query,{signal:AbortSignal.any([signal,AbortSignal.timeout(12000)])});
+    if(!response.ok||!response.body)throw Error('USGS hydrography unavailable');
+    const reader=response.body.getReader(),chunks=[];
+    let bytes=0;
+    while(true){
+      const {done,value}=await reader.read();
+      if(done)break;
+      bytes+=value.byteLength;
+      if(bytes>hydroLimit){
+        await reader.cancel();
+        throw Error('USGS hydrography exceeds the area size limit.');
+      }
+      chunks.push(value);
+    }
+    const data=JSON.parse(await new Blob(chunks).text());
+    if(data.type!=='FeatureCollection'||!Array.isArray(data.features)||
+       data.exceededTransferLimit||data.properties?.exceededTransferLimit)throw Error('Incomplete USGS hydrography');
+    const clip=L.bounds([bounds.getWest(),bounds.getSouth()],[bounds.getEast(),bounds.getNorth()]);
+    const lines=[];
+    for(const {geometry:g} of data.features){
+      if(!['LineString','MultiLineString'].includes(g?.type))throw Error('Invalid USGS hydrography geometry');
+      for(const line of g.type==='LineString'?[g.coordinates]:g.coordinates){
+        let current=null;
+        const points=line.map(([lon,lat])=>{
+          if(!Number.isFinite(lon)||!Number.isFinite(lat))throw Error('Invalid USGS hydrography coordinate');
+          return L.point(lon,lat);
+        });
+        for(let i=1;i<points.length;i++){
+          const segment=L.LineUtil.clipSegment(points[i-1],points[i],clip);
+          if(!segment){current=null;continue}
+          const [start,end]=segment;
+          if(!current||!clip.contains(points[i-1])){
+            current=[[start.y,start.x]];
+            lines.push(current);
+          }
+          current.push([end.y,end.x]);
+        }
+      }
+    }
+    const storedBytes=new Blob([JSON.stringify(lines)]).size;
+    if(storedBytes>hydroLimit)throw Error('USGS hydrography exceeds the area storage limit.');
+    return {lines,bytes:storedBytes,downloadedAt:new Date().toISOString().slice(0,10)};
+  }
+
   function initialize({map,L,gps,navigate,captureElevation}){
     if(!document.documentElement.hasAttribute('data-isolated-preview')||
       !navigator.serviceWorker||!root.indexedDB||!root.isSecureContext)return;
@@ -122,10 +178,10 @@
     const lastAreaKey='keystone-field-preview-last-offline:'+scope.pathname;
     const remember=id=>{try{if(id)localStorage.setItem(lastAreaKey,id);else localStorage.removeItem(lastAreaKey)}catch{}};
     const lastArea=()=>{try{return localStorage.getItem(lastAreaKey)}catch{return null}};
-    const estimate=get('offlineEstimate'),includeElevation=get('offlineElevation');
+    const estimate=get('offlineEstimate'),includeElevation=get('offlineElevation'),includeHydro=get('offlineHydrography');
     const updateEstimate=()=>{
       const {size,cap}=resolutions[quality.value];
-      estimate.textContent=size+' × '+size+' pixels. Allow up to '+cap+' MiB per area and about 7 MiB for the app and guides.';
+      estimate.textContent=size+' × '+size+' pixels. Allow up to '+cap+' MiB for the map, up to 512 KiB for optional hydrography, and about 8 MiB for the app and guides.';
       includeElevation.disabled=radius.value!=='1';
       if(includeElevation.disabled)includeElevation.checked=false;
     };
@@ -135,7 +191,7 @@
     let database;
     const db=()=>database??=openDatabase(scope).catch(error=>{database=null;throw error});
     const grid=L.CRS.EPSG3857;
-    let active=null, image=null, rectangle=null, objectUrl=null, controller=null;
+    let active=null, image=null, rectangle=null, hydroLayer=null, objectUrl=null, controller=null;
     let layersBefore=[],areas=[];
     const boundsFor=area=>L.latLngBounds(grid.unproject(L.point(...area.min)),grid.unproject(L.point(...area.max)));
     function coverageStatus(){
@@ -151,6 +207,8 @@
     function removeImage(){
       if(image){map.removeLayer(image);map.attributionControl.removeAttribution('USGS National Map')}
       if(rectangle)map.removeLayer(rectangle);
+      if(hydroLayer){map.removeLayer(hydroLayer);map.attributionControl.removeAttribution(hydroCredit)}
+      hydroLayer=null;
       if(objectUrl)URL.revokeObjectURL(objectUrl);
       image=rectangle=objectUrl=null;
       active=null;
@@ -176,6 +234,10 @@
       objectUrl=URL.createObjectURL(area.blob);
       image=L.imageOverlay(objectUrl,bounds,{pane:'tilePane',alt:'Downloaded USGS topographic map'}).addTo(map);
       rectangle=L.rectangle(bounds,{fill:false,color:'#ffc86b',weight:2,interactive:false}).addTo(map);
+      if(area.hydrography?.lines.length){
+        hydroLayer=L.polyline(area.hydrography.lines,{color:'#52cbef',weight:2,interactive:false}).addTo(map);
+        map.attributionControl.addAttribution(hydroCredit);
+      }
       if(fit){
         gps.suspend();
         map.fitBounds(bounds,{animate:false});
@@ -187,13 +249,14 @@
     async function refresh(){
       areas=await store(await db(),'readonly',os=>os.getAll());
       areas.sort((a,b)=>b.created-a.created);
-      const stored=areas.reduce((bytes,area)=>bytes+area.blob.size+(area.elevation?.samples.byteLength||0),0);
+      const stored=areas.reduce((bytes,area)=>bytes+area.blob.size+(area.elevation?.samples.byteLength||0)+(area.hydrography?.bytes||0),0);
       get('offlineStorage').textContent=areas.length+' of '+limit+' areas saved · '+Math.ceil(stored/1024)+' KiB';
       list.replaceChildren();
       for(const area of areas){
         const item=document.createElement('li');
         const title=document.createElement('span');
-        title.textContent=area.label+' · '+(area.pixels||1440)+' px wide · '+Math.ceil(area.blob.size/1024)+' KiB'+(area.elevation?' · scouting elevation':'');
+        title.textContent=area.label+' · '+(area.pixels||1440)+' px wide · '+Math.ceil(area.blob.size/1024)+' KiB'+(area.elevation?' · scouting elevation':'')+
+          (area.hydrography?' · USGS water downloaded '+area.hydrography.downloadedAt+(area.hydrography.lines.length?'':' (no flowlines returned)'):'');
         const open=document.createElement('button'), remove=document.createElement('button'), guide=document.createElement('button');
         open.textContent='Show area'; remove.textContent='Delete'; guide.textContent='Navigate to center';
         open.onclick=()=>{show(area);panel.close()};
@@ -236,6 +299,7 @@
       const min=[xy.x-half,xy.y-half],max=[xy.x+half,xy.y+half];
       const coverage={min,max,pixels:resolution.size};
       const wantsElevation=includeElevation.checked&&!includeElevation.disabled;
+      const wantsHydro=includeHydro.checked;
       const width=2*Number(radius.value);
       const query=new URLSearchParams({f:'image',bbox:[...min,...max].join(','),bboxSR:'3857',
         imageSR:'3857',size:resolution.size+','+resolution.size,format:'jpg',dpi:'96'});
@@ -247,7 +311,7 @@
         const saved=await refresh();
         signal.throwIfAborted();
         const previous=saved.find(area=>sameDownload(area,coverage));
-        if(previous&&(!wantsElevation||previous.elevation)){
+        if(previous&&(!wantsElevation||previous.elevation)&&(!wantsHydro||previous.hydrography)){
           status.textContent='This area and detail level are already saved.';
           return;
         }
@@ -265,17 +329,24 @@
           status.textContent='Downloading '+Math.ceil(bytes/1024)+' KiB'+(total?' of '+Math.ceil(total/1024)+' KiB':'')+'…';
         });
         signal.throwIfAborted();
-        let elevation;
-        if(wantsElevation){
+        let elevation=previous?.elevation,hydrography=previous?.hydrography;
+        if(wantsElevation&&!elevation){
           status.textContent='Downloading USGS scouting elevation…';
           try{elevation=await captureElevation(point,signal)}catch{signal.throwIfAborted()}
         }
+        if(wantsHydro&&!hydrography){
+          status.textContent='Downloading USGS hydrography…';
+          try{hydrography=await hydroDownload(L,boundsFor(coverage),signal)}catch{signal.throwIfAborted()}
+        }
         signal.throwIfAborted();
         const label=point.lat.toFixed(4)+', '+point.lng.toFixed(4)+' · '+width+' km';
-        const savedNew=await saveArea(await db(),{id:crypto.randomUUID(),created:Date.now(),label,...coverage,blob,elevation});
+        const savedNew=await saveArea(await db(),{id:crypto.randomUUID(),created:Date.now(),label,...coverage,blob,elevation,hydrography});
         await refresh();
-        if(wantsElevation&&!elevation)status.textContent='Topo map saved. USGS scouting elevation was unavailable. Retry to add elevation.';
-        else if(savedNew)status.textContent='Downloaded '+Math.ceil(blob.size/1024)+' KiB'+(elevation?' plus scouting elevation':'')+'. Use Show area to view it.';
+        const missing=[wantsElevation&&!elevation?'scouting elevation':null,
+          wantsHydro&&!hydrography?'hydrography':null].filter(Boolean);
+        if(missing.length)status.textContent='Topo map saved. USGS '+missing.join(' and ')+' was unavailable. Retry to add the missing data.';
+        else if(savedNew)status.textContent='Downloaded '+Math.ceil(blob.size/1024)+' KiB'+(elevation?' plus scouting elevation':'')+
+          (hydrography?' plus USGS hydrography':'')+'. Use Show area to view it.';
         else status.textContent='This area and detail level are already saved.';
       }catch(error){
         status.textContent=signal.aborted?'Download cancelled.':error?.message||'Map storage unavailable.';

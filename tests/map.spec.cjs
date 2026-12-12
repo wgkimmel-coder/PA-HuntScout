@@ -723,7 +723,27 @@ test('offline preview cancels, downloads and navigates after a disconnected relo
   await expect(page.locator('#offlineStatus')).toHaveText('This area and detail level are already saved.');
   await expect(page.locator('#offlineStorage')).toContainText('1 of 6 areas saved');
   expect(repeatExports).toBe(0);
+  let hydroAttempts=0;
+  await page.route('**/3DHP_all/MapServer/50/query?*',route=>{
+    hydroAttempts++;
+    if(hydroAttempts===1)return route.fulfill({status:503,json:{error:'fixture outage'}});
+    const query=new URL(route.request().url()).searchParams;
+    expect(query.get('inSR')).toBe('4326');
+    const [west,south,east,north]=query.get('geometry').split(',').map(Number);
+    const lat=(south+north)/2;
+    return route.fulfill({json:collection([feature('LineString',[[west-.01,lat],[east+.01,lat]])])});
+  });
+  await page.getByLabel('Include USGS mapped waterways').check();
+  await page.locator('#offlineDownload').click();
+  await expect(page.locator('#offlineStatus')).toContainText('hydrography was unavailable');
+  await expect(page.locator('#offlineStorage')).toContainText('1 of 6 areas saved');
+  await page.locator('#offlineDownload').click();
+  await expect(page.locator('#offlineList li')).toContainText('USGS water downloaded');
+  await expect(page.locator('#offlineStorage')).toContainText('1 of 6 areas saved');
+  expect(repeatExports).toBe(0);
+  await page.getByLabel('Include USGS mapped waterways').uncheck();
   await page.getByRole('button',{name:'Show area'}).click();
+  await expect(page.locator('svg path[stroke="#52cbef"]')).toHaveCount(1);
   await expect(page.locator('#offlineCoverage')).toHaveText('Downloaded USGS map');
   await page.evaluate(()=>map.setView([40.69,-76.388],14));
   await fieldTool(page,'#offlineOpen');
@@ -754,6 +774,8 @@ test('offline preview cancels, downloads and navigates after a disconnected relo
     await expect(page.locator('html')).toHaveAttribute('data-shell-version',shellVersion);
     await expect(page.locator('.leaflet-map-pane')).toBeAttached();
     await expect(page.locator('.leaflet-image-layer')).toBeVisible();
+    await expect(page.locator('svg path[stroke="#52cbef"]')).toHaveCount(1);
+    expect(hydroAttempts).toBe(2);
     await expect(page.locator('#radius')).toHaveValue('914.4');
     expect(await page.evaluate(()=>map.getZoom())).toBe(15);
     await expect.poll(()=>page.evaluate(()=>map.getCenter().lat)).toBeCloseTo(40.629,4);

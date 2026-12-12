@@ -10,8 +10,8 @@ const sources=[
   ['3DHP','3DHP_all/MapServer/50','gnisidlabel'],
 ];
 
-async function flowlines(center,[label,path,nameField]){
-  const [east,north]=center,padding=180;
+async function flowlines(center,[label,path,nameField],padding=180){
+  const [east,north]=center;
   const corners=[[-1,-1],[-1,1],[1,-1],[1,1]].map(([dx,dy])=>
     proj4(projection,'EPSG:4326',[east+padding*dx,north+padding*dy]));
   const lon=corners.map(point=>point[0]),lat=corners.map(point=>point[1]);
@@ -30,7 +30,7 @@ async function flowlines(center,[label,path,nameField]){
     return lines.map(line=>line.map(point=>proj4('EPSG:4326',projection,point.slice(0,2))));
   });
   const match=nearest(center,projected);
-  return {source:label,segments:data.features.length,nearestM:match?.distance??null,
+  return {source:label,projected,segments:data.features.length,nearestM:match?.distance??null,
     names:[...new Set(data.features.map(f=>f.properties?.[nameField]).filter(Boolean))]};
 }
 
@@ -41,7 +41,7 @@ async function main(paths){
   const results=[];
   for(const row of records){
     const probes=await Promise.all(sources.map(async source=>{
-      try{return await flowlines(row.center,source)}catch(error){return {source:source[0],unavailable:error.message}}
+      try{const {projected,...result}=await flowlines(row.center,source);return result}catch(error){return {source:source[0],unavailable:error.message}}
     }));
     results.push({reference:row.reference.label,tolerance:row.reference.toleranceMeters,probes});
   }
@@ -56,4 +56,4 @@ async function main(paths){
   }
 }
 if(require.main===module)main(process.argv.slice(2)).catch(error=>{console.error(error.message);process.exitCode=1});
-module.exports={flowlines};
+module.exports={flowlines,sources};

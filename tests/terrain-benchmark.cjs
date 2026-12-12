@@ -192,7 +192,14 @@ if(require.main===module)(async()=>{
         Math.abs(raster.resolution[0]-sample.spacing)>.001||Math.abs(raster.resolution[1]+sample.spacing)>.001))
         throw Error('Unexpected USGS alignment for '+reference.label);
       const nextResult=evaluate(next,sample,reference);
-      if(geomorphon)nextResult.geomorphons=require('./terrain-geomorphon-audit.cjs').auditGeomorphons(geomorphon,sample,reference);
+      if(geomorphon){
+        let hydro;
+        if(process.env.KEYSTONE_TERRAIN_HYBRID){
+          const {flowlines,sources}=require('./hydrography-audit.cjs');
+          hydro=await flowlines([east,north],sources[1],radius+30);
+        }
+        nextResult.geomorphons=require('./terrain-geomorphon-audit.cjs').auditGeomorphons(geomorphon,sample,reference,hydro);
+      }
       if(audit)audits.push(auditWindow({site,reference,sample,result:nextResult,raster,radius}));
       nextRows.push({...nextResult,reference,site:site.id,split:site.split,landscape:site.landscape,center:[east,north],sample:{n:sample.n,bbox:sample.bbox,spacing:sample.spacing,url:sample.url,raster}});
       if(baseline)baselineRows.push({...evaluate(baseline,sample,reference),reference,site:site.id,split:site.split,landscape:site.landscape});
