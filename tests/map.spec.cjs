@@ -185,7 +185,7 @@ test('phone map fills the screen with five controls and a compass and keeps its 
       finally{run.disabled=false}
     });
     await expect(layers.getByRole('radio')).toHaveCount(3);
-    await expect(layers.getByRole('checkbox')).toHaveCount(24);
+    await expect(layers.getByRole('checkbox')).toHaveCount(25);
     await expect(layers.getByLabel('Topographic',{exact:true})).toBeVisible();
     await page.getByLabel('PA Wildlife Management Units',{exact:true}).check();
     await page.getByRole('button',{name:'Back to map',exact:true}).tap();
@@ -448,6 +448,10 @@ test('renders boundaries, labels, trout and access, retaining a layer after a fa
   const errors=await setup(page,(route,url)=>{
     const id=Number(url.pathname.split('/').at(-2));
     if(id===21)return route.fulfill({json:collection([boundary({WMU_ID:'4C'})])});
+    if(url.pathname.includes('/State_Forests/MapServer/4/')){
+      expect(url.searchParams.get('where')).toBe('SubType=1');
+      return route.fulfill({json:collection([boundary({SF_Name:'Weiser',DistrictName:'Weiser'})])});
+    }
     if(id===4)return route.fulfill({json:collection([boundary({SGL:'229'})])});
     if(id===0)return route.fulfill({json:collection([feature('Point',[-76.388,40.628])])});
     if(id===3){
@@ -472,6 +476,10 @@ test('renders boundaries, labels, trout and access, retaining a layer after a fa
   await expect(page.locator('.sglLabel')).toHaveCSS('color','rgb(23, 61, 36)');
   await expect(page.locator('.sglLabel')).toHaveCSS('font-weight','800');
   await expect(page.locator('.wmuLabel')).toHaveCSS('color','rgb(34, 34, 34)');
+  await toggleLayer(page,'PA State Forests');
+  await expect(page.locator('.forestLabel')).toHaveText('Weiser State Forest');
+  await expect(page.locator('.forestLabel')).toBeInViewport();
+  await expect(page.locator('svg path[stroke="#369766"]')).toHaveCount(1);
   await toggleLayer(page,'Trout — stocked waters');
   await toggleLayer(page,'Fishing and boating access');
   const fish=page.locator('svg path[stroke="#38baff"]');
@@ -748,7 +756,7 @@ test('offline preview cancels, downloads and navigates after a disconnected relo
     await page.getByRole('button',{name:'Layers',exact:true}).click();
     const offlineLayers=page.locator('#mapLayersMenu');
     await expect(offlineLayers.getByRole('radio')).toHaveCount(3);
-    await expect(offlineLayers.getByRole('checkbox')).toHaveCount(24);
+    await expect(offlineLayers.getByRole('checkbox')).toHaveCount(25);
     if(await compact(page))await page.getByRole('button',{name:'Back to map',exact:true}).click();
     else await page.getByRole('button',{name:'Layers',exact:true}).click();
     await gpsOn(page);

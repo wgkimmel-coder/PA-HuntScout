@@ -39,6 +39,7 @@ const contracts=[
   [pgcPasda,13,/^PGC Gameland Trails /,'Polyline','TRAIL_TYPE',true],
   [pgc,12,/^Wetland$/,'Polygon','WETLD_TYPE',true],
   [pgc,13,/^Impoundment or Pond$/,'Polygon','IMPD_TYPE',true],
+  [stateForestTrails,4,/^State Forests$/,'Polygon','SF_Name',true,'-76.48,40.55,-76.31,40.69','SubType=1'],
   [stateForestTrails,1,/^State Forest Hiking Trails Access$/,'Point','UPDATE_',true,'-77.46,39.96,-77.43,39.99'],
   [stateForest,9,/^Roads Opened for Deer Season$/,'Polyline','Date_Opened',true,'-79.09,41.29,-79.03,41.34'],
   [stateForest,4,/^Meadows, Food Plots, and Other Herb\. Openings$/,'Polygon','Habitat_Type',true,'-78.07,39.73,-78.02,39.76'],
@@ -74,14 +75,14 @@ async function json(url){
   }
 }
 
-async function check([root,id,name,geometry,field,probe,extent='-76.48,40.55,-76.31,40.69']){
+async function check([root,id,name,geometry,field,probe,extent='-76.48,40.55,-76.31,40.69',where='1=1']){
   const url=root+'/'+id;
   const metadata=await json(url+'?f=json');
   assert.match(metadata.name,name);
   assert.equal(metadata.geometryType,'esriGeometry'+geometry);
   assert.ok(metadata.fields.some(f=>f.name.toLowerCase()===field.toLowerCase()),'Missing field '+field);
   if(probe){
-    const query=new URLSearchParams({f:'geojson',where:'1=1',geometry:extent,
+    const query=new URLSearchParams({f:'geojson',where,geometry:extent,
       geometryType:'esriGeometryEnvelope',inSR:'4326',outSR:'4326',outFields:field,returnGeometry:'true'});
     const data=await json(url+'/query?'+query);
     assert.equal(data.type,'FeatureCollection');

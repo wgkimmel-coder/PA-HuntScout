@@ -647,7 +647,7 @@ async function mappedRoads(bbox,signal){
  const request=arcQuery([Math.min(...lon),Math.min(...lat),Math.max(...lon),Math.max(...lat)]);
  request.set('outFields','OBJECTID');
  const available=await Promise.allSettled(keystoneWhitetail.roadSources.map(async([root,id])=>{
-  const found=await queryLayers([[root,[id]]],request,signal,f=>['LineString','MultiLineString'].includes(f.geometry?.type));
+  const found=await queryLayers([[root,[id]]],request,AbortSignal.any([signal,AbortSignal.timeout(8000)]),f=>['LineString','MultiLineString'].includes(f.geometry?.type));
   return found.map(projectGeometry);
  }));
  return {lines:available.flatMap(entry=>entry.status==='fulfilled'?entry.value:[]),
@@ -756,10 +756,11 @@ function reportLayer(layer,state){
 }
 
 function featureLabel(properties,kind){
- const keys=kind==='wmu'?['WMU_ID','WMU','WMU_NAME','NAME']:['SGL','SGL_NUM','SGL_NUMBER','GAMELAND','GAME_LAND','NAME'];
+ const keys=kind==='forest'?['SF_NAME']:kind==='wmu'?['WMU_ID','WMU','WMU_NAME','NAME']:['SGL','SGL_NUM','SGL_NUMBER','GAMELAND','GAME_LAND','NAME'];
  const fields=Object.fromEntries(Object.entries(properties||{}).map(([key,value])=>[key.toUpperCase(),value]));
  const value=keys.map(key=>String(fields[key]??'').trim()).find(Boolean);
  if(!value)return '';
+ if(kind==='forest')return /state forest$/i.test(value)?value:value+' State Forest';
  return kind==='wmu'?(/^WMU/i.test(value)?value:'WMU '+value):(/^(SGL|STATE GAME)/i.test(value)?value:'SGL '+value);
 }
 
@@ -992,6 +993,13 @@ function seasonalRoadLayer(){
   },
  });
 }
+const stateForestSource='https://www.gis.dcnr.pa.gov/agsprod/rest/services/BOF/State_Forests/MapServer';
+const stateForests=vectorOverlay([[stateForestSource,[4]]],'#369766','DCNR State Forest boundaries',{
+ minZoom:10,kind:'forest',where:'SubType=1',fields:['SF_Name','DistrictName','DistrictNumber','SubType'],
+ details:properties=>featureDetails(featureLabel(properties,'forest')||'State Forest',
+  [properties?.DistrictName?'District: '+properties.DistrictName:null,'Boundary from DCNR. Confirm local hunting rules, closures, and legal access.'].filter(Boolean).join('. '),
+  'Official DCNR hunting information','https://www.pa.gov/agencies/dcnr/recreation/what-to-do/hunting'),
+});
 const overlayChoices={
  'DCNR deer-season access roads':seasonalRoadLayer(),
  'USFS full-size vehicle roads':officialMotorLayer(1,'#e2a35d',false),
@@ -1009,6 +1017,7 @@ const overlayChoices={
   }}),
  'USGS contours':usContours,
  'PA State Game Lands':gameLands,
+ 'PA State Forests':stateForests,
  'PGC parking and gates':vectorOverlay([[pasdaPgc,[9,12]]],'#65ff65','Parking and gates',{minZoom:12}),
  'PGC roads and trails (preview)':vectorOverlay([[pasdaPgc,[8,13]]],'#d59d63','Game Lands roads and trails',{minZoom:12}),
  'PA Wildlife Management Units':wmu,
@@ -1056,7 +1065,7 @@ layersButton.onclick=()=>showLayers(layersMenu.hidden);
 layersContainer.prepend(layersButton);
 keystoneFieldLayout.groupLayers(map,layersContainer,{
  Terrain:['USGS contours','Terrain shading','USGS hydrography'],
- Hunting:['PA State Game Lands','PA Wildlife Management Units','PGC parking and gates','PGC roads and trails (preview)','PGC pheasant allocation sites'],
+ Hunting:['PA State Game Lands','PA State Forests','PA Wildlife Management Units','PGC parking and gates','PGC roads and trails (preview)','PGC pheasant allocation sites'],
  Fishing:['Trout — stocked waters','Trout — stocked sections','PFBC Best Fishing Waters','Trout — Class A wild streams','Trout — natural reproduction','Trout — wilderness streams','Fishing and boating access','Fishing special regulations'],
  Habitat:['USGS land cover (2021)','State Forest openings','PGC ponds and wetlands (preview)'],
  'Motorized Recreation and Camping':['DCNR deer-season access roads','USFS full-size vehicle roads','USFS designated ATV trails','DCNR designated motorized campsites','DCNR designated primitive sites']
