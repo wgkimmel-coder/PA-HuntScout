@@ -1099,6 +1099,15 @@ const habitatCoverage=document.createElement('p');
 habitatCoverage.className='layerCoverage';
 habitatCoverage.textContent='State Forest openings include meadows and food plots. The public PGC food plot feed returned no mapped features.';
 layersMenu.append(habitatCoverage);
+const reportedSightings=document.createElement('p');
+reportedSightings.className='layerCoverage';
+const sightingArchive=document.createElement('a');
+sightingArchive.href='https://www.bfro.net/GDB/state_listing.asp?state=pa';
+sightingArchive.target='_blank';
+sightingArchive.rel='noopener noreferrer';
+sightingArchive.textContent='Pennsylvania Bigfoot reports ↗';
+reportedSightings.append(sightingArchive,' · External archive of unverified reports');
+layersMenu.append(reportedSightings);
 layersButton.setAttribute('aria-controls',layersMenu.id);
 function showLayers(open){
  layersMenu.hidden=!open;

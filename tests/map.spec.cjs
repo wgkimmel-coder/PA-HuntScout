@@ -186,6 +186,9 @@ test('phone map fills the screen with five controls and a compass and keeps its 
     });
     await expect(layers.getByRole('radio')).toHaveCount(3);
     await expect(layers.getByRole('checkbox')).toHaveCount(26);
+    await expect(layers.getByRole('link',{name:/Pennsylvania Bigfoot reports/}))
+      .toHaveAttribute('href','https://www.bfro.net/GDB/state_listing.asp?state=pa');
+    await expect(layers).toContainText('External archive of unverified reports');
     await expect(layers.getByLabel('Topographic',{exact:true})).toBeVisible();
     await page.getByLabel('PA Wildlife Management Units',{exact:true}).check();
     await page.getByRole('button',{name:'Back to map',exact:true}).tap();
@@ -1695,7 +1698,6 @@ test('temporary map and address selections navigate without scanning or saving',
     await expect(page.getByText('Starting point',{exact:true})).toBeVisible();
     await page.locator((await compact(page))?'#mobileMark':'#markSelected').click();
     await page.getByRole('button',{name:'Mark selected location'}).click();
-    await page.locator('.leaflet-interactive[fill="#397cda"]').click();
     await page.getByRole('button',{name:'Navigate here'}).click();
     expect(await page.evaluate(()=>navigationFixture.watches)).toBe(3);
     await page.locator('#guideStop').click();

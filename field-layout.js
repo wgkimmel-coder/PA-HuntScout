@@ -136,7 +136,7 @@
    markCount++;
    const label=document.createElement('span');
    label.textContent=name;
-   L.circleMarker(point,{radius:8,color:'#fff',weight:2,fillColor:'#397cda',fillOpacity:1}).bindTooltip(label).bindPopup(()=>guidePopup(name,point)).addTo(map);
+   const marker=L.circleMarker(point,{radius:8,color:'#fff',weight:2,fillColor:'#397cda',fillOpacity:1}).bindTooltip(label).bindPopup(()=>guidePopup(name,point)).addTo(map);
    const button=document.createElement('button');
    button.type='button';
    button.textContent=name;
@@ -144,11 +144,13 @@
     gps.suspend();
     map.setView(point,map.getZoom(),{animate:false});
     find('mobileSavedScreen').close();
+    marker.openPopup();
    };
    find('mobileMarksEmpty').hidden=true;
    markList.append(button);
    markCenter=null;
    find('mobileMarkScreen').close();
+   marker.openPopup();
   };
   for(const button of scout.querySelectorAll('[data-scout-step]')){
    button.onclick=()=>chooseStep(button.dataset.scoutStep);
