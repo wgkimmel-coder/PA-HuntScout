@@ -16,6 +16,7 @@ const spacing=Number(process.env.KEYSTONE_TERRAIN_SPACING||10);
 const selected=process.env.KEYSTONE_TERRAIN_SITE;
 const model=process.env.KEYSTONE_TERRAIN_MODEL;
 const context=Number(process.env.KEYSTONE_TERRAIN_CONTEXT||40);
+const rank=process.env.KEYSTONE_TERRAIN_RANK;
 
 function resolvedSites(){
   const partitions=['development','validation','test'];
@@ -111,7 +112,7 @@ function summary(rows){
 }
 async function acquire(engine,east,north,decode){
   if(spacing===10&&context===40)return engine.loadElevation({east,north,radius},decode);
-  if(![40,80].includes(context))throw Error('Comparison context must be 40 or 80 meters');
+  if(![40,80,90].includes(context))throw Error('Comparison context must be 40, 80 or 90 meters');
   if(![1,3,10].includes(spacing))throw Error('Comparison spacing must be 1, 3 or 10 meters');
   const request=engine.elevationRequest({east,north,radius});
   const n=2*(Math.ceil(radius/spacing)+Math.ceil(context/spacing))+1,half=n*spacing/2;
@@ -135,13 +136,17 @@ function grouped(rows,key){
 (async()=>{
   const {fromArrayBuffer}=await import('geotiff');
   const next=detector(current);
-  if(model){
-    if(diagnostic)throw Error('Use the ordinary detector for candidate-level traces');
-    if(context!==80)throw Error('The broad crest comparison requires 80 m of context');
-    if(model!=='broad-crest')throw Error('Unknown experimental terrain model '+model);
-    const {addBroadCrests}=require('./terrain-lab-model.cjs');
+  if(model||rank){
+    if(diagnostic)throw Error('Use the ordinary detector and ranker for candidate-level traces');
+    const {addBroadCrests,addValleyAxes,balancedShortlist}=require('./terrain-lab-model.cjs');
     const original=next.detectFeatures;
-    next.detectFeatures=(grid,resolution)=>addBroadCrests(grid,resolution,original(grid,resolution));
+    if(model==='broad-crest'&&context>=80)
+      next.detectFeatures=(grid,resolution)=>addBroadCrests(grid,resolution,original(grid,resolution));
+    else if(model==='valley-axis'&&context>=90)
+      next.detectFeatures=(grid,resolution)=>addValleyAxes(grid,resolution,original(grid,resolution));
+    else if(model)throw Error('Unknown model or insufficient terrain context');
+    if(rank==='balanced')next.shortlist=balancedShortlist;
+    else if(rank)throw Error('Unknown experimental ranking '+rank);
   }
   const baseline=process.argv[2]?detector(process.argv[2]):null;
   const nextRows=[],baselineRows=[];
@@ -179,6 +184,6 @@ function grouped(rows,key){
     console.log('Current groups',JSON.stringify(summarize(nextRows)));
   }
   const output=diagnostic||process.env.KEYSTONE_TERRAIN_RESULTS;
-  if(output)writeFileSync(output,JSON.stringify({split,model:model||'current',spacing,context,
+  if(output)writeFileSync(output,JSON.stringify({split,model:model||'current',rank:rank||'current',spacing,context,
     current:nextRows,baseline:baselineRows,currentSummary:summarize(nextRows),baselineSummary:summarize(baselineRows)},null,2)+'\n');
 })().catch(error=>{console.error(error.message);process.exitCode=1});

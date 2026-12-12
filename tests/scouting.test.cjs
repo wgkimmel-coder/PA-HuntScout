@@ -166,3 +166,22 @@ test('experimental broad crests need an enclosed local high with full context',(
   const existing={x:10,y:10,type:'ridge'};
   assert.equal(center(addBroadCrests(broad,10,[existing])),existing);
 });
+
+test('experimental valley axis follows a sustained valley and rejects a plane or isolated bowl',()=>{
+  const {addValleyAxes}=require('./terrain-lab-model.cjs');
+  const valley=grid((x,y)=>x*x/5+y);
+  const plane=grid((x,y)=>x+y);
+  const bowl=grid((x,y)=>(x*x+y*y)/3);
+  const center=rows=>rows.find(p=>p.x===10&&p.y===10);
+  assert.equal(center(addValleyAxes(valley,10,[]))?.type,'drainage');
+  assert.equal(center(addValleyAxes(plane,10,[])),undefined);
+  assert.equal(center(addValleyAxes(bowl,10,[])),undefined);
+});
+
+test('experimental balanced ranking tests terrain support before class order and avoids duplicate markers',()=>{
+  const {balancedShortlist}=require('./terrain-lab-model.cjs');
+  const saddle={x:12,y:12,type:'saddle',strength:3};
+  const drainage={x:11,y:11,type:'drainage',strength:8,terrain:{broadSupport:true}};
+  const ridge={x:23,y:23,type:'ridge',strength:5};
+  assert.deepEqual(balancedShortlist([saddle,drainage,ridge],41,10,300),[drainage,ridge]);
+});
