@@ -1,5 +1,17 @@
 # Project Whitetail terrain validation
 
+## V9 road screen · December 12, 2026
+
+The calibration used 12 existing geographically separated validation positives and three additional mapped road-margin controls interpreted against USGS maps: Jacks Mountain highway gorge, Maxatawny US 222 and Tuscarora Doubling Gap Road. Single-reviewer interpretation still applies. These are road-margin controls. They do not individually verify a detector false positive, ground grading or the natural extent of a nearby bench. The lab projects official centerline vertices into UTM 18N and measures point-to-segment distance. No classification thresholds or reference match tolerances were changed. [Road controls](tests/road-buffer-references.json) · [Reproducible lab](tests/road-buffer-lab.cjs)
+
+| Buffer | Road controls excluded | Terrain positives excluded | Incomplete source sets |
+| --- | ---: | ---: | ---: |
+| 25 m | 3 / 3 | 0 / 12 | 0 / 15 |
+| 50 m | 3 / 3 | 0 / 12 | 0 / 15 |
+| 100 m | 3 / 3 | 2 / 12 | 0 / 15 |
+
+Use 25 m as the provisional hard exclusion. Apply a linear within-type rank penalty from 25 to 100 m, beginning at 25% and falling to zero. This leaves measured terrain strength intact. The five sources were PennDOT state and local centerlines, PGC Game Lands roads, DCNR deer-season roads, and USFS motor vehicle roads. There is no comprehensive inventory of logging, unrecorded and restricted roads. The experiment assessed proximity to reference points. Candidate precision and recall with road screening, independently classified road-cut and graded-bench controls, and Weiser calibration remain open. No claims of improved natural-terrain or deer-use accuracy follow from these results.
+
 ## Diagnostic milestone · December 12, 2026
 
 The frozen pilot has six positive references and two control windows on four USGS topo exports. It scores a 180 m search radius, a 55 m positive match tolerance and a 40 m control tolerance, with the first five displayed candidates. It predates the diagnostic code. Treat the pilot as development evidence. All references have already been inspected, and none can serve as held-out evidence. A single reviewer read the contours and hydrography. Field surveys and independent second-reviewer annotations are pending. [Reference pixels, map bounds and exact export URLs](tests/terrain-benchmark-references.json)
@@ -100,7 +112,7 @@ Each comparison used the same 180 m scoring radius and at least 40 m of edge con
 
 Six supplemental maps added 28 further annotations. There are now 64 annotated windows across 17 map exports, including the pilot. Of these, 46 describe positives, 15 are controls and three are unscored mapped crossings. The combined count includes 13 windows in locally reviewed reserve areas for later scoring. No detector output determined the annotations, and a second human review and the 100-reference target remain open. Two visually identified crest cols are medium confidence. The source spacing stays unknown where unverified. Their footprints, names and relation to connected higher ground are approximate map interpretations. [Supplementary evidence and geographic partitions](tests/terrain-lab-expansion.json)
 
-The experimental saddle shape requires opposite vertical signs along perpendicular axes at 40 m and 80 m, local 20 m support, and a maximum grade of 25%. It records the minimum rise toward the two flanks, descent in the transverse directions and the distance between two 2 m descent points. The last value is a reproducible cross-span, rather than a claim about the usable width of the terrain. Synthetic saddles pass while a plane, knoll and weak saddle are rejected. The Michaux development window returned zero col matches within the fixed tolerance for both versions, out of one annotated col and five total positives. The first Blue Knob independent validation attempt was incomplete after USGS export retries. The experiment stays outside the app.
+The experimental saddle shape requires opposite vertical signs along perpendicular axes at 40 m and 80 m, local 20 m support, and a maximum grade of 25%. It records the minimum rise toward the two flanks, descent in the transverse directions and the distance between two 2 m descent points. The last value is a reproducible cross-span, rather than a claim about the usable width of the terrain. Synthetic saddles pass while a plane, knoll and weak saddle are rejected. The Michaux development window returned zero col matches within the fixed tolerance for both versions, out of one annotated col and five total positives. The first Blue Knob independent validation attempt was incomplete after USGS export retries. The successful rerun displayed one of four positives in both versions and missed the mapped col in both. The experiment stays outside the app.
 
 ### Corridor checks
 

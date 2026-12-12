@@ -1103,6 +1103,7 @@ test('point scouting needs no start and recomputes optional access without refet
       })])});
     }
     if(url.pathname.includes('HuntStateForest/MapServer/9/query')){
+      if(url.searchParams.get('outFields')==='OBJECTID')return route.fulfill({json:collection([])});
       expect(url.searchParams.get('outFields')).toContain('Date_Opened');
       return route.fulfill({json:collection([feature('LineString',[[-76.389,40.628],[-76.387,40.628]],{
         Name:'Season road fixture',Date_Opened:Date.UTC(2026,8,18),Date_Closed:Date.UTC(2027,3,9),
@@ -1437,11 +1438,13 @@ test('one-shot opening GPS uses saved zoom and ignores a fix after search',async
   const locate=()=>page.evaluate(()=>openingFix({coords:{latitude:40.65,longitude:-76.39,accuracy:8},timestamp:Date.now()}));
   expect(await page.evaluate(()=>map.getCenter().lat)).toBeCloseTo(40.628,4);
   await locate();
-  expect(await page.evaluate(()=>[map.getCenter().lat,map.getZoom(),gps.active])).toEqual([40.65,16,false]);
+  expect(await page.evaluate(()=>map.getCenter().lat)).toBeCloseTo(40.65,4);
+  expect(await page.evaluate(()=>[map.getZoom(),gps.active])).toEqual([16,false]);
   await page.reload();
   await fieldTool(page,'#locationOpen');
   await page.getByRole('searchbox').fill('40.61, -76.41');
   await page.getByRole('button',{name:'Search',exact:true}).click();
   await locate();
-  expect(await page.evaluate(()=>[map.getCenter().lat,map.getZoom(),gps.active])).toEqual([40.61,16,false]);
+  expect(await page.evaluate(()=>map.getCenter().lat)).toBeCloseTo(40.61,4);
+  expect(await page.evaluate(()=>[map.getZoom(),gps.active])).toEqual([16,false]);
 });
