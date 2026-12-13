@@ -10,6 +10,10 @@ Production integration remains outside the preview work. Research and synthetic 
 | Mark Location | Complete. Selected point first, then fresh accurate GPS. No map-center fallback. |
 | Save All Settings | Complete. Saves and restores persistent map, location, Scout, downloads and audio preferences in one action. |
 
+## Release blocker
+
+V15 preview publication awaits a passing hosted gate. The existing USFS full-size vehicle roads check failed in the live browser and provider tests. The verified public preview remains at V14.
+
 ## Unfinished and held work
 
 - **Bigfoot:** Public dataset redistribution requires publisher permission and reviewed location precision. Document polygon, line and mixed-geometry meaning and privacy before mapping them. Preserve the isolated personal importer.

@@ -15,3 +15,6 @@ Use the isolated Keystone Fieldcraft Preview and fixture records. Select a publi
 - **Record issues.** Note the exact action, map layer and public reference. Include the build, orientation, connectivity and whether a prior download was present. Map-derived location and confidence matter more than the number of recommendations.
 
 - **Personal Bigfoot layer.** In Layers, open Manage personal Bigfoot import. Use a synthetic or eligible personal KML/KMZ, then check the separate layer toggle. Verify clusters and overlapping reports, disconnected reload, replacement and removal. Re-enable the layer from Layers after reload. Confirm popup labels describe reported encounters and approximate locations. Keep personal import records out of public screenshots and exports.
+
+- **Mark Location.** In preview, select a point and choose Mark. Check that the coordinates match without a location request. Reopen with no selection and check that a valid current fix enables marking. Deny location or try under poor coverage and confirm the save action stays disabled. Preview marks remain session-only.
+- **Save All Settings.** In Tools → Settings, save an opening-location choice, map preferences, Scout filters, a download option and a muted audio volume. Reopen the preview and check each choice. Restore Defaults and verify existing downloads and local imports are still present.
