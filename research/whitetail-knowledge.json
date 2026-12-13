@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "asOf": "2026-12-12",
+  "asOf": "2026-12-13",
   "findings": [
     {
       "id": "A-PA-COLLARS",
@@ -711,6 +711,963 @@
       "applicationUse": "Keep diel period distinct from weather and detectability.",
       "implementationStatus": "research-only",
       "validationRequirements": "Confirm overlap, age composition and local sampling before fitting a Pennsylvania activity model."
+    },
+    {
+      "id": "C-VA-MAST-TELEMETRY",
+      "domain": "feeding",
+      "source": {
+        "title": "Variable Acorn Crops: Responses of White-Tailed Deer and other Mast Consumers",
+        "authors": [
+          "William Joseph McShea",
+          "Georg Schwede"
+        ],
+        "date": "1993-11-30",
+        "url": "https://doi.org/10.2307/1382439"
+      },
+      "geography": "Front Royal, Virginia",
+      "landscape": "Mature deciduous forest",
+      "population": {
+        "description": "Radio-marked females",
+        "age": null,
+        "sex": "Female",
+        "sampleSize": 10
+      },
+      "methods": "Radio telemetry and behavioral observations across four autumns, 1986–89; compared movements and foraging as acorns fell.",
+      "finding": "The marked females enlarged home ranges to incorporate acorn-producing areas during mast fall. Some searching continued after mast fall.",
+      "quantitativeEffect": "Acorn consumption accounted for about half of observed foraging time at peak mast fall in this sample.",
+      "limitations": "Small female-only study; the result is not adult-buck behavior, real-time mast availability or a Pennsylvania feeding schedule.",
+      "conflictingEvidence": "Compare vegetation inventories against measured annual mast and separately observed use; tree presence is an imperfect proxy.",
+      "pennsylvaniaApplicability": "Useful neighboring forest hypothesis about changing food location. No quantitative transfer.",
+      "evidenceStrength": "established",
+      "applicationUse": "Keep actual local mast observations separate from oak cover and from deer use.",
+      "implementationStatus": "research-only",
+      "validationRequirements": "Repeat paired mast plots and independent deer-use measurements across Pennsylvania forest settings."
+    },
+    {
+      "id": "G-PA-WINDTHROW",
+      "domain": "habitat-structure",
+      "source": {
+        "title": "Effects of woody debris and ferns on herb-layer vegetation and deer herbivory in a Pennsylvania forest blowdown",
+        "authors": [
+          "Lisa M. Krueger",
+          "Chris J. Peterson"
+        ],
+        "date": "2009-12-01",
+        "url": "https://doi.org/10.2980/16-4-3257"
+      },
+      "geography": "Pennsylvania windthrow gap",
+      "landscape": "Disturbed forest",
+      "population": {
+        "description": "Woody and herb vegetation with deer browsing assessment",
+        "age": null,
+        "sex": null,
+        "sampleSize": null
+      },
+      "methods": "Field survey related slash and fern abundance to plant community structure and observed herbivory.",
+      "finding": "Greater slash correlated with lower woody diversity and seedling density, but the field results did not support browsing as the likely explanation. Fern abundance was associated with lower light and vegetation metrics.",
+      "quantitativeEffect": null,
+      "limitations": "One windthrow gap and observational associations. Not a test of buck bedding or woody-debris security.",
+      "conflictingEvidence": "This study did not support earlier suggestions that slash piles reliably act as refugia from herbivory.",
+      "pennsylvaniaApplicability": "Direct Pennsylvania warning against treating plant regeneration or mapped disturbance as a proxy for deer use.",
+      "evidenceStrength": "regional",
+      "applicationUse": "Record disturbance type, competing vegetation and observed browse independently.",
+      "implementationStatus": "research-only",
+      "validationRequirements": "Validate how slash, fern cover and light affect measured availability across independent forest stands."
+    },
+    {
+      "id": "G-PA-KINZUA-LONGTERM",
+      "domain": "habitat-structure",
+      "source": {
+        "title": "Long-term understory vegetation surveys under fluctuating deer densities from the Kinzua Quality Deer Cooperative, Pennsylvania",
+        "authors": [
+          "Alejandro A. Royo",
+          "Mariah Slaughter",
+          "Volker Bahn"
+        ],
+        "date": "2025-07-14",
+        "url": "https://doi.org/10.2737/rds-2025-0037"
+      },
+      "geography": "Northwestern Pennsylvania",
+      "landscape": "Kinzua Quality Deer Cooperative working forest",
+      "population": {
+        "description": "Understory vascular plants and woody regeneration",
+        "age": null,
+        "sex": null,
+        "sampleSize": null
+      },
+      "methods": "Forest Service data publication covering repeated vegetation measurements in 2003, 2011, 2016 and 2021 across a cooperative landscape with changing deer management.",
+      "finding": "The released variables track understory richness, abundance, woody stems and three browse-sensitive plant groups at distinct dates.",
+      "quantitativeEffect": "Four reported field survey rounds over 18 years; the cooperative landscape covers approximately 30,000 ha.",
+      "limitations": "Dataset documentation, not a fitted effect. Restoration and harvest changes occurred in an evolving landscape. No contemporaneous buck telemetry or canopy-to-understory calibration supplied.",
+      "conflictingEvidence": null,
+      "pennsylvaniaApplicability": "Provides local ground measurements for vegetation benchmarking if study design and access conditions are respected.",
+      "evidenceStrength": "regional",
+      "applicationUse": "Consider repeat field vegetation indicators to evaluate habitat context. Do not assign a security-cover weight.",
+      "implementationStatus": "research-only",
+      "validationRequirements": "Review complete study design and data dictionary; use site grouping and time-aware out-of-sample tests."
+    },
+    {
+      "id": "F-VA-BODYWEIGHT-WEATHER",
+      "domain": "weather",
+      "source": {
+        "title": "Influences of Precipitation, Temperature, and Acorn Mast on White-Tailed Deer Body Weight in the Northern Piedmont of Virginia",
+        "authors": [
+          "Sean A.B. Campbell",
+          "Thomas C. Wood"
+        ],
+        "date": "2013-08-26",
+        "url": "https://doi.org/10.1656/045.020.0310"
+      },
+      "geography": "Virginia Northern Piedmont",
+      "landscape": "Regional deer management assistance program",
+      "population": {
+        "description": "Harvest-reported deer; environmental comparisons used fawn and yearling age-sex classes",
+        "age": "Fawns and yearlings in the reported weight contrasts",
+        "sex": "Both",
+        "sampleSize": 15622
+      },
+      "methods": "1989–2009 harvest database; compared weight against precipitation, snow, temperature, mast and lags.",
+      "finding": "Seasonal rainfall had the strongest reported relationship among the considered environmental factors for body weight.",
+      "quantitativeEffect": "15,622 harvest records in the underlying dataset, not 15,622 unique GPS trajectories or individual weather responses.",
+      "limitations": "Harvest sampling and regional weather associations do not determine mobility, feeding location, or adult buck daylight activity.",
+      "conflictingEvidence": "GPS movement studies examine a different outcome. Annual precipitation and hourly local weather should not share movement coefficients.",
+      "pennsylvaniaApplicability": "Useful as a caution about regional transfers and outcome conflation. No movement rule.",
+      "evidenceStrength": "established",
+      "applicationUse": "Separate condition and harvest-based evidence from field movement or time-of-day predictions.",
+      "implementationStatus": "research-only",
+      "validationRequirements": "Use local weather and independently fitted movement outcomes before adding any Pennsylvania activity rule."
+    },
+    {
+      "id": "C-TX-BAIT-RESPONSE",
+      "domain": "feeding",
+      "source": {
+        "title": "Does Temporary Baiting Affect White-Tailed Deer Space Use and Movement? New Insights Leveraging Subhourly Location Data.",
+        "authors": [
+          "Dylan G Stewart",
+          "Jared T Beaver",
+          "M Lucas Cooksey",
+          "Chad Grantham",
+          "Brian L Pierce",
+          "Roel R Lopez",
+          "Stephen L Webb"
+        ],
+        "date": "2026",
+        "url": "https://doi.org/10.1002/ece3.72936",
+        "verificationUrl": "https://pubmed.ncbi.nlm.nih.gov/41568015/"
+      },
+      "geography": "Central Texas",
+      "landscape": "Central Texas field sites",
+      "population": {
+        "description": "GPS-collared deer",
+        "age": "Not reported in abstract",
+        "sex": "32 female, 29 male",
+        "sampleSize": 61
+      },
+      "methods": "15-minute locations before, during and after temporary corn baiting compared with unexposed controls across two summers.",
+      "finding": "Exposure changed active- and inactive-period movement differently. Removal did not cause animals to abandon established ranges.",
+      "quantitativeEffect": "41 exposed and 23 control collar assignments, including three recaptures.",
+      "limitations": "Artificial provisioning during summer does not represent natural mast or permission to bait.",
+      "conflictingEvidence": null,
+      "pennsylvaniaApplicability": "Transfer the study design or qualitative hypothesis only, subject to the local differences noted above.",
+      "evidenceStrength": "regional",
+      "applicationUse": "Use as a detection-bias check when evaluating observation surveys.",
+      "implementationStatus": "research-only",
+      "validationRequirements": "Compare unbaited and detectability-adjusted observations; check Pennsylvania rules independently."
+    },
+    {
+      "id": "A-CAPTURE-BASELINE",
+      "domain": "adult-movement",
+      "source": {
+        "title": "Effects of drop net and helicopter net-gun capture on movement, space use, and survival of white-tailed deer.",
+        "authors": [
+          "Dylan G Stewart",
+          "Jared T Beaver",
+          "M Lucas Cooksey",
+          "Chad Grantham",
+          "Brian L Pierce",
+          "Roel R Lopez",
+          "Stephen L Webb"
+        ],
+        "date": "2026",
+        "url": "https://doi.org/10.1371/journal.pone.0340491",
+        "verificationUrl": "https://pubmed.ncbi.nlm.nih.gov/41493983/"
+      },
+      "geography": "Study geography not stated in indexed abstract",
+      "landscape": "Field capture sites",
+      "population": {
+        "description": "GPS-collared deer",
+        "age": "Not reported in abstract",
+        "sex": "68 female, 81 male",
+        "sampleSize": 149
+      },
+      "methods": "Compare drop net, single helicopter and tandem helicopter captures using 30-minute fixes over the next month.",
+      "finding": "Average movement generally recovered quickly but took longer after some helicopter captures.",
+      "quantitativeEffect": "Typical return to baseline in 1–2 days, as long as nine after helicopter captures.",
+      "limitations": "Methods and site conditions may change recovery. This is a data-quality result.",
+      "conflictingEvidence": null,
+      "pennsylvaniaApplicability": "Transfer the study design or qualitative hypothesis only, subject to the local differences noted above.",
+      "evidenceStrength": "regional",
+      "applicationUse": "Exclude or separately analyze early post-capture movement when estimating normal behavior.",
+      "implementationStatus": "research-only",
+      "validationRequirements": "Pre-register washout based on local protocol and show sensitivity."
+    },
+    {
+      "id": "D-MD-HUMAN-TIMING",
+      "domain": "pressure",
+      "source": {
+        "title": "Integrating human mobility and animal movement data reveals complex space-use between humans and white-tailed deer in urban environments.",
+        "authors": [
+          "Szandra A Péter",
+          "Travis Gallo",
+          "Jennifer Mullinax",
+          "Amira Roess",
+          "Gabriela Palomo-Munoz",
+          "Taylor Anderson"
+        ],
+        "date": "2025",
+        "url": "https://doi.org/10.1038/s41598-025-03577-5",
+        "verificationUrl": "https://pubmed.ncbi.nlm.nih.gov/40425680/"
+      },
+      "geography": "Howard County, Maryland",
+      "landscape": "Urban and residential mosaic",
+      "population": {
+        "description": "Hourly GPS telemetry",
+        "age": "Not reported in abstract",
+        "sex": "Not reported in abstract",
+        "sampleSize": 38
+      },
+      "methods": "Compare GPS visits and foot-traffic data across hexagonal cells by time of day during two years.",
+      "finding": "Deer used some residential and commercial spaces, with commercial use shifting away from daytime.",
+      "quantitativeEffect": "Hourly telemetry from 2018–19.",
+      "limitations": "Urban activity differs from hunting exposure, and the analysis is observational.",
+      "conflictingEvidence": null,
+      "pennsylvaniaApplicability": "Transfer the study design or qualitative hypothesis only, subject to the local differences noted above.",
+      "evidenceStrength": "regional",
+      "applicationUse": "Record time and observed use rather than assigning a constant pressure penalty to human infrastructure.",
+      "implementationStatus": "research-only",
+      "validationRequirements": "Compare against time-stratified Pennsylvania public-land effort and deer detections."
+    },
+    {
+      "id": "A-DE-POSTPARTUM",
+      "domain": "adult-movement",
+      "source": {
+        "title": "Navigating motherhood: biological and landscape factors affecting postpartum movement in white-tailed deer.",
+        "authors": [
+          "Angela M Holland",
+          "Jacob M Haus",
+          "Justin R Dion",
+          "Joseph E Rogerson",
+          "Jacob L Bowman"
+        ],
+        "date": "2024",
+        "url": "https://doi.org/10.1186/s40462-024-00517-2",
+        "verificationUrl": "https://pubmed.ncbi.nlm.nih.gov/39695776/"
+      },
+      "geography": "Sussex County, Delaware",
+      "landscape": "Coastal Plain study landscape",
+      "population": {
+        "description": "Female deer monitored over parturition",
+        "age": "Female ages varied",
+        "sex": "Female",
+        "sampleSize": 22
+      },
+      "methods": "GPS data over two weeks before and after birth, with hierarchical models for displacement and range overlap.",
+      "finding": "Hourly displacement and use of the prebirth range responded to different factors; range reuse rose as fawns aged.",
+      "quantitativeEffect": "263 postpartum deer-days; about 12 per individual.",
+      "limitations": "Maternal behavior in spring does not represent buck behavior or breeding season.",
+      "conflictingEvidence": null,
+      "pennsylvaniaApplicability": "Transfer the study design or qualitative hypothesis only, subject to the local differences noted above.",
+      "evidenceStrength": "regional",
+      "applicationUse": "Keep displacement, space reuse and animal class separate in observation studies.",
+      "implementationStatus": "research-only",
+      "validationRequirements": "Replicate with known sex and reproductive status locally."
+    },
+    {
+      "id": "F-ACTIVITY-FOOD-CONTEXT",
+      "domain": "weather",
+      "source": {
+        "title": "Deer activity levels and patterns vary along gradients of food availability and anthropogenic development.",
+        "authors": [
+          "Zackary J Delisle",
+          "Richard D Sample",
+          "Joe N Caudell",
+          "Robert K Swihart"
+        ],
+        "date": "2024",
+        "url": "https://doi.org/10.1038/s41598-024-60079-6",
+        "verificationUrl": "https://pubmed.ncbi.nlm.nih.gov/38702359/"
+      },
+      "geography": "Three regions, unnamed in indexed abstract",
+      "landscape": "Building, forest browsing and agricultural gradients",
+      "population": {
+        "description": "Camera-detected deer",
+        "age": "Not reported in abstract",
+        "sex": "Not reported in abstract",
+        "sampleSize": null
+      },
+      "methods": "Compare diel activity and daily activity fraction across landscapes against buildings, twig density and agriculture.",
+      "finding": "Daily activity and timing responded differently; the relationship between twig density and nighttime use changed with agriculture.",
+      "quantitativeEffect": "48 landscapes of 10.36 km².",
+      "limitations": "Camera detections and their modeled activity do not directly measure an individual animal's GPS movement.",
+      "conflictingEvidence": null,
+      "pennsylvaniaApplicability": "Transfer the study design or qualitative hypothesis only, subject to the local differences noted above.",
+      "evidenceStrength": "regional",
+      "applicationUse": "Keep diel pattern distinct from total activity and validate interactions locally.",
+      "implementationStatus": "research-only",
+      "validationRequirements": "Use balanced sites and record observation effort by time."
+    },
+    {
+      "id": "D-GA-LOW-EXPOSURE",
+      "domain": "pressure",
+      "source": {
+        "title": "Female Deer Movements Relative to Firearms Hunting in Northern Georgia, USA.",
+        "authors": [
+          "Jacalyn P Rosenberger",
+          "Adam C Edge",
+          "Charlie H Killmaster",
+          "Kristina L Johannsen",
+          "David A Osborn",
+          "Nathan P Nibbelink",
+          "Karl V Miller",
+          "Gino J D'Angelo"
+        ],
+        "date": "2024",
+        "url": "https://doi.org/10.3390/ani14081212",
+        "verificationUrl": "https://pubmed.ncbi.nlm.nih.gov/38672360/"
+      },
+      "geography": "Chattahoochee National Forest, northern Georgia",
+      "landscape": "Appalachian public wildlife management areas",
+      "population": {
+        "description": "Adult-class not detailed in abstract",
+        "age": "Not reported in abstract",
+        "sex": "Female",
+        "sampleSize": 20
+      },
+      "methods": "Compare 30-minute GPS step lengths and utilization distributions before, during and after seven firearms hunts.",
+      "finding": "Core use contracted slightly during hunts, while broader use and step length showed no detected change.",
+      "quantitativeEffect": "Mean core area 7 ha before and 6 ha during and after; 44 deer-hunt combinations.",
+      "limitations": "Low exposure and non-target females limit comparability to high-pressure male studies.",
+      "conflictingEvidence": "Compare with Oklahoma experimental displacement under different exposure, D-OK-TREATMENT.",
+      "pennsylvaniaApplicability": "Transfer the study design or qualitative hypothesis only, subject to the local differences noted above.",
+      "evidenceStrength": "regional",
+      "applicationUse": "Treat low observed pressure as a separate case rather than assuming automatic displacement.",
+      "implementationStatus": "research-only",
+      "validationRequirements": "Measure hunting intensity, sex-specific targeting and detection power in Pennsylvania."
+    },
+    {
+      "id": "A-MS-MULTIRANGE",
+      "domain": "adult-movement",
+      "source": {
+        "title": "Rutting and rambling: Movement characteristics reveal partial migration in adult male white-tailed deer at a latitude void of chronic and severe environmental fluctuations.",
+        "authors": [
+          "Luke Resop",
+          "Stephen Demarais",
+          "Bronson K Strickland",
+          "William T McKinley",
+          "Garrett Street"
+        ],
+        "date": "2024",
+        "url": "https://doi.org/10.1002/ece3.10875",
+        "verificationUrl": "https://pubmed.ncbi.nlm.nih.gov/38352199/"
+      },
+      "geography": "Central Mississippi",
+      "landscape": "Low-latitude field landscape",
+      "population": {
+        "description": "GPS-collared adult bucks",
+        "age": "Adult",
+        "sex": "Male",
+        "sampleSize": 30
+      },
+      "methods": "Segment annual 2017–21 telemetry and compare kernel home ranges and excursions.",
+      "finding": "Adult bucks used distinct single-range and multi-range strategies; excursions peaked around breeding and early spring.",
+      "quantitativeEffect": "67% single-range, 33% multi-range; average separation of mobile range segments 7.1 km.",
+      "limitations": "Small regional cohort and no demonstrated causal mechanism for migration.",
+      "conflictingEvidence": null,
+      "pennsylvaniaApplicability": "Transfer the study design or qualitative hypothesis only, subject to the local differences noted above.",
+      "evidenceStrength": "regional",
+      "applicationUse": "Allow individual differences without assigning Pennsylvania range sizes from Mississippi.",
+      "implementationStatus": "research-only",
+      "validationRequirements": "Check repeated individuals and multiple seasons before classifying local range strategy."
+    },
+    {
+      "id": "I-FL-VISUAL-PATH",
+      "domain": "access-wind",
+      "source": {
+        "title": "Influence of visual perception on movement decisions by an ungulate prey species.",
+        "authors": [
+          "Blaise A Newman",
+          "Jordan R Dyal",
+          "Karl V Miller",
+          "Michael J Cherry",
+          "Gino J D'Angelo"
+        ],
+        "date": "2023",
+        "url": "https://doi.org/10.1242/bio.059932",
+        "verificationUrl": "https://pubmed.ncbi.nlm.nih.gov/37843403/"
+      },
+      "geography": "Central Florida",
+      "landscape": "Forest, woodland and wetland mosaic",
+      "population": {
+        "description": "Adult male GPS deer",
+        "age": "Adult",
+        "sex": "Male",
+        "sampleSize": 15
+      },
+      "methods": "Classify ten-minute movement fixes and compare used paths with simulated available paths by light period.",
+      "finding": "Selection among shades changed by daytime environment; wetland avoidance increased with cloudiness at twilight.",
+      "quantitativeEffect": "Ten available paths per used path.",
+      "limitations": "Observational and late-summer Florida landscape; the study does not measure detection of approaching people.",
+      "conflictingEvidence": "Station and slope guidance in I-NWS-THERMAL does not establish scent exposure or visibility.",
+      "pennsylvaniaApplicability": "Transfer the study design or qualitative hypothesis only, subject to the local differences noted above.",
+      "evidenceStrength": "regional",
+      "applicationUse": "Treat canopy shade and trail visibility as hypotheses rather than guaranteed screening.",
+      "implementationStatus": "research-only",
+      "validationRequirements": "Compare path models with local measured visibility and independently observed use."
+    },
+    {
+      "id": "H-IL-DISPERSAL-TYPE",
+      "domain": "terrain",
+      "source": {
+        "title": "Influence of natal habitat preference on habitat selection during extra-home range movements in a large ungulate.",
+        "authors": [
+          "Nathan D Hooven",
+          "Matthew T Springer",
+          "Clayton K Nielsen",
+          "Eric M Schauber"
+        ],
+        "date": "2023",
+        "url": "https://doi.org/10.1002/ece3.9794",
+        "verificationUrl": "https://pubmed.ncbi.nlm.nih.gov/36760707/"
+      },
+      "geography": "Illinois",
+      "landscape": "Agriculture with fragmented woodland",
+      "population": {
+        "description": "Juvenile and subadult GPS deer",
+        "age": "Juvenile and subadult",
+        "sex": "Not reported in abstract",
+        "sampleSize": 34
+      },
+      "methods": "Analyze habitat similarity along GPS paths with step-selection functions for dispersal and excursions.",
+      "finding": "Natal habitat similarity related weakly to excursions and strongly to dispersal.",
+      "quantitativeEffect": "79 extra-home-range movements.",
+      "limitations": "Juvenile paths cannot establish adult daily routes. Limited to this landscape.",
+      "conflictingEvidence": null,
+      "pennsylvaniaApplicability": "Transfer the study design or qualitative hypothesis only, subject to the local differences noted above.",
+      "evidenceStrength": "regional",
+      "applicationUse": "Distinguish movement purposes before deriving corridor resistance.",
+      "implementationStatus": "research-only",
+      "validationRequirements": "Validate adult routine movement and dispersal separately."
+    },
+    {
+      "id": "F-NY-WINTER-DENSITY",
+      "domain": "weather",
+      "source": {
+        "title": "A model-based estimate of winter distribution and abundance of white-tailed deer in the Adirondack Park.",
+        "authors": [
+          "Joseph W Hinton",
+          "Jeremy E Hurst",
+          "David W Kramer",
+          "James H Stickles",
+          "Jacqueline L Frair"
+        ],
+        "date": "2022",
+        "url": "https://doi.org/10.1371/journal.pone.0273707",
+        "verificationUrl": "https://pubmed.ncbi.nlm.nih.gov/36040913/"
+      },
+      "geography": "Adirondack Park, New York",
+      "landscape": "Northern forest ecotone",
+      "population": {
+        "description": "Winter aerial deer detections",
+        "age": "Not reported in abstract",
+        "sex": "Not reported in abstract",
+        "sampleSize": null
+      },
+      "methods": "Use aerial distance sampling and density-surface modeling.",
+      "finding": "Estimated winter density declined with snow-cover days and elevation and increased near some altered land cover.",
+      "quantitativeEffect": "Park estimate 16,352 deer; 95% CI 11,762–22,734.",
+      "limitations": "Landscape density is distinct from individual movement and habitat choice.",
+      "conflictingEvidence": null,
+      "pennsylvaniaApplicability": "Transfer the study design or qualitative hypothesis only, subject to the local differences noted above.",
+      "evidenceStrength": "regional",
+      "applicationUse": "Use winter severity and geography to stratify comparison sites, without a sighting forecast.",
+      "implementationStatus": "research-only",
+      "validationRequirements": "Replicate with local spatial sampling and independently measured snow."
+    },
+    {
+      "id": "H-FL-CAMERA-TELEMETRY",
+      "domain": "terrain",
+      "source": {
+        "title": "Modeling abundance, distribution, movement and space use with camera and telemetry data.",
+        "authors": [
+          "Richard B Chandler",
+          "Daniel A Crawford",
+          "Elina P Garrison",
+          "Karl V Miller",
+          "Michael J Cherry"
+        ],
+        "date": "2022",
+        "url": "https://doi.org/10.1002/ecy.3583",
+        "verificationUrl": "https://pubmed.ncbi.nlm.nih.gov/34767254/"
+      },
+      "geography": "Big Cypress National Preserve, Florida",
+      "landscape": "Subtropical preserve",
+      "population": {
+        "description": "Male deer observed by camera and GPS",
+        "age": "Not reported in abstract",
+        "sex": "Male",
+        "sampleSize": 17
+      },
+      "methods": "Fit a joint movement and detection model to telemetry and camera data.",
+      "finding": "A joint model exposed variation in movement that camera recapture alone did not describe despite similar abundance estimates.",
+      "quantitativeEffect": "60 cameras and 23,572 fixes; two collared deer photographed.",
+      "limitations": "Estimates depend on encounter and movement models; site differs from Pennsylvania.",
+      "conflictingEvidence": null,
+      "pennsylvaniaApplicability": "Transfer the study design or qualitative hypothesis only, subject to the local differences noted above.",
+      "evidenceStrength": "regional",
+      "applicationUse": "Keep detectability and effort distinct from a lack of recorded sign.",
+      "implementationStatus": "research-only",
+      "validationRequirements": "Evaluate independent camera effort and compare with independent tracks."
+    },
+    {
+      "id": "E-STATE-INFERENCE",
+      "domain": "rut",
+      "source": {
+        "title": "Caution is warranted when using animal space-use and movement to infer behavioral states.",
+        "authors": [
+          "Frances E Buderman",
+          "Tess M Gingery",
+          "Duane R Diefenbach",
+          "Laura C Gigliotti",
+          "Danielle Begley-Miller",
+          "Marc M McDill",
+          "Bret D Wallingford",
+          "Christopher S Rosenberry",
+          "Patrick J Drohan"
+        ],
+        "date": "2021",
+        "url": "https://doi.org/10.1186/s40462-021-00264-8",
+        "verificationUrl": "https://pubmed.ncbi.nlm.nih.gov/34116712/"
+      },
+      "geography": "Geography not stated in indexed abstract",
+      "landscape": "Study landscape not stated in abstract",
+      "population": {
+        "description": "Telemetry deer",
+        "age": "Not reported in abstract",
+        "sex": "Male and female",
+        "sampleSize": null
+      },
+      "methods": "Compare single-sex movement and space-use classifications against proximity between males and females.",
+      "finding": "Neither a utilization contour nor hidden Markov states reliably identified close male–female encounters.",
+      "quantitativeEffect": "No individual-level threshold reliably identified encounters.",
+      "limitations": "Proximity itself is a proxy for potential interaction and not confirmation of mating.",
+      "conflictingEvidence": null,
+      "pennsylvaniaApplicability": "Transfer the study design or qualitative hypothesis only, subject to the local differences noted above.",
+      "evidenceStrength": "regional",
+      "applicationUse": "Keep mapped bedding and breeding opportunities as hypotheses; require independent behavioral confirmation.",
+      "implementationStatus": "research-only",
+      "validationRequirements": "Validate inference against independently classified behaviors and false positives."
+    },
+    {
+      "id": "F-MI-SNOWMELT",
+      "domain": "weather",
+      "source": {
+        "title": "Influence of body mass and environmental conditions on winter mortality risk of a northern ungulate: Evidence for a late-winter survival bottleneck.",
+        "authors": [
+          "Todd M Kautz",
+          "Jerrold L Belant",
+          "Dean E Beyer",
+          "Bronson K Strickland",
+          "Jared F Duquette"
+        ],
+        "date": "2020",
+        "url": "https://doi.org/10.1002/ece3.6026",
+        "verificationUrl": "https://pubmed.ncbi.nlm.nih.gov/32076542/"
+      },
+      "geography": "Upper Peninsula, Michigan",
+      "landscape": "Northern forest sites with differing snowfall",
+      "population": {
+        "description": "Adult female deer",
+        "age": "Over 2.5 years",
+        "sex": "Female",
+        "sampleSize": 150
+      },
+      "methods": "Compare late-winter survival with body mass, winter-severity index and snowmelt across seven years.",
+      "finding": "Cumulative severity and snow-free days related to survival; weekly snow depth alone did not explain weekly risk.",
+      "quantitativeEffect": "February–May survival ranged 0.24–0.89 across years.",
+      "limitations": "Predation and northern winters differ from much of Pennsylvania; survival is not daily activity.",
+      "conflictingEvidence": null,
+      "pennsylvaniaApplicability": "Transfer the study design or qualitative hypothesis only, subject to the local differences noted above.",
+      "evidenceStrength": "regional",
+      "applicationUse": "Use cumulative conditions for context rather than a single-weather-hour movement prediction.",
+      "implementationStatus": "research-only",
+      "validationRequirements": "Validate the local response variable before transferring any effect."
+    },
+    {
+      "id": "G-NY-OAK-SENTINEL",
+      "domain": "habitat",
+      "source": {
+        "title": "Red oak seedlings as indicators of deer browse pressure: Gauging the outcome of different white-tailed deer management approaches.",
+        "authors": [
+          "Bernd Blossey",
+          "Paul Curtis",
+          "Jason Boulanger",
+          "Andrea Dávalos"
+        ],
+        "date": "2019",
+        "url": "https://doi.org/10.1002/ece3.5729",
+        "verificationUrl": "https://pubmed.ncbi.nlm.nih.gov/31871631/"
+      },
+      "geography": "Cornell University, New York",
+      "landscape": "University land and management units",
+      "population": {
+        "description": "Northern red oak seedlings exposed to local deer",
+        "age": "Deer ages not reported in abstract",
+        "sex": "Not reported in abstract",
+        "sampleSize": null
+      },
+      "methods": "Track caged and uncaged seedlings alongside spring abundance under different management approaches.",
+      "finding": "Protection strongly changed seedling outcomes; local browse frequency fell with deer abundance following a management change.",
+      "quantitativeEffect": "At least 60% of unprotected seedlings browsed annually before the decline.",
+      "limitations": "The measurement is on seedlings and is not evidence of acorn crop or a specific deer location.",
+      "conflictingEvidence": null,
+      "pennsylvaniaApplicability": "Transfer the study design or qualitative hypothesis only, subject to the local differences noted above.",
+      "evidenceStrength": "regional",
+      "applicationUse": "Use red oak seedling browse as a potential long-term field indicator.",
+      "implementationStatus": "research-only",
+      "validationRequirements": "Pair protected controls and repeat plot checks with effort and plant height."
+    },
+    {
+      "id": "I-QC-ROAD-COLLISIONS",
+      "domain": "access-wind",
+      "source": {
+        "title": "In the wrong place at the wrong time: Moose and deer movement patterns influence wildlife-vehicle collision risk.",
+        "authors": [
+          "Jérôme Laliberté",
+          "Martin-Hugues St-Laurent"
+        ],
+        "date": "2020",
+        "url": "https://doi.org/10.1016/j.aap.2019.105365",
+        "verificationUrl": "https://pubmed.ncbi.nlm.nih.gov/31775075/"
+      },
+      "geography": "Southeastern Québec, Canada",
+      "landscape": "Highway crossing forest habitats",
+      "population": {
+        "description": "Reported deer and moose collisions",
+        "age": "Not reported in abstract",
+        "sex": "Not reported in abstract",
+        "sampleSize": null
+      },
+      "methods": "Analyze collision records with topography, habitat, road sinuosity and season.",
+      "finding": "Road sinuosity and nearby mature conifers were associated with deer collisions; patterns differed from moose.",
+      "quantitativeEffect": "450 combined-species collisions on 100 km of highway, 1990–2015.",
+      "limitations": "Collision records conflate crossing activity, traffic exposure and reporting.",
+      "conflictingEvidence": null,
+      "pennsylvaniaApplicability": "Transfer the study design or qualitative hypothesis only, subject to the local differences noted above.",
+      "evidenceStrength": "regional",
+      "applicationUse": "Use collision evidence only as a separate external transport metric.",
+      "implementationStatus": "research-only",
+      "validationRequirements": "Validate routes with crossing observations and traffic rather than collision points alone."
+    },
+    {
+      "id": "F-FL-EXTREME-STORM",
+      "domain": "weather",
+      "source": {
+        "title": "Deer movement and resource selection during Hurricane Irma: implications for extreme climatic events and wildlife.",
+        "authors": [
+          "H N Abernathy",
+          "D A Crawford",
+          "E P Garrison",
+          "R B Chandler",
+          "M L Conner",
+          "K V Miller",
+          "M J Cherry"
+        ],
+        "date": "2019",
+        "url": "https://doi.org/10.1098/rspb.2019.2230",
+        "verificationUrl": "https://pubmed.ncbi.nlm.nih.gov/31771480/"
+      },
+      "geography": "Southwestern Florida",
+      "landscape": "Pine, hardwood and marsh mosaic",
+      "population": {
+        "description": "GPS-collared Florida whitetail",
+        "age": "Not reported in abstract",
+        "sex": "Not reported in abstract",
+        "sampleSize": null
+      },
+      "methods": "Opportunistic comparison of collared deer selection during Hurricane Irma.",
+      "finding": "Deer shifted toward higher pine and hardwood habitats, avoided marshes and moved more on the storm day.",
+      "quantitativeEffect": "Most observed deer left their home ranges during the storm.",
+      "limitations": "Single hurricane in a low-elevation landscape; no transfer to ordinary Pennsylvania fronts.",
+      "conflictingEvidence": "Ordinary weather effects were inconsistent in F-OK-WEATHER. Storm and routine exposures differ.",
+      "pennsylvaniaApplicability": "Transfer the study design or qualitative hypothesis only, subject to the local differences noted above.",
+      "evidenceStrength": "regional",
+      "applicationUse": "Separate extreme inundation events from routine weather hypotheses.",
+      "implementationStatus": "research-only",
+      "validationRequirements": "Compare local studies and distinguish measured flooding from barometric speculation."
+    },
+    {
+      "id": "G-FIA-BROWSE-SCALE",
+      "domain": "habitat",
+      "source": {
+        "title": "Quantifying impacts of white-tailed deer (Odocoileus virginianus Zimmerman) browse using forest inventory and socio-environmental datasets.",
+        "authors": [
+          "Stephanie R Patton",
+          "Matthew B Russell",
+          "Marcella A Windmuller-Campione",
+          "Lee E Frelich"
+        ],
+        "date": "2018",
+        "url": "https://doi.org/10.1371/journal.pone.0201334",
+        "verificationUrl": "https://pubmed.ncbi.nlm.nih.gov/30138322/"
+      },
+      "geography": "Michigan, Minnesota and Wisconsin",
+      "landscape": "Great Lakes regional forest inventory",
+      "population": {
+        "description": "Regeneration plots and county datasets",
+        "age": "Not applicable",
+        "sex": "Not applicable",
+        "sampleSize": null
+      },
+      "methods": "Compare browse-impact classes using Forest Inventory and Analysis data and county-level predictors.",
+      "finding": "Inventory and county indicators helped predict browse impact at the study's modeled scale.",
+      "quantitativeEffect": "Reported classification success 70–90%.",
+      "limitations": "County-level prediction and proxy correlations cannot confirm local deer use or road-crossing locations.",
+      "conflictingEvidence": null,
+      "pennsylvaniaApplicability": "Transfer the study design or qualitative hypothesis only, subject to the local differences noted above.",
+      "evidenceStrength": "regional",
+      "applicationUse": "Display inventory context at its actual spatial grain with uncertainty.",
+      "implementationStatus": "research-only",
+      "validationRequirements": "Assess transfer against independent Pennsylvania field plots, not Scout outputs."
+    },
+    {
+      "id": "C-QC-NEIGHBOR-FORAGE",
+      "domain": "feeding",
+      "source": {
+        "title": "Spatial correlations between browsing on balsam fir by white-tailed deer and the nutritional value of neighboring winter forage.",
+        "authors": [
+          "Emilie Champagne",
+          "Ben D Moore",
+          "Steeve D Côté",
+          "Jean-Pierre Tremblay"
+        ],
+        "date": "2018",
+        "url": "https://doi.org/10.1002/ece3.3878",
+        "verificationUrl": "https://pubmed.ncbi.nlm.nih.gov/29531697/"
+      },
+      "geography": "Anticosti Island, Québec",
+      "landscape": "Ten-year-old blocks following timber harvest",
+      "population": {
+        "description": "Balsam fir stems and surrounding browse",
+        "age": "Not applicable",
+        "sex": "Not applicable",
+        "sampleSize": null
+      },
+      "methods": "Cross-correlate browsing with density and quality of neighboring vegetation across scales.",
+      "finding": "Relationships with forage quality appeared both near plants and across cutovers.",
+      "quantitativeEffect": "Associations within 50 m and around 300–400 m.",
+      "limitations": "Observational, local winter forage and island community. Correlation is not a ranked Pennsylvania food layer.",
+      "conflictingEvidence": null,
+      "pennsylvaniaApplicability": "Transfer the study design or qualitative hypothesis only, subject to the local differences noted above.",
+      "evidenceStrength": "regional",
+      "applicationUse": "Measure forage quality and neighborhood context rather than assuming cover type implies food.",
+      "implementationStatus": "research-only",
+      "validationRequirements": "Compare browsed stems and forage quality across several local stands and seasons."
+    },
+    {
+      "id": "C-OH-LEAF-PHENOLOGY",
+      "domain": "feeding",
+      "source": {
+        "title": "White-tailed deer browse on an invasive shrub with extended leaf phenology meets assumptions of an apparent competition hypothesis.",
+        "authors": [
+          "Kylie L Martinod",
+          "David L Gorchov"
+        ],
+        "date": "2017",
+        "url": "https://doi.org/10.1093/aobpla/plx006",
+        "verificationUrl": "https://pubmed.ncbi.nlm.nih.gov/28435656/"
+      },
+      "geography": "Southwest Ohio",
+      "landscape": "Deciduous forest, cedar forest and forest-field edge",
+      "population": {
+        "description": "Measured twigs and population-level estimated browse",
+        "age": "Not reported in abstract",
+        "sex": "Not reported in abstract",
+        "sampleSize": null
+      },
+      "methods": "Track marked amur honeysuckle twigs monthly and estimate use from consumed tissue and deer abundance.",
+      "finding": "Consumption was higher at some times of year, showing that site-level availability can be season dependent.",
+      "quantitativeEffect": "Estimated diet contribution 14–47%; early-spring leafy twigs about 12.9% crude protein.",
+      "limitations": "Indirect community estimates and invasive honeysuckle context; does not justify introducing it.",
+      "conflictingEvidence": null,
+      "pennsylvaniaApplicability": "Transfer the study design or qualitative hypothesis only, subject to the local differences noted above.",
+      "evidenceStrength": "regional",
+      "applicationUse": "Record currently available forage and avoid treating vegetation labels as fixed seasonal value.",
+      "implementationStatus": "research-only",
+      "validationRequirements": "Validate against local vegetation abundance and observed seasonal use."
+    },
+    {
+      "id": "G-PLANT-BROWSE-VARIATION",
+      "domain": "habitat",
+      "source": {
+        "title": "Spatiotemporal variation in deer browse and tolerance in a woodland herb.",
+        "authors": [
+          "Holly R Prendeville",
+          "Janet C Steven",
+          "Laura F Galloway"
+        ],
+        "date": "2015",
+        "url": "https://doi.org/10.1890/14-0653.1",
+        "verificationUrl": "https://pubmed.ncbi.nlm.nih.gov/26240868/"
+      },
+      "geography": "Across the plant's latitudinal range in eastern North America",
+      "landscape": "Woodlands supporting American bellflower",
+      "population": {
+        "description": "Plant populations, with deer use inferred from browse",
+        "age": "Not applicable",
+        "sex": "Not applicable",
+        "sampleSize": 17
+      },
+      "methods": "Track plant damage and reproduction across three years and populations.",
+      "finding": "Local variation dominated many patterns and larger plants were browsed more often.",
+      "quantitativeEffect": "Browse frequency 0–0.96, mean 0.46.",
+      "limitations": "One plant species and strong influence of four southern sites on the latitudinal trend.",
+      "conflictingEvidence": null,
+      "pennsylvaniaApplicability": "Transfer the study design or qualitative hypothesis only, subject to the local differences noted above.",
+      "evidenceStrength": "regional",
+      "applicationUse": "Treat browsing as local evidence with a date and documented plant identity.",
+      "implementationStatus": "research-only",
+      "validationRequirements": "Sample several plant species locally and report survey effort."
+    },
+    {
+      "id": "B-WINTER-CONIFER-SHELTER",
+      "domain": "bedding",
+      "source": {
+        "title": "A long-term assessment of the variability in winter use of dense conifer cover by female white-tailed deer.",
+        "authors": [
+          "Glenn D Delgiudice",
+          "John R Fieberg",
+          "Barry A Sampson"
+        ],
+        "date": "2013",
+        "url": "https://doi.org/10.1371/journal.pone.0065368",
+        "verificationUrl": "https://pubmed.ncbi.nlm.nih.gov/23785421/"
+      },
+      "geography": "Four North American winter sites, names not stated in indexed abstract",
+      "landscape": "Cold-season mixed cover",
+      "population": {
+        "description": "Collared female deer in winter",
+        "age": "Not reported in abstract",
+        "sex": "Female",
+        "sampleSize": null
+      },
+      "methods": "Analyze 12 years of VHF and GPS deer locations against snow depth, temperature and conifer cover availability.",
+      "finding": "Dense conifer use generally rose with snow depth, yet open-cover use remained common during the coldest days.",
+      "quantitativeEffect": "267 VHF and 24 GPS collar deployments; daytime probability of open-cover use at lowest temperatures 55% to over 80%.",
+      "limitations": "Cover use does not establish a bed. Response varied among animals and cover availability.",
+      "conflictingEvidence": "The snow and temperature effects differ, so neither supports a single winter-cover rule.",
+      "pennsylvaniaApplicability": "Transfer the study design or qualitative hypothesis only, subject to the local differences noted above.",
+      "evidenceStrength": "regional",
+      "applicationUse": "Treat snow shelter as an observation hypothesis; avoid fixed winter bedding claims.",
+      "implementationStatus": "research-only",
+      "validationRequirements": "Confirm bed sites, snow depth and cover on comparable days in Pennsylvania."
+    },
+    {
+      "id": "H-TELEMETRY-POSITION",
+      "domain": "terrain",
+      "source": {
+        "title": "Impact of habitat-specific GPS positional error on detection of movement scales by first-passage time analysis.",
+        "authors": [
+          "David M Williams",
+          "Amy Dechen Quinn",
+          "William F Porter"
+        ],
+        "date": "2012",
+        "url": "https://doi.org/10.1371/journal.pone.0048439",
+        "verificationUrl": "https://pubmed.ncbi.nlm.nih.gov/23144884/"
+      },
+      "geography": "Study site not stated in indexed abstract",
+      "landscape": "Fragmented forest–agriculture landscape",
+      "population": {
+        "description": "Stationary collars and observed deer paths",
+        "age": "Not applicable",
+        "sex": "Not applicable",
+        "sampleSize": 11
+      },
+      "methods": "Measure error across canopy cover classes and add error to movement paths to test first-passage analysis.",
+      "finding": "Heavier cover generally increased position variance, while the study's analysis was robust to simulated error.",
+      "quantitativeEffect": "Fix standard deviations ranged 2.18–4.61 m across canopy classes.",
+      "limitations": "Eleven collars is the device sample. Fine-scale bed or crossing identification was not tested.",
+      "conflictingEvidence": null,
+      "pennsylvaniaApplicability": "Transfer the study design or qualitative hypothesis only, subject to the local differences noted above.",
+      "evidenceStrength": "regional",
+      "applicationUse": "Carry telemetry uncertainty when resolving very narrow terrain features.",
+      "implementationStatus": "research-only",
+      "validationRequirements": "Repeat device checks across Pennsylvania cover and terrain conditions."
+    },
+    {
+      "id": "C-PA-BEAR-OAK-BROWSE",
+      "domain": "feeding",
+      "source": {
+        "title": "Seasonal Browsing of Woody Plants by White-Tailed Deer in the Bear Oak Forest Type",
+        "authors": [
+          "W. C. Bramble",
+          "M. K. Goddard"
+        ],
+        "url": "https://doi.org/10.1093/jof/41.7.471",
+        "date": "1943",
+        "verificationUrl": "https://api.crossref.org/works/10.1093/jof/41.7.471"
+      },
+      "geography": "Barrens of central Pennsylvania",
+      "landscape": "Bear oak forest",
+      "population": {
+        "description": "White-tailed deer browse and woody plants",
+        "age": "Not reported in abstract",
+        "sex": "Not reported in abstract",
+        "sampleSize": null
+      },
+      "methods": "Historical field study of seasonal preferences on woody plants.",
+      "finding": "The authors identified repeatedly used winter browse species as a management consideration in the bear oak type.",
+      "quantitativeEffect": "Effect sizes not reported in the indexed abstract.",
+      "limitations": "Historical landscape and forestry practices may differ. No individual movement or current forage estimate.",
+      "conflictingEvidence": null,
+      "pennsylvaniaApplicability": "Direct historical Pennsylvania context with present-day field validation needed.",
+      "evidenceStrength": "regional",
+      "applicationUse": "Use to frame repeat local forage measurements in Pennsylvania barrens.",
+      "implementationStatus": "research-only",
+      "validationRequirements": "Verify modern woody species, winter availability and evidence of use."
+    },
+    {
+      "id": "C-KS-OAK-NEIGHBORS",
+      "domain": "feeding",
+      "source": {
+        "title": "Associational effects, landscape context, and plant height affect white‐tailed deer (Odocoileus virginianus) browse selectivity in oak woodlands",
+        "authors": [
+          "Justin H. Minette",
+          "Noah Keoshkerian",
+          "F. Leland Russell"
+        ],
+        "url": "https://doi.org/10.1111/jvs.13142",
+        "date": "2022",
+        "verificationUrl": "https://api.crossref.org/works/10.1111/jvs.13142"
+      },
+      "geography": "Kansas",
+      "landscape": "Dry oak woodlands and grassland edges",
+      "population": {
+        "description": "Saplings and browse signs",
+        "age": "Not applicable",
+        "sex": "Not applicable",
+        "sampleSize": null
+      },
+      "methods": "Sample three woodlands in transects from edges to interiors, measuring species and proportion browsed.",
+      "finding": "Plant identity was strongest, with small height and edge-distance effects. Post oak susceptibility also varied with neighboring plants.",
+      "quantitativeEffect": "Three woodlands with five transects and 21 plots per transect.",
+      "limitations": "Cross-sectional browsing study. Grassland edges and post oak differ from most Pennsylvania mountain forests.",
+      "conflictingEvidence": null,
+      "pennsylvaniaApplicability": "Transfer the study design or qualitative hypothesis only, subject to the local differences noted above.",
+      "evidenceStrength": "regional",
+      "applicationUse": "Record plant identity and edge distance separately in field observations.",
+      "implementationStatus": "research-only",
+      "validationRequirements": "Require independent local samples before using edge or neighbor effects."
     }
   ]
 }

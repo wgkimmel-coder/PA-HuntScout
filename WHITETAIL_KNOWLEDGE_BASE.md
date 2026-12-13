@@ -36,3 +36,11 @@ For evaluation, freeze evidence and the terrain shortlist independently. Keep re
 ## V13 structured expansion
 
 The catalog now has 22 records. Nine primary sources already reviewed in the narrative were converted into individually sourced structured records, with their publication metadata checked against DOI records for this pass. This improves research coverage in the machine-readable catalog without representing the records as nine new literature discoveries. West Virginia datasets may include overlapping animals. Their sample sizes should not be pooled. Pennsylvania collar-harvest effects are about hunter behavior and detection, Mississippi habitat selection is conditional on time of day and measured exposure, and geomorphons classify terrain rather than wildlife use. No rule or coefficient changed. [Structured evidence](research/whitetail-knowledge.json)
+
+## V14 new source records
+
+The catalog has 26 entries, including four new sources reviewed for this milestone rather than reorganized from earlier notes. They cover observed mast responses, disturbance legacies in a Pennsylvania windthrow, USDA field vegetation data from Kinzua and harvest-based weather associations. None supplies a new live scoring coefficient. Female telemetry, understory inventories and juvenile harvest weights keep distinct population and outcome labels. [Structured findings](research/whitetail-knowledge.json)
+
+## V19 completion
+
+Recovered four dated V14 records and added 24 independently sourced research records, reaching 50 catalog entries. The additions draw on 22 indexed primary studies with abstracts verified through NCBI PubMed and two journal abstracts verified through Crossref. Each new record links to both the publication and the abstract record. The total includes the existing prototype evaluation, methods and assumption records alongside empirical findings. It describes the catalog size rather than a count of Pennsylvania field experiments. Extra regional studies support validation designs, and published sample estimates stay confined to their original contexts. No live ranking rule or coefficient uses these new records. [Structured catalog](research/whitetail-knowledge.json)

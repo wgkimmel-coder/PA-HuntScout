@@ -6,6 +6,10 @@
 
 The local history, reflog, all remote branches and preview history did not contain a V18 checkpoint or assignment record. The last recoverable work was V17 source `a65a254`. Its regulations, 100 terrain windows and sixth wildlife recording were committed. Its isolated Pages commit `9c3590b5d66a670f3812257c48d9f9abeaeb6f6c` was live. Public HTML and worker matched the V17 bundle, and the saved public smoke logs showed rendered tiles, regulations and audio in three viewports with a disconnected portrait reload. All three hosted jobs passed. One local desktop USFS ATV geometry timeout remained reproducible in a focused run while the hosted browser suite passed. The 14 unavailable calls remain itemized in the research file. No separate V18 work could be established. Production was still at `96206d2a06ef06f22b481bb8e1236234120f7077`. [V17 hosted gate](https://github.com/wgkimmel-coder/PA-HuntScout/actions/runs/49047915776)
 
+### Whitetail knowledge base
+
+Recovered four V14 findings and added 24 independently sourced entries. Verified 22 indexed peer-reviewed abstracts through NCBI PubMed and two journal abstracts through Crossref. The catalog contains 50 total records, including the existing methodological and assumption records. Each new record separates its study result from Pennsylvania transfer and future validation. Existing evidence tests passed, and all 24 new sources are distinct. No Scout ranking or runtime behavior changed. [Knowledge base](WHITETAIL_KNOWLEDGE_BASE.md) · [Structured sources](research/whitetail-knowledge.json)
+
 ## Operation FUNGUS V17
 
 ### Hunting and fishing regulations
