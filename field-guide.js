@@ -5,6 +5,7 @@
  const troutRules=fishing+'/trout-fishing-regulations';
  const pheasantInfo='https://www.pa.gov/agencies/pgc/huntingandtrapping/get-started-hunting/pheasant-hunting';
  const pfbcStocking='https://fbweb.pa.gov/TroutStocking';
+ const pfbcStockingProgram='https://www.pa.gov/agencies/fishandboat/fishing/stocking/trout-stocking';
  const openings='State Forest openings';
  const cover='USGS land cover (2021)';
  const pheasant='PGC pheasant allocation sites';
@@ -58,9 +59,9 @@
   },
   trout:{
    name:'Trout',
-   note:'Waters on the map are PFBC classifications. Stocked sections provide mapped boundaries. Check the official stocking schedule for dates and the regulations for the water and section.',
+   note:'Waters on the map are PFBC classifications. For planned stockings by county and date, open the live PFBC schedule. It requires an internet connection, and scheduled events can change.',
    layers:troutLayers,
-   links:[['Current adult trout stocking schedule (PFBC)',pfbcStocking],['Trout and special regulations (PFBC)',troutRules],
+   links:[['Current adult trout stocking schedule (PFBC)',pfbcStocking],['Trout and special regulations (PFBC)',troutRules],['PFBC trout stocking program and updates',pfbcStockingProgram],
     ['Trout water classifications (PFBC)','https://www.pa.gov/agencies/fishandboat/fishing/all-about-fish/catch-pa-fish/trout/trout-water-classifications']],
   },
   bass:{
@@ -286,7 +287,8 @@
    const sources=document.createElement('ul');
    const links=[['Official '+(rule.fish?'PFBC 2026 summary':'PGC seasons and bag limits'),rule.source]];
    if(rule.fish)links.push(['PFBC water-specific regulations',rule.id==='trout'?troutRules:fishing+'/seasons-sizes-and-creel-limits']);
-   if(rule.id==='trout')links.push(['Current PFBC trout stocking calendar',pfbcStocking]);
+   if(rule.id==='trout')links.push(['Current PFBC trout stocking calendar',pfbcStocking],
+    ['PFBC trout stocking program and updates',pfbcStockingProgram]);
    links.forEach(([label,url])=>{
     const li=document.createElement('li');
     li.append(officialLink(label,url));

@@ -1138,6 +1138,9 @@ test('field guide links to official current information and opens mapped trout l
     await species.selectOption('trout');
     await expect(guide.getByRole('link',{name:'Current adult trout stocking schedule (PFBC)'}))
       .toHaveAttribute('href','https://fbweb.pa.gov/TroutStocking');
+    await expect(guide.getByRole('link',{name:'PFBC trout stocking program and updates'}))
+      .toHaveAttribute('href','https://www.pa.gov/agencies/fishandboat/fishing/stocking/trout-stocking');
+    await expect(guide).toContainText('scheduled events can change');
     await layer.selectOption(name);
     await guide.getByRole('button',{name:'Show on map'}).click();
     await expect(page.locator('svg path[stroke="'+color+'"]').first()).toBeVisible();
