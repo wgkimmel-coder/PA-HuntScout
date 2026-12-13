@@ -8,6 +8,12 @@ Offline Scout now checks the exact union of saved coverage rectangles separately
 
 Six focused Chromium checks passed across mobile and desktop, covering adjacent downloaded elevation and boundaries, a missing boundary component, and a newer empty overlap response after a disconnected reload. All 29 scouting unit tests passed, including exact seams, overlapping coverage, tiny gaps and diagonal holes.
 
+### Adjacent offline road screening
+
+Road coverage is evaluated by source across all relevant downloads and includes the chosen exclusion buffer. Complete adjacent snapshots contribute their clipped lines. Exact duplicates, including reversed line order, are processed once. If the newest snapshot alone covers the scan it is used by itself. Incomplete sources remain visible in the warning and a scan with no fully covered road source remains unscreened. No existing package was rewritten.
+
+Eight focused browser cases passed. The final seam check also verified line coordinates on both sides of the overlap, a missing DCNR source, rejection of a wider uncovered request, and a disconnected Scout scan applying the 50 m exclusion.
+
 ## Comprehensive stabilization
 
 ### Bigfoot activation and import

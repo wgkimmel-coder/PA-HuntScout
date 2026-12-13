@@ -491,7 +491,8 @@
             const data=componentTypes[key].line?{lines:clipLines(L,boundsFor(coverage),features)}:{features};
             const bytes=new Blob([JSON.stringify(data)]).size;
             if(bytes>accessLimit)throw Error('Access data exceed the area storage limit.');
-            access[key]={...data,bytes,bounds:requested,downloadedAt:new Date().toISOString().slice(0,10)};
+            const captured=new Date();
+            access[key]={...data,bytes,bounds:requested,capturedAt:+captured,downloadedAt:captured.toISOString().slice(0,10)};
           }catch{signal.throwIfAborted()}
         }
         signal.throwIfAborted();
@@ -541,14 +542,22 @@
       },
       async findRoads(requested){
         const maps=await store(await db(),'readonly',os=>os.getAll());
-        maps.sort((a,b)=>b.created-a.created);
-        const lines=[],missing=[];
+        const lines=[],missing=[],seen=new Set();
         for(const [key,[,,label]] of roads){
-          const snapshots=maps.map(area=>area.access?.[key])
-            .filter(item=>item&&Array.isArray(item.lines)&&Array.isArray(item.bounds)&&coveringSnapshots([item],requested).length)
-            .sort((a,b)=>b.downloadedAt.localeCompare(a.downloadedAt));
-          if(snapshots.length)lines.push(...snapshots[0].lines);
-          else missing.push(label);
+          const snapshots=newestSnapshots(maps,area=>area.access?.[key],'lines');
+          // Use the newest snapshot alone when it already covers the request.
+          const covering=coveringSnapshots(snapshots.slice(0,1),requested).length?
+            snapshots.slice(0,1):coveringSnapshots(snapshots,requested);
+          if(!covering.length)missing.push(label);
+          for(const snapshot of covering){
+            for(const line of snapshot.lines){
+              const forward=JSON.stringify(line),reverse=JSON.stringify(line.slice().reverse());
+              const signature=forward<reverse?forward:reverse;
+              if(seen.has(signature))continue;
+              seen.add(signature);
+              lines.push(line);
+            }
+          }
         }
         return {lines,missing};
       },

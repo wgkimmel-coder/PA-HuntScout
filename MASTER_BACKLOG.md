@@ -11,7 +11,7 @@
 | Preview cold install | A temporary asset failure could prevent the offline worker from activating. | Repaired. Both Chromium profiles recovered from an injected 503 and used the guide after disconnected reload. |
 | Physical device and browser coverage | Touch, actual GPS, Android Back and KMZ behavior can differ from Chromium automation. | Open. Physical handset and alternate browser engines require verification. |
 | Adjacent boundary coverage | Single-package checks rejected eligible scans spanning saved areas. | Repaired with an exact per-source coverage union and disconnected tests. Official boundary and restriction data remain incomplete. |
-| Adjacent road coverage | Road screening currently requires one covering snapshot per source. | In progress. |
+| Adjacent road coverage | Single-package checks excluded otherwise covered adjacent road downloads. | Repaired and tested with buffer gaps, overlapping downloads and disconnected Scout. Source completeness warnings remain active. |
 | Terrain accuracy | Remaining benchmark misses, artifact classes and second-review requirements. | Open. Preserve unseen reserves and keep experimental detector changes out of release. |
 | Guides and audio | Fourteen call entries lack a verified recording. External photo-provenance hosts returned rate limits during the reachability audit. | Open. The bundled images and available audio are verified separately. |
 | External data | Stocking retains the official calendar link. Live weather, search and map services remain dependent on their providers. | Open. Current links and tested modes are recorded in CODEX_REPORT.md. |
@@ -29,7 +29,7 @@ Implemented and verified bounded device-local downloads, per-source retry, rende
 
 ## V21 offline Scout road screening
 
-Implemented and tested shared online/offline road exclusion, with saved 25, 50 and 100 m choices and explicit incomplete or uncovered data messages. Adjacent road snapshot stitching and completeness of mapped centerlines remain open. V21 released at `e73c75f` after hosted verification and public disconnected checks.
+Implemented and tested shared online/offline road exclusion, with saved 25, 50 and 100 m choices and explicit incomplete or uncovered data messages. Adjacent road snapshot coverage was repaired in stabilization. Completeness of mapped centerlines remains open. V21 released at `e73c75f` after hosted verification and public disconnected checks.
 
 ## V20 provider recovery
 
@@ -85,7 +85,7 @@ Complete and released in isolated preview `8cfcdb2`. Browser and in-app Back ret
 - **Whitetail:** V19 completed 50 structured research records across nine domains. Further local studies can refine regional transfer and field validation. Keep terrain, habitat, feeding, bedding, movement, season, pressure, access and wind separate. Evaluate synthetic observation effort and uncertainty before any ranking integration.
 - **Terrain:** The V17 corpus reached 100 frozen windows. Preserve the unseen reserve during detector development. Seek independent review. Address broad saddles, connected ridges and divides, benches versus grading, drainage heads, crossings, funnels, military crests and shortlist caps. Compare candidate and displayed accuracy, localization, duplicates, memory, transfer and runtime before promotion.
 - **LiDAR and providers:** Validate classification, ground and surface registration, dates and coverage at Weiser and other sites. Compare public options before proposing paid data. Do not infer understory or current mast.
-- **Offline:** V19 adds device-local State Game Lands and State Forest boundary downloads and offline Scout screening. Adjacent boundary and road snapshot stitching and additional recreation remain open. V21 adds offline road downloads and Scout exclusion. V20 implements optional PGC parking and gates and agency trails. Keep coverage dates, sizes, interruption recovery, deletion and offline navigation. Validate old downloads and shell upgrades.
+- **Offline:** V19 adds device-local State Game Lands and State Forest boundary downloads and offline Scout screening. Adjacent boundary and road coverage now combines compatible package extents. Additional recreation remains open. V21 adds offline road downloads and Scout exclusion. V20 implements optional PGC parking and gates and agency trails. Keep coverage dates, sizes, interruption recovery, deletion and offline navigation. Validate old downloads and shell upgrades.
 - **Roads and public land:** Expand authoritative centerlines and bounded OSM extracts under its license. Verify 25/50/100 m screening, road artifacts, coverage warnings, legal parking, inholdings and restrictions separately from ownership and pressure.
 - **Corridors, access and wind:** Continue connected ridge and bench evidence, alternative approaches, access trade-offs and conditional wind analysis. Keep legal travel distinct from straight-line guidance.
 - **Other approved work:** Improve verified recreation and camping coverage, supported stocking calendars, dedicated habitat data, geocoding terms and yearly regulations. Continue synthetic account isolation, sync, conflicts, backup, migration and rollback. Future turkey and small-game engines remain held.

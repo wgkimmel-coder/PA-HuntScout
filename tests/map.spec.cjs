@@ -1802,7 +1802,7 @@ test('wildlife audio is opt-in, credited, interruptible and independently downlo
   expect(errors).toEqual([]);
 });
 
-for(const joins of [false,true])test('optional stored elevation supports a bounded terrain scan after a disconnected reload'+(joins?' with adjacent boundaries':''),async({page,context},testInfo)=>{
+for(const joins of [false,true])test('optional stored elevation supports a bounded terrain scan after a disconnected reload'+(joins?' with adjacent boundaries and roads':''),async({page,context},testInfo)=>{
   const {execFileSync}=require('node:child_process');
   const {join,relative}=require('node:path');
   const fs=require('node:fs');
@@ -1892,10 +1892,14 @@ for(const joins of [false,true])test('optional stored elevation supports a bound
     return toLL(east+950,north);
   },publicCenter);
   await fieldTool(page,'#offlineOpen');
-  if(joins)await page.getByLabel('Include State Game Lands and State Forest boundaries',{exact:false}).check();
+  if(joins){
+    await page.getByLabel('Include State Game Lands and State Forest boundaries',{exact:false}).check();
+    await page.getByLabel('Include mapped roads').check();
+  }
   await page.locator('#offlineDownload').click();
-  await expect(page.locator('#offlineStatus')).toContainText('plus scouting elevation');
+  await expect(page.locator('#offlineStatus')).toContainText(joins?'DCNR seasonal roads were unavailable':'plus scouting elevation');
   await expect(page.locator('#offlineStorage')).toContainText('2 of 6 areas saved');
+  await expect(page.locator('#offlineList li').first()).toContainText('scouting elevation');
   await page.locator('#offlineList li').filter({hasText:originalLabel}).getByRole('button',{name:'Show area'}).click();
   await context.setOffline(true);
   await page.reload();
@@ -1936,7 +1940,7 @@ for(const joins of [false,true])test('optional stored elevation supports a bound
   await expect(page.locator('#roadScoutStatus')).toContainText('Unavailable: DCNR seasonal roads');
   await expect(page.locator('#roadScoutStatus')).toContainText('Candidates within 50 m of downloaded roads were excluded');
   await expect(page.locator('.scoutResult')).toHaveCount(0);
-  expect(roadRequests).toBe(1);
+  expect(roadRequests).toBe(joins?2:1);
   if(mobile)await page.getByRole('button',{name:'Back to map',exact:true}).click();
   else await page.locator('#modeToggle').click();
   await page.evaluate(seam=>map.setView(seam,16,{animate:false}),seam);
@@ -1962,8 +1966,25 @@ for(const joins of [false,true])test('optional stored elevation supports a bound
     });
   }
   await expect(page.locator('#status')).toContainText('Decoded downloaded USGS elevation · 2 areas');
-  await expect(page.locator('#roadScoutStatus')).toContainText('No downloaded road coverage for the full scouting area and buffer');
-  await expect(page.locator('#roadScoutStatus')).toContainText('Results are unscreened for roads');
+  if(joins){
+    await expect(page.locator('#roadScoutStatus')).toContainText('Unavailable: DCNR seasonal roads');
+    await expect(page.locator('#roadScoutStatus')).toContainText('Candidates within 50 m of downloaded roads were excluded');
+    await expect(page.locator('.scoutResult')).toHaveCount(0);
+    const [covered,gap]=await page.evaluate(async seam=>{
+      const [east,north]=proj4('EPSG:4326',projection,[seam[1],seam[0]]);
+      const near=geographicRoadExtent([east-400,north-400,east+400,north+400],50);
+      const wide=geographicRoadExtent([east-900,north-980,east+900,north+980],100);
+      return Promise.all([offline.findRoads(near),offline.findRoads(wide)]);
+    },seam);
+    expect(covered.missing).toEqual(['DCNR seasonal roads']);
+    expect(covered.lines.some(line=>line.some(([,lon])=>lon<seam[1]-.003))).toBe(true);
+    expect(covered.lines.some(line=>line.some(([,lon])=>lon>seam[1]+.003))).toBe(true);
+    expect(gap.lines).toHaveLength(0);
+    expect(gap.missing).toHaveLength(5);
+  }else{
+    await expect(page.locator('#roadScoutStatus')).toContainText('No downloaded road coverage for the full scouting area and buffer');
+    await expect(page.locator('#roadScoutStatus')).toContainText('Results are unscreened for roads');
+  }
   if(mobile)await page.getByRole('button',{name:'Back to map',exact:true}).click();
   else await page.locator('#modeToggle').click();
   await page.evaluate(()=>map.panBy([2100,0],{animate:false}));
