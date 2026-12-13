@@ -18,7 +18,15 @@ Eight focused browser cases passed. The final seam check also verified line coor
 
 Rehearsed an actual upgrade from the previous published bundle to the new implementation in the same Chromium profile and storage origin. Phone portrait, phone landscape and desktop each downloaded two overlapping official packages before the update, imported the actual publisher's KML or KMZ, saved preferences, changed the service worker and reloaded disconnected. The complete saved preference object matched the re-saved settings after reopening, including GPS mode and breadcrumbs, WMU, basemap and overlay choices, Scout options, download options and volume. Bigfoot activation and all 1,254 local records survived. Both packages retained their metadata, exact topo image hashes and elevation sample hashes.
 
-On each viewport, disconnected Scout used two elevation areas, applied the combined public-land mask and the 50 m downloaded-road screen without an incomplete-coverage message. Publisher assets and downloaded geographic records remained outside git and the preview bundle. Hosted release checks are tracked separately.
+On each viewport, disconnected Scout used two elevation areas, applied the combined public-land mask and the 50 m downloaded-road screen without an incomplete-coverage message. Publisher assets and downloaded geographic records remained outside git and the preview bundle.
+
+### Verified preview release
+
+Released `stabilization-v1.3` source `b740f3ca9a1f979ecc57f6415dc0718596d773e9` to isolated preview commit `0c314eedcadbee82765ddc09ad6a4f4c07143d96`. Local Chromium regression finished with 80 passes and two expected skips. Hosted run `49149039279` passed browser, provider-health and terrain-reference jobs. Public HTML and the service worker matched the tested bundle byte for byte. [Preview](https://wgkimmel-coder.github.io/Keystone-Fieldcraft-Preview/) · [Hosted regression](https://github.com/wgkimmel-coder/PA-HuntScout/actions/runs/49149039279) · [Pages deployment](https://github.com/wgkimmel-coder/Keystone-Fieldcraft-Preview/actions/runs/49149395455)
+
+The live preview passed disconnected reload and adjacent Scout across phone portrait, phone landscape and desktop Chromium, with both package hashes, saved settings and all 1,254 locally imported publisher records preserved. The first public smoke script used the root storage namespace and stopped on a missing test object store. The path-aware retry passed all three viewports without application changes. Published verification used disposable profiles. The production branch remained at `96206d2a06ef06f22b481bb8e1236234120f7077`.
+
+Coverage verification applies to downloaded query extents. Official boundaries and road feeds may omit restrictions or centerlines. Physical handset verification remains open.
 
 ## Comprehensive stabilization
 

@@ -17,7 +17,7 @@
 | Guides and audio | Fourteen call entries lack a verified recording. External photo-provenance hosts returned rate limits during the reachability audit. | Open. The bundled images and available audio are verified separately. |
 | External data | Stocking retains the official calendar link. Live weather, search and map services remain dependent on their providers. | Open. Current links and tested modes are recorded in CODEX_REPORT.md. |
 | Legacy and production data | Preview verification uses synthetic records. | Production integration remains held. No actual user records were accessed. |
-| Release | Exact-source regression and public verification of this repair set. | Passed and published at `9b41c99`. Open limitations above remain. |
+| Release | Exact-source regression and public verification of adjacent coverage, Bigfoot and saved settings. | Passed and published at `0c314ee` from `b740f3c`. Hosted run `49149039279` passed all three jobs. Public disconnected checks passed in three viewports. Provider completeness and physical handset verification remain open. |
 
 
 ## V21 V20 audit
