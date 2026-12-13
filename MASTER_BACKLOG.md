@@ -6,11 +6,11 @@ Verified the alternate USFS MVUM_02 service and retained MVUM_01 as fallback. Of
 
 ## V20 parking and gates
 
-Implemented and tested optional device-local PGC parking and gate snapshots. Focused browser tests covered partial retry, rendering, disconnected reload and package deletion. Release is tracked separately.
+Implemented and tested optional device-local PGC parking and gate snapshots. Focused browser tests covered partial retry, rendering, disconnected reload and package deletion. Released to the isolated preview in `e47c29c` with public disconnected verification.
 
 ## V20 trails
 
-Implemented and tested optional device-local PGC trails and DCNR hiking trails. Verified bounded clipping, rendering, disconnected reload, package deletion and preservation of existing downloads. The combined offline milestone awaits hosted verification.
+Implemented and tested optional device-local PGC trails and DCNR hiking trails. Verified bounded clipping, rendering, disconnected reload, package deletion and preservation of existing downloads. Released in `e47c29c`. Hosted gate `49122482324` passed after the unchanged state-provider retry, and public checks passed in three viewports.
 
 ## V19 prior-work audit
 
@@ -18,7 +18,7 @@ V17 source `a65a254` was committed and its verified isolated preview `9c3590b` w
 
 ## V19 release
 
-Offline screening passed focused and staged live-data tests. The unchanged hosted gate `49112235374` failed twice due to live USFS road and ATV responses and, on rerun, DCNR and PGC connection timeouts. V19 source `9e809bd` is ready to retry when providers respond. V17 remains the published preview.
+Offline screening passed focused and staged live-data tests. The unchanged hosted gate `49112235374` failed twice due to live USFS road and ATV responses and, on rerun, DCNR and PGC connection timeouts. V20 recovered the V19 release at `573a1cf`. The later verified publication at `e47c29c` includes all three V20 assignments.
 
 ## V17 regulations
 
