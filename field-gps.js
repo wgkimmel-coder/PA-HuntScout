@@ -10,7 +10,7 @@
   const trail=L.polyline([],{className:'gps-breadcrumbs',color:'#4acbff',weight:3,interactive:false}).addTo(map);
   const location=navigator.geolocation;
   let active=false,following=false,watchId=null,generation=0,timer,fix=null,quality='off',movingInternally=false;
-  let segments=[],lastPoint=null,breadcrumbCount=0,message='GPS off.';
+  let segments=[],lastPoint=null,breadcrumbCount=0,message='GPS off.',followPreference=true;
 
   function render(){
    button.textContent=active?'Stop GPS':'GPS';
@@ -62,7 +62,6 @@
    message=reason;
    marker.remove();
    circle.remove();
-   trailToggle.checked=false;
    clearTrail();
    render();
   }
@@ -169,7 +168,7 @@
    });
   }
 
-  function start({follow=true}={}){
+  function start({follow=followPreference}={}){
    cancelOpening();
    if(active)return true;
    if(!location||!root.isSecureContext){
@@ -212,7 +211,11 @@
    message='GPS accuracy ±'+Math.round(fix.accuracy)+' m · Following';
    render();
   }
-  followButton.onclick=()=>following?suspend():resume();
+  followButton.onclick=()=>{
+   if(following)suspend();
+   else resume();
+   followPreference=following;
+  };
   lookup.onclick=()=>{if(quality==='good')onLookup(fix.point)};
   trailToggle.onchange=()=>{
    if(!trailToggle.checked)clearTrail();
@@ -221,7 +224,15 @@
   map.on('movestart',suspend);
   root.addEventListener('pagehide',()=>stop());
   render();
-  return {start,stop,suspend,resume,openAtLocation,cancelOpening,currentMarkPosition,get hasOpeningView(){return hasOpeningView},get active(){return active}};
+  function applyPreferences(prefs){
+   followPreference=prefs?.follow!==false;
+   trailToggle.checked=prefs?.breadcrumbs===true;
+   trailToggle.onchange();
+  }
+  const preferences=()=>({follow:followPreference,breadcrumbs:trailToggle.checked});
+  return {start,stop,suspend,resume,openAtLocation,cancelOpening,currentMarkPosition,
+   applyPreferences,preferences,get hasOpeningView(){return hasOpeningView},get active(){return active}};
+
  }
 
  root.keystoneFieldGps={initialize};

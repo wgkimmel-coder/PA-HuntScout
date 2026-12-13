@@ -869,7 +869,14 @@ function featureLabel(properties,kind){
  return kind==='wmu'?(/^WMU/i.test(value)?value:'WMU '+value):(/^(SGL|STATE GAME)/i.test(value)?value:'SGL '+value);
 }
 
-let wmuLookup;
+let wmuLookup,lastWMU='';
+const validWMU=value=>typeof value==='string'&&/^WMU [1-5][A-Z](?: \/ WMU [1-5][A-Z]){0,4}$/.test(value);
+function restoreWMU(value){
+ wmuLookup?.abort();
+ wmuLookup=null;
+ lastWMU=validWMU(value)?value:'';
+ document.getElementById('currentWMU').textContent=lastWMU?'Last saved: '+lastWMU:'WMU: tap map or GPS';
+}
 async function identifyWMU(ll,source){
  wmuLookup?.abort();
  const request=wmuLookup=new AbortController(),el=document.getElementById('currentWMU');
@@ -877,8 +884,13 @@ async function identifyWMU(ll,source){
  try{
   const features=await queryLayers(wmuSources,arcQuery([ll.lng,ll.lat],'esriGeometryPoint',false),request.signal);
   const names=[...new Set(features.map(f=>featureLabel(f.properties,'wmu')).filter(Boolean))];
-  if(request===wmuLookup)el.textContent=source+': '+(names.join(' / ')||'WMU not identified');
- }catch{if(request===wmuLookup)el.textContent=source+': WMU unavailable'}
+  if(request!==wmuLookup)return;
+  const found=names.join(' / ');
+  if(validWMU(found))lastWMU=found;
+  el.textContent=source+': '+(found||'WMU not identified');
+ }catch{
+  if(request===wmuLookup)el.textContent=source+': WMU unavailable'+(lastWMU?' · Last identified: '+lastWMU:'');
+ }
 }
 
 function arcgisTiles(root,attribution){
@@ -1194,7 +1206,7 @@ sightingArchive.rel='noopener noreferrer';
 sightingArchive.textContent='Pennsylvania Bigfoot reports ↗';
 reportedSightings.append(sightingArchive,' · External archive of unverified reports');
 layersMenu.append(reportedSightings);
-keystoneBigfoot.initialize(map,L,layersMenu);
+const bigfoot=keystoneBigfoot.initialize(map,L,layersMenu);
 layersButton.setAttribute('aria-controls',layersMenu.id);
 function showLayers(open){
  layersMenu.hidden=!open;
@@ -1442,7 +1454,7 @@ function initializeSettings(){
   else if(enabled)map.addLayer(layer);
   else map.removeLayer(layer);
  }
- const fields=['radius','whitetailSeason','whitetailLandscape','accessFilter','accessPreference','landMode','maxDistance','filter','roadBuffer'];
+ const fields=['radius','whitetailSeason','whitetailLandscape','accessFilter','accessPreference','landMode','maxDistance','filter','roadBuffer','guideWMU'];
  const downloadFields=['offlineRadius','offlineQuality'];
  const downloadChecks=['offlineElevation','offlineHydrography','offlineBoundaries','offlineAccess','offlineTrails','offlineRoads'];
  const current=()=>({
@@ -1452,6 +1464,9 @@ function initializeSettings(){
   orientation:orientation.getMode(),
   openingLocation:get('openingMapLocation').value,
   avoidRoads:get('avoidRoads').checked,
+  gps:gps.preferences(),
+  showBigfoot:bigfoot?.selected()??false,
+  lastWMU,
   zoom:map.getZoom(),
   scout:Object.fromEntries(fields.map(id=>[id,get(id).value])),
   downloads:Object.fromEntries([
@@ -1470,6 +1485,9 @@ function initializeSettings(){
   orientation.setMode(prefs.orientation==='north'?'north':'heading');
   get('openingMapLocation').value=prefs.openingLocation==='last'?'last':'gps';
   get('avoidRoads').checked=prefs.avoidRoads!==false;
+  gps.applyPreferences(prefs.gps);
+  bigfoot?.restore(prefs.showBigfoot);
+  restoreWMU(prefs.lastWMU);
   const zoom=Number.isInteger(prefs.zoom)&&prefs.zoom>=map.getMinZoom()&&prefs.zoom<=map.getMaxZoom()?prefs.zoom:defaults.zoom;
   map.setZoom(zoom,{animate:false});
   function applyOptions(ids,values,fallback){

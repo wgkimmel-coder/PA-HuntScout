@@ -1592,6 +1592,86 @@ test('saved defaults survive reload and retired layers without saving temporary 
   expect(errors).toEqual([]);
 });
 
+test('saved GPS and WMU preferences survive shell upgrade without restoring location history',async({page,context},testInfo)=>{
+  const {execFileSync}=require('node:child_process');
+  const {join,relative}=require('node:path');
+  const fs=require('node:fs');
+  const source=join(__dirname,'..'),folder=testInfo.outputPath('prefs-preview');
+  fs.mkdirSync(testInfo.outputDir,{recursive:true});
+  execFileSync(process.execPath,[join(source,'scripts/build-preview.cjs'),folder]);
+  await simulateCourse(page);
+  await setup(page,(route,url)=>url.pathname.includes('PGC_PUBLIC')&&url.pathname.endsWith('/21/query')
+    ?route.fulfill({json:collection([feature('Point',[-76.388,40.628],{WMU_ID:'4C'})])})
+    :route.fulfill({json:collection([])}));
+  await page.goto('/'+relative(source,folder)+'/?mode=Map');
+  await page.evaluate(()=>navigator.serviceWorker.register('./preview-offline-worker.js'));
+  await page.waitForFunction(()=>!!navigator.serviceWorker.controller);
+  await gpsOn(page);
+  await page.evaluate(point=>deliverCourse({...point,accuracy:8}),publicCenter);
+  await gpsOption(page,'#gpsTrail','check');
+  // Resume explicitly after any automatic suspension, then pause explicitly.
+  if(await page.locator('#gpsFollow').textContent()!=='Pause follow')await gpsOption(page,'#gpsFollow','click');
+  await gpsOption(page,'#gpsFollow','click');
+  await gpsOption(page,'#gpsLookup','click');
+  await expect(page.locator('#currentWMU')).toHaveText('GPS location: WMU 4C');
+  await page.evaluate(()=>{
+    document.getElementById('guideWMU').value='4C';
+    document.getElementById('scoutWind').value='270';
+    document.getElementById('openingMapLocation').value='last';
+  });
+  const layers=page.getByRole('button',{name:'Layers',exact:true});
+  await layers.click();
+  const menu=page.locator('#mapLayersMenu'),sightings=menu.getByLabel('PA Bigfoot Sightings');
+  await menu.getByText('Manage personal Bigfoot import').click();
+  await menu.getByLabel('Import personal Bigfoot KML or KMZ').setInputFiles({name:'settings.kml',mimeType:'application/xml',
+    buffer:Buffer.from('<kml xmlns="http://www.opengis.net/kml/2.2"><Placemark><Point><coordinates>-76.39,40.63</coordinates></Point></Placemark></kml>')});
+  await sightings.check();
+  if(await compact(page))await page.getByRole('button',{name:'Back to map',exact:true}).click();
+  else await layers.click();
+  await fieldTool(page,'#settingsOpen');
+  await page.getByRole('button',{name:'Save All Settings'}).click();
+  await expect(page.getByText('Current preferences saved as defaults.')).toBeVisible();
+  const old=await page.locator('html').getAttribute('data-shell-version'),next='2a167e80123456789abc';
+  for(const file of ['index.html','preview-offline-worker.js']){
+    const path=join(folder,file);
+    fs.writeFileSync(path,fs.readFileSync(path,'utf8').replaceAll(old,next));
+  }
+  await page.evaluate(async()=>{
+    const registration=await navigator.serviceWorker.ready;
+    await new Promise((resolve,reject)=>{
+      navigator.serviceWorker.addEventListener('controllerchange',resolve,{once:true});
+      registration.update().catch(reject);
+    });
+  });
+  await context.setOffline(true);
+  expect((await page.reload()).fromServiceWorker()).toBe(true);
+  await expect(page.locator('html')).toHaveAttribute('data-shell-version',next);
+  await expect(page.locator('#currentWMU')).toHaveText('Last saved: WMU 4C');
+  await expect(page.locator('#guideWMU')).toHaveValue('4C');
+  await expect(page.locator('#scoutWind')).toHaveValue('');
+  await expect(page.locator('#gpsTrail')).toBeChecked();
+  await expect(sightings).toBeChecked();
+  expect(await page.evaluate(()=>gps.active)).toBe(false);
+  const trailPoints=()=>page.evaluate(()=>{
+    let points;
+    map.eachLayer(layer=>{if(layer.options.className==='gps-breadcrumbs')points=layer.getLatLngs().flat();});
+    return points;
+  });
+  expect(await trailPoints()).toEqual([]);
+  await gpsOn(page);
+  await page.evaluate(point=>deliverCourse({...point,accuracy:8}),publicCenter);
+  await expect(page.locator('#gpsStatus')).toContainText('Follow paused');
+  await page.evaluate(point=>deliverCourse({...point,latitude:point.latitude+.001,accuracy:8}),publicCenter);
+  await expect.poll(async()=> (await trailPoints()).length).toBe(2);
+  await fieldTool(page,'#settingsOpen');
+  await page.getByRole('button',{name:'Restore Defaults'}).click();
+  await expect(page.locator('#gpsTrail')).not.toBeChecked();
+  await expect(sightings).not.toBeChecked();
+  await expect(sightings).toBeEnabled();
+  await expect(page.locator('#guideWMU')).toHaveValue('');
+  await expect(page.locator('#currentWMU')).toHaveText('WMU: tap map or GPS');
+});
+
 test('wildlife audio is opt-in, credited, interruptible and independently downloadable',async({page,context},testInfo)=>{
   const {execFileSync}=require('node:child_process');
   const {join,relative}=require('node:path');

@@ -227,6 +227,13 @@
    records=[];toggle.checked=false;toggle.onchange();update();
   };
   update();
+  return {
+   selected:()=>toggle.checked,
+   restore(enabled){
+    toggle.checked=enabled===true&&records.length>0;
+    toggle.onchange();
+   },
+  };
  }
  root.keystoneBigfoot={initialize};
 })(globalThis);

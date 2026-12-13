@@ -6,6 +6,12 @@
 
 The publisher-linked KML and original KMZ each imported 1,254 point reports in mobile portrait, landscape and desktop. The prior build could enable the layer without visible feedback when every imported report was outside the map view. The layer now indicates that condition. Its existing import section can fit the map to imported points and activate the layer. Browsers without raw-deflate support receive the KML fallback instruction. The two automated profiles passed importer, clustering, overlap, shell upgrade and disconnected reload coverage. The source exports were tested from private temporary files and excluded from git and the bundle.
 
+### Save All Settings
+
+Fixed persistence for the GPS follow choice, breadcrumb toggle, last identified WMU, regulation WMU picker and explicitly saved Bigfoot layer visibility. A restored WMU is labeled as a last saved result. Restart and update restore preferences without starting a continuous GPS watch or saving breadcrumb coordinates. Restore Defaults clears preferences and leaves local Bigfoot imports and offline packages intact. An automatic map pan can suspend the current GPS follow session without changing the saved choice.
+
+Reviewed the existing settings by category. Persistent controls cover basemap, overlays, zoom, startup location, GPS compass and follow, breadcrumbs, WMU, Scout radius/profile/land/terrain/access/road choices, all offline component selections and audio volume. Search text, drawn boundaries, temporary markers, active routes/GPS sessions, guide filters, wind and thermal scenarios, and audio repeat remain task or session state. Saved records and synthetic account data are separate from preferences. Eight focused browser checks passed, including a changed service worker version and disconnected restart in both profiles.
+
 ### V21 release closeout
 
 Hosted gate `49124156874` passed and public preview commit `e73c75fb6d46e3cae4c5a5a2c4cdab161eca7959` matched the tested HTML and worker. The full local browser run passed 74 cases with two expected skips. Public Chromium verified three rendered road layers, disconnected 50 m screening and deletion in all three viewports. [V21 hosted gate](https://github.com/wgkimmel-coder/PA-HuntScout/actions/runs/49124156874)
