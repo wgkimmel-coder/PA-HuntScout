@@ -14,6 +14,12 @@ Road coverage is evaluated by source across all relevant downloads and includes 
 
 Eight focused browser cases passed. The final seam check also verified line coordinates on both sides of the overlap, a missing DCNR source, rejection of a wider uncovered request, and a disconnected Scout scan applying the 50 m exclusion.
 
+### Existing data and preferences after update
+
+Rehearsed an actual upgrade from the previous published bundle to the new implementation in the same Chromium profile and storage origin. Phone portrait, phone landscape and desktop each downloaded two overlapping official packages before the update, imported the actual publisher's KML or KMZ, saved preferences, changed the service worker and reloaded disconnected. The complete saved preference object matched the re-saved settings after reopening, including GPS mode and breadcrumbs, WMU, basemap and overlay choices, Scout options, download options and volume. Bigfoot activation and all 1,254 local records survived. Both packages retained their metadata, exact topo image hashes and elevation sample hashes.
+
+On each viewport, disconnected Scout used two elevation areas, applied the combined public-land mask and the 50 m downloaded-road screen without an incomplete-coverage message. Publisher assets and downloaded geographic records remained outside git and the preview bundle. Hosted release checks are tracked separately.
+
 ## Comprehensive stabilization
 
 ### Bigfoot activation and import

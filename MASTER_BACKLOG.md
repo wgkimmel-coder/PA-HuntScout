@@ -13,6 +13,7 @@
 | Adjacent boundary coverage | Single-package checks rejected eligible scans spanning saved areas. | Repaired with an exact per-source coverage union and disconnected tests. Official boundary and restriction data remain incomplete. |
 | Adjacent road coverage | Single-package checks excluded otherwise covered adjacent road downloads. | Repaired and tested with buffer gaps, overlapping downloads and disconnected Scout. Source completeness warnings remain active. |
 | Terrain accuracy | Remaining benchmark misses, artifact classes and second-review requirements. | Open. Preserve unseen reserves and keep experimental detector changes out of release. |
+| Adjacent-coverage update compatibility | Verify the real previous preview can upgrade with existing data and settings. | Verified in portrait, landscape and desktop using official overlapping packages, publisher Bigfoot data and exact saved preference comparison. |
 | Guides and audio | Fourteen call entries lack a verified recording. External photo-provenance hosts returned rate limits during the reachability audit. | Open. The bundled images and available audio are verified separately. |
 | External data | Stocking retains the official calendar link. Live weather, search and map services remain dependent on their providers. | Open. Current links and tested modes are recorded in CODEX_REPORT.md. |
 | Legacy and production data | Preview verification uses synthetic records. | Production integration remains held. No actual user records were accessed. |
