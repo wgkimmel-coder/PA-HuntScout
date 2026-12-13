@@ -757,8 +757,32 @@ test('offline preview cancels, downloads and navigates after a disconnected relo
   await expect(page.locator('#offlineStorage')).toContainText('1 of 6 areas saved');
   expect(repeatExports).toBe(0);
   await page.getByLabel('Include USGS mapped waterways').uncheck();
+  let parkingRequests=0,gateRequests=0;
+  await page.route('**/PennsylvaniaGameCommission/MapServer/{9,12}/query?*',route=>{
+    const url=new URL(route.request().url());
+    const parking=url.pathname.endsWith('/9/query');
+    if(parking)parkingRequests++;
+    else if(++gateRequests===1)return route.fulfill({status:503,json:{error:'fixture outage'}});
+    expect(url.searchParams.get('outFields')).toBe('SGL');
+    return route.fulfill({json:collection([
+      feature('Point',[parking?-76.392:-76.384,40.628],{SGL:229}),
+      feature('Point',[-76.9,40.9],{SGL:229}),
+    ])});
+  });
+  await page.getByLabel('Include PGC parking and gates').check();
+  await page.locator('#offlineDownload').click();
+  await expect(page.locator('#offlineStatus')).toContainText('PGC gates were unavailable');
+  await expect(page.locator('#offlineList li')).toContainText('PGC parking downloaded');
+  await page.locator('#offlineDownload').click();
+  await expect(page.locator('#offlineStatus')).toContainText('plus PGC parking and gates');
+  await expect(page.locator('#offlineList li')).toContainText('PGC gates downloaded');
+  await expect(page.locator('#offlineList li')).toContainText('USGS water downloaded');
+  expect([parkingRequests,gateRequests,repeatExports]).toEqual([1,2,0]);
+  await page.getByLabel('Include PGC parking and gates').uncheck();
   await page.getByRole('button',{name:'Show area'}).click();
   await expect(page.locator('svg path[stroke="#52cbef"]')).toHaveCount(1);
+  await expect(page.locator('path.offline-parking')).toHaveCount(1);
+  await expect(page.locator('path.offline-gates')).toHaveCount(1);
   await expect(page.locator('#offlineCoverage')).toHaveText('Downloaded USGS map');
   await page.evaluate(()=>map.setView([40.69,-76.388],14));
   await fieldTool(page,'#offlineOpen');
@@ -791,7 +815,10 @@ test('offline preview cancels, downloads and navigates after a disconnected relo
     await expect(page.locator('.leaflet-map-pane')).toBeAttached();
     await expect(page.locator('.leaflet-image-layer')).toBeVisible();
     await expect(page.locator('svg path[stroke="#52cbef"]')).toHaveCount(1);
+    await expect(page.locator('path.offline-parking')).toHaveCount(1);
+    await expect(page.locator('path.offline-gates')).toHaveCount(1);
     expect(hydroAttempts).toBe(2);
+    expect([parkingRequests,gateRequests]).toEqual([1,2]);
     await expect(page.locator('#radius')).toHaveValue('914.4');
     expect(await page.evaluate(()=>map.getZoom())).toBe(15);
     await expect.poll(()=>page.evaluate(()=>map.getCenter().lat)).toBeCloseTo(40.629,4);
@@ -866,6 +893,7 @@ test('offline preview cancels, downloads and navigates after a disconnected relo
     await expect(page.locator('#offlineStatus')).toContainText('Deleted');
     await expect(downloads).toHaveCount(0);
     await expect(page.locator('.leaflet-image-layer')).toHaveCount(0);
+    await expect(page.locator('path.offline-parking,path.offline-gates')).toHaveCount(0);
     await page.getByRole('button',{name:'Back to Field tools',exact:true}).click();
     await closeToolsIfOpen(page);
     await openGuide(page);
