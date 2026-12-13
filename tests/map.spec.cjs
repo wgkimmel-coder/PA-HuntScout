@@ -940,7 +940,8 @@ test('offline preview cancels, downloads and navigates after a disconnected relo
     await page.getByRole('button',{name:'Layers',exact:true}).click();
     const offlineLayers=page.locator('#mapLayersMenu');
     await expect(offlineLayers.getByRole('radio')).toHaveCount(3);
-    await expect(offlineLayers.getByRole('checkbox')).toHaveCount(27);
+    await expect(offlineLayers.getByRole('checkbox')).toHaveCount(26);
+    await expect(offlineLayers.getByText(/bigfoot/i)).toHaveCount(0);
     if(await compact(page))await page.getByRole('button',{name:'Back to map',exact:true}).click();
     else await page.getByRole('button',{name:'Layers',exact:true}).click();
     await gpsOn(page);
@@ -1669,6 +1670,14 @@ test('saved GPS and WMU preferences survive shell upgrade without restoring loca
   await page.getByRole('button',{name:'Save All Settings'}).click();
   await expect(page.getByText('Current preferences saved as defaults.')).toBeVisible();
   const old=await page.locator('html').getAttribute('data-shell-version'),next='2a167e80123456789abc';
+  expect(fs.existsSync(join(folder,'field-bigfoot.js'))).toBe(false);
+  await page.evaluate(async old=>{
+    const scope=new URL('./',location.href);
+    const shell=await caches.open('keystone-field-preview-shell:'+scope.pathname+':'+old);
+    await shell.put(new URL('field-bigfoot.js',scope),new Response('retired shell asset'));
+    const audio=await caches.open('keystone-preview-audio:'+scope.pathname);
+    await audio.put(new URL('field-call-audio/test.mp3',scope),new Response('offline audio sentinel'));
+  },old);
   for(const file of ['index.html','preview-offline-worker.js']){
     const path=join(folder,file);
     fs.writeFileSync(path,fs.readFileSync(path,'utf8').replaceAll(old,next));
@@ -1683,6 +1692,13 @@ test('saved GPS and WMU preferences survive shell upgrade without restoring loca
   await context.setOffline(true);
   expect((await page.reload()).fromServiceWorker()).toBe(true);
   await expect(page.locator('html')).toHaveAttribute('data-shell-version',next);
+  const cached=await page.evaluate(async()=>{
+    const scope=new URL('./',location.href);
+    const retired=await caches.match(new URL('field-bigfoot.js',scope));
+    const media=await caches.match(new URL('field-call-audio/test.mp3',scope));
+    return [Boolean(retired),await media?.text()];
+  });
+  expect(cached).toEqual([false,'offline audio sentinel']);
   await expect(page.locator('#currentWMU')).toHaveText('Last saved: WMU 4C');
   await expect(page.locator('#guideWMU')).toHaveValue('4C');
   await expect(page.locator('#scoutWind')).toHaveValue('');

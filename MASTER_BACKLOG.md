@@ -6,6 +6,7 @@
 | --- | --- | --- |
 | GPS and map settings | Follow, breadcrumbs, WMU and imported-layer visibility were omitted from saved defaults. | Repaired. Eight targeted browser checks passed, including shell upgrade, offline restart and data-safe defaults. |
 | Wildlife Calls legal reference | Legislative site returned HTTP 403. | Repaired with the verified official digest page and verified in both browser profiles. |
+| Retired preview asset | An incremental publication could leave the old script at its public URL. | Remove the stale asset from the isolated deployment and verify HTTP 404. Upgrade regression checks shell cleanup and preservation of the independent audio cache. |
 | Preview cold install | A temporary asset failure could prevent the offline worker from activating. | Repaired. Both Chromium profiles recovered from an injected 503 and used the guide after disconnected reload. |
 | Physical device and browser coverage | Touch, actual GPS, Android Back and KMZ behavior can differ from Chromium automation. | Open. Physical handset and alternate browser engines require verification. |
 | Adjacent boundary coverage | Single-package checks rejected eligible scans spanning saved areas. | Repaired with an exact per-source coverage union and disconnected tests. Official boundary and restriction data remain incomplete. |

@@ -14,6 +14,10 @@ Six of 20 calls have verified packaged recordings. The targeted turkey archive c
 
 The agency's trout stocking program page responded and links to its live adult schedule. The schedule landing page returned HTTP 200 directly. The embedded browser request returned HTTP 500, and the cross-origin date request returned HTTP 503 without CORS headers. The agency frontend uses its own HTML search response. No supported live, browser-readable event feed was verified. The trout guide and regulations now expose the official PFBC program page alongside its calendar, and the trout guide explains that dates can change and require an internet connection. Stocked-water map geometry stays separate from event dates. In-app event integration remains blocked pending a supported agency feed. [PFBC program](https://www.pa.gov/agencies/fishandboat/fishing/stocking/trout-stocking) · [Live calendar](https://fbweb.pa.gov/TroutStocking)
 
+### Regression audit
+
+The first full browser run found two stale offline layer-count assertions after the feature removal. Updated those assertions to require the 26 retained overlay controls and verify the retired UI is absent after disconnected reload. Added an upgrade check that seeds a retired script in the old service-worker shell and confirms that activation purges it while preserving the separate offline audio cache. All 38 unit and synthetic checks and all 44 official provider contracts passed locally. Remaining known data limitations are tracked in the master backlog.
+
 ## Stabilization continued
 
 ### Adjacent offline public-land boundaries
