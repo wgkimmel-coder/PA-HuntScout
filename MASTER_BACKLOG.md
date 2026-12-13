@@ -4,25 +4,26 @@
 
 | Area | State |
 | --- | --- |
-| Bigfoot and Wildlife Calls | Retired in preview source. Existing personal import records are preserved. Public artifact verification pending. |
-| Bushcraft and Food | Five topics implemented. Existing plant and mushroom guides now live under Food. |
+| Bigfoot and Wildlife Calls | Retired in preview source. Existing personal import records are preserved. Public assets returned HTTP 404 in the verified preview. |
+| Bushcraft and Food | Five topics released. Existing plant and mushroom guides now live under Food and passed disconnected image and safety checks. |
 | GPS, breadcrumbs and navigation | Repaired watch timestamp validation and preservation of manual map movement while a route waits for GPS. Physical GPS remains open. |
 | Waypoint, property, journal and backup | Synthetic preview audit covers save, reload, conflict, rollback and restore. Fixed valid reordered JSON and overlapping restore reads. Production remains outside preview scope. |
+| Release | Preview `6b225d1` from source `e679647`. Hosted run `49178604230` passed on unchanged browser retry. Public checks passed in three viewport sizes after one cold-install timeout. |
 
 ## Comprehensive stabilization defect register
 
 | Area | Defect or verification gap | State |
 | --- | --- | --- |
 | GPS and map settings | Follow, breadcrumbs, WMU and imported-layer visibility were omitted from saved defaults. | Repaired. Eight targeted browser checks passed, including shell upgrade, offline restart and data-safe defaults. |
-| Wildlife Calls legal reference | Legislative site returned HTTP 403. | Repaired with the verified official digest page and verified in both browser profiles. |
-| Retired preview asset | An incremental publication could leave the old script at its public URL. | Remove the stale asset from the isolated deployment and verify HTTP 404. Upgrade regression checks shell cleanup and preservation of the independent audio cache. |
+| Wildlife Calls | Retired by the updated orders. | Catalog, playback, downloads and recordings removed. |
+| Retired preview asset | An incremental publication could leave the old script at its public URL. | Upgrade regression verifies removal of retired shell assets and the preview-specific audio cache. Public HTTP 404 checks passed in all three viewports. |
 | Preview cold install | A temporary asset failure could prevent the offline worker from activating. | Repaired. Both Chromium profiles recovered from an injected 503 and used the guide after disconnected reload. |
-| Physical device and browser coverage | Touch, actual GPS, Android Back and KMZ behavior can differ from Chromium automation. | Open. Physical handset and alternate browser engines require verification. |
+| Physical device and browser coverage | Touch, actual GPS and Android Back can differ from Chromium automation. | Open. Physical handset and alternate browser engines require verification. |
 | Adjacent boundary coverage | Single-package checks rejected eligible scans spanning saved areas. | Repaired with an exact per-source coverage union and disconnected tests. Official boundary and restriction data remain incomplete. |
 | Adjacent road coverage | Single-package checks excluded otherwise covered adjacent road downloads. | Repaired and tested with buffer gaps, overlapping downloads and disconnected Scout. Source completeness warnings remain active. |
 | Terrain accuracy | Remaining benchmark misses, artifact classes and second-review requirements. | Open. Preserve unseen reserves and keep experimental detector changes out of release. |
 | Adjacent-coverage update compatibility | Verify the real previous preview can upgrade with existing data and settings. | Verified in portrait, landscape and desktop using official overlapping packages, publisher Bigfoot data and exact saved preference comparison. |
-| Guides and audio | Fourteen call entries lack a verified recording. All unavailable states were exercised in both browser profiles. External photo-provenance hosts returned rate limits during the reachability audit. | Open. The bundled images and available audio are verified separately. |
+| Guide provenance | External photo-provenance hosts returned rate limits during the reachability audit. | Bundled guide images verified offline. External link availability remains provider-dependent. |
 | External data | Stocking links to the official calendar and program updates. Embedded calendar and cross-origin date requests failed during verification. A supported event feed remains unverified. Live weather, search and map services remain dependent on their providers. | Open. Current links and tested modes are recorded in CODEX_REPORT.md. |
 | Legacy and production data | Preview verification uses synthetic records. | Production integration remains held. No actual user records were accessed. |
 | Release | Exact-source regression and public verification of adjacent coverage, Bigfoot and saved settings. | Passed and published at `0c314ee` from `b740f3c`. Hosted run `49149039279` passed all three jobs. Public disconnected checks passed in three viewports. Provider completeness and physical handset verification remain open. |
@@ -72,7 +73,7 @@ Production integration remains outside the preview work. Research and synthetic 
 | --- | --- |
 | Bigfoot | Retired by owner directive. UI, import code and preview assets removed. Existing browser-local records are left dormant for data preservation. |
 | Mark Location | Complete. Selected point first, then fresh accurate GPS. No map-center fallback. |
-| Save All Settings | Complete. Saves and restores persistent map, location, Scout, downloads and audio preferences in one action. |
+| Save All Settings | Complete. Saves and restores persistent map, location, Scout and download preferences in one action. |
 
 ## V15 release via V16 provider recovery
 
@@ -89,7 +90,6 @@ Complete and released in isolated preview `8cfcdb2`. Browser and in-app Back ret
 ## Unfinished and held work
 
 - **Mushrooms and Wild Edibles:** V14 completed 30 mushroom profiles and 33 photos. Maintain taxonomy, current collection rules, emergency information and image rights for both guides. Camera-based identification remains held. Specimen edibility cannot be certified from photos.
-- **Wildlife Calls:** 14 of 20 entries still need correctly identified, authentic licensed recordings. V17 added a verified turkey purr and recovered the V14 archive notes. Preserve Pennsylvania electronic-calling notices, educational playback and individual offline deletion.
 - **Whitetail:** V19 completed 50 structured research records across nine domains. Further local studies can refine regional transfer and field validation. Keep terrain, habitat, feeding, bedding, movement, season, pressure, access and wind separate. Evaluate synthetic observation effort and uncertainty before any ranking integration.
 - **Terrain:** The V17 corpus reached 100 frozen windows. Preserve the unseen reserve during detector development. Seek independent review. Address broad saddles, connected ridges and divides, benches versus grading, drainage heads, crossings, funnels, military crests and shortlist caps. Compare candidate and displayed accuracy, localization, duplicates, memory, transfer and runtime before promotion.
 - **LiDAR and providers:** Validate classification, ground and surface registration, dates and coverage at Weiser and other sites. Compare public options before proposing paid data. Do not infer understory or current mast.

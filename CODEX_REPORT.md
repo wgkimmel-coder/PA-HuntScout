@@ -11,6 +11,13 @@ Continuous tracking now rejects missing and excessively future-dated timestamps 
 ### Waypoints, properties, journal and backups
 The isolated preview exposes backup and sync only through the synthetic records workspace. The audit exercised save, reload, conflict, rollback, account separation, restore, malformed and orphaned records, and production-storage isolation. Valid synthetic backups now restore regardless of JSON key order while still rejecting extra fields and unknown records. When two file selections overlap, the superseded read cannot apply afterward. Production waypoint, property and journal access remains outside the preview.
 
+### Regression and release verification
+Source `e679647390fe400e2738ced7a7d756198e760b8f` passed 76 local Chromium cases with two expected profile skips and 38 unit and synthetic synchronization checks. The staged static bundle passed phone portrait, phone landscape and desktop smoke checks. Both retired scripts and a representative audio asset returned HTTP 404. Live tiles and PFBC stocked-water geometry rendered. A fresh topo download and both Food guides, including photographs, worked after disconnecting.
+
+Hosted provider-health and terrain-reference jobs passed in run `49178604230`. The first hosted browser attempt passed 66 cases, skipped two and failed ten live checks while waiting for PGC and DCNR geometry across both profiles. The same rendering assertions passed locally. The unchanged hosted browser retry passed and all three hosted jobs succeeded. [Hosted regression](https://github.com/wgkimmel-coder/PA-HuntScout/actions/runs/49178604230)
+
+Published tested source `e679647` as isolated preview commit `6b225d158bd8a24b1d38c56f81bfb7b2acd312aa`. The public HTML and service worker matched the tested bytes. The first public cold install timed out preparing offline mode. An unchanged rerun passed all three viewports and verified retired asset 404s, official live tiles and PFBC stocked-water geometry, a completed map download, and offline Food photographs and safety text. Production main remained at `96206d2a06ef06f22b481bb8e1236234120f7077`. Physical GPS and handset validation remain open. [Public preview](https://wgkimmel-coder.github.io/Keystone-Fieldcraft-Preview/) · [Pages deployment](https://github.com/wgkimmel-coder/Keystone-Fieldcraft-Preview/actions/runs/49179795359)
+
 ## Stabilization feature removal and provider checks
 
 ### Bigfoot retired
