@@ -1723,6 +1723,20 @@ test('wildlife audio is opt-in, credited, interruptible and independently downlo
   await expect(dialog.getByRole('link',{name:'PGC 2026–27 electronic-device rules'}))
     .toHaveAttribute('href',/digest%2026-27\.pdf#page=17$/i);
   const category=dialog.getByLabel('Category'),call=dialog.getByLabel('Call',{exact:true});
+  const unavailable={
+    Whitetail:['Buck grunt','Doe bleat','Estrus bleat','Snort-wheeze'],
+    'Wild Turkey':['Yelp','Cutting','Kee-kee run','Fly-down cackle'],
+    Predators:['Coyote challenge bark','Pup distress','Rabbit distress','Rodent squeaks','Fox distress','Bird distress'],
+  };
+  for(const [group,calls] of Object.entries(unavailable)){
+    await category.selectOption(group);
+    for(const name of calls){
+      await call.selectOption(name);
+      await expect(dialog.getByText('No verified recording available.')).toBeVisible();
+      await expect(dialog.getByRole('button',{name:'Play recording'})).toBeHidden();
+    }
+  }
+  await category.selectOption('Whitetail');
   await expect(dialog.getByText('No verified recording available.')).toBeVisible();
   await expect(call.locator('option')).toHaveCount(6);
   await call.selectOption('Fawn distress');

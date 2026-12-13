@@ -6,6 +6,10 @@
 
 Removed the layer, archive link, markers, importer, dedicated lab, runtime asset and shell-cache entry. Old preferences restore normally and a subsequent Save All Settings omits the retired option. Existing browser-local import records are left untouched and are no longer read by the app. Five focused Chromium cases passed with one expected profile skip, covering the 26 retained overlay controls, legacy preference and data isolation, and disconnected GPS/WMU settings restoration.
 
+### Wildlife Calls acquisition and playback
+
+Six of 20 calls have verified packaged recordings. The targeted turkey archive checks found no new usable recording. The research register lists what is still needed for each of the 14 missing entries. Both browser profiles passed explicit playback and offline download/deletion regression and verified that each unavailable entry has no playback control. No replacement audio was added.
+
 ## Stabilization continued
 
 ### Adjacent offline public-land boundaries
