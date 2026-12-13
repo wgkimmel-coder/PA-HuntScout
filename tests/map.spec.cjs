@@ -1179,7 +1179,7 @@ test('forest and combined boundary filters union parcels and exclude mapped priv
   outage=true;
   await expect(check('public')).rejects.toThrow('No public-land recommendations issued');
   await context.setOffline(true);
-  await expect(check('forest')).rejects.toThrow('Public-land boundary screening is unavailable offline');
+  await expect(check('forest')).rejects.toThrow('State Forest boundaries do not cover this offline scouting area');
   expect(errors).toEqual([]);
 });
 
@@ -1452,6 +1452,7 @@ test('saved defaults survive reload and retired layers without saving temporary 
     for(const [id,value] of Object.entries(values))document.getElementById(id).value=value;
     document.getElementById('openingMapLocation').value='last';
     document.getElementById('offlineHydrography').checked=true;
+    document.getElementById('offlineBoundaries').checked=true;
     document.getElementById('avoidRoads').checked=false;
     document.getElementById('scoutWind').value='90';
     map.setZoom(16,{animate:false});
@@ -1472,6 +1473,7 @@ test('saved defaults survive reload and retired layers without saving temporary 
   expect(await page.evaluate(()=>[map.getZoom(),map.hasLayer(satellite),map.hasLayer(gameLands)])).toEqual([16,true,true]);
   for(const [id,value] of Object.entries(values))await expect(page.locator('#'+id)).toHaveValue(value);
   await expect(page.locator('#offlineHydrography')).toBeChecked();
+  await expect(page.locator('#offlineBoundaries')).toBeChecked();
   await expect(page.locator('#avoidRoads')).not.toBeChecked();
   await expect(page.locator('#openingMapLocation')).toHaveValue('last');
   await expect(page.locator('#scoutWind')).toHaveValue('');
@@ -1483,6 +1485,7 @@ test('saved defaults survive reload and retired layers without saving temporary 
   await page.reload();
   await expect(page.locator('#radius')).toHaveValue('457.2');
   await expect(page.locator('#offlineHydrography')).not.toBeChecked();
+  await expect(page.locator('#offlineBoundaries')).not.toBeChecked();
   await expect(page.locator('#offlineQuality')).toHaveValue('standard');
   await expect(page.locator('#callVolume')).toHaveValue('75');
   await expect(page.locator('#northIndicator')).toHaveAttribute('aria-label',/^Heading up/);
@@ -1583,7 +1586,24 @@ test('optional stored elevation supports a bounded terrain scan after a disconne
   const source=join(__dirname,'..'),folder=testInfo.outputPath('terrain-offline');
   fs.mkdirSync(testInfo.outputDir,{recursive:true});
   execFileSync(process.execPath,[join(source,'scripts/build-preview.cjs'),folder]);
+  const forestPath='/State_Forests/MapServer/4/query';
+  const gameLandsPath='/PennsylvaniaGameCommission/MapServer/4/query';
+  let forestIncomplete=true,gameLandsRequests=0,forestRequests=0;
+  const inholding=box(-76.3890,40.6278,-76.3884,40.6286);
   const errors=await setup(page,(route,url)=>{
+    if(url.pathname.includes(gameLandsPath)&&url.searchParams.get('outFields')==='OBJECTID'){
+      gameLandsRequests++;
+      return route.fulfill({json:collection([feature('Polygon',[box(-76.42,40.60,-76.40,40.65)],{OBJECTID:1})])});
+    }
+    if(url.pathname.includes(forestPath)){
+      forestRequests++;
+      const features=[
+        feature('Polygon',[box(-76.405,40.60,-76.37,40.65)],{SubType:1}),
+        feature('Polygon',[inholding],{SubType:4}),
+        feature('Polygon',[box(-76.401,40.626,-76.399,40.628)],{SubType:4}),
+      ];
+      return route.fulfill({json:{...collection(features),exceededTransferLimit:forestIncomplete}});
+    }
     if(!url.pathname.endsWith('exportImage'))return route.fulfill({json:collection([])});
     const size=Number(url.searchParams.get('size').split(',')[0]);
     return route.fulfill({json:{size,bounds:url.searchParams.get('bbox').split(',').map(Number)}});
@@ -1611,7 +1631,19 @@ test('optional stored elevation supports a bounded terrain scan after a disconne
   await page.locator('#offlineDownload').click();
   await expect(page.locator('#offlineStatus')).toContainText('plus scouting elevation');
   await expect(page.locator('#offlineList li')).toContainText('scouting elevation');
-  const originalLabel=await page.locator('#offlineList li span').innerText();
+  const originalLabel=(await page.locator('#offlineList li span').innerText()).split(' px wide')[0];
+  await page.getByLabel('Include State Game Lands and State Forest boundaries',{exact:false}).check();
+  await page.locator('#offlineDownload').click();
+  await expect(page.locator('#offlineStatus')).toContainText('State Forest boundaries were unavailable');
+  await expect(page.locator('#offlineList li')).toContainText('State Game Lands boundaries downloaded');
+  await expect(page.locator('#offlineList li')).not.toContainText('State Forest boundaries downloaded');
+  forestIncomplete=false;
+  await page.locator('#offlineDownload').click();
+  await expect(page.locator('#offlineStatus')).toContainText('plus public-land boundaries');
+  await expect(page.locator('#offlineList li')).toContainText('State Forest boundaries downloaded');
+  await expect(page.locator('#offlineStorage')).toContainText('1 of 6 areas saved');
+  expect([gameLandsRequests,forestRequests]).toEqual([1,2]);
+  await page.getByLabel('Include State Game Lands and State Forest boundaries',{exact:false}).uncheck();
   await page.getByRole('button',{name:'Show area'}).click();
   const seam=await page.evaluate(({latitude,longitude})=>{
     const [east,north]=proj4('EPSG:4326',projection,[longitude,latitude]);
@@ -1627,6 +1659,20 @@ test('optional stored elevation supports a bounded terrain scan after a disconne
   await page.reload();
   await expect(page.locator('.leaflet-image-layer')).toBeVisible();
   const mobile=await compact(page);
+  await page.evaluate(()=>{
+    document.getElementById('landMode').value='public';
+  });
+  const screened=await page.evaluate(async()=>{
+    const ll=map.getCenter();
+    const [east,north]=proj4('EPSG:4326',projection,[ll.lng,ll.lat]);
+    const result={bbox:[east-250,north-250,east+250,north+250]};
+    const points=[[40.629,-76.411],[40.629,-76.395],[40.627,-76.400],[40.64,-76.36]];
+    return Promise.all(['sgl','forest','public'].map(async mode=>{
+      const contains=await scanLand(result,mode,new AbortController().signal);
+      return points.map(point=>contains(...point));
+    }));
+  });
+  expect(screened).toEqual([[true,false,true,false],[false,true,false,false],[true,true,false,false]]);
   await tapMap(page,.5,.48);
   if(mobile)await page.locator('#mobileScout').tap();
   else{
@@ -1635,6 +1681,8 @@ test('optional stored elevation supports a bounded terrain scan after a disconne
   }
   await expect(page.locator('#status')).toContainText('Decoded downloaded USGS elevation');
   await expect(page.locator('.scoutResult').first()).toContainText('from scouting center');
+  await expect(page.locator('#habitatStatus')).toContainText('Filtered using downloaded boundaries');
+  expect(await page.evaluate(ring=>rankedResults.every(p=>!ringContains(ring,p.ll[1],p.ll[0])),inholding)).toBe(true);
   if(mobile)await page.getByRole('button',{name:'Back to map',exact:true}).click();
   else await page.locator('#modeToggle').click();
   await page.evaluate(seam=>map.setView(seam,16,{animate:false}),seam);
@@ -1644,6 +1692,12 @@ test('optional stored elevation supports a bounded terrain scan after a disconne
     await page.locator('#modeToggle').click();
     await page.locator('#run').click();
   }
+  await expect(page.locator('#habitatStatus')).toContainText('boundaries do not cover this offline scouting area');
+  await expect(page.locator('.scoutResult')).toHaveCount(0);
+  await page.evaluate(()=>{
+    document.getElementById('landMode').value='any';
+    document.getElementById('run').click();
+  });
   await expect(page.locator('#status')).toContainText('Decoded downloaded USGS elevation · 2 areas');
   if(mobile)await page.getByRole('button',{name:'Back to map',exact:true}).click();
   else await page.locator('#modeToggle').click();

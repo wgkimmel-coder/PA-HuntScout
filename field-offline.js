@@ -5,6 +5,26 @@
   const hydroSource='https://hydro.nationalmap.gov/arcgis/rest/services/3DHP_all/MapServer/50/query';
   const hydroLimit=512*1024;
   const hydroCredit='USGS 3DHP (downloaded)';
+  const boundaryTypes={sgl:'State Game Lands',forest:'State Forest'};
+  const boundaryLimit=2*1024*1024;
+  const covers=(outer,inner)=>outer[0]<=inner[0]&&outer[1]<=inner[1]&&outer[2]>=inner[2]&&outer[3]>=inner[3];
+
+  async function boundedJson(response,limit){
+    if(!response.ok||!response.body)throw Error('Map data unavailable');
+    const reader=response.body.getReader(),chunks=[];
+    let bytes=0;
+    while(true){
+      const {done,value}=await reader.read();
+      if(done)break;
+      bytes+=value.byteLength;
+      if(bytes>limit){
+        await reader.cancel();
+        throw Error('Map data exceeds the area size limit.');
+      }
+      chunks.push(value);
+    }
+    return JSON.parse(await new Blob(chunks).text());
+  }
 
   function openDatabase(scope){
     return new Promise((resolve,reject)=>{
@@ -41,6 +61,11 @@
           const updates={};
           if(area.elevation&&!previous.elevation)updates.elevation=area.elevation;
           if(area.hydrography&&!previous.hydrography)updates.hydrography=area.hydrography;
+          const boundaries={...previous.boundaries};
+          for(const [key,snapshot] of Object.entries(area.boundaries||{})){
+            if(!boundaries[key])boundaries[key]=snapshot;
+          }
+          if(Object.keys(boundaries).length>Object.keys(previous.boundaries||{}).length)updates.boundaries=boundaries;
           if(Object.keys(updates).length){
             maps.put({...previous,...updates});
             duplicate=false;
@@ -125,20 +150,7 @@
       inSR:'4326',outSR:'4326',where:'1=1',returnGeometry:'true',outFields:'OBJECTID',
     });
     const response=await fetch(hydroSource+'?'+query,{signal:AbortSignal.any([signal,AbortSignal.timeout(12000)])});
-    if(!response.ok||!response.body)throw Error('USGS hydrography unavailable');
-    const reader=response.body.getReader(),chunks=[];
-    let bytes=0;
-    while(true){
-      const {done,value}=await reader.read();
-      if(done)break;
-      bytes+=value.byteLength;
-      if(bytes>hydroLimit){
-        await reader.cancel();
-        throw Error('USGS hydrography exceeds the area size limit.');
-      }
-      chunks.push(value);
-    }
-    const data=JSON.parse(await new Blob(chunks).text());
+    const data=await boundedJson(response,hydroLimit);
     if(data.type!=='FeatureCollection'||!Array.isArray(data.features)||
        data.exceededTransferLimit||data.properties?.exceededTransferLimit)throw Error('Incomplete USGS hydrography');
     const clip=L.bounds([bounds.getWest(),bounds.getSouth()],[bounds.getEast(),bounds.getNorth()]);
@@ -168,7 +180,7 @@
     return {lines,bytes:storedBytes,downloadedAt:new Date().toISOString().slice(0,10)};
   }
 
-  function initialize({map,L,gps,navigate,captureElevation}){
+  function initialize({map,L,gps,navigate,captureElevation,captureBoundaries}){
     if(!document.documentElement.hasAttribute('data-isolated-preview')||
       !navigator.serviceWorker||!root.indexedDB||!root.isSecureContext)return;
     const scope=new URL('./',location.href);
@@ -179,9 +191,10 @@
     const remember=id=>{try{if(id)localStorage.setItem(lastAreaKey,id);else localStorage.removeItem(lastAreaKey)}catch{}};
     const lastArea=()=>{try{return localStorage.getItem(lastAreaKey)}catch{return null}};
     const estimate=get('offlineEstimate'),includeElevation=get('offlineElevation'),includeHydro=get('offlineHydrography');
+    const includeBoundaries=get('offlineBoundaries');
     const updateEstimate=()=>{
       const {size,cap}=resolutions[quality.value];
-      estimate.textContent=size+' × '+size+' pixels. Allow up to '+cap+' MiB for the map, up to 512 KiB for optional hydrography, and about 8 MiB for the app and guides.';
+      estimate.textContent=size+' × '+size+' pixels. Allow up to '+cap+' MiB for the map, up to 512 KiB for optional hydrography, up to 4 MiB for optional boundaries, and about 8 MiB for the app and guides.';
       includeElevation.disabled=radius.value!=='1';
       if(includeElevation.disabled)includeElevation.checked=false;
     };
@@ -194,6 +207,7 @@
     let active=null, image=null, rectangle=null, hydroLayer=null, objectUrl=null, controller=null;
     let layersBefore=[],areas=[];
     const boundsFor=area=>L.latLngBounds(grid.unproject(L.point(...area.min)),grid.unproject(L.point(...area.max)));
+    const boundaryBounds=bounds=>[bounds.getWest(),bounds.getSouth(),bounds.getEast(),bounds.getNorth()];
     function coverageStatus(){
       if(active&&!navigator.onLine&&!boundsFor(active).contains(map.getCenter())){
         const replacement=areas.find(area=>area.id!==active.id&&boundsFor(area).contains(map.getCenter()));
@@ -249,7 +263,8 @@
     async function refresh(){
       areas=await store(await db(),'readonly',os=>os.getAll());
       areas.sort((a,b)=>b.created-a.created);
-      const stored=areas.reduce((bytes,area)=>bytes+area.blob.size+(area.elevation?.samples.byteLength||0)+(area.hydrography?.bytes||0),0);
+      const stored=areas.reduce((bytes,area)=>bytes+area.blob.size+(area.elevation?.samples.byteLength||0)+(area.hydrography?.bytes||0)+
+        Object.values(area.boundaries||{}).reduce((sum,item)=>sum+item.bytes,0),0);
       get('offlineStorage').textContent=areas.length+' of '+limit+' areas saved · '+Math.ceil(stored/1024)+' KiB';
       list.replaceChildren();
       for(const area of areas){
@@ -257,6 +272,11 @@
         const title=document.createElement('span');
         title.textContent=area.label+' · '+(area.pixels||1440)+' px wide · '+Math.ceil(area.blob.size/1024)+' KiB'+(area.elevation?' · scouting elevation':'')+
           (area.hydrography?' · USGS water downloaded '+area.hydrography.downloadedAt+(area.hydrography.lines.length?'':' (no flowlines returned)'):'');
+        for(const [key,label] of Object.entries(boundaryTypes)){
+          const snapshot=area.boundaries?.[key];
+          if(snapshot)title.textContent+=' · '+label+' boundaries downloaded '+snapshot.downloadedAt+
+            (snapshot.features.length?'':' (no mapped parcels returned)');
+        }
         const open=document.createElement('button'), remove=document.createElement('button'), guide=document.createElement('button');
         open.textContent='Show area'; remove.textContent='Delete'; guide.textContent='Navigate to center';
         open.onclick=()=>{show(area);keystoneFieldLayout.exitScreens()};
@@ -299,6 +319,7 @@
       const coverage={min,max,pixels:resolution.size};
       const wantsElevation=includeElevation.checked&&!includeElevation.disabled;
       const wantsHydro=includeHydro.checked;
+      const wantedBoundaries=includeBoundaries.checked?Object.keys(boundaryTypes):[];
       const width=2*Number(radius.value);
       const query=new URLSearchParams({f:'image',bbox:[...min,...max].join(','),bboxSR:'3857',
         imageSR:'3857',size:resolution.size+','+resolution.size,format:'jpg',dpi:'96'});
@@ -310,7 +331,8 @@
         const saved=await refresh();
         signal.throwIfAborted();
         const previous=saved.find(area=>sameDownload(area,coverage));
-        if(previous&&(!wantsElevation||previous.elevation)&&(!wantsHydro||previous.hydrography)){
+        if(previous&&(!wantsElevation||previous.elevation)&&(!wantsHydro||previous.hydrography)&&
+          wantedBoundaries.every(key=>previous.boundaries?.[key])){
           status.textContent='This area and detail level are already saved.';
           return;
         }
@@ -337,15 +359,29 @@
           status.textContent='Downloading USGS hydrography…';
           try{hydrography=await hydroDownload(L,boundsFor(coverage),signal)}catch{signal.throwIfAborted()}
         }
+        const boundaries={...previous?.boundaries};
+        const requested=boundaryBounds(boundsFor(coverage));
+        for(const key of wantedBoundaries){
+          if(boundaries[key])continue;
+          status.textContent='Downloading '+boundaryTypes[key]+' boundaries…';
+          try{
+            const features=await captureBoundaries(key,requested,signal,boundaryLimit);
+            const bytes=new Blob([JSON.stringify(features)]).size;
+            if(bytes>boundaryLimit)throw Error('Boundaries exceed the area storage limit.');
+            boundaries[key]={features,bytes,bounds:requested,downloadedAt:new Date().toISOString().slice(0,10)};
+          }catch{signal.throwIfAborted()}
+        }
         signal.throwIfAborted();
         const label=point.lat.toFixed(4)+', '+point.lng.toFixed(4)+' · '+width+' km';
-        const savedNew=await saveArea(await db(),{id:crypto.randomUUID(),created:Date.now(),label,...coverage,blob,elevation,hydrography});
+        const savedNew=await saveArea(await db(),{id:crypto.randomUUID(),created:Date.now(),label,...coverage,blob,elevation,hydrography,boundaries});
         await refresh();
-        const missing=[wantsElevation&&!elevation?'scouting elevation':null,
-          wantsHydro&&!hydrography?'hydrography':null].filter(Boolean);
-        if(missing.length)status.textContent='Topo map saved. USGS '+missing.join(' and ')+' was unavailable. Retry to add the missing data.';
+        const missing=[wantsElevation&&!elevation?'USGS scouting elevation':null,
+          wantsHydro&&!hydrography?'USGS hydrography':null,
+          ...wantedBoundaries.filter(key=>!boundaries[key]).map(key=>boundaryTypes[key]+' boundaries')].filter(Boolean);
+        if(missing.length)status.textContent='Topo map saved. '+missing.join(' and ')+
+          (missing.length>1||missing[0].endsWith('boundaries')?' were':' was')+' unavailable. Retry to add the missing data.';
         else if(savedNew)status.textContent='Downloaded '+Math.ceil(blob.size/1024)+' KiB'+(elevation?' plus scouting elevation':'')+
-          (hydrography?' plus USGS hydrography':'')+'. Use Show area to view it.';
+          (hydrography?' plus USGS hydrography':'')+(wantedBoundaries.length?' plus public-land boundaries':'')+'. Use Show area to view it.';
         else status.textContent='This area and detail level are already saved.';
       }catch(error){
         status.textContent=signal.aborted?'Download cancelled.':error?.message||'Map storage unavailable.';
@@ -373,6 +409,11 @@
         maps.sort((a,b)=>b.created-a.created);
         return elevationCoverage(maps.map(area=>area.elevation),request);
       },
+      async findBoundaries(key,requested){
+        const maps=await store(await db(),'readonly',os=>os.getAll());
+        return maps.map(area=>area.boundaries?.[key]).filter(snapshot=>snapshot&&covers(snapshot.bounds,requested))
+          .sort((a,b)=>b.downloadedAt.localeCompare(a.downloadedAt))[0];
+      },
       hasOnlineLayer:layer=>map.hasLayer(layer)||layersBefore.includes(layer),
       setOnlineLayer(layer,enabled){
         if(active&&layer instanceof L.TileLayer){
@@ -384,5 +425,5 @@
       setStartupZoom:zoom=>{startupZoom=zoom},
     };
   }
-  root.keystoneOffline={initialize,elevationCoverage};
+  root.keystoneOffline={initialize,elevationCoverage,boundedJson};
 })(globalThis);

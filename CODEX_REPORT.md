@@ -10,6 +10,12 @@ The local history, reflog, all remote branches and preview history did not conta
 
 Recovered four V14 findings and added 24 independently sourced entries. Verified 22 indexed peer-reviewed abstracts through NCBI PubMed and two journal abstracts through Crossref. The catalog contains 50 total records, including the existing methodological and assumption records. Each new record separates its study result from Pennsylvania transfer and future validation. Existing evidence tests passed, and all 24 new sources are distinct. No Scout ranking or runtime behavior changed. [Knowledge base](WHITETAIL_KNOWLEDGE_BASE.md) · [Structured sources](research/whitetail-knowledge.json)
 
+### Offline public-land Scout filtering
+
+Offline Maps can add Pennsylvania Game Commission State Game Lands via PASDA and DCNR State Forest boundaries to a new or existing device-local download. The official envelope query selects intersecting parcels, capped at 2 MiB per agency, and retains complete rings and inholdings. A package records the queried extent and download date. An incomplete source can be retried without re-downloading the other source. Offline Scout checks a complete saved extent for each selected agency before filtering recommendations. Forest and combined modes exclude mapped private inholdings. Coverage is required for the full scan window, including elevation context. Adjacent elevation merges still work; partial boundary tiles are not stitched. Boundaries and coordinates remain local, no source geometry is bundled or uploaded, and the data do not establish legal hunting eligibility. Live road screening still requires a connection.
+
+The offline browser tests exercise partial transfer rejection, successful retry, existing-download upgrade, persisted settings, inholding exclusion, and refusal of filtered results where only elevation coverage is complete. A staged Chromium smoke test used real official imagery, elevation and both boundary services near Weiser State Forest. All three viewports rendered the download, reloaded with the network disconnected and ran the boundary-filtered Scout pipeline. [PGC State Game Lands metadata](https://mapservices.pasda.psu.edu/server/rest/services/pasda/PennsylvaniaGameCommission/MapServer/4) · [DCNR State Forest metadata](https://www.gis.dcnr.pa.gov/agsprod/rest/services/BOF/State_Forests/MapServer/4)
+
 ## Operation FUNGUS V17
 
 ### Hunting and fishing regulations
