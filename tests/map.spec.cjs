@@ -1796,7 +1796,10 @@ test('personal Bigfoot import clusters, keeps overlapping reports and survives a
   const profile=testInfo.project.name==='mobile';
   if(profile)await page.setViewportSize({width:915,height:412});
   await page.evaluate(()=>map.setView([40.62,-76.40],16,{animate:false}));
+  await page.evaluate(()=>{settingStart=true});
   await page.locator('.bigfoot-marker[title="2 reported Bigfoot sightings"]').click();
+  expect(await page.evaluate(()=>[settingStart,startPoint])).toEqual([true,null]);
+  await page.evaluate(()=>{settingStart=false});
   await expect(page.locator('.leaflet-popup')).toContainText('2020-01-02');
   await page.locator('.leaflet-popup').getByRole('button',{name:'Next'}).click();
   await expect(page.locator('.leaflet-popup')).toContainText('2021-02-03');

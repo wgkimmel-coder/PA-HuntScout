@@ -134,7 +134,14 @@
 
   let saved;
   try{saved=JSON.parse(localStorage.getItem(key))}catch{}
-  let records=Array.isArray(saved?.records)?saved.records:[];
+  let records=Array.isArray(saved?.records)?saved.records.slice(0,countLimit).filter(record=>
+   Number.isFinite(record?.lat)&&Number.isFinite(record?.lng)&&record.lat>=39.7&&record.lat<=42.4&&
+   record.lng>= -80.6&&record.lng<= -74.6).map(record=>({
+    lat:Math.round(record.lat*100)/100,lng:Math.round(record.lng*100)/100,
+    county:counties.has(record.county)?record.county:null,
+    date:typeof record.date==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(record.date)?record.date:null,
+    reportNumber:typeof record.reportNumber==='string'&&/^\d{1,8}$/.test(record.reportNumber)?record.reportNumber:null,
+   })):[];
   function update(){
    toggle.disabled=!records.length;remove.disabled=!records.length;
    status.textContent=records.length?records.length+' imported sightings':'No personal sightings imported.';
@@ -176,7 +183,7 @@
     const marker=L.marker(center,{icon:L.divIcon({html:icon,className:'bigfoot-marker',iconSize:[36,32]}),
      title:group.length===1?'Reported Bigfoot sighting':group.length+' reported Bigfoot sightings'});
     if(zoom<15&&group.length>1)marker.on('click',()=>map.setView(center,Math.min(zoom+2,15)));
-    else marker.bindPopup(()=>popup(group));
+    else marker.bindPopup(()=>popup(group),{className:'bigfoot-popup'});
     layer.addLayer(marker);
    }
   }
