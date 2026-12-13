@@ -659,7 +659,15 @@ test('synthetic test records persist, reject unknown backups and preserve sync c
   await restore.setInputFiles(input({...exported,records:{...exported.records,properties:['Unknown property']}}));
   await expect(status).toContainText('unknown or duplicate');
   await expect(dialog.getByText('Properties · 2 local, 3 replica')).toBeVisible();
-  await restore.setInputFiles(input(exported));
+  await restore.setInputFiles(input({...exported,records:{...exported.records,properties:[]}}));
+  await expect(status).toContainText('without its property');
+  await expect(dialog.getByText('Properties · 2 local, 3 replica')).toBeVisible();
+  const reverseFields=row=>Object.fromEntries(Object.entries(row).reverse());
+  const reordered={...exported,records:{...exported.records,
+    points:exported.records.points.map(reverseFields),logs:exported.records.logs.map(reverseFields),
+    observations:exported.records.observations.map(reverseFields),settings:reverseFields(exported.records.settings),
+  }};
+  await restore.setInputFiles(input(reordered));
   await expect(status).toContainText('Synthetic backup restored');
   await expect(dialog.getByText('Properties · 1 local, 3 replica')).toBeVisible();
   await dialog.getByLabel('Test account').selectOption('b');

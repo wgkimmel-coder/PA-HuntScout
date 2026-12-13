@@ -8,6 +8,9 @@ Bigfoot was removed in the previous checkpoint. Wildlife Calls, its six bundled 
 ### GPS, breadcrumbs and navigation
 Continuous tracking now rejects missing and excessively future-dated timestamps and ignores older in-window samples. Guidance retains manual zoom or panning while waiting for the initial GPS fix. Existing watch ownership, temporary breadcrumbs and device-local preferences remain in use.
 
+### Waypoints, properties, journal and backups
+The isolated preview exposes backup and sync only through the synthetic records workspace. The audit exercised save, reload, conflict, rollback, account separation, restore, malformed and orphaned records, and production-storage isolation. Valid synthetic backups now restore regardless of JSON key order while still rejecting extra fields and unknown records. When two file selections overlap, the superseded read cannot apply afterward. Production waypoint, property and journal access remains outside the preview.
+
 ## Stabilization feature removal and provider checks
 
 ### Bigfoot retired

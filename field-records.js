@@ -20,8 +20,14 @@
  const fields={properties:property,points:waypoint,logs:entry};
  const numbers=Array.from({length:fixtureLimit},(_,i)=>i+1);
 
+ function matchesFixture(value,fixture){
+  if(typeof fixture==='string')return value===fixture;
+  if(!value||typeof value!=='object'||Array.isArray(value))return false;
+  const keys=Object.keys(fixture);
+  return Object.keys(value).length===keys.length&&keys.every(key=>Object.hasOwn(value,key)&&value[key]===fixture[key]);
+ }
  function fixtureNumber(record,key){
-  return numbers.find(n=>JSON.stringify(fields[key](n))===JSON.stringify(record));
+  return numbers.find(n=>matchesFixture(record,fields[key](n)));
  }
  function validateBackup(value,account){
   if(value?.format!==format||value.version!==1)throw Error('Choose a Keystone synthetic backup.');
@@ -40,11 +46,11 @@
    throw Error('Backup has invalid or duplicate synthetic observations.');
   records.observations=observations.map(item=>{
    const fixture=observation(item?.type,item?.confidence);
-   if(JSON.stringify(item)!==JSON.stringify(fixture))throw Error('Backup contains an unknown or modified synthetic observation.');
+   if(!matchesFixture(item,fixture))throw Error('Backup contains an unknown or modified synthetic observation.');
    return fixture;
   });
   if(value.records?.settings!=null){
-   const settings=Object.values(settingsFixtures).find(preset=>JSON.stringify(preset)===JSON.stringify(value.records.settings));
+   const settings=Object.values(settingsFixtures).find(preset=>matchesFixture(value.records.settings,preset));
    if(!settings)throw Error('Backup contains an unknown synthetic settings preset.');
    records.settings=structuredClone(settings);
   }
@@ -101,7 +107,7 @@
   const get=id=>document.getElementById(id);
   const dialog=get('testRecords'), status=get('testRecordStatus'), list=get('testRecordList');
   const openButton=get('testRecordsOpen'),account=get('testAccount');
-  let selection=0;
+  let selection=0,restoreSequence=0;
   const scope=new URL('./',location.href).pathname;
   const observationType=get('testObservationType'),confidence=get('testObservationConfidence');
   observationTypes.forEach(label=>observationType.add(new Option(label,label)));
@@ -216,17 +222,18 @@
    const input=event.currentTarget,file=input.files[0];
    const selectedAccount=account.value,revision=selection;
    if(!file)return;
+   const request=++restoreSequence;
    input.value='';
    try{
     if(file.size>65536)throw Error('Synthetic backup exceeds the file-size limit.');
     const json=await file.text();
-    if(revision!==selection)return;
+    if(revision!==selection||request!==restoreSequence)return;
     const restored=validateBackup(JSON.parse(json),selectedAccount);
     await perform(state=>{
      state.local=restored;
      state.localEdited=true;
     },'Synthetic backup restored to the local copy.',selectedAccount);
-   }catch(error){if(revision===selection)status.textContent=error.message}
+   }catch(error){if(revision===selection&&request===restoreSequence)status.textContent=error.message}
   };
  }
  root.keystoneTestRecords={initialize};
