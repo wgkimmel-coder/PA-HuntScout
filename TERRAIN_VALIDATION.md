@@ -1,5 +1,13 @@
 # Project Whitetail terrain validation
 
+## V17 · 100 frozen reference windows
+
+Added 13 independently interpreted windows from official USGS Topo exports. Ohiopyle has five, Trough Creek has four and McConnells Mill has four. The eight positives cover closed crests, a connected spur and mapped channels. The five controls cover open water, planar flanks, a developed valley floor and a mapped road junction. The junction is an artificial surface control with unverified grading. None of the channel windows establishes crossing safety.
+
+The new windows were digitized before detector evaluation by one reviewer using the displayed contours and mapped features. The JSON records the source URLs, exact PNG SHA-256 hashes, pixel anchors, derived WGS84 centers, estimated dimensions where defensible, rationale and confidence. New positives use 55 m tolerance and controls use 40 m, matching the previous expansion. Native elevation resolution and field agreement remain unverified. The three footprints are at least 115.7 km, 22.4 km and 154.3 km from the nearest prior footprints in the Web Mercator source projection. The integrity check confirmed the three downloaded image hashes, 13 unique in-image anchors, and exact semantic preservation of previous annotations, which remain in their original partitions.
+
+The combined corpus now totals 100. The new windows are reserves. No detector was run against them, and no detection accuracy or generalization gain follows from this expansion. Existing reserves also remain unopened by detector runs. [Frozen annotations](tests/terrain-lab-expansion.json)
+
 ## V14 · Frozen reserve expansion and channel placement
 
 Two new 1,100-pixel USGS Topo exports at Ricketts Glen and Kettle Creek add 10 single-reviewer reference windows, bringing the corpus from 77 to 87. The six positives comprise mapped incised channels, a confluence, upland crests and a connected spur. The four controls include open water, planar flanks and an explicitly mapped engineered dam. The dam supplies a clear artificial feature control. It does not validate road cuts or switchbacks. Export URLs, SHA-256 digests, pixel annotations and frozen tolerances are recorded. The new sites are at least 67.7 km and 10.3 km from the nearest nonreserve footprints in map-projected coordinates. They remain held out from detector runs. These are interpreted topo references, with no field check or second reviewer. [Frozen annotations](tests/terrain-lab-expansion.json)
