@@ -1,5 +1,9 @@
 # Keystone Fieldcraft master backlog
 
+## V19 prior-work audit
+
+V17 source `a65a254` was committed and its verified isolated preview `9c3590b` was published. No V18 checkpoint or assignment record was present in the available repository and release history. Fourteen unavailable recordings remain individually documented. New V19 work prioritizes personal use, official inputs and device-local storage.
+
 ## V17 regulations
 
 Implemented edition verification in the stabilization release check and dated in-app warnings for expired entries and editions. Official 2026–27 PGC and 2026 PFBC editions matched, and four focused browser checks passed. Review and transcribe each new official edition when the check detects it. Continue water-specific checks and stocking research separately.
