@@ -1,5 +1,11 @@
 # Keystone Fieldcraft development report
 
+## Stabilization feature removal and provider checks
+
+### Bigfoot retired
+
+Removed the layer, archive link, markers, importer, dedicated lab, runtime asset and shell-cache entry. Old preferences restore normally and a subsequent Save All Settings omits the retired option. Existing browser-local import records are left untouched and are no longer read by the app. Five focused Chromium cases passed with one expected profile skip, covering the 26 retained overlay controls, legacy preference and data isolation, and disconnected GPS/WMU settings restoration.
+
 ## Stabilization continued
 
 ### Adjacent offline public-land boundaries

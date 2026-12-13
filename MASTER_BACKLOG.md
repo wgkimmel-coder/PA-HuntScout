@@ -4,8 +4,6 @@
 
 | Area | Defect or verification gap | State |
 | --- | --- | --- |
-| Bigfoot activation | Enabled layer could appear empty when all reports were outside the map view. | Repaired and verified in a staged bundle with actual source KML and KMZ. |
-| Bigfoot KMZ | A browser without raw-deflate support could show an unclear compression error. | Explicit KML fallback. Chromium actual KMZ verified. |
 | GPS and map settings | Follow, breadcrumbs, WMU and imported-layer visibility were omitted from saved defaults. | Repaired. Eight targeted browser checks passed, including shell upgrade, offline restart and data-safe defaults. |
 | Wildlife Calls legal reference | Legislative site returned HTTP 403. | Repaired with the verified official digest page and verified in both browser profiles. |
 | Preview cold install | A temporary asset failure could prevent the offline worker from activating. | Repaired. Both Chromium profiles recovered from an injected 503 and used the guide after disconnected reload. |
@@ -62,7 +60,7 @@ Production integration remains outside the preview work. Research and synthetic 
 
 | Assignment | Status |
 | --- | --- |
-| Bigfoot personal importer | Complete. Browser verification and V15 fixes recorded in CODEX_REPORT.md. |
+| Bigfoot | Retired by owner directive. UI, import code and preview assets removed. Existing browser-local records are left dormant for data preservation. |
 | Mark Location | Complete. Selected point first, then fresh accurate GPS. No map-center fallback. |
 | Save All Settings | Complete. Saves and restores persistent map, location, Scout, downloads and audio preferences in one action. |
 
@@ -80,7 +78,6 @@ Complete and released in isolated preview `8cfcdb2`. Browser and in-app Back ret
 
 ## Unfinished and held work
 
-- **Bigfoot:** Public dataset redistribution requires publisher permission and reviewed location precision. Document polygon, line and mixed-geometry meaning and privacy before mapping them. Preserve the isolated personal importer.
 - **Mushrooms and Wild Edibles:** V14 completed 30 mushroom profiles and 33 photos. Maintain taxonomy, current collection rules, emergency information and image rights for both guides. Camera-based identification remains held. Specimen edibility cannot be certified from photos.
 - **Wildlife Calls:** 14 of 20 entries still need correctly identified, authentic licensed recordings. V17 added a verified turkey purr and recovered the V14 archive notes. Preserve Pennsylvania electronic-calling notices, educational playback and individual offline deletion.
 - **Whitetail:** V19 completed 50 structured research records across nine domains. Further local studies can refine regional transfer and field validation. Keep terrain, habitat, feeding, bedding, movement, season, pressure, access and wind separate. Evaluate synthetic observation effort and uncertainty before any ranking integration.
