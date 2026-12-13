@@ -110,7 +110,10 @@ async function gpsOption(page,id,method='click'){
   const mobile=await compact(page);
   if(mobile)await fieldTool(page,'#settingsOpen');
   await page.locator(id)[method]();
-  if(mobile)await page.getByRole('button',{name:'Back to map',exact:true}).click();
+  if(mobile){
+    await page.getByRole('button',{name:'Back to Field tools',exact:true}).click();
+    await closeToolsIfOpen(page);
+  }
 }
 
 test('desktop field navigation retains the map and accessible controls',async({page},testInfo)=>{
@@ -473,7 +476,7 @@ test('renders boundaries, labels, trout and access, retaining a layer after a fa
   await page.goto(preview);
   await openTools(page);
   await expect(page.getByRole('button',{name:/^(Tremont|Coords)$/})).toHaveCount(0);
-  await page.getByRole('button',{name:'Close field tools'}).click();
+  await page.getByRole('button',{name:'Back to map',exact:true}).click();
   await page.evaluate(({latitude,longitude})=>map.setView([latitude,longitude],13),publicCenter);
   await toggleLayer(page,'PA Wildlife Management Units');
   await expect(page.locator('.wmuLabel')).toHaveText('WMU 4C');

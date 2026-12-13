@@ -96,7 +96,7 @@
   sheetButton.onclick=()=>setSheet(states[(states.indexOf(panel.dataset.sheet)+1)%states.length]);
   document.getElementById('toolsOpen').onclick=()=>openScreen('toolsDialog');
   tools.addEventListener('click',event=>{
-   if(event.target.closest('button[data-map-action]'))exitScreens();
+   if(event.target.closest('button[data-map-action], #gpsTool'))exitScreens();
   },true);
   document.getElementById('modeToggle').addEventListener('click',()=>{
    if(document.getElementById('run').disabled)return;
