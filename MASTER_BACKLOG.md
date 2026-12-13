@@ -1,5 +1,9 @@
 # Keystone Fieldcraft master backlog
 
+## V17 regulations
+
+Implemented edition verification in the stabilization release check and dated in-app warnings for expired entries and editions. Official 2026–27 PGC and 2026 PFBC editions matched, and four focused browser checks passed. Review and transcribe each new official edition when the check detects it. Continue water-specific checks and stocking research separately.
+
 Production integration remains outside the preview work. Research and synthetic outputs are tracked separately from released features.
 
 ## V15 sequence

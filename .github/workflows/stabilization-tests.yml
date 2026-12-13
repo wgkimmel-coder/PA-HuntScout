@@ -34,6 +34,8 @@ jobs:
         with:
           node-version: '22'
       - run: node tests/provider-health.cjs
+      - run: command -v pdftotext || (sudo apt-get update && sudo apt-get install -y poppler-utils)
+      - run: node scripts/check-regulations.cjs
   terrain-references:
     runs-on: ubuntu-24.04
     timeout-minutes: 10

@@ -942,6 +942,33 @@ test('regulations distinguish WMU seasons and water-specific exceptions',async({
     .toHaveAttribute('href','https://fbweb.pa.gov/TroutStocking');
 });
 
+test('regulations show source dates and distinguish expired seasons from annual editions',async({page})=>{
+  await setup(page,route=>route.abort());
+  await page.clock.setFixedTime(new Date('2026-12-14T04:59:00Z'));
+  await page.goto(preview);
+  await fieldTool(page,'[data-guide=regulations]');
+  const guide=page.getByRole('dialog',{name:'Field guide'});
+  const season=guide.getByLabel('Species and season');
+  const warning=guide.locator('#guideRuleBody [role=status]');
+  await season.selectOption('deer-firearms');
+  await expect(guide).toContainText('Source dated November 24, 2026');
+  await expect(warning).toBeHidden();
+  await page.clock.setFixedTime(new Date('2026-12-14T05:00:00Z'));
+  await season.selectOption('deer-archery');
+  await expect(warning).toBeHidden();
+  await season.selectOption('deer-firearms');
+  await expect(warning).toContainText('Expired season.');
+  await page.clock.setFixedTime(new Date('2027-01-01T05:00:00Z'));
+  await season.selectOption('trout');
+  await expect(guide).toContainText('Source dated February 27, 2026');
+  await expect(warning).toContainText('Expired edition.');
+  await season.selectOption('deer-archery');
+  await expect(warning).toBeHidden();
+  await page.clock.setFixedTime(new Date('2027-07-01T04:00:00Z'));
+  await season.selectOption('spring-turkey');
+  await expect(warning).toContainText('Expired edition.');
+});
+
 test('field guide links to official current information and opens mapped trout layers',async({page})=>{
   const errors=await setup(page,(route,url)=>{
     const id=Number(url.pathname.split('/').at(-2));

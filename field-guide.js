@@ -192,6 +192,30 @@
   ['5A 5B','Oct. 31–Nov. 3, 2026'],
   ['5C 5D','Closed to fall turkey hunting'],
  ];
+ const regulationEditions={
+  hunting:{title:'2026–27 hunting season',startYear:2026,ends:'2027-06-30',
+   source:seasons,sourceDate:'November 24, 2026 (PGC edition heading)',checked:'December 13, 2026'},
+  fishing:{title:'2026 fishing summary',startYear:2026,ends:'2026-12-31',
+   source:summaryBook,sourceDate:'February 27, 2026 (PFBC PDF revision)',checked:'December 13, 2026'},
+ };
+ const seasonEnds={
+  'deer-archery':'2027-01-24','deer-firearms':'2026-12-13','spring-turkey':'2027-05-31',
+  squirrel:'2027-02-28',grouse:'2026-12-24',rabbit:'2027-02-28',pheasant:'2027-02-28',
+  trout:'2026-12-31',bass:'2026-12-31',walleye:'2026-12-31',
+ };
+ const fallTurkeyEnds=['2026-11-15','2026-11-08','2026-11-27','2026-11-27','2026-11-03',null];
+ const pennsylvaniaDate=new Intl.DateTimeFormat('en-CA',{
+  timeZone:'America/New_York',year:'numeric',month:'2-digit',day:'2-digit',
+ });
+ function regulationFreshness(ruleId,unit,now=new Date()){
+  const edition=regulationEditions[['trout','bass','walleye'].includes(ruleId)?'fishing':'hunting'];
+  const date=pennsylvaniaDate.format(now);
+  if(date>edition.ends)return {edition,warning:'Expired edition. These archived dates and limits may have changed. Check the current official rules before hunting or fishing.'};
+  const end=ruleId==='fall-turkey'
+   ? (unit?fallTurkeyEnds[turkeyUnits.findIndex(([list])=>list.split(' ').includes(unit))]:'2026-11-27')
+   : seasonEnds[ruleId];
+  return {edition,warning:end&&date>end?'Expired season. The last date listed in this selection has passed. Check the current official rules for other seasons or exceptions.':''};
+ }
  const extendedArchery=['2B','5C','5D'];
  const rules=[
   {id:'deer-archery',title:'Deer · archery',source:seasons,unit:true,rows:unit=>[
@@ -268,10 +292,18 @@
     li.append(officialLink(label,url));
     sources.append(li);
    });
-   body.replaceChildren(information,note,sources);
+   const {edition,warning}=regulationFreshness(rule.id,unit.value);
+   const freshness=document.createElement('p');
+   freshness.textContent=edition.title+' · Source dated '+edition.sourceDate+' · Verified '+edition.checked+'. Edition age is checked automatically in Pennsylvania time.';
+   const status=document.createElement('p');
+   status.setAttribute('role','status');
+   status.textContent=warning;
+   status.hidden=!warning;
+   body.replaceChildren(freshness,status,information,note,sources);
   }
   picker.onchange=unit.onchange=render;
   render();
+  return render;
  }
  function officialLink(label,url){
   const link=document.createElement('a');
@@ -284,7 +316,7 @@
  function initialize(showLayer){
   const dialog=document.getElementById('fieldGuide');
   const mode=document.getElementById('guideMode');
-  initializeRules();
+  const refreshRules=initializeRules();
   const huntingPanel=document.getElementById('guideHunting');
   const campPanel=document.getElementById('guideCamp');
   const topic=document.getElementById('guideCampTopic');
@@ -356,6 +388,7 @@
    mushroomPanel.hidden=mode.value!=='mushrooms';
    if(!mushroomPanel.hidden)filterMushrooms();
    document.getElementById('guideRegulations').hidden=mode.value!=='regulations';
+   if(mode.value==='regulations')refreshRules();
    if(!ediblePanel.hidden&&!plantBody.firstChild)renderPlant();
   };
   renderCamp();
@@ -392,5 +425,5 @@
    keystoneFieldLayout.exitScreens();
   };
  }
- root.keystoneFieldGuide={initialize,officialLink,troutRules,fishing,pheasantInfo,pfbcStocking};
+ root.keystoneFieldGuide={initialize,officialLink,troutRules,fishing,pheasantInfo,pfbcStocking,regulationEditions,regulationFreshness};
 })(globalThis);

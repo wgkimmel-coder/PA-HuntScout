@@ -1,5 +1,11 @@
 # Keystone Fieldcraft development report
 
+## Operation FUNGUS V17
+
+### Hunting and fishing regulations
+
+The guide displays the bundled hunting and fishing edition dates and warns when the selected season or annual edition has expired. Dates use Pennsylvania time and include the last listed day. The classifications work offline, and opening the guide rechecks them. The release check compares the PGC edition heading and PFBC PDF cover to the bundled editions. A changed or unreadable edition requires review before any dates or limits are updated. The current official editions matched 2026–27 hunting and 2026 fishing. Both focused Chromium profiles passed the existing regulations test and the new rollover test (4 passed). Branch-only CI can run this source check on push or manual dispatch. The offline guide does not receive live amendments. [PGC seasons](https://www.pa.gov/agencies/pgc/huntingandtrapping/regulations/seasons-and-bag-limits) · [PFBC summary](https://www.pa.gov/content/dam/copapwp-pagov/en/fishandboat/documents/fishing/regulations/summarybook.pdf)
+
 ## Operation FUNGUS V16 · USFS release gate
 
 The official USFS MVUM road query had returned ArcGIS operation error 400 with extended code −2147467261. The existing road layer now retries that specific operation error and transient transport failures with bounded timeouts and cancellation. It retains previously rendered geometry on failure. Provider health applies the same narrowly scoped retry before checking the original metadata and feature assertions. The original sources, legal-use field filters and live assertions remain in place. Local live recreation tests passed on both browser profiles and all 44 provider contracts passed. All three hosted jobs passed for source `4f97d90e1932ac63b59c77581ed7a503c2a5eaec`. V15 was published to the isolated preview at `5b10e76cf1407ce23c9577fd3245b685cfef83b9`. Public HTML and service worker matched the tested bundle. Public Chromium rendered map tiles and verified synthetic Bigfoot import, GPS marking, saved settings and guide images in portrait, landscape and desktop. Portrait also passed a disconnected reload. [Hosted V15 gate](https://github.com/wgkimmel-coder/PA-HuntScout/actions/runs/49044870133)
