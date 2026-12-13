@@ -7,7 +7,7 @@ Production integration remains outside the preview work. Research and synthetic 
 | Assignment | Status |
 | --- | --- |
 | Bigfoot personal importer | Complete. Browser verification and V15 fixes recorded in CODEX_REPORT.md. |
-| Mark Location | Open. Prefer selected point, then current valid GPS. |
+| Mark Location | Complete. Selected point first, then fresh accurate GPS. No map-center fallback. |
 | Save All Settings | Open. Save persistent preferences in one action and restore on reopening. |
 
 ## Unfinished and held work

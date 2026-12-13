@@ -121,13 +121,33 @@
   find('mobileTools').onclick=()=>tools.showModal();
   find('mobileLayers').onclick=()=>{layersMenu.hidden=false;find('mobileLayersScreen').showModal()};
   find('mobileGps').onclick=()=>gps.active?gps.resume():gps.start();
-  find('mobileMark').onclick=()=>{
-   const point=getFieldPoint();
-   markCenter=point||map.getCenter();
-   find('mobileMarkSave').textContent=point?'Mark selected location':'Mark map center';
-   find('mobileMarkPosition').textContent=markCenter.lat.toFixed(5)+', '+markCenter.lng.toFixed(5);
+  let markRequest=0;
+  const markDialog=find('mobileMarkScreen'),markStatus=find('mobileMarkPosition'),markSave=find('mobileMarkSave');
+  async function openMark(){
+   if(markDialog.open)return;
+   const request=++markRequest;
+   const selected=getFieldPoint();
+   markCenter=null;
+   markSave.disabled=true;
+   markSave.textContent=selected?'Mark selected location':'Mark current GPS location';
+   markStatus.textContent=selected?'Selected point':'Getting current GPS location…';
    find('mobileMarkName').value='';
-   find('mobileMarkScreen').showModal();
+   markDialog.showModal();
+   try{
+    const point=selected||await gps.currentMarkPosition();
+    if(request!==markRequest||!markDialog.open)return;
+    markCenter=point;
+    markStatus.textContent=(selected?'Selected point: ':'Current GPS: ')+point.lat.toFixed(5)+', '+point.lng.toFixed(5);
+    markSave.disabled=false;
+   }catch(error){
+    if(request===markRequest&&markDialog.open)
+     markStatus.textContent=error.message+' Return to the map and select a point, or try GPS again.';
+   }
+  }
+  find('mobileMark').onclick=openMark;
+  find('toolsMark').onclick=()=>{
+   tools.close();
+   openMark();
   };
   find('mobileMarkSave').onclick=()=>{
    if(!markCenter)return;

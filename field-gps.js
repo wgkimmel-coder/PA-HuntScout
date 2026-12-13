@@ -89,7 +89,7 @@
     lost('No recent GPS fix.');
     return;
    }
-   fix={point:L.latLng(latitude,longitude),accuracy,heading,speed,timestamp:Date.now()-age};
+   fix={point:L.latLng(latitude,longitude),accuracy,heading,speed,timestamp:Date.now()-age,sourceTimestamp:position.timestamp};
    quality=accuracy>accuracyLimit?'poor':'good';
    message=quality==='poor'?'Low GPS accuracy ±'+Math.round(accuracy)+' m. Waiting for a better fix.':
     'GPS accuracy ±'+Math.round(accuracy)+' m · '+(following?'Following':'Follow paused');
@@ -141,6 +141,32 @@
      map.setView([latitude,longitude],map.getZoom(),{animate:false});
     },cancelOpening,{enableHighAccuracy:true,maximumAge:0,timeout:8000});
    }catch{cancelOpening()}
+  }
+
+  function currentMarkPosition(){
+   cancelOpening();
+   const cachedAge=Date.now()-fix?.sourceTimestamp;
+   if(quality==='good'&&cachedAge>= -5000&&cachedAge<staleAfter&&Math.abs(fix.point.lat)<=85)
+    return Promise.resolve(fix.point);
+   if(!location||!root.isSecureContext)
+    return Promise.reject(Error('GPS is unavailable in this browser.'));
+   return new Promise((resolve,reject)=>{
+    const timer=setTimeout(()=>reject(Error('GPS fix timed out.')),8000);
+    function finish(callback,value){clearTimeout(timer);callback(value)}
+    try{
+     location.getCurrentPosition(position=>{
+      const {latitude,longitude,accuracy}=position.coords;
+      const age=Date.now()-position.timestamp;
+      if(![latitude,longitude,accuracy,age].every(Number.isFinite)||Math.abs(latitude)>85||
+         Math.abs(longitude)>180||accuracy<0||age< -5000||age>=staleAfter)
+       finish(reject,Error('No recent valid GPS fix.'));
+      else if(accuracy>accuracyLimit)finish(reject,Error('GPS accuracy is too low to mark.'));
+      else finish(resolve,L.latLng(latitude,longitude));
+     },error=>finish(reject,Error(error.code===1?'Location permission denied.':
+       error.code===3?'GPS fix timed out.':'GPS position unavailable.')),
+     {enableHighAccuracy:true,maximumAge:0,timeout:8000});
+    }catch{finish(reject,Error('GPS position unavailable.'))}
+   });
   }
 
   function start({follow=true}={}){
@@ -195,7 +221,7 @@
   map.on('movestart',suspend);
   root.addEventListener('pagehide',()=>stop());
   render();
-  return {start,stop,suspend,resume,openAtLocation,cancelOpening,get hasOpeningView(){return hasOpeningView},get active(){return active}};
+  return {start,stop,suspend,resume,openAtLocation,cancelOpening,currentMarkPosition,get hasOpeningView(){return hasOpeningView},get active(){return active}};
  }
 
  root.keystoneFieldGps={initialize};

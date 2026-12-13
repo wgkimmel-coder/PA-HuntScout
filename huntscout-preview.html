@@ -69,7 +69,7 @@
 <dialog id="toolsDialog" aria-labelledby="toolsTitle">
  <form method="dialog"><button type="submit" aria-label="Close field tools">Back to map</button></form>
  <h2 id="toolsTitle">Field tools</h2>
- <section class="toolsSection" aria-label="Map and GPS tools"><h3>Map and GPS</h3><div id="mapTools"><button id="measureTool">Measure</button><button id="clearMeasure" hidden>Clear measure</button><button type="button" id="startSelected" hidden>Start at selected point</button><button id="copyPoint" hidden>Copy point</button><button id="offlineOpen" hidden>Offline maps</button><button id="testRecordsOpen" hidden>Test records</button><button id="locationOpen" type="button">Find location</button><button id="settingsOpen" type="button">Settings</button></div></section>
+ <section class="toolsSection" aria-label="Map and GPS tools"><h3>Map and GPS</h3><div id="mapTools"><button id="toolsMark" type="button">Mark Location</button><button id="measureTool">Measure</button><button id="clearMeasure" hidden>Clear measure</button><button type="button" id="startSelected" hidden>Start at selected point</button><button id="copyPoint" hidden>Copy point</button><button id="offlineOpen" hidden>Offline maps</button><button id="testRecordsOpen" hidden>Test records</button><button id="locationOpen" type="button">Find location</button><button id="settingsOpen" type="button">Settings</button></div></section>
  <section id="mobileToolLinks" class="toolsSection" aria-label="Field resources" hidden><h3>Field resources</h3><button type="button" data-screen="mobileSavedScreen">Saved locations</button><button type="button" data-screen="mobileJournalScreen">Journal</button><button type="button" data-screen="fieldGuide">Field guide</button></section>
  <section class="toolsSection toolsGuides" aria-label="Field guides"><h3>Field guides</h3><button type="button" data-guide="camp">Bushcraft</button><button type="button" data-guide="edibles">Wild Edibles</button><button type="button" data-guide="mushrooms">Mushroom Guide</button><button type="button" data-guide="regulations">PA Regulations</button><button type="button" id="callsOpen">Wildlife Calls</button></section>
 </dialog>
@@ -184,9 +184,9 @@
 </dialog>
 <dialog id="mobileMarkScreen" class="mobileScreen" aria-labelledby="mobileMarkTitle">
  <form method="dialog" class="screenReturn"><button>Back to map</button></form><h2 id="mobileMarkTitle">Mark a location</h2>
- <p id="mobileMarkPosition"></p>
+ <p id="mobileMarkPosition" role="status"></p>
  <label for="mobileMarkName">Name</label><input id="mobileMarkName" maxlength="80" autocomplete="off">
- <p>Marks are kept for this session.</p><button id="mobileMarkSave" type="button">Mark map center</button>
+ <p>Marks are kept for this session.</p><button id="mobileMarkSave" type="button" disabled>Mark location</button>
 </dialog>
 <dialog id="mobileSavedScreen" class="mobileScreen" aria-labelledby="mobileSavedTitle">
  <form method="dialog" class="screenReturn"><button>Back to map</button></form><h2 id="mobileSavedTitle">Saved locations</h2>

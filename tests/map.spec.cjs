@@ -561,9 +561,10 @@ test('bundled preview boots without CDNs and never reads a preexisting waypoint 
   await expect(page.locator('.leaflet-map-pane')).toBeAttached();
   await expect(page.locator('#propertySelect')).toBeDisabled();
   if(await compact(page)){
+    await tapMap(page,.47,.65);
     await page.locator('#mobileMark').click();
     await page.locator('#mobileMarkName').fill('Temporary test mark');
-    await page.getByRole('button',{name:'Mark map center',exact:true}).click();
+    await page.getByRole('button',{name:'Mark selected location',exact:true}).click();
     await fieldTool(page,'[data-screen=mobileSavedScreen]');
     await expect(page.getByRole('button',{name:'Temporary test mark'})).toBeVisible();
     await page.getByRole('button',{name:'Back to map',exact:true}).click();
@@ -1851,4 +1852,46 @@ test('personal Bigfoot import clusters, keeps overlapping reports and survives a
   await menu.getByRole('button',{name:'Remove imported sightings'}).click();
   await expect(toggle).toBeDisabled();
   await expect(menu).toContainText('No personal sightings imported');
+});
+
+test('Mark Location requires a selection or a fresh accurate GPS fix',async({page})=>{
+  await setup(page,route=>route.fulfill({json:collection([])}));
+  await page.addInitScript(()=>{
+    window.markFixtures={reads:0,state:'denied'};
+    navigator.geolocation.getCurrentPosition=(success,fail)=>{
+      markFixtures.reads++;
+      const moving={latitude:40.62723,longitude:-76.41237};
+      const state=markFixtures.state;
+      if(state==='denied')return fail({code:1});
+      success({coords:{...moving,accuracy:state==='weak'?100:8},timestamp:Date.now()-(state==='stale'?45000:0)});
+    };
+  });
+  await page.goto(preview);
+  const mark=async()=>{
+    if(await compact(page))await page.locator('#mobileMark').click();
+    else await fieldTool(page,'#toolsMark');
+  };
+  const dialog=page.getByRole('dialog',{name:'Mark a location'});
+  for(const [state,message] of [['denied','Location permission denied'],['weak','GPS accuracy is too low'],['stale','No recent valid GPS fix']]){
+    await page.evaluate(value=>{markFixtures.state=value},state);
+    await mark();
+    await expect(dialog).toContainText(message);
+    await expect(dialog.locator('#mobileMarkSave')).toBeDisabled();
+    await dialog.getByRole('button',{name:'Back to map'}).click();
+  }
+  await page.evaluate(()=>{markFixtures.state='good'});
+  await mark();
+  await expect(dialog).toContainText('Current GPS: 40.62723, -76.41237');
+  await dialog.getByRole('button',{name:'Mark current GPS location'}).click();
+  await expect(page.locator('.leaflet-popup').filter({hasText:'Mark 1'})).toBeVisible();
+  expect(await page.evaluate(()=>gps.active)).toBe(false);
+  await page.evaluate(()=>map.closePopup());
+  await tapMap(page,.43,.68);
+  const selected=await page.evaluate(()=>fieldPoint.lat.toFixed(5)+', '+fieldPoint.lng.toFixed(5));
+  const before=await page.evaluate(()=>markFixtures.reads);
+  await mark();
+  await expect(dialog).toContainText('Selected point: '+selected);
+  expect(await page.evaluate(()=>markFixtures.reads)).toBe(before);
+  await dialog.getByRole('button',{name:'Mark selected location'}).click();
+  await expect(page.locator('.leaflet-popup').filter({hasText:'Mark 2'})).toBeVisible();
 });
