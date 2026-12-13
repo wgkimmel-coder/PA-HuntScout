@@ -255,6 +255,18 @@ test('offline elevation combines aligned neighbors without interpolation or cove
   assert.equal(elevationCoverage([legacy],{spacing:10,n:2,bbox:[20,40,40,60]}).coverageAreas,1);
 });
 
+test('offline envelope coverage accepts seams and overlaps but rejects actual gaps',()=>{
+  const {coveringSnapshots}=globalThis.keystoneOffline;
+  const request=[0,0,10,10];
+  const west={bounds:[-1,-1,5,11]},east={bounds:[5,-1,11,11]};
+  assert.deepEqual(coveringSnapshots([west,east],request),[west,east]);
+  const overlap={bounds:[4,0,12,11]};
+  assert.deepEqual(coveringSnapshots([west,overlap],request),[west,overlap]);
+  assert.deepEqual(coveringSnapshots([west,{bounds:[5.000001,0,11,11]}],request),[]);
+  assert.deepEqual(coveringSnapshots([{bounds:[0,0,7,7]},{bounds:[3,3,10,10]}],request),[]);
+  assert.deepEqual(coveringSnapshots([west,{bounds:[5,0,10,4]},{bounds:[5,4,10,10]}],request).length,3);
+});
+
 test('mapped road screening excludes the chosen buffer and keeps distance separate from terrain strength',()=>{
   const {screenRoads}=globalThis.keystoneWhitetail;
   const roads=[[[[0,0],[0,100]]]];

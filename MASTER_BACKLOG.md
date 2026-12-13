@@ -10,7 +10,8 @@
 | Wildlife Calls legal reference | Legislative site returned HTTP 403. | Repaired with the verified official digest page and verified in both browser profiles. |
 | Preview cold install | A temporary asset failure could prevent the offline worker from activating. | Repaired. Both Chromium profiles recovered from an injected 503 and used the guide after disconnected reload. |
 | Physical device and browser coverage | Touch, actual GPS, Android Back and KMZ behavior can differ from Chromium automation. | Open. Physical handset and alternate browser engines require verification. |
-| Road and boundary coverage | Packages do not stitch adjacent road or public-land snapshots, and the official sources omit some roads and restrictions. | Open. Coverage warnings remain active. |
+| Adjacent boundary coverage | Single-package checks rejected eligible scans spanning saved areas. | Repaired with an exact per-source coverage union and disconnected tests. Official boundary and restriction data remain incomplete. |
+| Adjacent road coverage | Road screening currently requires one covering snapshot per source. | In progress. |
 | Terrain accuracy | Remaining benchmark misses, artifact classes and second-review requirements. | Open. Preserve unseen reserves and keep experimental detector changes out of release. |
 | Guides and audio | Fourteen call entries lack a verified recording. External photo-provenance hosts returned rate limits during the reachability audit. | Open. The bundled images and available audio are verified separately. |
 | External data | Stocking retains the official calendar link. Live weather, search and map services remain dependent on their providers. | Open. Current links and tested modes are recorded in CODEX_REPORT.md. |

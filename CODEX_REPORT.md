@@ -1,5 +1,13 @@
 # Keystone Fieldcraft development report
 
+## Stabilization continued
+
+### Adjacent offline public-land boundaries
+
+Offline Scout now checks the exact union of saved coverage rectangles separately for Game Lands and State Forest. The union accepts touching and overlapping areas and rejects gaps, including narrow gaps or holes inside the overall bounding box. Overlap uses the most recent covering snapshot at the evaluated point; a complete empty result supersedes older parcels. State Forest inholdings remain excluded. Existing boundary downloads retain their original format and remain readable.
+
+Six focused Chromium checks passed across mobile and desktop, covering adjacent downloaded elevation and boundaries, a missing boundary component, and a newer empty overlap response after a disconnected reload. All 29 scouting unit tests passed, including exact seams, overlapping coverage, tiny gaps and diagonal holes.
+
 ## Comprehensive stabilization
 
 ### Bigfoot activation and import

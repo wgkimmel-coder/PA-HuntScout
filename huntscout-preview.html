@@ -642,20 +642,31 @@ async function scanLand(result,mode,signal){
  const bounds=[Math.min(...lngs),Math.min(...lats),Math.max(...lngs),Math.max(...lats)];
  const area=mode==='sgl'?'Game Lands':mode==='forest'?'State Forest':'Public land';
  const online=navigator.onLine;
- async function read(key){
-  if(online)return readPublicBoundaries(key,bounds,signal);
-  const snapshot=await offline?.findBoundaries(key,bounds);
-  if(!snapshot)throw Error('Missing coverage');
-  return snapshot.features;
+ async function read(key,needed){
+  if(!needed)return ()=>[];
+  if(online){
+   const features=await readPublicBoundaries(key,bounds,signal);
+   return ()=>features;
+  }
+  const snapshots=await offline?.findBoundaries(key,bounds);
+  if(!snapshots?.length)throw Error('Missing coverage');
+  // A feature may extend beyond the query that returned it. Use the newest response
+  // covering the candidate, including successful empty responses.
+  return (lat,lon)=>snapshots.find(({bounds:[w,s,e,n]})=>
+   lon>=w&&lon<=e&&lat>=s&&lat<=n)?.features||[];
  }
  try{
-  const [gameLands,forestRecords]=await Promise.all([
-   mode==='forest'?[]:read('sgl'),mode==='sgl'?[]:read('forest'),
+  const [gameLandsAt,forestAt]=await Promise.all([
+   read('sgl',mode!=='forest'),read('forest',mode!=='sgl'),
   ]);
   signal.throwIfAborted();
-  const publicPolygons=gameLands.concat(forestRecords.filter(f=>f.properties.SubType===1));
-  const inholdings=forestRecords.filter(f=>f.properties.SubType===4);
-  return (lat,lon)=>landContains(publicPolygons,lat,lon)&&!landContains(inholdings,lat,lon);
+  return (lat,lon)=>{
+   const forest=forestAt(lat,lon);
+   const inholdings=forest.filter(f=>f.properties.SubType===4);
+   if(landContains(inholdings,lat,lon))return false;
+   return landContains(gameLandsAt(lat,lon),lat,lon)||
+    landContains(forest.filter(f=>f.properties.SubType===1),lat,lon);
+  };
  }catch{
   signal.throwIfAborted();
   if(!online)throw Error(area+' boundaries do not cover this offline scouting area. Download boundaries for the full area while online. No public-land recommendations issued.');
