@@ -13,17 +13,37 @@ const shell = [
   /* GUIDE_PHOTOS */
 ].map(file => new URL(file+(versioned.has(file)?'?v='+version:''),scope).href);
 
+async function retryShell(operation){
+  try{return await operation()}
+  catch{
+    await new Promise(resolve=>setTimeout(resolve,400));
+    return operation();
+  }
+}
+
 self.addEventListener('install', event => {
   event.waitUntil((async()=>{
-    const index=await fetch(shell[0],{cache:'reload'});
-    if(!index.ok||!(await index.clone().text()).includes(marker))
-      throw new Error('Preview release files are still updating');
+    const index=await retryShell(async()=>{
+      const response=await fetch(shell[0],{cache:'reload',signal:AbortSignal.timeout(7000)});
+      if(!response.ok||!(await response.clone().text()).includes(marker))
+        throw new Error('Preview release files are still updating');
+      return response;
+    });
     const cache=await caches.open(cacheName);
-    await cache.addAll(shell.slice(1).map(url=>new Request(url,{cache:'reload'})));
-    await cache.put(shell[0],index);
+    try{
+      for(let start=1;start<shell.length;start+=12){
+        const urls=shell.slice(start,start+12);
+        await retryShell(()=>cache.addAll(urls.map(url=>new Request(url,{cache:'reload',signal:AbortSignal.timeout(7000)}))));
+      }
+      await cache.put(shell[0],index);
+    }catch(error){
+      await caches.delete(cacheName);
+      throw error;
+    }
     await self.skipWaiting();
   })());
 });
+
 self.addEventListener('activate', event => {
   event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(key=>key.startsWith(cachePrefix)&&key!==cacheName)
     .map(key=>caches.delete(key)))).then(()=>self.clients.claim()));

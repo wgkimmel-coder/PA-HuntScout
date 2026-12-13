@@ -1015,6 +1015,46 @@ test('offline preview cancels, downloads and navigates after a disconnected relo
   }
 });
 
+test('preview install recovers from a temporary shell asset outage',async({page,context},testInfo)=>{
+  const {execFileSync}=require('node:child_process');
+  const {createServer}=require('node:http');
+  const {join}=require('node:path');
+  const {readFileSync,mkdirSync}=require('node:fs');
+  const source=join(__dirname,'..'),folder=testInfo.outputPath('retry-preview');
+  mkdirSync(testInfo.outputDir,{recursive:true});
+  execFileSync(process.execPath,[join(source,'scripts/build-preview.cjs'),folder]);
+  let attempts=0;
+  const server=createServer((req,res)=>{
+    const url=new URL(req.url,'http://localhost');
+    const asset=url.pathname==='/'?'index.html':url.pathname.slice(1);
+    if(asset.includes('..')){res.writeHead(400).end();return}
+    if(asset==='field-guide.js'&&req.headers['sec-fetch-dest']==='empty'&&++attempts===1){
+      res.writeHead(503).end();return;
+    }
+    const type=asset.endsWith('.js')?'application/javascript':asset.endsWith('.css')?'text/css':
+      asset.endsWith('.html')?'text/html':'application/octet-stream';
+    try{res.writeHead(200,{'content-type':type}).end(readFileSync(join(folder,asset)));}
+    catch{res.writeHead(404).end();}
+  });
+  await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
+  try{
+    await context.route('https://**/*',route=>route.abort());
+    await page.goto('http://127.0.0.1:'+server.address().port+'/?mode=Map');
+    await page.evaluate(()=>navigator.serviceWorker.register('./preview-offline-worker.js'));
+    await expect.poll(()=>attempts,{timeout:10000}).toBe(2);
+    await page.waitForFunction(()=>!!navigator.serviceWorker.controller);
+    await context.setOffline(true);
+    expect((await page.reload()).fromServiceWorker()).toBe(true);
+    await expect(page.locator('#topo')).toBeVisible();
+    await fieldTool(page,'[data-guide="camp"]');
+    await page.getByLabel('Topic').selectOption({label:'Water treatment'});
+    await expect(page.getByRole('dialog',{name:'Field guide'})).toContainText('filter and then disinfect');
+  }finally{
+    server.closeAllConnections();
+    await new Promise(resolve=>server.close(resolve));
+  }
+});
+
 test('regulations distinguish WMU seasons and water-specific exceptions',async({page})=>{
   await setup(page,route=>route.abort());
   await page.goto(preview);
