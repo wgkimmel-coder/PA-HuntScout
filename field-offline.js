@@ -259,8 +259,8 @@
           (area.hydrography?' · USGS water downloaded '+area.hydrography.downloadedAt+(area.hydrography.lines.length?'':' (no flowlines returned)'):'');
         const open=document.createElement('button'), remove=document.createElement('button'), guide=document.createElement('button');
         open.textContent='Show area'; remove.textContent='Delete'; guide.textContent='Navigate to center';
-        open.onclick=()=>{show(area);panel.close()};
-        guide.onclick=()=>{show(area);panel.close();navigate(area.label,boundsFor(area).getCenter())};
+        open.onclick=()=>{show(area);keystoneFieldLayout.exitScreens()};
+        guide.onclick=()=>{show(area);keystoneFieldLayout.exitScreens();navigate(area.label,boundsFor(area).getCenter())};
         remove.onclick=async()=>{
           try{
             await store(await db(),'readwrite',os=>os.delete(area.id));
@@ -276,15 +276,14 @@
     }
     launcher.hidden=false;
     launcher.onclick=()=>{
-      get('toolsDialog').close();
       const point=map.getCenter();
       get('offlineCenter').textContent=point.lat.toFixed(4)+', '+point.lng.toFixed(4);
-      panel.showModal();
+      keystoneFieldLayout.openScreen(panel.id);
       refresh().catch(()=>{status.textContent='Browser map storage unavailable.'});
     };
     cancel.onclick=()=>controller?.abort();
     panel.addEventListener('close',()=>controller?.abort());
-    reset.onclick=()=>{clearMap();panel.close()};
+    reset.onclick=()=>{clearMap();keystoneFieldLayout.exitScreens()};
     save.onclick=async()=>{
       if(controller)return;
       const longitude=map.getCenter().lng, latitude=map.getCenter().lat;

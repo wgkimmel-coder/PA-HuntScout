@@ -23,7 +23,7 @@
    map.setView(selected,result.zoom,{animate:false});
    get('locationClear').hidden=false;
    for(const id of ['locationScout','locationStart','locationMark','locationNavigate'])get(id).disabled=false;
-   dialog.close();
+   keystoneFieldLayout.exitScreens();
   }
   function render(matches){
    results.replaceChildren();
@@ -38,8 +38,7 @@
   }
   get('locationOpen').onclick=()=>{
    gps.cancelOpening?.();
-   get('toolsDialog').close();
-   dialog.showModal();
+   keystoneFieldLayout.openScreen(dialog.id);
    query.focus();
   };
   dialog.addEventListener('close',stop);
@@ -52,17 +51,16 @@
    for(const id of ['locationScout','locationStart','locationMark','locationNavigate'])get(id).disabled=true;
    status.textContent='Search marker cleared.';
   };
-  get('locationScout').onclick=()=>{if(selected&&onScout(selected))dialog.close()};
+  get('locationScout').onclick=()=>{if(selected&&onScout(selected))keystoneFieldLayout.exitScreens()};
   get('locationNavigate').onclick=()=>{
    if(!selected)return;
-   dialog.close();
+   keystoneFieldLayout.exitScreens();
    onNavigate(selected);
   };
-  get('locationStart').onclick=()=>{if(selected&&onStart(selected))dialog.close()};
+  get('locationStart').onclick=()=>{if(selected&&onStart(selected))keystoneFieldLayout.exitScreens()};
   get('locationMark').onclick=()=>{
    if(!selected)return;
    onSelect(selected);
-   dialog.close();
    get('mobileMark').click();
   };
   get('locationForm').onsubmit=async event=>{

@@ -58,6 +58,7 @@ async function toggleLayer(page,name){
 }
 
 async function openTools(page){
+  if(await page.locator('#toolsDialog').isVisible())return;
   if(await compact(page))await page.locator('#mobileTools').click();
   else await page.locator('#toolsOpen').click();
 }
@@ -65,6 +66,11 @@ async function openTools(page){
 async function fieldTool(page,id){
   await openTools(page);
   await page.locator(id).click();
+}
+
+async function closeToolsIfOpen(page){
+  const tools=page.locator('#toolsDialog');
+  if(await tools.isVisible())await tools.getByRole('button',{name:'Back to map',exact:true}).click();
 }
 
 async function openGuide(page){
@@ -200,11 +206,11 @@ test('phone map fills the screen with five controls and a compass and keeps its 
     await expect(page.locator('#start')).toBeVisible();
     await page.getByRole('button',{name:'Back to map',exact:true}).tap();
     for(const [label,mode] of [['Bushcraft','camp'],['Wild Edibles','edibles']]){
-      await page.locator('#mobileTools').tap();
+      await openTools(page);
       await page.getByRole('button',{name:label,exact:true}).tap();
       const guide=page.getByRole('dialog',{name:'Field guide'});
       await expect(guide.getByLabel('Guide',{exact:true})).toHaveValue(mode);
-      await guide.getByRole('button',{name:'Close field guide'}).tap();
+      await guide.getByRole('button',{name:/Back to/}).tap();
     }
     await expect(page.locator('#gpsStatus')).toContainText('Following');
     const after=await page.evaluate(()=>[map.getCenter(),map.getZoom()]);
@@ -567,7 +573,8 @@ test('bundled preview boots without CDNs and never reads a preexisting waypoint 
     await page.getByRole('button',{name:'Mark selected location',exact:true}).click();
     await fieldTool(page,'[data-screen=mobileSavedScreen]');
     await expect(page.getByRole('button',{name:'Temporary test mark'})).toBeVisible();
-    await page.getByRole('button',{name:'Back to map',exact:true}).click();
+    await page.getByRole('button',{name:'Back to Field tools',exact:true}).click();
+    await closeToolsIfOpen(page);
   }
   await expect(page.getByRole('link',{name:'Saved data'})).toHaveCount(0);
   await openGuide(page);
@@ -759,7 +766,8 @@ test('offline preview cancels, downloads and navigates after a disconnected relo
   });
   await fieldTool(page,'#settingsOpen');
   await page.getByRole('button',{name:'Save All Settings'}).click();
-  await page.getByRole('button',{name:'Back to map',exact:true}).click();
+  await page.getByRole('button',{name:'Back to Field tools',exact:true}).click();
+  await closeToolsIfOpen(page);
   await context.clearPermissions();
   await context.setOffline(true);
   const {renameSync}=require('node:fs');
@@ -826,7 +834,8 @@ test('offline preview cancels, downloads and navigates after a disconnected relo
       await expect.poll(()=>page.locator('#mushroomBody img').evaluateAll(images=>
         images.length>0&&images.every(image=>image.complete&&image.naturalWidth>0))).toBe(true);
     }
-    await mushroomGuide.getByRole('button',{name:'Close field guide'}).click();
+    await mushroomGuide.getByRole('button',{name:'Back to Field tools'}).click();
+    await closeToolsIfOpen(page);
     await page.evaluate(()=>map.setView([40.69,-76.388],14));
     await expect(page.locator('#offlineCoverage')).toHaveText('Downloaded USGS map');
     await page.getByRole('button',{name:'Layers',exact:true}).click();
@@ -852,7 +861,8 @@ test('offline preview cancels, downloads and navigates after a disconnected relo
     await expect(page.locator('#offlineStatus')).toContainText('Deleted');
     await expect(downloads).toHaveCount(0);
     await expect(page.locator('.leaflet-image-layer')).toHaveCount(0);
-    await page.getByRole('button',{name:'Back to map',exact:true}).click();
+    await page.getByRole('button',{name:'Back to Field tools',exact:true}).click();
+    await closeToolsIfOpen(page);
     await openGuide(page);
     const guide=page.getByRole('dialog',{name:'Field guide'});
     await guide.getByLabel('Guide',{exact:true}).selectOption('camp');
@@ -949,8 +959,9 @@ test('field guide links to official current information and opens mapped trout l
     await openGuide(page);
     await species.selectOption(value);
     await expect(guide.getByRole('link').first()).toHaveAttribute('href',/^https:\/\/www\.pa\.gov\/agencies\//);
-    await guide.getByRole('button',{name:'Close field guide'}).click();
+    await guide.getByRole('button',{name:/Back to/}).click();
   }
+  await closeToolsIfOpen(page);
   for(const [name,color] of [
     ['Trout — stocked waters','#38baff'],['Trout — stocked sections','#74d8fc'],['Trout — Class A wild streams','#97e175'],
     ['Trout — natural reproduction','#ae9cec'],['Trout — wilderness streams','#69e4d1'],
@@ -1511,7 +1522,7 @@ test('wildlife audio is opt-in, credited, interruptible and independently downlo
   await dialog.getByRole('button',{name:'Play recording'}).click();
   await expect.poll(()=>page.locator('#callAudio').evaluate(a=>a.currentTime)).toBeGreaterThan(0);
   expect(await page.locator('#callAudio').evaluate(a=>[a.loop,a.volume,a.currentSrc.startsWith('blob:')])).toEqual([true,.74,true]);
-  await dialog.getByRole('button',{name:'Back to map',exact:true}).click();
+  await dialog.getByRole('button',{name:'Back to Field tools',exact:true}).click();
   await expect.poll(()=>page.locator('#callAudio').evaluate(a=>a.paused)).toBe(true);
   await fieldTool(page,'#callsOpen');
   await dialog.getByRole('button',{name:'Delete downloaded audio'}).click();
@@ -1897,7 +1908,7 @@ test('Mark Location requires a selection or a fresh accurate GPS fix',async({pag
     await mark();
     await expect(dialog).toContainText(message);
     await expect(dialog.locator('#mobileMarkSave')).toBeDisabled();
-    await dialog.getByRole('button',{name:'Back to map'}).click();
+    await dialog.getByRole('button',{name:/Back to/}).click();
   }
   await page.evaluate(()=>{markFixtures.state='good'});
   await mark();
@@ -1928,4 +1939,51 @@ test('USFS vehicle roads recover from a transient ArcGIS operation error',async(
   await toggleLayer(page,'USFS full-size vehicle roads');
   await expect(page.locator('svg path[stroke="#e2a35d"]')).toBeInViewport();
   expect(requests).toBe(2);
+});
+
+test('categorized Tools returns to the previous screen with Android-style and in-app Back',async({page})=>{
+  await setup(page,route=>route.fulfill({json:collection([])}));
+  await page.goto(preview);
+  await tapMap(page,.46,.65);
+  const mapState=()=>page.evaluate(()=>[
+    map.getCenter(),map.getZoom(),map.getBearing(),fieldPoint,
+    Object.keys(overlayChoices).filter(name=>map.hasLayer(overlayChoices[name])),
+  ]);
+  const before=await mapState();
+  await openTools(page);
+  const tools=page.getByRole('dialog',{name:'Field tools'});
+  for(const name of ['Map and GPS','Field guides','Downloads and settings'])
+    await expect(tools.getByRole('region',{name,exact:true})).toBeVisible();
+  await tools.getByRole('button',{name:'Bushcraft'}).click();
+  const guide=page.getByRole('dialog',{name:'Field guide'});
+  await guide.getByLabel('Topic').selectOption({label:'Water treatment'});
+  await guide.getByRole('button',{name:'Back to Field tools'}).click();
+  await expect(tools).toBeVisible();
+  await tools.getByRole('button',{name:'Settings'}).click();
+  const settings=page.getByRole('dialog',{name:'Settings'});
+  await expect(settings).toBeVisible();
+  // Android browser Back traverses this same-document history entry.
+  await page.goBack();
+  await expect(tools).toBeVisible();
+  await expect(settings).toBeHidden();
+  await tools.getByRole('button',{name:'Bushcraft'}).click();
+  await expect(guide.getByLabel('Topic').locator('option:checked')).toHaveText('Water treatment');
+  await page.goBack();
+  await expect(tools).toBeVisible();
+  await page.goBack();
+  await expect(tools).toBeHidden();
+  expect(await mapState()).toEqual(before);
+  if(await compact(page))await page.setViewportSize({width:915,height:412});
+  await fieldTool(page,'#locationOpen');
+  const search=page.getByRole('dialog',{name:'Find location'});
+  await search.getByRole('searchbox').fill('40.63, -76.41');
+  await search.getByRole('button',{name:'Search',exact:true}).click();
+  await expect(search).toBeHidden();
+  await fieldTool(page,'#locationOpen');
+  await search.getByRole('button',{name:'Mark this location'}).click();
+  const mark=page.getByRole('dialog',{name:'Mark a location'});
+  await mark.getByRole('button',{name:'Back to Find location'}).click();
+  await expect(search).toBeVisible();
+  await page.goBack();
+  await expect(tools).toBeVisible();
 });

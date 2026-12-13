@@ -18,6 +18,10 @@ V16 adds bounded recovery for the USFS roads query. V15 publication awaits the r
 
 Complete. Corrected Bushcraft water and knot guidance and Wild Edibles emergency links. Both browser projects verified the offline guide and all 30 plant images.
 
+## V16 Tools
+
+Complete on stabilization. Existing functions are grouped, with browser and in-app Back returning to the prior tool screen. Physical handset checks remain open.
+
 ## Unfinished and held work
 
 - **Bigfoot:** Public dataset redistribution requires publisher permission and reviewed location precision. Document polygon, line and mixed-geometry meaning and privacy before mapping them. Preserve the isolated personal importer.

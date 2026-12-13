@@ -1,4 +1,62 @@
 (function(root){
+ const historyKey='keystoneScreens',session=String(performance.timeOrigin);
+ const scrolls=new Map();
+ let stack=[],active=null,returning=false;
+ function show(next){
+  const dialog=next.length?document.getElementById(next.at(-1)):null;
+  if(dialog===active&&dialog?.open)return;
+  if(active){
+   scrolls.set(active.id,active.scrollTop);
+   active.close();
+  }
+  stack=next;
+  active=dialog;
+  if(!dialog)return;
+  const button=dialog.querySelector('form[method="dialog"] button');
+  if(button){
+   const parent=next.length>1?document.getElementById(next.at(-2)):null;
+   const title=parent&&document.getElementById(parent.getAttribute('aria-labelledby'))?.textContent;
+   button.textContent=title?'Back to '+title:'Back to map';
+   button.removeAttribute('aria-label');
+  }
+  dialog.showModal();
+  dialog.scrollTop=scrolls.get(dialog.id)||0;
+ }
+ function openScreen(id){
+  if(returning||active?.id===id)return;
+  const next=[...stack,id];
+  history.pushState({...history.state,[historyKey]:{session,next}},'');
+  show(next);
+ }
+ function backScreen(){
+  if(!stack.length||returning)return;
+  returning=true;
+  history.back();
+ }
+ function exitScreens(){
+  if(!stack.length||returning)return;
+  const depth=stack.length;
+  returning=true;
+  show([]);
+  history.go(-depth);
+ }
+ root.addEventListener('popstate',event=>{
+  returning=false;
+  const navigation=event.state?.[historyKey];
+  show(navigation?.session===session?navigation.next:[]);
+ });
+ document.addEventListener('submit',event=>{
+  if(active&&event.target.closest('dialog')===active&&event.target.method==='dialog'){
+   event.preventDefault();
+   backScreen();
+  }
+ });
+ document.addEventListener('cancel',event=>{
+  if(event.target===active){
+   event.preventDefault();
+   backScreen();
+  }
+ },true);
  function isMobile(){
   return root.matchMedia('(max-width:760px), (max-width:1024px) and (max-height:520px)').matches;
  }
@@ -36,9 +94,9 @@
   }
   for(const tab of tabs)tab.onclick=()=>setView(tab.dataset.view);
   sheetButton.onclick=()=>setSheet(states[(states.indexOf(panel.dataset.sheet)+1)%states.length]);
-  document.getElementById('toolsOpen').onclick=()=>tools.showModal();
-  document.getElementById('mapTools').addEventListener('click',event=>{
-   if(event.target.closest('button')&&tools.open)tools.close();
+  document.getElementById('toolsOpen').onclick=()=>openScreen('toolsDialog');
+  tools.addEventListener('click',event=>{
+   if(event.target.closest('button[data-map-action]'))exitScreens();
   },true);
   document.getElementById('modeToggle').addEventListener('click',()=>{
    if(document.getElementById('run').disabled)return;
@@ -118,7 +176,7 @@
   scout.querySelector('.screenReturn').addEventListener('submit',()=>{
    if(!find('run').disabled)root.setHuntMode('Map');
   });
-  find('mobileTools').onclick=()=>tools.showModal();
+  find('mobileTools').onclick=()=>openScreen('toolsDialog');
   find('mobileLayers').onclick=()=>{layersMenu.hidden=false;find('mobileLayersScreen').showModal()};
   find('mobileGps').onclick=()=>gps.active?gps.resume():gps.start();
   let markRequest=0;
@@ -132,7 +190,7 @@
    markSave.textContent=selected?'Mark selected location':'Mark current GPS location';
    markStatus.textContent=selected?'Selected point':'Getting current GPS location…';
    find('mobileMarkName').value='';
-   markDialog.showModal();
+   openScreen('mobileMarkScreen');
    try{
     const point=selected||await gps.currentMarkPosition();
     if(request!==markRequest||!markDialog.open)return;
@@ -145,10 +203,7 @@
    }
   }
   find('mobileMark').onclick=openMark;
-  find('toolsMark').onclick=()=>{
-   tools.close();
-   openMark();
-  };
+  find('toolsMark').onclick=openMark;
   find('mobileMarkSave').onclick=()=>{
    if(!markCenter)return;
    const point=markCenter;
@@ -163,23 +218,20 @@
    button.onclick=()=>{
     gps.suspend();
     map.setView(point,map.getZoom(),{animate:false});
-    find('mobileSavedScreen').close();
+    exitScreens();
     marker.openPopup();
    };
    find('mobileMarksEmpty').hidden=true;
    markList.append(button);
    markCenter=null;
-   find('mobileMarkScreen').close();
+   exitScreens();
    marker.openPopup();
   };
   for(const button of scout.querySelectorAll('[data-scout-step]')){
    button.onclick=()=>chooseStep(button.dataset.scoutStep);
   }
   for(const button of find('mobileToolLinks').querySelectorAll('button')){
-   button.onclick=()=>{
-    tools.close();
-    find(button.dataset.screen).showModal();
-   };
+   button.onclick=()=>openScreen(button.dataset.screen);
   }
   for(const id of ['start','changeArea']){
    find(id).addEventListener('click',()=>{
@@ -212,7 +264,7 @@
    }
    layersMenu.hidden=!compact;
    if(!compact){
-    for(const dialog of document.querySelectorAll('.mobileScreen[open]'))dialog.close();
+    for(const dialog of [scout,find('mobileLayersScreen')])if(dialog.open)dialog.close();
    }else{
     find('mapView').hidden=false;
    }
@@ -227,5 +279,5 @@
   });
   configure();
  }
- root.keystoneFieldLayout={initialize,initializeMobile,groupLayers,isMobile};
+ root.keystoneFieldLayout={initialize,initializeMobile,groupLayers,isMobile,openScreen,exitScreens};
 })(globalThis);

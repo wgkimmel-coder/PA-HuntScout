@@ -148,8 +148,7 @@
   };
   openButton.hidden=false;
   openButton.onclick=()=>{
-   get('toolsDialog').close();
-   dialog.showModal();
+   keystoneFieldLayout.openScreen(dialog.id);
    perform(null,'Synthetic fixtures ready.');
   };
   dialog.querySelectorAll('[data-record]').forEach(button=>{

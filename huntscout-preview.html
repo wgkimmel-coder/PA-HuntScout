@@ -69,9 +69,24 @@
 <dialog id="toolsDialog" aria-labelledby="toolsTitle">
  <form method="dialog"><button type="submit" aria-label="Close field tools">Back to map</button></form>
  <h2 id="toolsTitle">Field tools</h2>
- <section class="toolsSection" aria-label="Map and GPS tools"><h3>Map and GPS</h3><div id="mapTools"><button id="toolsMark" type="button">Mark Location</button><button id="measureTool">Measure</button><button id="clearMeasure" hidden>Clear measure</button><button type="button" id="startSelected" hidden>Start at selected point</button><button id="copyPoint" hidden>Copy point</button><button id="offlineOpen" hidden>Offline maps</button><button id="testRecordsOpen" hidden>Test records</button><button id="locationOpen" type="button">Find location</button><button id="settingsOpen" type="button">Settings</button></div></section>
- <section id="mobileToolLinks" class="toolsSection" aria-label="Field resources" hidden><h3>Field resources</h3><button type="button" data-screen="mobileSavedScreen">Saved locations</button><button type="button" data-screen="mobileJournalScreen">Journal</button><button type="button" data-screen="fieldGuide">Field guide</button></section>
- <section class="toolsSection toolsGuides" aria-label="Field guides"><h3>Field guides</h3><button type="button" data-guide="camp">Bushcraft</button><button type="button" data-guide="edibles">Wild Edibles</button><button type="button" data-guide="mushrooms">Mushroom Guide</button><button type="button" data-guide="regulations">PA Regulations</button><button type="button" id="callsOpen">Wildlife Calls</button></section>
+ <section class="toolsSection" aria-label="Map and GPS"><h3>Map and GPS</h3><div id="mapTools">
+  <button id="locationOpen" type="button">Find location</button><button id="toolsMark" type="button">Mark Location</button>
+  <button id="measureTool" data-map-action>Measure</button><button id="clearMeasure" data-map-action hidden>Clear measure</button>
+  <button type="button" id="startSelected" hidden>Start at selected point</button><button id="copyPoint" data-map-action hidden>Copy point</button>
+ </div></section>
+ <section class="toolsSection toolsGuides" aria-label="Field guides"><h3>Field guides</h3>
+  <button type="button" data-guide="camp">Bushcraft</button><button type="button" data-guide="edibles">Wild Edibles</button>
+  <button type="button" data-guide="mushrooms">Mushroom Guide</button><button type="button" data-guide="regulations">PA Regulations</button>
+  <button type="button" id="callsOpen">Wildlife Calls</button>
+ </section>
+ <section id="mobileToolLinks" class="toolsSection" aria-label="Personal records" hidden><h3>Personal records</h3>
+  <button type="button" data-screen="mobileSavedScreen">Saved locations</button><button type="button" data-screen="mobileJournalScreen">Journal</button>
+  <button type="button" data-screen="fieldGuide">Field guide</button>
+ </section>
+ <section class="toolsSection toolsGuides" aria-label="Downloads and settings"><h3>Downloads and settings</h3>
+  <button id="offlineOpen" hidden>Offline maps</button><button id="settingsOpen" type="button">Settings</button>
+  <button id="testRecordsOpen" hidden>Test records</button>
+ </section>
 </dialog>
 <dialog id="locationSearch" class="mobileScreen" aria-labelledby="locationTitle">
  <form method="dialog" class="screenReturn"><button>Back to map</button></form>
@@ -1239,7 +1254,7 @@ startSelected.onclick=()=>{
  measuring=false;
  document.getElementById('measureTool').textContent='Measure';
  setStart(fieldPoint);
- document.getElementById('toolsDialog').close();
+ keystoneFieldLayout.exitScreens();
 };
 document.getElementById('markSelected').onclick=()=>document.getElementById('mobileMark').click();
 
@@ -1385,8 +1400,7 @@ function initializeSettings(){
   }
  }catch{}
  get('settingsOpen').onclick=()=>{
-  get('toolsDialog').close();
-  get('mobileSettingsScreen').showModal();
+  keystoneFieldLayout.openScreen('mobileSettingsScreen');
  };
  function store(prefs,message){
   try{

@@ -8,6 +8,10 @@ The official USFS MVUM road query had returned ArcGIS operation error 400 with e
 
 Corrected the offline water-treatment instructions against CDC guidance and distinguished two separate half hitches. Replaced the inaccessible generic REI reference with accessible, knot-specific illustrations. Wild Edibles now has directly callable Poison Control and 911 links. The disconnected browser test passed in both projects, including the corrected text, links, Bushcraft diagrams and all 30 plant photographs. Every existing plant source and lookalike URL returned HTTP 200 during the audit; no photograph required replacement. External references still require connectivity.
 
+### Tools and Back navigation
+
+Grouped Tools under Map and GPS, Field guides, Personal records, and Downloads and settings. Tool screens now use same-document history. In-app Back, Escape and Android-style browser Back return to the previous screen without reconstructing the map. Map actions such as saving a mark, showing an offline area or starting navigation intentionally return to the map. The focused matrix passed 14 cases covering guides, GPS marking, address navigation, audio, downloads, data isolation and Back with map state unchanged. Android hardware Back was not physically tested.
+
 ## Operation FUNGUS V15 · Bigfoot verification
 
 Recovered the V14 local-only Bigfoot importer. It retains sanitized approximate point records in preview-scoped storage. V15 validates records read back from local storage and prevents a sighting popup from becoming a Scout starting point or boundary corner. Both focused Chromium profiles passed the 1,254-point synthetic fixture, clustering, overlap navigation, invalid input, shell upgrade, offline replacement, deletion and Scout isolation. The V14 30-profile guide and importer preview was published at `fb47609` after hosted run `49023961902`. [Bigfoot source and import notes](BIGFOOT_DATA_REVIEW.md) · [Master backlog](MASTER_BACKLOG.md)

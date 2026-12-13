@@ -178,8 +178,7 @@
    }
   };
   get('callsOpen').onclick=()=>{
-   get('toolsDialog').close();
-   dialog.showModal();
+   keystoneFieldLayout.openScreen(dialog.id);
    category.onchange();
   };
   dialog.addEventListener('close',()=>{revision++;stop()});

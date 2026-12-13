@@ -378,19 +378,18 @@
   document.getElementById('guideOpen').onclick=()=>{
    mode.value='species';
    mode.onchange();
-   dialog.showModal();
+   keystoneFieldLayout.openScreen(dialog.id);
   };
   for(const button of document.querySelectorAll('button[data-guide]')){
    button.onclick=()=>{
-    document.getElementById('toolsDialog').close();
     mode.value=button.dataset.guide;
     mode.onchange();
-    dialog.showModal();
+    keystoneFieldLayout.openScreen(dialog.id);
    };
   }
   document.getElementById('guideMap').onclick=()=>{
    showLayer(layers.value);
-   dialog.close();
+   keystoneFieldLayout.exitScreens();
   };
  }
  root.keystoneFieldGuide={initialize,officialLink,troutRules,fishing,pheasantInfo,pfbcStocking};
