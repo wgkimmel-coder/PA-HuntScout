@@ -1,5 +1,15 @@
 # Keystone Fieldcraft master backlog
 
+## Comprehensive stabilization defect register
+
+| Area | Defect or verification gap | State |
+| --- | --- | --- |
+| Bigfoot activation | Enabled layer could appear empty when all reports were outside the map view. | Repaired and verified in a staged bundle with actual source KML and KMZ. |
+| Bigfoot KMZ | A browser without raw-deflate support could show an unclear compression error. | Explicit KML fallback. Chromium actual KMZ verified. |
+| GPS settings | Follow and breadcrumb preferences and last WMU were outside Save All Settings. | In progress. |
+| Full application | Validate current controls, providers, storage, offline behavior and release regressions. | In progress. |
+
+
 ## V21 V20 audit
 
 Complete. Public preview artifacts matched, all three viewport smoke checks passed, and no defect reproduced.
@@ -10,7 +20,7 @@ Implemented and verified bounded device-local downloads, per-source retry, rende
 
 ## V21 offline Scout road screening
 
-Implemented and tested shared online/offline road exclusion, with saved 25, 50 and 100 m choices and explicit incomplete or uncovered data messages. Adjacent road snapshot stitching and completeness of mapped centerlines remain open. Preview release awaits hosted verification.
+Implemented and tested shared online/offline road exclusion, with saved 25, 50 and 100 m choices and explicit incomplete or uncovered data messages. Adjacent road snapshot stitching and completeness of mapped centerlines remain open. V21 released at `e73c75f` after hosted verification and public disconnected checks.
 
 ## V20 provider recovery
 

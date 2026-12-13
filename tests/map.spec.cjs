@@ -2048,10 +2048,14 @@ test('personal Bigfoot import clusters, keeps overlapping reports and survives a
   await input('fixture.kml',data);
   await expect(menu).toContainText('1254 imported sightings');
   await expect(toggle).not.toBeChecked();
-  await page.evaluate(()=>map.setView([40.62,-76.40],9,{animate:false}));
+  await page.evaluate(()=>map.setView([41.8,-80.1],15,{animate:false}));
   await toggle.check();
+  await expect(menu).toContainText('No imported sightings in this view');
+  await menu.getByRole('button',{name:'Show imported sightings'}).click();
+  await expect(toggle).toBeChecked();
   await close();
   await expect.poll(()=>page.locator('.bigfoot-marker').count()).toBeGreaterThan(0);
+  await page.evaluate(()=>map.setView([40.62,-76.40],9,{animate:false}));
   expect(await page.locator('.bigfoot-marker').count()).toBeLessThan(100);
   const profile=testInfo.project.name==='mobile';
   if(profile)await page.setViewportSize({width:915,height:412});

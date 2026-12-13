@@ -46,8 +46,10 @@
    if(payload.byteLength!==member.expected)fail();
    return decoder.decode(payload);
   }
-  if(!root.DecompressionStream)throw Error('This browser supports KML import only. Download the KML version.');
-  const reader=new Blob([payload]).stream().pipeThrough(new DecompressionStream('deflate-raw')).getReader();
+  let decompressor;
+  try{decompressor=new root.DecompressionStream('deflate-raw')}
+  catch{throw Error('This browser supports KML import only. Download the KML version.')}
+  const reader=new Blob([payload]).stream().pipeThrough(decompressor).getReader();
   let total=0,xml='';
   try{
    for(;;){
@@ -124,12 +126,15 @@
   file.type='file';file.accept='.kml,.kmz,application/vnd.google-earth.kml+xml,application/vnd.google-earth.kmz';
   file.setAttribute('aria-label','Import personal Bigfoot KML or KMZ');
   status.setAttribute('role','status');
-  const remove=node('button','Remove imported sightings');
-  remove.type='button';
+  const remove=node('button','Remove imported sightings'),showMap=node('button','Show imported sightings');
+  remove.type=showMap.type='button';
   controls.append(node('summary','Manage personal Bigfoot import'),
    node('p','Reported encounters. Import a copy you may use under the source terms. Coordinates are approximate. Data stays in this browser.'),
-   link('PA Bigfoot Encounters source',publisher),node('br'),link('Download source KML',exportUrl),node('br'),file,remove,status);
-  section.append(node('h3','Reported sightings'),label,controls);
+   link('PA Bigfoot Encounters source',publisher),node('br'),link('Download source KML',exportUrl),node('br'),file,showMap,remove,status);
+  const coverage=node('p');
+  coverage.setAttribute('role','status');
+  coverage.hidden=true;
+  section.append(node('h3','Reported sightings'),label,coverage,controls);
   menu.append(section);
 
   let saved;
@@ -143,7 +148,7 @@
     reportNumber:typeof record.reportNumber==='string'&&/^\d{1,8}$/.test(record.reportNumber)?record.reportNumber:null,
    })):[];
   function update(){
-   toggle.disabled=!records.length;remove.disabled=!records.length;
+   toggle.disabled=showMap.disabled=remove.disabled=!records.length;
    status.textContent=records.length?records.length+' imported sightings':'No personal sightings imported.';
   }
   function popup(group){
@@ -167,6 +172,7 @@
    show();return content;
   }
   function render(){
+   coverage.hidden=true;
    if(!toggle.checked)return;
    layer.clearLayers();
    const visible=map.getBounds().pad(.15),zoom=map.getZoom(),groups=new Map();
@@ -176,6 +182,10 @@
     const id=zoom>=15?row.lat+','+row.lng:Math.floor(p.x/48)+','+Math.floor(p.y/48);
     if(!groups.has(id))groups.set(id,[]);
     groups.get(id).push(row);
+   }
+   if(!groups.size){
+    coverage.textContent='No imported sightings in this view. Open Manage personal Bigfoot import to show them.';
+    coverage.hidden=false;
    }
    for(const group of groups.values()){
     const center=group.reduce(([y,x],r)=>[y+r.lat/group.length,x+r.lng/group.length],[0,0]);
@@ -188,13 +198,20 @@
    }
   }
   toggle.onchange=()=>{
-   if(toggle.checked){layer.addTo(map);render()}else{layer.remove();layer.clearLayers()}
+   if(toggle.checked){layer.addTo(map);render()}else{layer.remove();layer.clearLayers();coverage.hidden=true}
+  };
+  showMap.onclick=()=>{
+   if(!records.length)return;
+   toggle.checked=true;
+   const area=L.latLngBounds(records.map(record=>[record.lat,record.lng]));
+   map.fitBounds(area,{padding:[24,24],maxZoom:15,animate:false});
+   toggle.onchange();
   };
   map.on('moveend',render);
   file.onchange=async()=>{
    const selected=file.files[0];
    if(!selected)return;
-   file.disabled=remove.disabled=true;
+   file.disabled=showMap.disabled=remove.disabled=true;
    status.textContent='Reading local file…';
    try{
     const result=await parse(selected);

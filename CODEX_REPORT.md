@@ -1,5 +1,15 @@
 # Keystone Fieldcraft development report
 
+## Comprehensive stabilization
+
+### Bigfoot activation and import
+
+The publisher-linked KML and original KMZ each imported 1,254 point reports in mobile portrait, landscape and desktop. The prior build could enable the layer without visible feedback when every imported report was outside the map view. The layer now indicates that condition. Its existing import section can fit the map to imported points and activate the layer. Browsers without raw-deflate support receive the KML fallback instruction. The two automated profiles passed importer, clustering, overlap, shell upgrade and disconnected reload coverage. The source exports were tested from private temporary files and excluded from git and the bundle.
+
+### V21 release closeout
+
+Hosted gate `49124156874` passed and public preview commit `e73c75fb6d46e3cae4c5a5a2c4cdab161eca7959` matched the tested HTML and worker. The full local browser run passed 74 cases with two expected skips. Public Chromium verified three rendered road layers, disconnected 50 m screening and deletion in all three viewports. [V21 hosted gate](https://github.com/wgkimmel-coder/PA-HuntScout/actions/runs/49124156874)
+
 ## Operation FUNGUS V21
 
 ### V20 verification
