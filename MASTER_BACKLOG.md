@@ -14,6 +14,10 @@ Production integration remains outside the preview work. Research and synthetic 
 
 V16 adds bounded recovery for the USFS roads query. V15 publication awaits the resulting hosted gate. The existing USFS full-size vehicle roads check failed in the live browser and provider tests. The verified public preview remains at V14.
 
+## V16 guide audit
+
+Complete. Corrected Bushcraft water and knot guidance and Wild Edibles emergency links. Both browser projects verified the offline guide and all 30 plant images.
+
 ## Unfinished and held work
 
 - **Bigfoot:** Public dataset redistribution requires publisher permission and reviewed location precision. Document polygon, line and mixed-geometry meaning and privacy before mapping them. Preserve the isolated personal importer.

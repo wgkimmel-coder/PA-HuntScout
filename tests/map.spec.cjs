@@ -858,11 +858,18 @@ test('offline preview cancels, downloads and navigates after a disconnected relo
     await guide.getByLabel('Guide',{exact:true}).selectOption('camp');
     await guide.getByLabel('Topic').selectOption({label:'Water treatment'});
     await expect(guide).toContainText('rolling boil for 1 minute');
+    await expect(guide).toContainText('filter and then disinfect');
+    await guide.getByLabel('Topic').selectOption({label:'Cordage and hitches'});
+    await expect(guide).toContainText('Make a second half hitch');
+    await expect(guide.getByRole('link',{name:'Two half hitches illustration'}))
+      .toHaveAttribute('href','https://www.animatedknots.com/two-half-hitches-knot');
     await guide.getByLabel('Topic').selectOption({label:'Pennsylvania camping rules'});
     await expect(guide).toContainText('March 1 through May 25');
     await expect(guide.getByRole('link',{name:/State parks/})).toHaveAttribute('href',/s11\.218\.html/);
     await guide.getByLabel('Guide',{exact:true}).selectOption('edibles');
     await expect(guide).toContainText('A photo or location alone cannot confirm edibility');
+    await expect(guide.getByRole('link',{name:'Poison Control at 1-800-222-1222'}))
+      .toHaveAttribute('href','tel:18002221222');
     await guide.getByLabel('Guide',{exact:true}).selectOption('camp');
     const topics=guide.getByLabel('Topic');
     for(const label of ['A-frame tarp','Lean-to tarp','Tinder and fire lays']){

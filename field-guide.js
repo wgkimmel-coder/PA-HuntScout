@@ -111,18 +111,18 @@
    art:['  ╔════════════╗','  ║            ║','  ║   tinder   ║','  ║            ║','  ╚════════════╝'].join('\n')}],
   ['Water treatment',[
    'Carry water and a backup treatment method. If possible, let cloudy water settle and strain it through clean cloth before treatment.',
-   'Bring clear water to a rolling boil for 1 minute, or 3 minutes above 6,500 feet. If you cannot boil, follow the CDC guidance and product directions for filtration and disinfection.',
-   'Choose a different source when you suspect fuel, chemical contamination, or harmful algal blooms.',
+   'Bring clear water to a rolling boil for 1 minute, or 3 minutes above 6,500 feet. If you cannot boil, filter and then disinfect the water according to the product directions. Most portable filters remove parasites but do not remove viruses or bacteria.',
+   'Choose a different source when you suspect fuel, chemical contamination, or harmful algal blooms. Boiling or disinfecting cannot make toxic contamination safe.',
   ],[['CDC water treatment for hiking and camping','https://www.cdc.gov/drinking-water/prevention/water-treatment-hiking-camping-traveling.html']]],
   ['Knots',[
    'Use a bowline for a fixed tarp loop. Make a small loop in the standing line, pass the free end through it, around the standing line, and back through the small loop. Dress and tighten the knot.',
    'Practice with spare cord before leaving. These camp knots are for gear and shelter. Use trained techniques and rated equipment for climbing or rescue.',
-  ],[['REI knot illustrations','https://www.rei.com/learn/expert-advice/climbing-knots.html']]],
+  ],[['Bowline illustration','https://www.animatedknots.com/bowline-knot']]],
   ['Cordage and hitches',[
    'For lightweight repairs, use dry non-brittle cord. To make practice cordage, split a legal source of dry fiber into two bundles. Twist one bundle away from you, cross it over the other toward you, then repeat. Stagger any splices.',
-   'Use two half hitches to tie a guyline around a stake. Pass the free end around the stake, then around the standing part and through the loop twice in the same direction. Dress it and pull tight.',
-   'For an adjustable line, practice a taut-line hitch with purchased cord. Inspect knots and fiber for abrasion after rain or wind. Use rated gear and trained methods for loads, climbing or rescue.',
-  ],[['REI knot illustrations','https://www.rei.com/learn/expert-advice/climbing-knots.html']]],
+   'Use two half hitches to tie a guyline around a stake. Pass the free end around the stake, then make a half hitch around the standing part. Make a second half hitch around the standing part in the same direction, next to the first. Dress both hitches and pull tight.',
+   'For an adjustable line, practice a midshipman’s hitch with purchased cord. Inspect knots and fiber for abrasion after rain or wind. Use rated gear and trained methods for loads, climbing or rescue.',
+  ],[['Two half hitches illustration','https://www.animatedknots.com/two-half-hitches-knot'],['Midshipman’s hitch illustration','https://www.animatedknots.com/midshipmans-hitch-knot']]],
   ['Equipment repair',[
    'Carry a needle and strong thread, spare cord, repair tape and a small patch. Dry and clean a tarp before applying tape. Round patch corners, extend the patch beyond the tear on every side, and press flat.',
    'For a split pack seam, remove the load, stitch through sound material on both sides and tie off securely. Keep the load light until a permanent repair can be made.',
