@@ -444,8 +444,10 @@ test('saved waypoints render blue and preview interactions leave their storage i
   await page.locator('#propertySelect').selectOption('Synthetic property');
   await expect(page.locator('#propertyStatus')).toContainText('1 saved waypoints');
   await expect(page.locator('.hunt-pin span')).toHaveCSS('background-color','rgb(50, 123, 209)');
-  if(await compact(page))await page.getByRole('button',{name:'Back to map',exact:true}).click();
-  else await page.locator('#modeToggle').click();
+  if(await compact(page)){
+    await page.getByRole('button',{name:'Back to Field tools',exact:true}).click();
+    await page.locator('#toolsDialog').getByRole('button',{name:'Back to map',exact:true}).click();
+  }else await page.locator('#modeToggle').click();
   await scoutStep(page,'start');
   await page.locator('#start').click();
   await tapMap(page,.35,.35);
@@ -1058,7 +1060,7 @@ test('official motorized routes and public campsites render with designation det
       paths.some(path=>{
         const b=path.getBoundingClientRect(),m=document.getElementById('topo').getBoundingClientRect();
         return b.right>m.left&&b.left<m.right&&b.bottom>m.top&&b.top<m.bottom;
-      })),{timeout:18000}).toBe(true);
+      })),{timeout:18000,message:name+' renders official geometry inside the map'}).toBe(true);
     const flags=await page.evaluate(name=>{
       const active=overlayChoices[name];
       const bounds=map.getBounds().pad(-.15);
