@@ -1,5 +1,9 @@
 # Keystone Fieldcraft master backlog
 
+## V20 provider recovery
+
+Verified the alternate USFS MVUM_02 service and retained MVUM_01 as fallback. Offline layers keep the last successful geometry and refresh on reconnect. Eight focused browser cases and all 44 provider contracts passed locally. V19 release awaits the hosted gate.
+
 ## V19 prior-work audit
 
 V17 source `a65a254` was committed and its verified isolated preview `9c3590b` was published. No V18 checkpoint or assignment record was present in the available repository and release history. Fourteen unavailable recordings remain individually documented. New V19 work prioritizes personal use, official inputs and device-local storage.

@@ -9,7 +9,8 @@ const stateForest='https://www.gis.dcnr.pa.gov/agsprod/rest/services/BOF/HuntSta
 const stateForestTrails='https://www.gis.dcnr.pa.gov/agsprod/rest/services/BOF/State_Forests/MapServer';
 const pheasant='https://services1.arcgis.com/k8yxvICm95iIFicb/arcgis/rest/services/Pheasant_Hunting_Pennsylvania/FeatureServer';
 const fishMirror='https://services.pasda.psu.edu/arcgis/rest/services/pasda/PAFishBoat/MapServer';
-const mvum='https://apps.fs.usda.gov/arcx/rest/services/EDW/EDW_MVUM_01/MapServer';
+const mvum='https://apps.fs.usda.gov/arcx/rest/services/EDW/EDW_MVUM_02/MapServer';
+const mvumFallback=mvum.replace('MVUM_02','MVUM_01');
 const camping='https://www.gis.dcnr.pa.gov/agsprod/rest/services/BOF/Camping/MapServer';
 const fishLayers=[
   [0,/^Access /,'Point','ACC_NAME',true],
@@ -71,8 +72,8 @@ async function json(url){
     }
     assert.ok(response.ok,'HTTP '+response.status);
     const body=await response.json();
-    if(url.startsWith(mvum+'/1/query?')&&body.error?.code===400&&body.error.extendedCode===-2147467261&&attempt<attempts){
-      console.warn('USFS road query returned a transient ArcGIS operation error; retry '+attempt);
+    if([mvum,mvumFallback].some(root=>url.startsWith(root+'/1/query?')||url.startsWith(root+'/2/query?'))&&body.error?.code===400&&body.error.extendedCode===-2147467261&&attempt<attempts){
+      console.warn('USFS MVUM query returned a transient ArcGIS operation error; retry '+attempt);
       await delay(500*attempt);
       continue;
     }
@@ -81,7 +82,7 @@ async function json(url){
   }
 }
 
-async function check([root,id,name,geometry,field,probe,extent='-76.48,40.55,-76.31,40.69',where='1=1']){
+async function checkSource([root,id,name,geometry,field,probe,extent='-76.48,40.55,-76.31,40.69',where='1=1']){
   const url=root+'/'+id;
   const metadata=await json(url+'?f=json');
   assert.match(metadata.name,name);
@@ -96,6 +97,16 @@ async function check([root,id,name,geometry,field,probe,extent='-76.48,40.55,-76
     assert.ok(!data.exceededTransferLimit&&!data.properties?.exceededTransferLimit,'Partial feature results');
     console.log(url,metadata.name,data.features.length+' public reference features');
   }else console.log(url,metadata.name,field);
+}
+
+async function check(contract){
+  try{
+    await checkSource(contract);
+  }catch(error){
+    if(contract[0]!==mvum)throw error;
+    console.warn('USFS '+contract[1]+' primary failed: '+error.message+'; verifying the alternate official service');
+    await checkSource([mvumFallback,...contract.slice(1)]);
+  }
 }
 
 (async()=>{

@@ -564,7 +564,9 @@ b.append(title,use,why,meta);
 b.onclick=()=>{map.panTo(p.ll);p.marker.openPopup();p.openDetails();document.getElementById('candidateDetails').scrollIntoView({block:'nearest'})};list.append(b)});if(rankedResults.length&&!shown.length)list.textContent='No shortlisted candidates match this access filter.'}
 const {ringContains,validHuntRing,visiblePolygonLabel}=scoutingGeometry;
 function landContains(features,lat,lon){return features.some(f=>{const g=f.geometry;if(!g)return false;const polys=g.type==='Polygon'?[g.coordinates]:g.type==='MultiPolygon'?g.coordinates:[];return polys.some(p=>p.length&&ringContains(p[0],lon,lat)&&!p.slice(1).some(r=>ringContains(r,lon,lat)))})}
-const mvumRoot='https://apps.fs.usda.gov/arcx/rest/services/EDW/EDW_MVUM_01/MapServer';
+// USFSEnterpriseContent publishes both service variants with the same MVUM fields.
+const mvumRoot='https://apps.fs.usda.gov/arcx/rest/services/EDW/EDW_MVUM_02/MapServer';
+const mvumFallback='https://apps.fs.usda.gov/arcx/rest/services/EDW/EDW_MVUM_01/MapServer';
 const pgcRoot='https://pgcmaps.pa.gov/arcgis/rest/services/PGC/PGC_PUBLIC/MapServer';
 const pasdaPgc='https://mapservices.pasda.psu.edu/server/rest/services/pasda/PennsylvaniaGameCommission/MapServer';
 // PGC public map metadata lists these layers, but its spatial queries returned no SGL or parking features.
@@ -584,18 +586,18 @@ async function queryLayers(sources, query, signal, accept=()=>true, maxBytes){
    const layers=await Promise.all(ids.map(async id=>{
     const url=root+'/'+id+'/query?'+query;
     let response,data;
-    const retryRoads=root===mvumRoot&&id===1;
-    for(let attempt=0;attempt<(retryRoads?3:1);attempt++){
+    const retryMvum=(root===mvumRoot||root===mvumFallback)&&[1,2].includes(id);
+    for(let attempt=0;attempt<(retryMvum?2:1);attempt++){
      signal?.throwIfAborted();
      try{
-      const timeout=AbortSignal.timeout(retryRoads?5000:10000);
+      const timeout=AbortSignal.timeout(retryMvum?3500:10000);
       response=await fetch(url,{signal:signal?AbortSignal.any([signal,timeout]):timeout});
       data=await (maxBytes?keystoneOffline.boundedJson(response,maxBytes):response.json());
       const arcgisFailure=data?.error;
-      if(!retryRoads||attempt===2||!(response.status===429||response.status>=500||
+      if(!retryMvum||attempt===1||!(response.status===429||response.status>=500||
          arcgisFailure?.code===400&&arcgisFailure.extendedCode===-2147467261))break;
      }catch(error){
-      if(!retryRoads||attempt===2||signal?.aborted)throw error;
+      if(!retryMvum||attempt===1||signal?.aborted)throw error;
      }
      await new Promise(resolve=>setTimeout(resolve,350*(attempt+1)));
     }
@@ -987,6 +989,10 @@ function vectorOverlay(sources,color,label,{minZoom=0,kind,details,where,fields}
   if(!layer.getLayers().length&&lastFeatures.length)showFeatures(lastFeatures);
   positionLabels(extent);
   if(kind)query.set('maxAllowableOffset',kind==='wmu'?'.00015':'.00002');
+  if(!navigator.onLine){
+   reportLayer(layer,label+': offline'+(layer.getLayers().length?'; showing previous results.':'.'));
+   return;
+  }
   try{
    const features=await queryLayers(sources,query,controller.signal,kind?isBoundary:f=>f?.type==='Feature'&&Array.isArray(f.geometry?.coordinates));
    if(controller.signal.aborted)return;
@@ -998,8 +1004,19 @@ function vectorOverlay(sources,color,label,{minZoom=0,kind,details,where,fields}
    if(!controller.signal.aborted)reportLayer(layer,label+': unavailable or incomplete'+(layer.getLayers().length?'; showing previous results.':'.'));
   }
  }
- layer.on('add',()=>{map.on('moveend',load);load()});
- layer.on('remove',()=>{request?.abort();map.off('moveend',load);reportLayer(layer)});
+ layer.on('add',()=>{
+  map.on('moveend',load);
+  window.addEventListener('online',load);
+  window.addEventListener('offline',load);
+  load();
+ });
+ layer.on('remove',()=>{
+  request?.abort();
+  map.off('moveend',load);
+  window.removeEventListener('online',load);
+  window.removeEventListener('offline',load);
+  reportLayer(layer);
+ });
  return layer;
 }
 const gameLands=vectorOverlay(sglSources,'#65ff65','State Game Lands',{kind:'sgl'});
@@ -1025,7 +1042,7 @@ function officialMotorLayer(id,color,atv){
  const conditions=atv?"trailstatus='EX - EXISTING' AND atv='open'":
   "routestatus='EX - EXISTING' AND (passengervehicle='open' OR highclearancevehicle='open' OR truck='open')";
  const fields=['id','name','forestname',...mvumVehicles.flatMap(([flag,,dates])=>[flag,dates])];
- return vectorOverlay([[mvumRoot,[id]]],color,name,{minZoom:12,where:conditions,fields,details:properties=>{
+ return vectorOverlay([[mvumRoot,[id]],[mvumFallback,[id]]],color,name,{minZoom:12,where:conditions,fields,details:properties=>{
   const heading=[properties?.id,properties?.name].filter(Boolean).join(' · ')||name;
   const details=featureDetails(heading,'USFS Motor Vehicle Use Map · '+(properties?.forestname||'Verify the local forest map'),
    'Official USFS route layer and metadata',mvumRoot+'/'+id);

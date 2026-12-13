@@ -2029,7 +2029,7 @@ test('Mark Location requires a selection or a fresh accurate GPS fix',async({pag
 test('USFS vehicle roads recover from a transient ArcGIS operation error',async({page})=>{
   await setup(page,route=>route.fulfill({json:collection([])}));
   let requests=0;
-  await page.route('**/EDW_MVUM_01/MapServer/1/query?*',route=>{
+  await page.route('**/EDW_MVUM_02/MapServer/1/query?*',route=>{
     if(++requests===1)return route.fulfill({json:{error:{code:400,extendedCode:-2147467261,message:'Unable to complete operation.'}}});
     return route.fulfill({json:collection([feature('LineString',[[-79.046,41.603],[-79.038,41.609]],{name:'Synthetic road',passengervehicle:'open'})])});
   });
@@ -2038,6 +2038,34 @@ test('USFS vehicle roads recover from a transient ArcGIS operation error',async(
   await toggleLayer(page,'USFS full-size vehicle roads');
   await expect(page.locator('svg path[stroke="#e2a35d"]')).toBeInViewport();
   expect(requests).toBe(2);
+});
+
+test('USFS ATV overlay falls back on an HTML outage and recovers when reconnected',async({page,context})=>{
+  await setup(page,route=>route.fulfill({json:collection([])}));
+  let primaryAvailable=false;
+  const paths=[];
+  await page.route('**/EDW_MVUM_*/MapServer/2/query?*',route=>{
+    const primary=route.request().url().includes('MVUM_02');
+    paths.push(primary?'primary':'alternate');
+    if(primary&&!primaryAvailable)return route.fulfill({status:500,contentType:'text/html',body:'<html>ArcGIS operation error</html>'});
+    return route.fulfill({json:collection([feature('LineString',[[-78.981,41.541],[-78.971,41.546]],{
+      name:primary?'Recovered official trail':'Alternate official trail',atv:'open'
+    })])});
+  });
+  await page.goto(preview);
+  await page.evaluate(()=>map.setView([41.5435,-78.97554],13,{animate:false}));
+  await toggleLayer(page,'USFS designated ATV trails');
+  const shape=page.locator('svg path[stroke="#a9dd79"]');
+  await expect(shape).toBeInViewport();
+  expect(paths).toEqual(['primary','primary','alternate']);
+  await context.setOffline(true);
+  await expect(page.locator('#layerStatus')).toContainText('offline; showing previous results');
+  await expect(shape).toBeInViewport();
+  primaryAvailable=true;
+  await context.setOffline(false);
+  await expect.poll(()=>paths.at(-1)).toBe('primary');
+  await expect.poll(()=>page.evaluate(()=>overlayChoices['USFS designated ATV trails'].getLayers()[0].feature.properties.name))
+    .toBe('Recovered official trail');
 });
 
 test('categorized Tools returns to the previous screen with Android-style and in-app Back',async({page})=>{

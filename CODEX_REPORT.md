@@ -1,5 +1,11 @@
 # Keystone Fieldcraft development report
 
+## Operation FUNGUS V20
+
+### V19 provider recovery
+
+The original USFS MVUM road query reproduced the hosted HTTP 500. USFS publishes MVUM_02 with the same road and trail geometry types and matching field schemas. The original reference queries returned 29 road and 30 trail records on MVUM_02. The preview prefers that service, retries transient failures within a bounded request window and falls back to the original MVUM_01. Vector layers retain their last geometry during an outage and reload automatically on reconnect. The provider health gate verifies the same schema, nonempty geometry and complete response against either official endpoint. Both live browser profiles passed the motorized route checks, and the focused fallback and recovery matrix passed 8/8. All 44 local live provider contracts passed. Hosted release verification is running on the pinned recovery checkpoint. [USFS MVUM_02](https://apps.fs.usda.gov/arcx/rest/services/EDW/EDW_MVUM_02/MapServer)
+
 ## Operation FUNGUS V19
 
 ### V18 audit and prior release closeout
