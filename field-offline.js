@@ -10,9 +10,12 @@
   const accessTypes={
     parking:{label:'PGC parking',color:'#91e67b'},
     gates:{label:'PGC gates',color:'#ffa882'},
+    gameTrails:{label:'PGC trails',color:'#efbc83',line:true},
+    forestTrails:{label:'DCNR hiking trails',color:'#a5dc9f',line:true},
   };
   const accessLimit=256*1024;
   const accessCredit='Pennsylvania Game Commission via PASDA (downloaded)';
+  const trailCredit='Pennsylvania DCNR (downloaded)';
   const covers=(outer,inner)=>outer[0]<=inner[0]&&outer[1]<=inner[1]&&outer[2]>=inner[2]&&outer[3]>=inner[3];
 
   async function boundedJson(response,limit){
@@ -154,24 +157,15 @@
     return blob;
   }
 
-  async function hydroDownload(L,bounds,signal){
-    const query=new URLSearchParams({
-      f:'geojson',geometry:[bounds.getWest(),bounds.getSouth(),bounds.getEast(),bounds.getNorth()].join(','),
-      geometryType:'esriGeometryEnvelope',spatialRel:'esriSpatialRelIntersects',
-      inSR:'4326',outSR:'4326',where:'1=1',returnGeometry:'true',outFields:'OBJECTID',
-    });
-    const response=await fetch(hydroSource+'?'+query,{signal:AbortSignal.any([signal,AbortSignal.timeout(12000)])});
-    const data=await boundedJson(response,hydroLimit);
-    if(data.type!=='FeatureCollection'||!Array.isArray(data.features)||
-       data.exceededTransferLimit||data.properties?.exceededTransferLimit)throw Error('Incomplete USGS hydrography');
+  function clipLines(L,bounds,features){
     const clip=L.bounds([bounds.getWest(),bounds.getSouth()],[bounds.getEast(),bounds.getNorth()]);
     const lines=[];
-    for(const {geometry:g} of data.features){
-      if(!['LineString','MultiLineString'].includes(g?.type))throw Error('Invalid USGS hydrography geometry');
+    for(const {geometry:g} of features){
+      if(!['LineString','MultiLineString'].includes(g?.type))throw Error('Invalid downloaded line geometry');
       for(const line of g.type==='LineString'?[g.coordinates]:g.coordinates){
         let current=null;
         const points=line.map(([lon,lat])=>{
-          if(!Number.isFinite(lon)||!Number.isFinite(lat))throw Error('Invalid USGS hydrography coordinate');
+          if(!Number.isFinite(lon)||!Number.isFinite(lat))throw Error('Invalid downloaded line coordinate');
           return L.point(lon,lat);
         });
         for(let i=1;i<points.length;i++){
@@ -186,6 +180,20 @@
         }
       }
     }
+    return lines;
+  }
+
+  async function hydroDownload(L,bounds,signal){
+    const query=new URLSearchParams({
+      f:'geojson',geometry:[bounds.getWest(),bounds.getSouth(),bounds.getEast(),bounds.getNorth()].join(','),
+      geometryType:'esriGeometryEnvelope',spatialRel:'esriSpatialRelIntersects',
+      inSR:'4326',outSR:'4326',where:'1=1',returnGeometry:'true',outFields:'OBJECTID',
+    });
+    const response=await fetch(hydroSource+'?'+query,{signal:AbortSignal.any([signal,AbortSignal.timeout(12000)])});
+    const data=await boundedJson(response,hydroLimit);
+    if(data.type!=='FeatureCollection'||!Array.isArray(data.features)||
+       data.exceededTransferLimit||data.properties?.exceededTransferLimit)throw Error('Incomplete USGS hydrography');
+    const lines=clipLines(L,bounds,data.features);
     const storedBytes=new Blob([JSON.stringify(lines)]).size;
     if(storedBytes>hydroLimit)throw Error('USGS hydrography exceeds the area storage limit.');
     return {lines,bytes:storedBytes,downloadedAt:new Date().toISOString().slice(0,10)};
@@ -202,10 +210,10 @@
     const remember=id=>{try{if(id)localStorage.setItem(lastAreaKey,id);else localStorage.removeItem(lastAreaKey)}catch{}};
     const lastArea=()=>{try{return localStorage.getItem(lastAreaKey)}catch{return null}};
     const estimate=get('offlineEstimate'),includeElevation=get('offlineElevation'),includeHydro=get('offlineHydrography');
-    const includeBoundaries=get('offlineBoundaries'),includeAccess=get('offlineAccess');
+    const includeBoundaries=get('offlineBoundaries'),includeAccess=get('offlineAccess'),includeTrails=get('offlineTrails');
     const updateEstimate=()=>{
       const {size,cap}=resolutions[quality.value];
-      estimate.textContent=size+' × '+size+' pixels. Allow up to '+cap+' MiB for the map, up to 512 KiB for optional hydrography, up to 4 MiB for optional boundaries, up to 512 KiB for optional parking and gates, and about 8 MiB for the app and guides.';
+      estimate.textContent=size+' × '+size+' pixels. Allow up to '+cap+' MiB for the map, up to 512 KiB for optional hydrography, up to 4 MiB for optional boundaries, up to 512 KiB each for optional parking and gates and for trails, and about 8 MiB for the app and guides.';
       includeElevation.disabled=radius.value!=='1';
       if(includeElevation.disabled)includeElevation.checked=false;
     };
@@ -218,6 +226,7 @@
     let active=null, image=null, rectangle=null, hydroLayer=null, objectUrl=null, controller=null;
     let layersBefore=[],areas=[];
     const accessLayer=L.layerGroup();
+    let accessCredits={};
     const boundsFor=area=>L.latLngBounds(grid.unproject(L.point(...area.min)),grid.unproject(L.point(...area.max)));
     const boundaryBounds=bounds=>[bounds.getWest(),bounds.getSouth(),bounds.getEast(),bounds.getNorth()];
     function coverageStatus(){
@@ -237,9 +246,11 @@
       hydroLayer=null;
       if(map.hasLayer(accessLayer)){
         map.removeLayer(accessLayer);
-        map.attributionControl.removeAttribution(accessCredit);
+        if(accessCredits.pgc)map.attributionControl.removeAttribution(accessCredit);
+        if(accessCredits.dcnr)map.attributionControl.removeAttribution(trailCredit);
       }
       accessLayer.clearLayers();
+      accessCredits={};
       if(objectUrl)URL.revokeObjectURL(objectUrl);
       image=rectangle=objectUrl=null;
       active=null;
@@ -269,22 +280,31 @@
         hydroLayer=L.polyline(area.hydrography.lines,{color:'#52cbef',weight:2,interactive:false}).addTo(map);
         map.attributionControl.addAttribution(hydroCredit);
       }
-      for(const [key,{label,color}] of Object.entries(accessTypes)){
+      for(const [key,{label,color,line}] of Object.entries(accessTypes)){
         const snapshot=area.access?.[key];
         if(!snapshot)continue;
-        for(const feature of snapshot.features){
-          const [lon,lat]=feature.geometry.coordinates;
-          const popup=document.createElement('p');
-          const land=feature.properties?.SGL;
-          popup.textContent=label+' · downloaded '+snapshot.downloadedAt+
+        const popup=land=>{
+          const description=document.createElement('p');
+          description.textContent=label+' · downloaded '+snapshot.downloadedAt+
             (land?' · Game Lands '+land:'')+'. Verify current access and restrictions on site.';
+          return description;
+        };
+        if(line&&snapshot.lines?.length){
+          L.polyline(snapshot.lines,{className:'offline-'+key,color,weight:3,dashArray:'6 4'})
+            .bindPopup(()=>popup()).addTo(accessLayer);
+          accessCredits[key==='forestTrails'?'dcnr':'pgc']=true;
+        }
+        for(const feature of snapshot.features||[]){
+          const [lon,lat]=feature.geometry.coordinates;
           L.circleMarker([lat,lon],{className:'offline-'+key,radius:7,weight:2,color:'#233027',
-            fillColor:color,fillOpacity:1}).bindPopup(popup).addTo(accessLayer);
+            fillColor:color,fillOpacity:1}).bindPopup(()=>popup(feature.properties?.SGL)).addTo(accessLayer);
+          accessCredits.pgc=true;
         }
       }
       if(accessLayer.getLayers().length){
         accessLayer.addTo(map);
-        map.attributionControl.addAttribution(accessCredit);
+        if(accessCredits.pgc)map.attributionControl.addAttribution(accessCredit);
+        if(accessCredits.dcnr)map.attributionControl.addAttribution(trailCredit);
       }
       if(fit){
         gps.suspend();
@@ -314,7 +334,7 @@
         for(const [key,{label}] of Object.entries(accessTypes)){
           const snapshot=area.access?.[key];
           if(snapshot)title.textContent+=' · '+label+' downloaded '+snapshot.downloadedAt+
-            ' ('+snapshot.features.length+' mapped)';
+            ' ('+(snapshot.lines?snapshot.lines.length+' mapped segments':snapshot.features.length+' mapped')+')';
         }
         const open=document.createElement('button'), remove=document.createElement('button'), guide=document.createElement('button');
         open.textContent='Show area'; remove.textContent='Delete'; guide.textContent='Navigate to center';
@@ -359,7 +379,11 @@
       const wantsElevation=includeElevation.checked&&!includeElevation.disabled;
       const wantsHydro=includeHydro.checked;
       const wantedBoundaries=includeBoundaries.checked?Object.keys(boundaryTypes):[];
-      const wantedAccess=includeAccess.checked?Object.keys(accessTypes):[];
+      const wantsAccess=includeAccess.checked,wantsTrails=includeTrails.checked;
+      const wantedAccess=[
+        ...(wantsAccess?['parking','gates']:[]),
+        ...(wantsTrails?['gameTrails','forestTrails']:[]),
+      ];
       const width=2*Number(radius.value);
       const query=new URLSearchParams({f:'image',bbox:[...min,...max].join(','),bboxSR:'3857',
         imageSR:'3857',size:resolution.size+','+resolution.size,format:'jpg',dpi:'96'});
@@ -417,9 +441,10 @@
           status.textContent='Downloading '+accessTypes[key].label+'…';
           try{
             const features=await captureAccess(key,requested,signal,accessLimit);
-            const bytes=new Blob([JSON.stringify(features)]).size;
+            const data=accessTypes[key].line?{lines:clipLines(L,boundsFor(coverage),features)}:{features};
+            const bytes=new Blob([JSON.stringify(data)]).size;
             if(bytes>accessLimit)throw Error('Access data exceed the area storage limit.');
-            access[key]={features,bytes,downloadedAt:new Date().toISOString().slice(0,10)};
+            access[key]={...data,bytes,downloadedAt:new Date().toISOString().slice(0,10)};
           }catch{signal.throwIfAborted()}
         }
         signal.throwIfAborted();
@@ -431,10 +456,11 @@
           ...wantedBoundaries.filter(key=>!boundaries[key]).map(key=>boundaryTypes[key]+' boundaries'),
           ...wantedAccess.filter(key=>!access[key]).map(key=>accessTypes[key].label)].filter(Boolean);
         if(missing.length)status.textContent='Topo map saved. '+missing.join(' and ')+
-          (missing.length>1||/(boundaries|gates)$/.test(missing[0])?' were':' was')+' unavailable. Retry to add the missing data.';
+          (missing.length>1||/(boundaries|gates|trails)$/.test(missing[0])?' were':' was')+' unavailable. Retry to add the missing data.';
         else if(savedNew)status.textContent='Downloaded '+Math.ceil(blob.size/1024)+' KiB'+(elevation?' plus scouting elevation':'')+
           (hydrography?' plus USGS hydrography':'')+(wantedBoundaries.length?' plus public-land boundaries':'')+
-          (wantedAccess.length?' plus PGC parking and gates':'')+'. Use Show area to view it.';
+          (wantsAccess?' plus PGC parking and gates':'')+
+          (wantsTrails?' plus agency trails':'')+'. Use Show area to view it.';
         else status.textContent='This area and detail level are already saved.';
       }catch(error){
         status.textContent=signal.aborted?'Download cancelled.':error?.message||'Map storage unavailable.';

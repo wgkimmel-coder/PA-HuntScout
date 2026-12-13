@@ -2,11 +2,15 @@
 
 ## V20 provider recovery
 
-Verified the alternate USFS MVUM_02 service and retained MVUM_01 as fallback. Offline layers keep the last successful geometry and refresh on reconnect. Eight focused browser cases and all 44 provider contracts passed locally. V19 release awaits the hosted gate.
+Verified the alternate USFS MVUM_02 service and retained MVUM_01 as fallback. Offline layers keep the last successful geometry and refresh on reconnect. Eight focused browser cases and all 44 provider contracts passed locally. V19 released at `573a1cf` after hosted gate `49121998050`. Public Chromium verified actual road and ATV geometry.
 
 ## V20 parking and gates
 
 Implemented and tested optional device-local PGC parking and gate snapshots. Focused browser tests covered partial retry, rendering, disconnected reload and package deletion. Release is tracked separately.
+
+## V20 trails
+
+Implemented and tested optional device-local PGC trails and DCNR hiking trails. Verified bounded clipping, rendering, disconnected reload, package deletion and preservation of existing downloads. The combined offline milestone awaits hosted verification.
 
 ## V19 prior-work audit
 
@@ -50,7 +54,7 @@ Complete and released in isolated preview `8cfcdb2`. Browser and in-app Back ret
 - **Whitetail:** V19 completed 50 structured research records across nine domains. Further local studies can refine regional transfer and field validation. Keep terrain, habitat, feeding, bedding, movement, season, pressure, access and wind separate. Evaluate synthetic observation effort and uncertainty before any ranking integration.
 - **Terrain:** The V17 corpus reached 100 frozen windows. Preserve the unseen reserve during detector development. Seek independent review. Address broad saddles, connected ridges and divides, benches versus grading, drainage heads, crossings, funnels, military crests and shortlist caps. Compare candidate and displayed accuracy, localization, duplicates, memory, transfer and runtime before promotion.
 - **LiDAR and providers:** Validate classification, ground and surface registration, dates and coverage at Weiser and other sites. Compare public options before proposing paid data. Do not infer understory or current mast.
-- **Offline:** V19 adds device-local State Game Lands and State Forest boundary downloads and offline Scout screening. Adjacent boundary stitching, offline roads, gates, parking, trails and recreation remain open. Keep coverage dates, sizes, interruption recovery, deletion and offline navigation. Validate old downloads and shell upgrades.
+- **Offline:** V19 adds device-local State Game Lands and State Forest boundary downloads and offline Scout screening. Adjacent boundary stitching, offline roads and other recreation remain open. V20 implements optional PGC parking and gates and agency trails. Keep coverage dates, sizes, interruption recovery, deletion and offline navigation. Validate old downloads and shell upgrades.
 - **Roads and public land:** Expand authoritative centerlines and bounded OSM extracts under its license. Verify 25/50/100 m screening, road artifacts, coverage warnings, legal parking, inholdings and restrictions separately from ownership and pressure.
 - **Corridors, access and wind:** Continue connected ridge and bench evidence, alternative approaches, access trade-offs and conditional wind analysis. Keep legal travel distinct from straight-line guidance.
 - **Other approved work:** Improve verified recreation and camping coverage, supported stocking calendars, dedicated habitat data, geocoding terms and yearly regulations. Continue synthetic account isolation, sync, conflicts, backup, migration and rollback. Future turkey and small-game engines remain held.

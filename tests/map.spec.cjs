@@ -779,10 +779,47 @@ test('offline preview cancels, downloads and navigates after a disconnected relo
   await expect(page.locator('#offlineList li')).toContainText('USGS water downloaded');
   expect([parkingRequests,gateRequests,repeatExports]).toEqual([1,2,0]);
   await page.getByLabel('Include PGC parking and gates').uncheck();
+  let trailBounds,gameTrailRequests=0,forestTrailRequests=0;
+  await page.route('**/PennsylvaniaGameCommission/MapServer/13/query?*',route=>{
+    gameTrailRequests++;
+    const [west,south,east,north]=trailBounds=new URL(route.request().url()).searchParams.get('geometry').split(',').map(Number);
+    const lat=(south+north)/2;
+    return route.fulfill({json:collection([feature('LineString',[[west-.01,lat],[east+.01,lat]])])});
+  });
+  await page.route('**/State_Forests/MapServer/2/query?*',route=>{
+    forestTrailRequests++;
+    const [west,south,east,north]=new URL(route.request().url()).searchParams.get('geometry').split(',').map(Number);
+    const middle=(west+east)/2;
+    return route.fulfill({json:collection([feature('MultiLineString',[
+      [[middle,south-.01],[middle,north+.01]],[[east+.01,south],[east+.02,north]],
+    ])])});
+  });
+  await page.getByLabel('Include PGC and DCNR trails').check();
+  await page.locator('#offlineDownload').click();
+  await expect(page.locator('#offlineStatus')).toContainText('plus agency trails');
+  await expect(page.locator('#offlineList li')).toContainText('PGC trails downloaded');
+  await expect(page.locator('#offlineList li')).toContainText('DCNR hiking trails downloaded');
+  await expect(page.locator('#offlineList li')).toContainText('PGC gates downloaded');
+  await expect(page.locator('#offlineStorage')).toContainText('1 of 6 areas saved');
+  expect([gameTrailRequests,forestTrailRequests,repeatExports]).toEqual([1,1,0]);
+  await page.getByLabel('Include PGC and DCNR trails').uncheck();
   await page.getByRole('button',{name:'Show area'}).click();
   await expect(page.locator('svg path[stroke="#52cbef"]')).toHaveCount(1);
   await expect(page.locator('path.offline-parking')).toHaveCount(1);
   await expect(page.locator('path.offline-gates')).toHaveCount(1);
+  await expect(page.locator('path.offline-gameTrails')).toBeInViewport();
+  await expect(page.locator('path.offline-forestTrails')).toBeInViewport();
+  const clipped=await page.evaluate(()=>{
+    const lines={};
+    map.eachLayer(layer=>{
+      if(layer.options?.className?.endsWith('Trails'))lines[layer.options.className]=layer.getLatLngs().flat().map(p=>[p.lng,p.lat]);
+    });
+    return lines;
+  });
+  expect(clipped['offline-gameTrails']).toHaveLength(2);
+  expect(clipped['offline-gameTrails'][0][0]).toBeCloseTo(trailBounds[0],7);
+  expect(clipped['offline-gameTrails'][1][0]).toBeCloseTo(trailBounds[2],7);
+  expect(clipped['offline-forestTrails']).toHaveLength(2);
   await expect(page.locator('#offlineCoverage')).toHaveText('Downloaded USGS map');
   await page.evaluate(()=>map.setView([40.69,-76.388],14));
   await fieldTool(page,'#offlineOpen');
@@ -819,6 +856,9 @@ test('offline preview cancels, downloads and navigates after a disconnected relo
     await expect(page.locator('path.offline-gates')).toHaveCount(1);
     expect(hydroAttempts).toBe(2);
     expect([parkingRequests,gateRequests]).toEqual([1,2]);
+    await expect(page.locator('path.offline-gameTrails')).toBeInViewport();
+    await expect(page.locator('path.offline-forestTrails')).toBeInViewport();
+    expect([gameTrailRequests,forestTrailRequests]).toEqual([1,1]);
     await expect(page.locator('#radius')).toHaveValue('914.4');
     expect(await page.evaluate(()=>map.getZoom())).toBe(15);
     await expect.poll(()=>page.evaluate(()=>map.getCenter().lat)).toBeCloseTo(40.629,4);
@@ -893,7 +933,7 @@ test('offline preview cancels, downloads and navigates after a disconnected relo
     await expect(page.locator('#offlineStatus')).toContainText('Deleted');
     await expect(downloads).toHaveCount(0);
     await expect(page.locator('.leaflet-image-layer')).toHaveCount(0);
-    await expect(page.locator('path.offline-parking,path.offline-gates')).toHaveCount(0);
+    await expect(page.locator('path.offline-parking,path.offline-gates,path.offline-gameTrails,path.offline-forestTrails')).toHaveCount(0);
     await page.getByRole('button',{name:'Back to Field tools',exact:true}).click();
     await closeToolsIfOpen(page);
     await openGuide(page);
