@@ -10,17 +10,17 @@ Production integration remains outside the preview work. Research and synthetic 
 | Mark Location | Complete. Selected point first, then fresh accurate GPS. No map-center fallback. |
 | Save All Settings | Complete. Saves and restores persistent map, location, Scout, downloads and audio preferences in one action. |
 
-## Release blocker
+## V15 release via V16 provider recovery
 
-V16 adds bounded recovery for the USFS roads query. V15 publication awaits the resulting hosted gate. The existing USFS full-size vehicle roads check failed in the live browser and provider tests. The verified public preview remains at V14.
+Complete. Isolated preview `5b10e76` passed hosted CI `49044870133` and a public three-viewport smoke check. The USFS provider may still experience outages. The bounded retry retains the last successful geometry during a failed refresh.
 
 ## V16 guide audit
 
-Complete. Corrected Bushcraft water and knot guidance and Wild Edibles emergency links. Both browser projects verified the offline guide and all 30 plant images.
+Complete. Corrected Bushcraft water and knot guidance and Wild Edibles emergency links. Both browser projects verified the offline guides and all 30 plant images. Released in V16 preview `8cfcdb2`.
 
 ## V16 Tools
 
-Complete on stabilization. Existing functions are grouped, with browser and in-app Back returning to the prior tool screen. Physical handset checks remain open.
+Complete and released in isolated preview `8cfcdb2`. Browser and in-app Back return to the prior tool screen. The full hosted gate passed at `49045893511` after an unchanged rerun of the live ATV geometry check. Public portrait, landscape and desktop smoke checks passed. Physical Android Back remains open.
 
 ## Unfinished and held work
 
