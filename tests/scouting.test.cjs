@@ -265,6 +265,10 @@ test('mapped road screening excludes the chosen buffer and keeps distance separa
   assert.equal(candidate.strength,10);
   assert.ok(candidate.roadRankStrength<10);
   assert.equal(screenRoads({strength:10},[0,50],[]),true);
+  for(const distance of [25,50,100]){
+    assert.equal(screenRoads({strength:10},[distance,50],roads,distance),false);
+    assert.equal(screenRoads({strength:10},[distance+.01,50],roads,distance),true);
+  }
 });
 
 

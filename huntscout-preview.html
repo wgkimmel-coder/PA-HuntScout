@@ -220,6 +220,7 @@
  <form method="dialog" class="screenReturn"><button>Back to map</button></form><h2 id="mobileSettingsTitle">Settings</h2>
  <p>Save your map, GPS orientation, scouting, download and audio preferences for future sessions.</p>
  <label><input type="checkbox" id="avoidRoads" checked> Avoid Roads when mapped coverage is available</label>
+ <label>Road exclusion distance <select id="roadBuffer"><option value="25">25 m</option><option value="50">50 m</option><option value="100">100 m</option></select></label>
  <label for="openingMapLocation">Opening map location</label>
  <select id="openingMapLocation"><option value="gps">Current GPS Location</option><option value="last">Last Viewed Location</option></select>
  <button id="settingsSave" type="button">Save All Settings</button>
@@ -1253,19 +1254,29 @@ document.getElementById('start').onclick=()=>{if(document.getElementById('run').
  }
  if(maxDistance)pool=pool.filter(p=>Math.hypot(result.bbox[0]+(p.x+.5)*result.spacing-startPoint.east,result.bbox[3]-(p.y+.5)*result.spacing-startPoint.north)<=maxDistance*.9144);scanStage.textContent='Ranking terrain and estimating access…';await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));const roadStatus=document.getElementById('roadScoutStatus');
  if(document.getElementById('avoidRoads').checked){
-  if(!navigator.onLine)roadStatus.textContent='Road screening unavailable offline. Results are unscreened for roads.';
-  else{
-   scanStage.textContent='Checking mapped roads…';
-   const {lines,missing}=await mappedRoads(result.bbox,abort.signal);
-   abort.signal.throwIfAborted();
-   pool=pool.filter(p=>keystoneWhitetail.screenRoads(p,[result.bbox[0]+(p.x+.5)*result.spacing,
-    result.bbox[3]-(p.y+.5)*result.spacing],lines));
-   const coverage=missing.length?'Road coverage incomplete. Unavailable: '+missing.join(', ')+'. ':'';
-   roadStatus.textContent=coverage+(lines.length?
-    'Candidates within 25 m of known mapped roads were excluded. Other roads may be present.':
-    'No mapped road centerlines were returned. Results are unscreened for roads.');
-  }
+  const buffer=Number(document.getElementById('roadBuffer').value);
+  scanStage.textContent=result.offline?'Checking downloaded roads…':'Checking mapped roads…';
+  let lines,missing;
+  if(result.offline){
+   const extent=[center.east-radius,center.north-radius,center.east+radius,center.north+radius];
+   const snapshot=await offline.findRoads(geographicRoadExtent(extent,buffer));
+   const project=([lat,lon])=>proj4('EPSG:4326',projection,[lon,lat]);
+   lines=snapshot.lines.map(line=>[line.map(project)]);
+   missing=snapshot.missing;
+  }else ({lines,missing}=await mappedRoads(result.bbox,abort.signal));
+  abort.signal.throwIfAborted();
+  pool=pool.filter(p=>keystoneWhitetail.screenRoads(p,[result.bbox[0]+(p.x+.5)*result.spacing,
+   result.bbox[3]-(p.y+.5)*result.spacing],lines,buffer));
+  const coverage=missing.length?'Road coverage incomplete. Unavailable: '+missing.join(', ')+'. ':'';
+  const source=result.offline?'downloaded':'known mapped';
+  const noRoads=result.offline&&missing.length===keystoneWhitetail.roadSources.length?
+   'No downloaded road coverage for the full scouting area and buffer. Download roads while online.':
+   'No '+(result.offline?'downloaded':'mapped')+' road centerlines were returned.';
+  roadStatus.textContent=coverage+(lines.length?
+   'Candidates within '+buffer+' m of '+source+' roads were excluded. Other roads may be present.':
+   noRoads+' Results are unscreened for roads.');
  }
+
  abort.signal.throwIfAborted();const groups=shortlist(pool,result.n,result.spacing,Infinity,filter).slice(0,5);let known=0;for(const p of groups){const ll=toLL(result.bbox[0]+(p.x+.5)*result.spacing,result.bbox[3]-(p.y+.5)*result.spacing);const marker=L.circleMarker(ll,{radius:17,bubblingMouseEvents:false,color:'white',weight:1,fillOpacity:.9,fillColor:{saddle:'orange',bench:'limegreen',ridge:'red',drainage:'deepskyblue',habitat:'#b69cff'}[p.type]}).bindPopup(p.type+' candidate · '+p.elevation.toFixed(1)+' m elevation · '+p.grade.toFixed(1)+'% local grade').on('click',()=>{showProfile(result.grid,p,result.spacing);showCandidate(p)}).addTo(markers);p.marker=marker;p.ll=ll;p.openDetails=()=>{showProfile(result.grid,p,result.spacing);showCandidate(p)};ctx.fillStyle={saddle:'orange',bench:'limegreen',ridge:'red',drainage:'deepskyblue',habitat:'#b69cff'}[p.type];ctx.beginPath();ctx.arc((p.x+.5)*scale,(p.y+.5)*scale,3,0,Math.PI*2);ctx.fill()}const ranked=groups;rankedResults=ranked;activeScan=result;result.center={...center};updateResultAccess(false);
 const boundaryCoords=huntRing?.coords;
 result.allows=(x,y)=>{
@@ -1431,7 +1442,7 @@ function initializeSettings(){
   else if(enabled)map.addLayer(layer);
   else map.removeLayer(layer);
  }
- const fields=['radius','whitetailSeason','whitetailLandscape','accessFilter','accessPreference','landMode','maxDistance','filter'];
+ const fields=['radius','whitetailSeason','whitetailLandscape','accessFilter','accessPreference','landMode','maxDistance','filter','roadBuffer'];
  const downloadFields=['offlineRadius','offlineQuality'];
  const downloadChecks=['offlineElevation','offlineHydrography','offlineBoundaries','offlineAccess','offlineTrails','offlineRoads'];
  const current=()=>({

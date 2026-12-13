@@ -296,9 +296,12 @@
           return description;
         };
         if(line&&snapshot.lines?.length){
-          L.polyline(snapshot.lines,{className:'offline-'+key,color,weight:3,dashArray:roads.has(key)?null:'6 4'})
-            .bindPopup(()=>popup()).addTo(accessLayer);
-          accessCredits[roads.has(key)?'roads':key==='forestTrails'?'dcnr':'pgc']=true;
+          const isRoad=roads.has(key);
+          const layer=L.polyline(snapshot.lines,{className:'offline-'+key,color,weight:3,
+            dashArray:isRoad?null:'6 4',interactive:!isRoad});
+          if(!isRoad)layer.bindPopup(()=>popup());
+          layer.addTo(accessLayer);
+          accessCredits[isRoad?'roads':key==='forestTrails'?'dcnr':'pgc']=true;
         }
         for(const feature of snapshot.features||[]){
           const [lon,lat]=feature.geometry.coordinates;
@@ -502,6 +505,19 @@
         const maps=await store(await db(),'readonly',os=>os.getAll());
         return maps.map(area=>area.boundaries?.[key]).filter(snapshot=>snapshot&&covers(snapshot.bounds,requested))
           .sort((a,b)=>b.downloadedAt.localeCompare(a.downloadedAt))[0];
+      },
+      async findRoads(requested){
+        const maps=await store(await db(),'readonly',os=>os.getAll());
+        maps.sort((a,b)=>b.created-a.created);
+        const lines=[],missing=[];
+        for(const [key,[,,label]] of roads){
+          const snapshots=maps.map(area=>area.access?.[key])
+            .filter(item=>item&&Array.isArray(item.lines)&&Array.isArray(item.bounds)&&covers(item.bounds,requested))
+            .sort((a,b)=>b.downloadedAt.localeCompare(a.downloadedAt));
+          if(snapshots.length)lines.push(...snapshots[0].lines);
+          else missing.push(label);
+        }
+        return {lines,missing};
       },
       hasOnlineLayer:layer=>map.hasLayer(layer)||layersBefore.includes(layer),
       setOnlineLayer(layer,enabled){

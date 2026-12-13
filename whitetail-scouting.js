@@ -161,12 +161,12 @@
  ['https://www.gis.dcnr.pa.gov/agsprod/rest/services/BOF/HuntStateForest/MapServer',9,'DCNR seasonal roads','road-dcnr'],
  ['https://apps.fs.usda.gov/arcx/rest/services/EDW/EDW_MVUM_01/MapServer',1,'USFS motor vehicle roads','road-usfs'],
 ];
- function screenRoads(candidate,coordinate,lines){
+ function screenRoads(candidate,coordinate,lines,buffer=25){
   const distance=nearest(coordinate,lines)?.distance;
   if(distance===undefined)return true;
-  if(distance<=25)return false;
+  if(distance<=buffer)return false;
   candidate.roadDistance=distance;
-  candidate.roadRankStrength=candidate.strength*(.75+.25*Math.min(1,(distance-25)/75));
+  candidate.roadRankStrength=candidate.strength*(.75+.25*Math.min(1,(distance-buffer)/75));
   return true;
  }
  root.keystoneWhitetail={profile,nearest,windHint,terrainLink,terrainAlternatives,potential,roadSources,screenRoads};

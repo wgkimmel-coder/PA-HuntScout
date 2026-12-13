@@ -1549,6 +1549,7 @@ test('saved defaults survive reload and retired layers without saving temporary 
     for(const [id,value] of Object.entries(values))document.getElementById(id).value=value;
     document.getElementById('openingMapLocation').value='last';
     document.getElementById('offlineHydrography').checked=true;
+    document.getElementById('roadBuffer').value='100';
     document.getElementById('offlineBoundaries').checked=true;
     document.getElementById('avoidRoads').checked=false;
     document.getElementById('scoutWind').value='90';
@@ -1570,6 +1571,7 @@ test('saved defaults survive reload and retired layers without saving temporary 
   expect(await page.evaluate(()=>[map.getZoom(),map.hasLayer(satellite),map.hasLayer(gameLands)])).toEqual([16,true,true]);
   for(const [id,value] of Object.entries(values))await expect(page.locator('#'+id)).toHaveValue(value);
   await expect(page.locator('#offlineHydrography')).toBeChecked();
+  await expect(page.locator('#roadBuffer')).toHaveValue('100');
   await expect(page.locator('#offlineBoundaries')).toBeChecked();
   await expect(page.locator('#avoidRoads')).not.toBeChecked();
   await expect(page.locator('#openingMapLocation')).toHaveValue('last');
@@ -1582,6 +1584,7 @@ test('saved defaults survive reload and retired layers without saving temporary 
   await page.reload();
   await expect(page.locator('#radius')).toHaveValue('457.2');
   await expect(page.locator('#offlineHydrography')).not.toBeChecked();
+  await expect(page.locator('#roadBuffer')).toHaveValue('25');
   await expect(page.locator('#offlineBoundaries')).not.toBeChecked();
   await expect(page.locator('#offlineQuality')).toHaveValue('standard');
   await expect(page.locator('#callVolume')).toHaveValue('75');
@@ -1685,7 +1688,7 @@ test('optional stored elevation supports a bounded terrain scan after a disconne
   execFileSync(process.execPath,[join(source,'scripts/build-preview.cjs'),folder]);
   const forestPath='/State_Forests/MapServer/4/query';
   const gameLandsPath='/PennsylvaniaGameCommission/MapServer/4/query';
-  let forestIncomplete=true,gameLandsRequests=0,forestRequests=0;
+  let forestIncomplete=true,gameLandsRequests=0,forestRequests=0,roadRequests=0;
   const inholding=box(-76.3890,40.6278,-76.3884,40.6286);
   const errors=await setup(page,(route,url)=>{
     if(url.pathname.includes(gameLandsPath)&&url.searchParams.get('outFields')==='OBJECTID'){
@@ -1701,6 +1704,16 @@ test('optional stored elevation supports a bounded terrain scan after a disconne
       ];
       return route.fulfill({json:{...collection(features),exceededTransferLimit:forestIncomplete}});
     }
+    if(url.pathname.endsWith('/PennDOT/MapServer/3/query')){
+      roadRequests++;
+      const [west,south,east,north]=url.searchParams.get('geometry').split(',').map(Number);
+      return route.fulfill({json:collection(Array.from({length:65},(_,i)=>{
+        const latitude=south+(north-south)*(i+.5)/65;
+        return feature('LineString',[[west-.005,latitude],[east+.005,latitude]]);
+      }))});
+    }
+    if(url.pathname.includes('/HuntStateForest/MapServer/9/query'))
+      return route.fulfill({json:{...collection([]),exceededTransferLimit:true}});
     if(!url.pathname.endsWith('exportImage'))return route.fulfill({json:collection([])});
     const size=Number(url.searchParams.get('size').split(',')[0]);
     return route.fulfill({json:{size,bounds:url.searchParams.get('bbox').split(',').map(Number)}});
@@ -1741,6 +1754,11 @@ test('optional stored elevation supports a bounded terrain scan after a disconne
   await expect(page.locator('#offlineStorage')).toContainText('1 of 6 areas saved');
   expect([gameLandsRequests,forestRequests]).toEqual([1,2]);
   await page.getByLabel('Include State Game Lands and State Forest boundaries',{exact:false}).uncheck();
+  await page.getByLabel('Include mapped roads').check();
+  await page.locator('#offlineDownload').click();
+  await expect(page.locator('#offlineStatus')).toContainText('DCNR seasonal roads were unavailable');
+  await expect(page.locator('#offlineList li')).toContainText('PennDOT local roads downloaded');
+  await page.getByLabel('Include mapped roads').uncheck();
   await page.getByRole('button',{name:'Show area'}).click();
   const seam=await page.evaluate(({latitude,longitude})=>{
     const [east,north]=proj4('EPSG:4326',projection,[longitude,latitude]);
@@ -1758,6 +1776,7 @@ test('optional stored elevation supports a bounded terrain scan after a disconne
   const mobile=await compact(page);
   await page.evaluate(()=>{
     document.getElementById('landMode').value='public';
+    document.getElementById('avoidRoads').checked=false;
   });
   const screened=await page.evaluate(async()=>{
     const ll=map.getCenter();
@@ -1780,6 +1799,17 @@ test('optional stored elevation supports a bounded terrain scan after a disconne
   await expect(page.locator('.scoutResult').first()).toContainText('from scouting center');
   await expect(page.locator('#habitatStatus')).toContainText('Filtered using downloaded boundaries');
   expect(await page.evaluate(ring=>rankedResults.every(p=>!ringContains(ring,p.ll[1],p.ll[0])),inholding)).toBe(true);
+  const baselineCount=await page.locator('.scoutResult').count();
+  expect(baselineCount).toBeGreaterThan(0);
+  await page.evaluate(()=>{
+    document.getElementById('avoidRoads').checked=true;
+    document.getElementById('roadBuffer').value='50';
+    document.getElementById('run').click();
+  });
+  await expect(page.locator('#roadScoutStatus')).toContainText('Unavailable: DCNR seasonal roads');
+  await expect(page.locator('#roadScoutStatus')).toContainText('Candidates within 50 m of downloaded roads were excluded');
+  await expect(page.locator('.scoutResult')).toHaveCount(0);
+  expect(roadRequests).toBe(1);
   if(mobile)await page.getByRole('button',{name:'Back to map',exact:true}).click();
   else await page.locator('#modeToggle').click();
   await page.evaluate(seam=>map.setView(seam,16,{animate:false}),seam);
@@ -1796,6 +1826,8 @@ test('optional stored elevation supports a bounded terrain scan after a disconne
     document.getElementById('run').click();
   });
   await expect(page.locator('#status')).toContainText('Decoded downloaded USGS elevation · 2 areas');
+  await expect(page.locator('#roadScoutStatus')).toContainText('No downloaded road coverage for the full scouting area and buffer');
+  await expect(page.locator('#roadScoutStatus')).toContainText('Results are unscreened for roads');
   if(mobile)await page.getByRole('button',{name:'Back to map',exact:true}).click();
   else await page.locator('#modeToggle').click();
   await page.evaluate(()=>map.panBy([2100,0],{animate:false}));

@@ -10,6 +10,12 @@ Public HTML and service worker matched isolated release `e47c29c` byte for byte.
 
 The existing Offline maps workflow downloads bounded centerlines from the five official sources already used by Scout. Each source is capped at 256 KiB, clipped to the selected extent and saved locally with its download date. The package renders roads separately from trails and removes them on deletion. A failed source can be retried while preserving other components. Official metadata and bounded GeoJSON queries verified both PennDOT layers, PGC roads, DCNR seasonal roads and USFS MVUM roads. The DCNR query completed with zero seasonal roads in the sample extent. The focused browser run passed on mobile and desktop, including a simulated source outage, upgrade of an existing package, rendering after disconnected reload, deletion and unchanged online Scout behavior. The downloaded geometry is excluded from the public app bundle.
 
+### Offline Scout road exclusion
+
+Scout applies the same distance-to-centerline test and ranking adjustment online and offline. The 25, 50 and 100 m thresholds previously existed in validation; the deployed app used a fixed 25 m. Settings now save all three distances with 25 m as the unchanged default. Offline Scout requires a covering snapshot for each source used, including the selected buffer around the scan. It excludes artifacts near covered downloaded roads and lists missing sources. Without covering centerlines it labels results unscreened. Adjacent elevation packages do not imply complete road coverage, and an empty source does not establish that no road exists.
+
+All 28 scouting unit tests and eight focused Chromium cases passed. The disconnected terrain fixture first displayed candidates, then excluded the road-adjacent artifacts at 50 m while disclosing a missing DCNR source. It also verified the uncovered seam warning, 100 m preference persistence and restored 25 m default. A focused failure exposed an offline road popup intercepting selection. Road rendering now allows Scout taps to reach the map. A staged live-data smoke check rendered official roads and ran disconnected 50 m Scout in three viewports, then removed the package.
+
 ## Operation FUNGUS V20
 
 ### V19 provider recovery
