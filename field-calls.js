@@ -86,8 +86,8 @@
    anchor.rel='noopener noreferrer';
    return anchor;
   };
-  get('callAuthorities').append(link('PGC 2026–27 Hunting & Trapping Digest',digest),' · ',
-   link('34 Pa.C.S. § 2308','https://www.palegis.us/statutes/consolidated/view-statute?iFrame=true&txtType=HTM&ttl=034&div=0&chpt=023&sctn=008&subsctn=000'));
+  get('callAuthorities').append(link('PGC 2026–27 electronic-device rules',digest+'#page=17'),
+   ' · 34 Pa.C.S. § 2308');
   for(const name of Object.keys(groups))category.add(new Option(name,name));
   function stop(){
    playing++;

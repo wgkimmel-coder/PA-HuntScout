@@ -7,6 +7,7 @@
 | Bigfoot activation | Enabled layer could appear empty when all reports were outside the map view. | Repaired and verified in a staged bundle with actual source KML and KMZ. |
 | Bigfoot KMZ | A browser without raw-deflate support could show an unclear compression error. | Explicit KML fallback. Chromium actual KMZ verified. |
 | GPS and map settings | Follow, breadcrumbs, WMU and imported-layer visibility were omitted from saved defaults. | Repaired. Eight targeted browser checks passed, including shell upgrade, offline restart and data-safe defaults. |
+| Wildlife Calls legal reference | Legislative site returned HTTP 403. | Repaired with the verified official digest page and verified in both browser profiles. |
 | Full application | Validate current controls, providers, storage, offline behavior and release regressions. | In progress. |
 
 

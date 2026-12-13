@@ -1688,6 +1688,9 @@ test('wildlife audio is opt-in, credited, interruptible and independently downlo
   await page.waitForFunction(()=>navigator.serviceWorker.controller?.state==='activated');
   await fieldTool(page,'#callsOpen');
   const dialog=page.getByRole('dialog',{name:'Wildlife Calls'});
+  await dialog.getByText('Pennsylvania electronic-calling rules',{exact:true}).click();
+  await expect(dialog.getByRole('link',{name:'PGC 2026–27 electronic-device rules'}))
+    .toHaveAttribute('href',/digest%2026-27\.pdf#page=17$/i);
   const category=dialog.getByLabel('Category'),call=dialog.getByLabel('Call',{exact:true});
   await expect(dialog.getByText('No verified recording available.')).toBeVisible();
   await expect(call.locator('option')).toHaveCount(6);
