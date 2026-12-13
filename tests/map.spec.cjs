@@ -1646,6 +1646,9 @@ test('saved GPS and WMU preferences survive shell upgrade without restoring loca
   const source=join(__dirname,'..'),folder=testInfo.outputPath('prefs-preview');
   fs.mkdirSync(testInfo.outputDir,{recursive:true});
   execFileSync(process.execPath,[join(source,'scripts/build-preview.cjs'),folder]);
+  // The fixture server sends Last-Modified at whole-second precision.
+  const priorTimestamp=new Date(Date.now()-5000);
+  fs.utimesSync(join(folder,'preview-offline-worker.js'),priorTimestamp,priorTimestamp);
   await simulateCourse(page);
   await setup(page,(route,url)=>url.pathname.includes('PGC_PUBLIC')&&url.pathname.endsWith('/21/query')
     ?route.fulfill({json:collection([feature('Point',[-76.388,40.628],{WMU_ID:'4C'})])})

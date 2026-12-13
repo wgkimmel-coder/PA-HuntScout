@@ -16,7 +16,7 @@ The agency's trout stocking program page responded and links to its live adult s
 
 ### Regression audit
 
-The first full browser run found two stale offline layer-count assertions after the feature removal. Updated those assertions to require the 26 retained overlay controls and verify the retired UI is absent after disconnected reload. Added an upgrade check that seeds a retired script in the old service-worker shell and confirms that activation purges it while preserving the separate offline audio cache. All 38 unit and synthetic checks and all 44 official provider contracts passed locally. Remaining known data limitations are tracked in the master backlog.
+The first full browser run found two stale offline layer-count assertions after the feature removal. Updated those assertions to require the 26 retained overlay controls and verify the retired UI is absent after disconnected reload. Added an upgrade check that seeds a retired script in the old service-worker shell and confirms that activation purges it while preserving the separate offline audio cache. All 38 unit and synthetic checks and all 44 official provider contracts passed locally. The first hosted browser run exposed a fixture timing defect: two worker writes in one second caused the loopback server to return HTTP 304. The test now gives the old fixture its own modification time and still requires actual worker activation and a disconnected reload. Remaining known data limitations are tracked in the master backlog.
 
 ## Stabilization continued
 
