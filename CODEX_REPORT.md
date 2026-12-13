@@ -1,5 +1,11 @@
 # Keystone Fieldcraft development report
 
+## Operation FUNGUS V21
+
+### V20 verification
+
+Public HTML and service worker matched isolated release `e47c29c` byte for byte. Hosted CI `49122482324` was successful. A fresh public Chromium run downloaded, rendered, restored after disconnected reload, and removed official parking, gates and trails in phone portrait, phone landscape and desktop. No V20 defect reproduced in this audit. Production main remained at `96206d2a`. [V20 hosted gate](https://github.com/wgkimmel-coder/PA-HuntScout/actions/runs/49122482324)
+
 ## Operation FUNGUS V20
 
 ### V19 provider recovery

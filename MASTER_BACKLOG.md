@@ -1,5 +1,9 @@
 # Keystone Fieldcraft master backlog
 
+## V21 V20 audit
+
+Complete. Public preview artifacts matched, all three viewport smoke checks passed, and no defect reproduced.
+
 ## V20 provider recovery
 
 Verified the alternate USFS MVUM_02 service and retained MVUM_01 as fallback. Offline layers keep the last successful geometry and refresh on reconnect. Eight focused browser cases and all 44 provider contracts passed locally. V19 released at `573a1cf` after hosted gate `49121998050`. Public Chromium verified actual road and ATV geometry.
