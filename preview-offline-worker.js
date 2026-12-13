@@ -5,7 +5,7 @@ const version = '__SHELL_VERSION__';
 const versioned = new Set([/* VERSIONED_FILES */]);
 const marker='data-shell-version="'+version+'"';
 const shell = [
-  'index.html', 'field-layout.css', 'field-layout.js', 'field-gps.js','field-location.js', 'field-orientation.js', 'vendor/leaflet-rotate.js', 'field-guide.js', 'field-calls.js', 'field-plants.js','field-mushrooms.js',
+  'index.html', 'field-layout.css', 'field-layout.js', 'field-gps.js','field-location.js', 'field-orientation.js', 'vendor/leaflet-rotate.js', 'field-guide.js',  'field-plants.js','field-mushrooms.js',
   'field-offline.js', 'field-records.js', 'scouting-geometry.js', 'whitetail-scouting.js', 'assets/leaflet.css', 'assets/leaflet.js',
   'assets/proj4.js', 'assets/geotiff.js', 'assets/images/layers.png',
   'assets/images/layers-2x.png', 'assets/images/marker-icon.png',
@@ -45,7 +45,7 @@ self.addEventListener('install', event => {
 });
 
 self.addEventListener('activate', event => {
-  event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(key=>key.startsWith(cachePrefix)&&key!==cacheName)
+  event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(key=>(key.startsWith(cachePrefix)&&key!==cacheName)||key==='keystone-preview-audio:'+scope.pathname)
     .map(key=>caches.delete(key)))).then(()=>self.clients.claim()));
 });
 self.addEventListener('fetch', event => {

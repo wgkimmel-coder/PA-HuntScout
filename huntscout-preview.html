@@ -75,9 +75,8 @@
   <button type="button" id="startSelected" hidden>Start at selected point</button><button id="copyPoint" data-map-action hidden>Copy point</button>
  </div></section>
  <section class="toolsSection toolsGuides" aria-label="Field guides"><h3>Field guides</h3>
-  <button type="button" data-guide="camp">Bushcraft</button><button type="button" data-guide="edibles">Wild Edibles</button>
-  <button type="button" data-guide="mushrooms">Mushroom Guide</button><button type="button" data-guide="regulations">PA Regulations</button>
-  <button type="button" id="callsOpen">Wildlife Calls</button>
+  <button type="button" data-guide="camp">Bushcraft</button>
+  <button type="button" data-guide="regulations">PA Regulations</button>
  </section>
  <section id="mobileToolLinks" class="toolsSection" aria-label="Personal records" hidden><h3>Personal records</h3>
   <button type="button" data-screen="mobileSavedScreen">Saved locations</button><button type="button" data-screen="mobileJournalScreen">Journal</button>
@@ -107,28 +106,6 @@
   <button type="button" id="locationMark" disabled>Mark this location</button>
   <button type="button" id="locationClear" hidden>Clear search marker</button>
  </div>
-</dialog>
-<dialog id="wildlifeCalls" class="mobileScreen" aria-labelledby="callTitle">
- <form method="dialog" class="screenReturn"><button>Back to map</button></form>
- <h2 id="callTitle">Wildlife Calls</h2>
- <p>Educational listening and indoor practice. Identify cadence and pitch before practicing with a hand call.</p>
- <details><summary>Pennsylvania electronic-calling rules</summary>
-  <p>PGC regulations generally prohibit electronic devices for hunting. The 2026–27 digest lists electronic callers for hunting bobcats, coyotes, foxes, raccoons, crows and snow geese in the conservation season. Deer and spring and fall turkey hunting do not permit electronic callers. Verify the specific target, regulations, season, location and method. Checked December 12, 2026.</p>
-  <p id="callAuthorities"></p>
- </details>
- <p><label for="callCategory">Category</label> <select id="callCategory"></select> <label for="callName">Call</label> <select id="callName"></select></p>
- <p id="callDescription"></p>
- <p id="callMissing" hidden>No verified recording available.</p>
- <section id="callSound" aria-label="Recording" hidden>
-  <audio id="callAudio" preload="none"></audio>
-  <button type="button" id="callPlay">Play recording</button><button type="button" id="callStop">Stop</button>
-  <p><label>Volume <input id="callVolume" type="range" min="0" max="100" value="75"></label>
-  <label hidden><input id="callRepeat" type="checkbox"> Repeat for indoor practice</label></p>
-  <p id="callAttribution"></p>
-  <p id="callSize"></p>
-  <button type="button" id="callOffline">Download audio</button><button type="button" id="callRemove" hidden>Delete downloaded audio</button>
- </section>
- <p id="callStatus" role="status"></p>
 </dialog>
 <dialog id="testRecords" aria-labelledby="testRecordsTitle">
  <form method="dialog"><button>Back to map</button></form>
@@ -231,7 +208,7 @@
 <script src="https://cdn.jsdelivr.net/npm/geotiff@2.1.3/dist-browser/geotiff.js"></script><dialog id="fieldGuide" aria-labelledby="fieldGuideTitle">
 <form method="dialog"><button type="submit" aria-label="Close field guide">Close</button></form>
 <h2 id="fieldGuideTitle">Field guide</h2>
-<label for="guideMode">Guide</label><select id="guideMode"><option value="species">Hunting and fishing</option><option value="camp">Campcraft</option><option value="edibles">Wild edibles</option><option value="mushrooms">Mushrooms</option><option value="regulations">PA Regulations</option></select>
+<label for="guideMode">Guide</label><select id="guideMode"><option value="species">Hunting and fishing</option><option value="camp">Bushcraft</option><option value="regulations">PA Regulations</option></select>
 <section id="guideHunting" aria-label="Hunting and fishing">
 <label for="guideSpecies">Species</label><select id="guideSpecies"></select>
 <p id="guideNote"></p>
@@ -239,10 +216,11 @@
 <button type="button" id="guideMap">Show on map</button>
 <ul id="guideSources" aria-label="Official sources"></ul>
 </section>
-<section id="guideCamp" aria-label="Campcraft" hidden>
+<section id="guideCamp" aria-label="Bushcraft" hidden>
  <label for="guideCampTopic">Topic</label><select id="guideCampTopic"></select>
  <article id="guideCampBody" aria-live="polite"></article>
-</section>
+ <div id="guideFood" hidden>
+  <label for="guideFoodType">Food guide</label><select id="guideFoodType"><option value="edibles">Wild Edibles</option><option value="mushrooms">Mushrooms</option></select>
 <section id="guideEdibles" aria-label="Wild edibles" hidden>
  <p>Pennsylvania and Appalachian plant reference. Confirm the entire plant with multiple traits and a qualified local expert before eating. A photo or location alone cannot confirm edibility.</p>
  <p>Harvest only where permitted. Leave plants rooted, avoid protected species and contaminated sites, and take only what you can use. For suspected poisoning in the U.S., call <a href="tel:18002221222">Poison Control at 1-800-222-1222</a>. Call <a href="tel:911">911</a> for collapse, seizure, trouble breathing or inability to wake.</p>
@@ -251,13 +229,15 @@
 </section>
 <section id="guideMushrooms" aria-label="Pennsylvania mushroom field guide" hidden>
  <p><strong>Suspected poisoning?</strong> Call <a href="tel:18002221222">Poison Control at 1-800-222-1222</a> now. Call <a href="tel:911">911</a> for collapse, seizure, trouble breathing or inability to wake. Symptoms can be delayed. <a href="https://www.poison.org/articles/wild-mushroom-warning" target="_blank" rel="noopener noreferrer">Poison Control guidance</a></p>
- <p>This starter collection covers 11 species. Use it for identification and general information. Have a qualified local mushroom expert confirm any specimen before consumption.</p>
+ <p>Use this guide for identification and general information. Have a qualified local mushroom expert confirm any specimen before consumption.</p>
  <p>Check collection rules with the land manager. Gathering mushrooms on Pennsylvania Game Commission lands requires permission.</p>
  <label for="mushroomSearch">Search mushrooms</label><input type="search" id="mushroomSearch" autocomplete="off">
  <label for="mushroomSeason">Fruiting season</label><select id="mushroomSeason"><option value="">All seasons</option><option>Spring</option><option>Summer</option><option>Fall</option><option>Winter</option></select>
  <p id="mushroomStatus" role="status"></p>
  <label for="mushroomSpecies">Mushroom species</label><select id="mushroomSpecies"></select>
  <article id="mushroomBody"></article>
+</section>
+</div>
 </section>
 <section id="guideRegulations" aria-label="Pennsylvania regulations" hidden>
  <p>Sources checked December 11, 2026. Dates and limits are a published snapshot.</p>
@@ -266,7 +246,7 @@
  <article id="guideRuleBody" aria-live="polite"></article>
 </section>
 </dialog>
-<script src="field-layout.js"></script><script src="field-offline.js"></script><script src="field-records.js"></script><script src="field-plants.js"></script><script src="field-mushrooms.js"></script><script src="field-guide.js"></script><script src="field-calls.js"></script><script src="field-gps.js"></script><script src="field-location.js"></script><script src="field-orientation.js"></script><script src="scouting-geometry.js"></script><script src="whitetail-scouting.js"></script><script>// USGS experimental adapter. Decoder injected; no storage or production access.
+<script src="field-layout.js"></script><script src="field-offline.js"></script><script src="field-records.js"></script><script src="field-plants.js"></script><script src="field-mushrooms.js"></script><script src="field-guide.js"></script><script src="field-gps.js"></script><script src="field-location.js"></script><script src="field-orientation.js"></script><script src="scouting-geometry.js"></script><script src="whitetail-scouting.js"></script><script>// USGS experimental adapter. Decoder injected; no storage or production access.
 const terrainContextCells=4,terrainProfileMeters=40;
 function elevationRequest({east,north,radius=457.2,spacing=10}){
  if(![east,north,radius,spacing].every(Number.isFinite)||radius<=0||radius>1000||spacing<5||spacing>30)throw Error('Invalid grid bounds');
@@ -1445,7 +1425,6 @@ const offline=keystoneOffline.initialize({map,L,gps,navigate:(name,point)=>start
  },
 });
 keystoneTestRecords.initialize();
-keystoneFieldCalls.initialize();
 function initializeSettings(){
  const get=id=>document.getElementById(id);
  const key='keystone-field-settings:'+new URL('./',location.href).pathname;
@@ -1473,7 +1452,6 @@ function initializeSettings(){
    ...downloadFields.map(id=>[id,get(id).value]),
    ...downloadChecks.map(id=>[id,get(id).checked]),
   ]),
-  audioVolume:Number(get('callVolume').value),
  });
  const defaults=current();
  defaults.orientation='heading';
@@ -1499,9 +1477,6 @@ function initializeSettings(){
   applyOptions(fields,prefs.scout,defaults.scout);
   for(const id of downloadChecks)get(id).checked=typeof prefs.downloads?.[id]==='boolean'?prefs.downloads[id]:defaults.downloads[id];
   applyOptions(downloadFields,prefs.downloads,defaults.downloads);
-  const level=prefs.audioVolume;
-  get('callVolume').value=Number.isInteger(level)&&level>=0&&level<=100?level:defaults.audioVolume;
-  get('callVolume').dispatchEvent(new Event('input'));
  }
  const status=get('settingsStatus');
  try{

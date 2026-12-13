@@ -206,7 +206,7 @@ test('phone map fills the screen with five controls and a compass and keeps its 
     await page.locator('[data-scout-step=start]').tap();
     await expect(page.locator('#start')).toBeVisible();
     await page.getByRole('button',{name:'Back to map',exact:true}).tap();
-    for(const [label,mode] of [['Bushcraft','camp'],['Wild Edibles','edibles']]){
+    for(const [label,mode] of [['Bushcraft','camp']]){
       await openTools(page);
       await page.getByRole('button',{name:label,exact:true}).tap();
       const guide=page.getByRole('dialog',{name:'Field guide'});
@@ -895,7 +895,9 @@ test('offline preview cancels, downloads and navigates after a disconnected relo
     await expect.poll(()=>page.evaluate(()=>map.getCenter().lat)).toBeCloseTo(40.630,4);
     await expect(page.locator('.leaflet-image-layer')).toBeVisible();
     expect(await page.evaluate(()=>gps.active)).toBe(false);
-    await fieldTool(page,'[data-guide="mushrooms"]');
+    await fieldTool(page,'[data-guide="camp"]');
+    await page.getByLabel('Topic',{exact:true}).selectOption('Food');
+    await page.getByLabel('Food guide').selectOption('mushrooms');
     const mushroomGuide=page.locator('#fieldGuide');
     await expect(mushroomGuide.getByRole('link',{name:'Poison Control at 1-800-222-1222'})).toBeVisible();
     await expect(page.locator('#mushroomSpecies')).toHaveValue('Grifola frondosa');
@@ -967,29 +969,28 @@ test('offline preview cancels, downloads and navigates after a disconnected relo
     await openGuide(page);
     const guide=page.getByRole('dialog',{name:'Field guide'});
     await guide.getByLabel('Guide',{exact:true}).selectOption('camp');
-    await guide.getByLabel('Topic').selectOption({label:'Water treatment'});
+    await guide.getByLabel('Topic').selectOption('Water');
     await expect(guide).toContainText('rolling boil for 1 minute');
     await expect(guide).toContainText('filter and then disinfect');
-    await guide.getByLabel('Topic').selectOption({label:'Cordage and hitches'});
-    await expect(guide).toContainText('Make a second half hitch');
-    await expect(guide.getByRole('link',{name:'Two half hitches illustration'}))
-      .toHaveAttribute('href','https://www.animatedknots.com/two-half-hitches-knot');
-    await guide.getByLabel('Topic').selectOption({label:'Pennsylvania camping rules'});
+    await expect(guide.getByLabel('Topic').locator('option')).toHaveText(['Fire','Water','Shelter','Food','First Aid']);
+    await guide.getByLabel('Topic').selectOption('First Aid');
+    await expect(guide).toContainText('Carry a first aid kit');
+    await guide.getByLabel('Topic').selectOption('Shelter');
     await expect(guide).toContainText('March 1 through May 25');
     await expect(guide.getByRole('link',{name:/State parks/})).toHaveAttribute('href',/s11\.218\.html/);
-    await guide.getByLabel('Guide',{exact:true}).selectOption('edibles');
+    await guide.getByLabel('Topic',{exact:true}).selectOption('Food');
+    await guide.getByLabel('Food guide').selectOption('edibles');
     await expect(guide).toContainText('A photo or location alone cannot confirm edibility');
     await expect(guide.getByRole('link',{name:'Poison Control at 1-800-222-1222'}))
       .toHaveAttribute('href','tel:18002221222');
     await guide.getByLabel('Guide',{exact:true}).selectOption('camp');
     const topics=guide.getByLabel('Topic');
-    for(const label of ['A-frame tarp','Lean-to tarp','Tinder and fire lays']){
-      await topics.selectOption({label});
-      await expect(guide.locator('#guideCampBody figure')).toBeVisible();
-    }
-    await topics.selectOption({label:'Equipment repair'});
-    await expect(guide).toContainText('Round patch corners');
-    await guide.getByLabel('Guide',{exact:true}).selectOption('edibles');
+    await topics.selectOption('Shelter');
+    await expect(guide.locator('#guideCampBody figure')).toHaveCount(2);
+    await topics.selectOption('Fire');
+    await expect(guide.locator('#guideCampBody figure')).toBeVisible();
+    await guide.getByLabel('Topic',{exact:true}).selectOption('Food');
+    await guide.getByLabel('Food guide').selectOption('edibles');
     const plants=guide.getByLabel('Plant',{exact:true});
     const plantBody=guide.locator('#guidePlantBody');
     await expect(plants.locator('option')).toHaveCount(30);
@@ -1046,7 +1047,7 @@ test('preview install recovers from a temporary shell asset outage',async({page,
     expect((await page.reload()).fromServiceWorker()).toBe(true);
     await expect(page.locator('#topo')).toBeVisible();
     await fieldTool(page,'[data-guide="camp"]');
-    await page.getByLabel('Topic').selectOption({label:'Water treatment'});
+    await page.getByLabel('Topic').selectOption('Water');
     await expect(page.getByRole('dialog',{name:'Field guide'})).toContainText('filter and then disinfect');
   }finally{
     server.closeAllConnections();
@@ -1586,7 +1587,7 @@ test('saved defaults survive reload and retired layers without saving temporary 
   if(await compact(page))await page.getByRole('button',{name:'Back to map',exact:true}).click();
   else await page.getByRole('button',{name:'Layers',exact:true}).click();
   const values={radius:'914.4',whitetailSeason:'rut',whitetailLandscape:'plateau',accessFilter:'Moderate',
-    accessPreference:'easy',landMode:'forest',filter:'ridge',offlineRadius:'2',offlineQuality:'detail',callVolume:'0'};
+    accessPreference:'easy',landMode:'forest',filter:'ridge',offlineRadius:'2',offlineQuality:'detail'};
   await page.evaluate(values=>{
     for(const [id,value] of Object.entries(values))document.getElementById(id).value=value;
     document.getElementById('openingMapLocation').value='last';
@@ -1620,7 +1621,6 @@ test('saved defaults survive reload and retired layers without saving temporary 
   await expect(page.locator('#avoidRoads')).not.toBeChecked();
   await expect(page.locator('#openingMapLocation')).toHaveValue('last');
   await expect(page.locator('#scoutWind')).toHaveValue('');
-  expect(await page.locator('#callAudio').evaluate(audio=>audio.volume)).toBe(0);
   await fieldTool(page,'#settingsOpen');
   await page.getByRole('button',{name:'Save All Settings'}).click();
   expect(await page.evaluate(key=>JSON.parse(localStorage.getItem(key)).showBigfoot,key)).toBeUndefined();
@@ -1634,7 +1634,6 @@ test('saved defaults survive reload and retired layers without saving temporary 
   await expect(page.locator('#roadBuffer')).toHaveValue('25');
   await expect(page.locator('#offlineBoundaries')).not.toBeChecked();
   await expect(page.locator('#offlineQuality')).toHaveValue('standard');
-  await expect(page.locator('#callVolume')).toHaveValue('75');
   await expect(page.locator('#northIndicator')).toHaveAttribute('aria-label',/^Heading up/);
   expect(errors).toEqual([]);
 });
@@ -1701,7 +1700,7 @@ test('saved GPS and WMU preferences survive shell upgrade without restoring loca
     const media=await caches.match(new URL('field-call-audio/test.mp3',scope));
     return [Boolean(retired),await media?.text()];
   });
-  expect(cached).toEqual([false,'offline audio sentinel']);
+  expect(cached).toEqual([false,undefined]);
   await expect(page.locator('#currentWMU')).toHaveText('Last saved: WMU 4C');
   await expect(page.locator('#guideWMU')).toHaveValue('4C');
   await expect(page.locator('#scoutWind')).toHaveValue('');
@@ -1723,110 +1722,6 @@ test('saved GPS and WMU preferences survive shell upgrade without restoring loca
   await expect(page.locator('#gpsTrail')).not.toBeChecked();
   await expect(page.locator('#guideWMU')).toHaveValue('');
   await expect(page.locator('#currentWMU')).toHaveText('WMU: tap map or GPS');
-});
-
-test('wildlife audio is opt-in, credited, interruptible and independently downloadable',async({page,context},testInfo)=>{
-  const {execFileSync}=require('node:child_process');
-  const {join,relative}=require('node:path');
-  const fs=require('node:fs');
-  const source=join(__dirname,'..');
-  const folder=testInfo.outputPath('wildlife-preview');
-  fs.mkdirSync(testInfo.outputDir,{recursive:true});
-  execFileSync(process.execPath,[join(source,'scripts/build-preview.cjs'),folder]);
-  const mediaRequests=[];
-  page.on('request',request=>{if(request.url().includes('/field-call-audio/'))mediaRequests.push(request.url())});
-  const errors=await setup(page,route=>route.abort());
-  await page.goto('/'+relative(source,folder)+'/?mode=Map');
-  await page.evaluate(()=>navigator.serviceWorker.register('./preview-offline-worker.js'));
-  await page.waitForFunction(()=>navigator.serviceWorker.controller?.state==='activated');
-  await fieldTool(page,'#callsOpen');
-  const dialog=page.getByRole('dialog',{name:'Wildlife Calls'});
-  await dialog.getByText('Pennsylvania electronic-calling rules',{exact:true}).click();
-  await expect(dialog.getByRole('link',{name:'PGC 2026–27 electronic-device rules'}))
-    .toHaveAttribute('href',/digest%2026-27\.pdf#page=17$/i);
-  const category=dialog.getByLabel('Category'),call=dialog.getByLabel('Call',{exact:true});
-  const unavailable={
-    Whitetail:['Buck grunt','Doe bleat','Estrus bleat','Snort-wheeze'],
-    'Wild Turkey':['Yelp','Cutting','Kee-kee run','Fly-down cackle'],
-    Predators:['Coyote challenge bark','Pup distress','Rabbit distress','Rodent squeaks','Fox distress','Bird distress'],
-  };
-  for(const [group,calls] of Object.entries(unavailable)){
-    await category.selectOption(group);
-    for(const name of calls){
-      await call.selectOption(name);
-      await expect(dialog.getByText('No verified recording available.')).toBeVisible();
-      await expect(dialog.getByRole('button',{name:'Play recording'})).toBeHidden();
-    }
-  }
-  await category.selectOption('Whitetail');
-  await expect(dialog.getByText('No verified recording available.')).toBeVisible();
-  await expect(call.locator('option')).toHaveCount(6);
-  await call.selectOption('Fawn distress');
-  await expect(dialog.getByRole('link',{name:'CC0 1.0'})).toBeVisible();
-  await call.selectOption('Antler rattling');
-  await expect(dialog.getByRole('link',{name:'Source recording'}))
-    .toHaveAttribute('href','https://www.inaturalist.org/observations/320108453');
-  await expect(dialog.getByLabel('Repeat for indoor practice')).toBeHidden();
-  expect(mediaRequests).toEqual([]);
-  await dialog.getByRole('button',{name:'Download audio'}).click();
-  await expect(dialog.getByText('Saved for offline listening.')).toBeVisible();
-  expect(mediaRequests.some(url=>url.includes('deer-antlers-smith-v1.mp3'))).toBe(true);
-  await category.selectOption('Wild Turkey');
-  await expect(call.locator('option')).toHaveCount(7);
-  await call.selectOption('Cluck');
-  await expect(dialog.getByRole('link',{name:'Source recording'}))
-    .toHaveAttribute('href','https://www.inaturalist.org/observations/165915070');
-  expect(mediaRequests.every(url=>url.includes('deer-antlers-smith-v1.mp3'))).toBe(true);
-  await dialog.getByRole('button',{name:'Play recording'}).click();
-  await expect.poll(()=>page.locator('#callAudio').evaluate(a=>a.currentTime)).toBeGreaterThan(0);
-  await call.selectOption('Purr');
-  await expect(dialog.getByText(/Sound 727934/)).toBeVisible();
-  await expect(dialog.getByRole('link',{name:'CC0 1.0'})).toBeVisible();
-  expect(mediaRequests.some(url=>url.includes('turkey-purr-annegp-v1.mp3'))).toBe(false);
-  await dialog.getByRole('button',{name:'Download audio'}).click();
-  await expect(dialog.getByText('Saved for offline listening.')).toBeVisible();
-  await call.selectOption('Gobble');
-  await expect(dialog.getByRole('link',{name:'CC BY-SA 3.0'})).toBeVisible();
-  await expect(dialog.getByLabel('Repeat for indoor practice')).toBeHidden();
-  expect(mediaRequests.some(url=>url.includes('turkey-gobble-jongsma-v1.mp3'))).toBe(false);
-  await dialog.getByRole('button',{name:'Play recording'}).click();
-  await expect.poll(()=>page.locator('#callAudio').evaluate(a=>a.currentTime)).toBeGreaterThan(0);
-  await dialog.getByRole('button',{name:'Stop',exact:true}).click();
-  await expect.poll(()=>page.locator('#callAudio').evaluate(a=>a.paused)).toBe(true);
-  await category.selectOption('Predators');
-  await expect(call.locator('option')).toHaveCount(7);
-  await expect(dialog.getByText('469 KiB offline download')).toBeVisible();
-  await dialog.getByRole('button',{name:'Download audio'}).click();
-  await expect(dialog.getByText('Saved for offline listening.')).toBeVisible();
-  await context.setOffline(true);
-  await page.reload();
-  await fieldTool(page,'#callsOpen');
-  await category.selectOption('Wild Turkey');
-  await call.selectOption('Purr');
-  await dialog.getByRole('button',{name:'Play recording'}).click();
-  await expect.poll(()=>page.locator('#callAudio').evaluate(a=>a.currentTime)).toBeGreaterThan(0);
-  expect(await page.locator('#callAudio').evaluate(a=>a.currentSrc.startsWith('blob:'))).toBe(true);
-  await dialog.getByRole('button',{name:'Delete downloaded audio'}).click();
-  await expect(dialog.getByText('Offline recording deleted.')).toBeVisible();
-  await category.selectOption('Whitetail');
-  await call.selectOption('Antler rattling');
-  await dialog.getByRole('button',{name:'Play recording'}).click();
-  await expect.poll(()=>page.locator('#callAudio').evaluate(a=>a.currentTime)).toBeGreaterThan(0);
-  expect(await page.locator('#callAudio').evaluate(a=>a.currentSrc.startsWith('blob:'))).toBe(true);
-  await category.selectOption('Predators');
-  await expect(dialog.getByRole('button',{name:'Delete downloaded audio'})).toBeVisible();
-  await dialog.getByLabel('Repeat for indoor practice').check();
-  await dialog.getByLabel('Volume').press('ArrowLeft');
-  await dialog.getByRole('button',{name:'Play recording'}).click();
-  await expect.poll(()=>page.locator('#callAudio').evaluate(a=>a.currentTime)).toBeGreaterThan(0);
-  expect(await page.locator('#callAudio').evaluate(a=>[a.loop,a.volume,a.currentSrc.startsWith('blob:')])).toEqual([true,.74,true]);
-  await dialog.getByRole('button',{name:'Back to Field tools',exact:true}).click();
-  await expect.poll(()=>page.locator('#callAudio').evaluate(a=>a.paused)).toBe(true);
-  await fieldTool(page,'#callsOpen');
-  await dialog.getByRole('button',{name:'Delete downloaded audio'}).click();
-  await expect(dialog.getByText('Offline recording deleted.')).toBeVisible();
-  await expect(dialog.getByRole('button',{name:'Download audio'})).toBeVisible();
-  expect(errors).toEqual([]);
 });
 
 for(const joins of [false,true])test('optional stored elevation supports a bounded terrain scan after a disconnected reload'+(joins?' with adjacent boundaries and roads':''),async({page,context},testInfo)=>{
@@ -2296,7 +2191,7 @@ test('categorized Tools returns to the previous screen with Android-style and in
     await expect(tools.getByRole('region',{name,exact:true})).toBeVisible();
   await tools.getByRole('button',{name:'Bushcraft'}).click();
   const guide=page.getByRole('dialog',{name:'Field guide'});
-  await guide.getByLabel('Topic').selectOption({label:'Water treatment'});
+  await guide.getByLabel('Topic').selectOption('Water');
   await guide.getByRole('button',{name:'Back to Field tools'}).click();
   await expect(tools).toBeVisible();
   await tools.getByRole('button',{name:'Settings'}).click();
@@ -2307,7 +2202,7 @@ test('categorized Tools returns to the previous screen with Android-style and in
   await expect(tools).toBeVisible();
   await expect(settings).toBeHidden();
   await tools.getByRole('button',{name:'Bushcraft'}).click();
-  await expect(guide.getByLabel('Topic').locator('option:checked')).toHaveText('Water treatment');
+  await expect(guide.getByLabel('Topic').locator('option:checked')).toHaveText('Water');
   await page.goBack();
   await expect(tools).toBeVisible();
   await page.goBack();

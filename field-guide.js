@@ -115,29 +115,12 @@
    'Bring clear water to a rolling boil for 1 minute, or 3 minutes above 6,500 feet. If you cannot boil, filter and then disinfect the water according to the product directions. Most portable filters remove parasites but do not remove viruses or bacteria.',
    'Choose a different source when you suspect fuel, chemical contamination, or harmful algal blooms. Boiling or disinfecting cannot make toxic contamination safe.',
   ],[['CDC water treatment for hiking and camping','https://www.cdc.gov/drinking-water/prevention/water-treatment-hiking-camping-traveling.html']]],
-  ['Knots',[
-   'Use a bowline for a fixed tarp loop. Make a small loop in the standing line, pass the free end through it, around the standing line, and back through the small loop. Dress and tighten the knot.',
-   'Practice with spare cord before leaving. These camp knots are for gear and shelter. Use trained techniques and rated equipment for climbing or rescue.',
-  ],[['Bowline illustration','https://www.animatedknots.com/bowline-knot']]],
-  ['Cordage and hitches',[
-   'For lightweight repairs, use dry non-brittle cord. To make practice cordage, split a legal source of dry fiber into two bundles. Twist one bundle away from you, cross it over the other toward you, then repeat. Stagger any splices.',
-   'Use two half hitches to tie a guyline around a stake. Pass the free end around the stake, then make a half hitch around the standing part. Make a second half hitch around the standing part in the same direction, next to the first. Dress both hitches and pull tight.',
-   'For an adjustable line, practice a midshipman’s hitch with purchased cord. Inspect knots and fiber for abrasion after rain or wind. Use rated gear and trained methods for loads, climbing or rescue.',
-  ],[['Two half hitches illustration','https://www.animatedknots.com/two-half-hitches-knot'],['Midshipman’s hitch illustration','https://www.animatedknots.com/midshipmans-hitch-knot']]],
-  ['Equipment repair',[
-   'Carry a needle and strong thread, spare cord, repair tape and a small patch. Dry and clean a tarp before applying tape. Round patch corners, extend the patch beyond the tear on every side, and press flat.',
-   'For a split pack seam, remove the load, stitch through sound material on both sides and tie off securely. Keep the load light until a permanent repair can be made.',
-   'A spare lace or cord can hold a loose boot sole together long enough to walk out. Replace damaged safety-critical equipment.',
-  ],[['NPS Ten Essentials',essentials]]],
-  ['Navigation',[
-   'Carry a paper map, compass and backup power. Mark your start and decision points before leaving. Compare your position with terrain and known trail junctions.',
-   'The app gives true bearings and straight-line distance. Use the compass declination for your location and verify a safe route around water, cliffs and private land.',
-  ],[['NPS navigation and supplies',essentials]]],
-  ['Campcraft',[
+  ['Food',[
    'Choose established sites where available. Keep food and scented items in an approved container or storage system for that site. Pack out trash and food scraps.',
    'Use available toilets and follow local waste rules. Keep food, soap and wash water out of streams and lakes.',
   ],[['NPS Leave No Trace principles','https://www.nps.gov/articles/leave-no-trace-seven-principles.htm']]],
-  ['Emergency procedures',[
+  ['First Aid',[
+   'Carry a first aid kit and know how to use it. Check for scene hazards before helping. For a serious injury, contact emergency services and follow dispatcher instructions.',
    'Leave a trip plan and return time with someone before departure. If disoriented, stop, assess hazards, and locate yourself before moving.',
    'For an emergency, call 911 when you have service. Give your coordinates, group size, injury or hazard, and a callback number. Follow dispatcher instructions. If you cannot call, use a satellite SOS device if available.',
    'Stay put when safe, protect yourself from exposure, and make yourself visible. Move to immediate safety if the site is dangerous.',
@@ -323,9 +306,19 @@
   const campPanel=document.getElementById('guideCamp');
   const topic=document.getElementById('guideCampTopic');
   const instructions=document.getElementById('guideCampBody');
-  campcraft.forEach(([name],i)=>topic.add(new Option(name,i)));
-  function renderCamp(){
-   const [,steps,references,diagram]=campcraft[topic.value];
+  const foodPanel=document.getElementById('guideFood');
+  const foodType=document.getElementById('guideFoodType');
+  const topics={
+   Fire:['Fire','Tinder and fire lays'],
+   Water:['Water treatment'],
+   Shelter:['Shelter','A-frame tarp','Lean-to tarp','Pennsylvania camping rules'],
+   Food:['Food'],
+   'First Aid':['First Aid'],
+  };
+  for(const name of Object.keys(topics))topic.add(new Option(name,name));
+  function renderTopic([name,steps,references,diagram]){
+   const heading=document.createElement('h3');
+   heading.textContent=name;
    const paragraphs=steps.map(text=>{
     const p=document.createElement('p');
     p.textContent=text;
@@ -347,7 +340,7 @@
     figure.append(art,caption);
     visual.push(figure);
    }
-   instructions.replaceChildren(...visual,...paragraphs,...citations);
+   return [heading,...visual,...paragraphs,...citations];
   }
   const mushroomPanel=document.getElementById('guideMushrooms');
   const filterMushrooms=keystoneMushrooms.initialize(officialLink);
@@ -382,16 +375,23 @@
    plantBody.replaceChildren(figure,...content,references);
   }
   plantPicker.onchange=renderPlant;
+  function renderCamp(){
+   instructions.replaceChildren(...topics[topic.value].flatMap(name=>renderTopic(campcraft.find(entry=>entry[0]===name))));
+   foodPanel.hidden=topic.value!=='Food';
+   ediblePanel.hidden=foodType.value!=='edibles';
+   mushroomPanel.hidden=foodType.value!=='mushrooms';
+   if(!foodPanel.hidden){
+    if(!mushroomPanel.hidden)filterMushrooms();
+    else if(!plantBody.firstChild)renderPlant();
+   }
+  }
   topic.onchange=renderCamp;
+  foodType.onchange=renderCamp;
   mode.onchange=()=>{
    huntingPanel.hidden=mode.value!=='species';
    campPanel.hidden=mode.value!=='camp';
-   ediblePanel.hidden=mode.value!=='edibles';
-   mushroomPanel.hidden=mode.value!=='mushrooms';
-   if(!mushroomPanel.hidden)filterMushrooms();
    document.getElementById('guideRegulations').hidden=mode.value!=='regulations';
    if(mode.value==='regulations')refreshRules();
-   if(!ediblePanel.hidden&&!plantBody.firstChild)renderPlant();
   };
   renderCamp();
   const picker=document.getElementById('guideSpecies');

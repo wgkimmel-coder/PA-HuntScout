@@ -1,5 +1,10 @@
 # Keystone Fieldcraft development report
 
+## Updated stabilization orders
+
+### Retired tools and Bushcraft
+Bigfoot was removed in the previous checkpoint. Wildlife Calls, its six bundled recordings and its preview-scoped audio cache are now retired as well. Existing personal imports remain untouched on the device, with no preview code reading them. Bushcraft now has Fire, Water, Shelter, Food and First Aid. Food opens the existing Wild Edibles and Mushroom collections with local photos and poisoning guidance. The earlier recording-completion assignment is superseded.
+
 ## Stabilization feature removal and provider checks
 
 ### Bigfoot retired
