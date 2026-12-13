@@ -11,7 +11,7 @@
   'Wild Turkey':[
    ['Yelp','A series of rising and falling notes. Turkeys use yelps in contact and flock communication.'],
    ['Cluck','A short, distinct note, often used as a contact call.'],
-   ['Purr','A soft rolling sound commonly heard from relaxed birds. Louder purrs can occur in aggressive encounters.'],
+   ['Purr','A soft rolling sound. In this field excerpt, listen for the quiet roll just before the sharper clucks. Louder purrs can occur in aggressive encounters.'],
    ['Cutting','Rapid, sharp clucks in an excited sequence.'],
    ['Kee-kee run','High whistles followed by yelps, associated with regrouping, especially among young birds.'],
    ['Gobble','A loud, rolling display call, typically made by males. Listen for the rapid pulsing sequence.'],
@@ -44,6 +44,12 @@
   'Cluck':{
    file:'turkey-cluck-annegp-v1.mp3',bytes:241728,
    credit:'annegp · Wild turkey clucks with occasional soft purring · Re-encoded to mono MP3',
+   source:'https://www.inaturalist.org/observations/165915070',
+   license:'CC0 1.0',licenseUrl:'https://creativecommons.org/publicdomain/zero/1.0/',
+  },
+  'Purr':{
+   file:'turkey-purr-annegp-v1.mp3',bytes:41821,
+   credit:'annegp · Quiet purr followed by clucks · Sound 727934, excerpt converted to mono MP3',
    source:'https://www.inaturalist.org/observations/165915070',
    license:'CC0 1.0',licenseUrl:'https://creativecommons.org/publicdomain/zero/1.0/',
   },

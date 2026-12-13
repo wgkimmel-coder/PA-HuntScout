@@ -1526,6 +1526,12 @@ test('wildlife audio is opt-in, credited, interruptible and independently downlo
   expect(mediaRequests.every(url=>url.includes('deer-antlers-smith-v1.mp3'))).toBe(true);
   await dialog.getByRole('button',{name:'Play recording'}).click();
   await expect.poll(()=>page.locator('#callAudio').evaluate(a=>a.currentTime)).toBeGreaterThan(0);
+  await call.selectOption('Purr');
+  await expect(dialog.getByText(/Sound 727934/)).toBeVisible();
+  await expect(dialog.getByRole('link',{name:'CC0 1.0'})).toBeVisible();
+  expect(mediaRequests.some(url=>url.includes('turkey-purr-annegp-v1.mp3'))).toBe(false);
+  await dialog.getByRole('button',{name:'Download audio'}).click();
+  await expect(dialog.getByText('Saved for offline listening.')).toBeVisible();
   await call.selectOption('Gobble');
   await expect(dialog.getByRole('link',{name:'CC BY-SA 3.0'})).toBeVisible();
   await expect(dialog.getByLabel('Repeat for indoor practice')).toBeHidden();
@@ -1542,6 +1548,13 @@ test('wildlife audio is opt-in, credited, interruptible and independently downlo
   await context.setOffline(true);
   await page.reload();
   await fieldTool(page,'#callsOpen');
+  await category.selectOption('Wild Turkey');
+  await call.selectOption('Purr');
+  await dialog.getByRole('button',{name:'Play recording'}).click();
+  await expect.poll(()=>page.locator('#callAudio').evaluate(a=>a.currentTime)).toBeGreaterThan(0);
+  expect(await page.locator('#callAudio').evaluate(a=>a.currentSrc.startsWith('blob:'))).toBe(true);
+  await dialog.getByRole('button',{name:'Delete downloaded audio'}).click();
+  await expect(dialog.getByText('Offline recording deleted.')).toBeVisible();
   await category.selectOption('Whitetail');
   await call.selectOption('Antler rattling');
   await dialog.getByRole('button',{name:'Play recording'}).click();
