@@ -1,5 +1,18 @@
 # Keystone Fieldcraft development report
 
+## Search and recreation stabilization
+
+Rechecked the prior stabilization repairs with 12 passing browser cases across mobile and desktop, including GPS, navigation, synthetic records, offline guides and all five live recreation layers.
+
+### Find location
+
+Verified that Photon returned the official-name Pennsylvania game-lands query with a point and a browser-compatible CORS response. Search now ignores individual malformed results, identifies ZIP codes in result labels, retries empty results on later submission and expires positive in-memory results after five minutes. An exposed HTTP-date Retry-After header now extends the request cooldown. The existing 30-second cooldown protects the provider when that header is absent or hidden by CORS. Coordinate lookup remains local and offline. Photon remains an external best-effort service.
+
+### Recreation and camping
+
+Verified live geometry for both USFS motor-vehicle layers, both DCNR campsite layers and DCNR deer-season roads. DCNR metadata and bounded sample queries confirmed the published campsite type, visibility and permit fields and the actual road schedule date types. Added one bounded retry for transient DCNR recreation requests. The existing overlay retains its previous geometry on failure and existing notices still direct users to confirm closures, permits and legal access. No control was removed because all five rendered in both profiles. PFBC stocked-water geometry and the official calendar remain available. A supported in-app stocking feed is still unverified.
+
+
 ## Updated stabilization orders
 
 ### Retired tools and Bushcraft

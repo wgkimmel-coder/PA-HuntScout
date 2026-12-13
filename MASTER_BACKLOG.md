@@ -1,5 +1,15 @@
 # Keystone Fieldcraft master backlog
 
+## Search and recreation continuation
+
+| Area | State |
+| --- | --- |
+| Previous repairs | Rechecked GPS, guidance, synthetic records, offline guides and live recreation in both Chromium profiles. Physical handset validation remains open. |
+| Find location | Repaired malformed result handling, ZIP labels, empty and stale cache behavior, and provider backoff. Live Photon access verified. Service availability remains external. |
+| Motorized routes and camping | Five existing overlays rendered in both profiles. DCNR calls now retry once for transient failures. Official designation, permit and closure limitations remain in the popups. |
+| PFBC stocking | Official calendar and stocked-water geometry retained. Supported in-app event feed remains unverified. |
+
+
 ## Updated stabilization orders
 
 | Area | State |

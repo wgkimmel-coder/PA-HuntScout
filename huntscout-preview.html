@@ -562,7 +562,7 @@ function arcQuery(geometry, geometryType='esriGeometryEnvelope', returnGeometry=
   spatialRel:'esriSpatialRelIntersects',outFields:'*',returnGeometry:String(returnGeometry)});
 }
 
-async function queryLayers(sources, query, signal, accept=()=>true, maxBytes){
+async function queryLayers(sources, query, signal, accept=()=>true, maxBytes, retryTransient=false){
  let lastError;
  for(const [root,ids] of sources){
   signal?.throwIfAborted();
@@ -571,17 +571,21 @@ async function queryLayers(sources, query, signal, accept=()=>true, maxBytes){
     const url=root+'/'+id+'/query?'+query;
     let response,data;
     const retryMvum=(root===mvumRoot||root===mvumFallback)&&[1,2].includes(id);
-    for(let attempt=0;attempt<(retryMvum?2:1);attempt++){
+    const retries=retryMvum||retryTransient;
+    for(let attempt=0;attempt<(retries?2:1);attempt++){
      signal?.throwIfAborted();
      try{
-      const timeout=AbortSignal.timeout(retryMvum?3500:10000);
+      const timeout=AbortSignal.timeout(retries?3500:10000);
       response=await fetch(url,{signal:signal?AbortSignal.any([signal,timeout]):timeout});
+      if(retryTransient&&response.status>=500&&attempt===0)throw Error('Temporary ArcGIS error');
+      if(retryTransient&&!response.ok)break;
       data=await (maxBytes?keystoneOffline.boundedJson(response,maxBytes):response.json());
       const arcgisFailure=data?.error;
-      if(!retryMvum||attempt===1||!(response.status===429||response.status>=500||
-         arcgisFailure?.code===400&&arcgisFailure.extendedCode===-2147467261))break;
+      const retryOperation=retryMvum&&(response.status===429||response.status>=500||
+         arcgisFailure?.code===400&&arcgisFailure.extendedCode===-2147467261);
+      if(attempt===1||!(retryOperation||retryTransient&&arcgisFailure?.code>=500))break;
      }catch(error){
-      if(!retryMvum||attempt===1||signal?.aborted)throw error;
+      if(!retries||attempt===1||signal?.aborted)throw error;
      }
      await new Promise(resolve=>setTimeout(resolve,350*(attempt+1)));
     }
@@ -750,13 +754,14 @@ async function mappedRoads(bbox,signal){
 }
 
 function seasonalRoadSchedule(properties={}){
- const stamp=value=>Number.isFinite(value)?new Date(value).toISOString().slice(0,10):null;
+ const stamp=value=>Number.isFinite(value)&&Math.abs(value)<=8.64e15?new Date(value).toISOString().slice(0,10):null;
  const {Date_Opened,Date_Closed,Date_ReOpened,Date_ReClosed,LastEditedDate}=properties;
  const periods=[[Date_Opened,Date_Closed],[Date_ReOpened,Date_ReClosed]].map(pair=>pair.map(stamp))
   .filter(pair=>pair.some(Boolean));
  const lines=periods.map(([open,close])=>'Listed '+(open||'start unknown')+' to '+(close||'end unknown'));
  if(!lines.length)lines.push('Schedule unavailable');
- if(LastEditedDate)lines.push('Provider edit '+LastEditedDate);
+ if(typeof LastEditedDate==='string'&&/^\d{4}\.\d{2}\.\d{2}/.test(LastEditedDate))
+  lines.push('Site record last edited '+LastEditedDate.slice(0,10).replaceAll('.','-'));
  return lines;
 }
 function accessHints(candidate,groups,scan){
@@ -942,7 +947,7 @@ function fishLayer(ids,label,{color='#38baff',trout=true,stocked=false,best=fals
  }});
 }
 
-function vectorOverlay(sources,color,label,{minZoom=0,kind,details,where,fields}={}){
+function vectorOverlay(sources,color,label,{minZoom=0,kind,details,where,fields,retryTransient=false}={}){
  const layer=L.geoJSON(null,{
   interactive:Boolean(details),bubblingMouseEvents:false,
   style:feature=>['Point','MultiPoint'].includes(feature.geometry.type)
@@ -1016,7 +1021,7 @@ function vectorOverlay(sources,color,label,{minZoom=0,kind,details,where,fields}
    return;
   }
   try{
-   const features=await queryLayers(sources,query,controller.signal,kind?isBoundary:f=>f?.type==='Feature'&&Array.isArray(f.geometry?.coordinates));
+   const features=await queryLayers(sources,query,controller.signal,kind?isBoundary:f=>f?.type==='Feature'&&Array.isArray(f.geometry?.coordinates),undefined,retryTransient);
    if(controller.signal.aborted)return;
    showFeatures(features);
    lastFeatures=features;
@@ -1085,7 +1090,7 @@ function officialCampsiteLayer(motorized,color){
  const label=motorized?'DCNR designated motorized campsites':'DCNR designated primitive sites';
  const where="ShowOnPublicMap='Yes' AND "+(motorized?"Type='Motorized'":"Type IN ('Primitive','Primitive (Water Trail)','Primitive (Trail Shelter)')");
  const fields=['Name','Type','Permit','TrailerAccess','NumberVehicles','CampingArea','LastEditedDate','ShowOnPublicMap'];
- return vectorOverlay([[campsiteRoot,[0]]],color,label,{minZoom:12,where,fields,details:properties=>{
+ return vectorOverlay([[campsiteRoot,[0]]],color,label,{minZoom:12,where,fields,retryTransient:true,details:properties=>{
   const details=featureDetails(properties?.Name||label,properties?.Type||label,'Official PA State Parks and Forests reservations',
    'https://pennsylvaniastateparks.reserveamerica.com/');
   const info=[
@@ -1104,7 +1109,7 @@ function officialCampsiteLayer(motorized,color){
 function seasonalRoadLayer(){
  const {root,id,fields}=seasonalRoadSource;
  return vectorOverlay([[root,[id]]],'#caacff','DCNR deer-season access roads',{
-  minZoom:12,fields,where:'Date_Opened IS NOT NULL AND Date_Closed IS NOT NULL',
+  minZoom:12,fields,retryTransient:true,where:'Date_Opened IS NOT NULL AND Date_Closed IS NOT NULL',
   details:properties=>{
    const details=featureDetails(properties?.Name||'DCNR deer-season road','Published seasonal access',
     'Official DCNR deer-season road source',root+'/'+id);

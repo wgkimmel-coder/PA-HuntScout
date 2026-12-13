@@ -1261,6 +1261,32 @@ test('official motorized routes and public campsites render with designation det
   expect(errors).toEqual([]);
 });
 
+test('DCNR campsite rendering recovers from a temporary server response',async({page})=>{
+  let requests=0;
+  const errors=await setup(page,(route,url)=>{
+    if(url.pathname.endsWith('/Camping/MapServer/0/query')){
+      requests++;
+      if(requests===1)return route.fulfill({status:503,body:'Temporarily unavailable'});
+      expect(url.searchParams.get('where')).toBe("ShowOnPublicMap='Yes' AND Type='Motorized'");
+      return route.fulfill({json:collection([feature('Point',[-78.15182,41.1991],{
+        Name:'Fixture campsite',Type:'Motorized',Permit:'Yes',LastEditedDate:'2022.12.20 07:33',ShowOnPublicMap:'Yes',
+      })])});
+    }
+    return route.fulfill({json:collection([])});
+  });
+  await page.goto(preview);
+  await page.evaluate(()=>map.setView([41.1991,-78.15182],13,{animate:false}));
+  await toggleLayer(page,'DCNR designated motorized campsites');
+  const campsite=page.locator('svg path[fill="#ffbe71"]');
+  await expect(campsite).toBeInViewport();
+  expect(requests).toBeGreaterThanOrEqual(2);
+  await campsite.click();
+  const popup=page.locator('.leaflet-popup');
+  await expect(popup).toContainText('Map permit field: Yes');
+  await expect(popup).toContainText('Site record last edited 2022-12-20');
+  expect(errors).toEqual([]);
+});
+
 test('a raster layer reports an outage and clears the error after fresh tiles load',async({page})=>{
   let outage=true;
   const errors=await setup(page,(route,url)=>{
@@ -2001,6 +2027,42 @@ test('location lookup handles missing results, rate limits and disconnected coor
   await submit.click();
   await expect(page.locator('.search-location-marker')).toBeInViewport();
   expect(calls).toBe(2);
+});
+
+test('location lookup recovers from incomplete results and respects dated provider backoff',async({page})=>{
+  const errors=await setup(page,route=>route.fulfill({json:collection([])}));
+  let calls=0;
+  const postal=feature('Point',[-76.39,40.63],{name:'Tremont',postcode:'17981',state:'Pennsylvania'});
+  await page.route('https://photon.komoot.io/**',route=>{
+    calls++;
+    if(calls===1)return route.fulfill({json:collection([])});
+    if(calls===3)return route.fulfill({status:429,headers:{'Retry-After':'Sun, 13 Dec 2026 12:02:00 GMT','Access-Control-Expose-Headers':'Retry-After'}});
+    return route.fulfill({json:collection([null,{geometry:{type:'Point'}},postal,postal])});
+  });
+  await page.clock.install({time:new Date('2026-12-13T12:00:00Z')});
+  await page.goto(preview);
+  await fieldTool(page,'#locationOpen');
+  const query=page.getByRole('searchbox'),submit=page.getByRole('button',{name:'Search',exact:true});
+  const status=page.locator('#locationStatus'),matches=page.locator('#locationResults button');
+  await query.fill('17981');
+  await submit.click();
+  await expect(status).toHaveText('No locations matched.');
+  await page.clock.fastForward(1200);
+  await submit.click();
+  await expect(matches).toHaveText(['Tremont, Pennsylvania, 17981']);
+  await query.fill('Weiser State Forest');
+  await page.clock.fastForward(1200);
+  await submit.click();
+  await expect(status).toContainText('Search provider is busy');
+  await page.clock.fastForward(35000);
+  await submit.click();
+  await expect(status).toContainText('Please wait before searching again');
+  expect(calls).toBe(3);
+  await page.clock.fastForward(90000);
+  await submit.click();
+  await expect(matches).toHaveCount(1);
+  expect(calls).toBe(4);
+  expect(errors).toEqual([]);
 });
 
 test('one-shot opening GPS uses saved zoom and ignores a fix after search',async({page},testInfo)=>{

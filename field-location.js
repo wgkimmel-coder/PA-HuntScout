@@ -1,5 +1,6 @@
 (function(root){
  const endpoint='https://photon.komoot.io/api/';
+ const cacheLifetime=5*60*1000;
  const get=id=>document.getElementById(id);
  function point(lat,lng){
   return Number.isFinite(lat)&&Number.isFinite(lng)&&Math.abs(lat)<=85.05112878&&Math.abs(lng)<=180?[lat,lng]:null;
@@ -76,7 +77,9 @@
    if(text.length<3){status.textContent='Enter at least three characters or decimal coordinates.';return}
    if(!navigator.onLine){status.textContent='Online search is unavailable. Enter decimal latitude and longitude.';return}
    const key=text.toLowerCase().replace(/\s+/g,' ');
-   if(cache.has(key)){render(cache.get(key));return}
+   const cached=cache.get(key);
+   if(cached&&Date.now()<cached.expires){render(cached.matches);return}
+   if(cached)cache.delete(key);
    if(Date.now()<nextRequest){status.textContent='Please wait before searching again.';return}
    const current=pending=new AbortController();
    nextRequest=Date.now()+1100;
@@ -87,26 +90,32 @@
     const response=await fetch(endpoint+'?'+params,{signal:current.signal,credentials:'omit',referrerPolicy:'origin'});
     if(current!==pending)return;
     if(response.status===429){
-     const delay=Number(response.headers.get('Retry-After'));
-     nextRequest=Date.now()+1000*Math.max(30,delay||0);
+     const retry=response.headers.get('Retry-After');
+     const delay=retry&&/^\d+$/.test(retry)?Number(retry)*1000:Date.parse(retry)-Date.now();
+     nextRequest=Date.now()+Math.max(30000,Number.isFinite(delay)?delay:0);
      status.textContent='Search provider is busy. Try again later.';
      return;
     }
     if(!response.ok)throw Error('Provider error');
-    const {features}=await response.json();
+    const data=await response.json();
     if(current!==pending)return;
-    const matches=features.flatMap(feature=>{
-     const {properties:p,geometry:g}=feature;
-     const location=g?.type==='Point'&&point(g.coordinates[1],g.coordinates[0]);
-     if(!p||!location)return [];
-     const street=[p.housenumber,p.street].filter(Boolean).join(' ');
-     const name=[...new Set([street||p.name||p.postcode,p.city,p.county,p.state,p.country].filter(Boolean))].join(', ');
+    if(data?.type!=='FeatureCollection'||!Array.isArray(data.features))throw Error('Invalid search response');
+    const matches=data.features.slice(0,8).flatMap(feature=>{
+     const p=feature?.properties,g=feature?.geometry;
+     if(!p||g?.type!=='Point'||!Array.isArray(g.coordinates))return [];
+     const location=point(g.coordinates[1],g.coordinates[0]);
+     if(!location)return [];
+     const street=p.street?[p.housenumber,p.street].filter(Boolean).join(' '):'';
+     const name=[...new Set([street||p.name||p.postcode,p.city,p.district,p.county,p.state,p.postcode,p.country]
+      .filter(value=>typeof value==='string'&&value.trim()).map(value=>value.trim()))].join(', ');
      if(!name)return [];
-     return [{point:location,name,zoom:p.housenumber?17:p.street?15:13,pennsylvania:p.state==='Pennsylvania'}];
+     return [{point:location,name,zoom:p.housenumber&&p.street?17:p.street?15:13,pennsylvania:p.state==='Pennsylvania'}];
     }).sort((a,b)=>Number(b.pennsylvania)-Number(a.pennsylvania));
     const unique=matches.filter((item,i)=>matches.findIndex(other=>other.name===item.name&&String(other.point)===String(item.point))===i);
-    if(cache.size>=24)cache.delete(cache.keys().next().value);
-    cache.set(key,unique);
+    if(unique.length){
+     if(cache.size>=24)cache.delete(cache.keys().next().value);
+     cache.set(key,{matches:unique,expires:Date.now()+cacheLifetime});
+    }
     render(unique);
    }catch{
     if(current!==pending)return;
