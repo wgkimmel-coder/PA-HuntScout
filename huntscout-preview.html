@@ -198,11 +198,11 @@
 </dialog>
 <dialog id="mobileSettingsScreen" class="mobileScreen" aria-labelledby="mobileSettingsTitle">
  <form method="dialog" class="screenReturn"><button>Back to map</button></form><h2 id="mobileSettingsTitle">Settings</h2>
- <p>Save the current map, GPS orientation and scouting preferences for future sessions.</p>
+ <p>Save your map, GPS orientation, scouting, download and audio preferences for future sessions.</p>
  <label><input type="checkbox" id="avoidRoads" checked> Avoid Roads when mapped coverage is available</label>
  <label for="openingMapLocation">Opening map location</label>
  <select id="openingMapLocation"><option value="gps">Current GPS Location</option><option value="last">Last Viewed Location</option></select>
- <button id="settingsSave" type="button">Save as Default</button>
+ <button id="settingsSave" type="button">Save All Settings</button>
  <button id="settingsRestore" type="button">Restore Defaults</button>
  <p id="settingsStatus" role="status"></p>
  <p id="mobileGpsHint">Start GPS from the map to change tracking options.</p><div id="mobileGpsSettings"></div>
@@ -1317,7 +1317,9 @@ function initializeSettings(){
   else if(enabled)map.addLayer(layer);
   else map.removeLayer(layer);
  }
- const fields=['radius','whitetailSeason','whitetailLandscape','accessFilter','accessPreference'];
+ const fields=['radius','whitetailSeason','whitetailLandscape','accessFilter','accessPreference','landMode','maxDistance','filter'];
+ const downloadFields=['offlineRadius','offlineQuality'];
+ const downloadChecks=['offlineElevation','offlineHydrography'];
  const current=()=>({
   version:1,
   basemap:Object.keys(basemaps).find(name=>hasLayer(basemaps[name]))||'Topographic',
@@ -1326,7 +1328,12 @@ function initializeSettings(){
   openingLocation:get('openingMapLocation').value,
   avoidRoads:get('avoidRoads').checked,
   zoom:map.getZoom(),
-  scout:Object.fromEntries(fields.map(id=>[id,get(id).value]))
+  scout:Object.fromEntries(fields.map(id=>[id,get(id).value])),
+  downloads:Object.fromEntries([
+   ...downloadFields.map(id=>[id,get(id).value]),
+   ...downloadChecks.map(id=>[id,get(id).checked]),
+  ]),
+  audioVolume:Number(get('callVolume').value),
  });
  const defaults=current();
  defaults.orientation='heading';
@@ -1340,11 +1347,19 @@ function initializeSettings(){
   get('avoidRoads').checked=prefs.avoidRoads!==false;
   const zoom=Number.isInteger(prefs.zoom)&&prefs.zoom>=map.getMinZoom()&&prefs.zoom<=map.getMaxZoom()?prefs.zoom:defaults.zoom;
   map.setZoom(zoom,{animate:false});
-  for(const id of fields){
-   const select=get(id),value=prefs.scout?.[id];
-   select.value=Array.from(select.options).some(option=>option.value===value)?value:defaults.scout[id];
-   select.dispatchEvent(new Event('change'));
+  function applyOptions(ids,values,fallback){
+   for(const id of ids){
+    const select=get(id),value=values?.[id];
+    select.value=Array.from(select.options).some(option=>option.value===value)?value:fallback[id];
+    select.dispatchEvent(new Event('change'));
+   }
   }
+  applyOptions(fields,prefs.scout,defaults.scout);
+  for(const id of downloadChecks)get(id).checked=typeof prefs.downloads?.[id]==='boolean'?prefs.downloads[id]:defaults.downloads[id];
+  applyOptions(downloadFields,prefs.downloads,defaults.downloads);
+  const level=prefs.audioVolume;
+  get('callVolume').value=Number.isInteger(level)&&level>=0&&level<=100?level:defaults.audioVolume;
+  get('callVolume').dispatchEvent(new Event('input'));
  }
  const status=get('settingsStatus');
  try{

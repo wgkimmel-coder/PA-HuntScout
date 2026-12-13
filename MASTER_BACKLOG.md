@@ -8,7 +8,7 @@ Production integration remains outside the preview work. Research and synthetic 
 | --- | --- |
 | Bigfoot personal importer | Complete. Browser verification and V15 fixes recorded in CODEX_REPORT.md. |
 | Mark Location | Complete. Selected point first, then fresh accurate GPS. No map-center fallback. |
-| Save All Settings | Open. Save persistent preferences in one action and restore on reopening. |
+| Save All Settings | Complete. Saves and restores persistent map, location, Scout, downloads and audio preferences in one action. |
 
 ## Unfinished and held work
 

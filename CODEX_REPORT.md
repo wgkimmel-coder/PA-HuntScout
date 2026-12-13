@@ -8,6 +8,10 @@ Recovered the V14 local-only Bigfoot importer. It retains sanitized approximate 
 
 Mark uses a selected map point without a GPS request. With no selected point, it reuses a recent accurate GPS watch fix or requests one current position. Denied, weak, missing and stale fixes leave the save action disabled. Desktop Tools also exposes Mark Location. Existing session-mark storage is unchanged. Focused browser tests cover GPS rejection, explicit valid GPS and selected marks, existing navigation, and synthetic production-data isolation.
 
+### Save All Settings
+
+The Settings dialog uses one Save All Settings action and retains Restore Defaults. The existing version-one storage key now also covers land mode, terrain filter, start-point distance cap, offline download options and audio volume. Previous saves remain readable. Live weather, tracking, repeat playback and personal imports are session or data state and do not become settings. Focused mobile and desktop tests verified reopening, retired layer handling, muted volume, download selections and restoration of app defaults without touching the synthetic production sentinel.
+
 ## Operation FUNGUS V13 · Wildlife audio, field guide and Pennsylvania KML
 
 The isolated preview now includes three new authentic field recordings and two illustrated mushroom profiles. The Wildlife Calls catalog still has 20 entries. Five have packaged audio, including the new white-tailed fawn contact cry, two bucks sparring and wild turkey clucks. The remaining 15 entries have recording-specific rights or identification gaps. Giant Puffball and Shaggy Mane bring the guide to 15 profiles and 18 individually licensed photos. Their profiles include toxic lookalikes and preserve expert-confirmation guidance. Fifteen profiles remain. [Audio provenance and per-entry status](WILDLIFE_AUDIO_RESEARCH.md) · [Mushroom research](MUSHROOM_RESEARCH.md)

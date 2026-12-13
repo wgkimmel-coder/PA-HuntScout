@@ -364,7 +364,7 @@ test('heading-up follows trusted GPS course and keeps rotated taps and pinch ali
   await expect(compass).toHaveAttribute('aria-label',/^North up/);
   expect(await bearing()).toBe(0);
   await fieldTool(page,'#settingsOpen');
-  await page.getByRole('button',{name:'Save as Default'}).click();
+  await page.getByRole('button',{name:'Save All Settings'}).click();
   await page.reload();
   await expect(compass).toHaveAttribute('aria-label',/^North up/);
   await gpsOn(page);
@@ -758,7 +758,7 @@ test('offline preview cancels, downloads and navigates after a disconnected relo
     document.getElementById('radius').value='914.4';
   });
   await fieldTool(page,'#settingsOpen');
-  await page.getByRole('button',{name:'Save as Default'}).click();
+  await page.getByRole('button',{name:'Save All Settings'}).click();
   await page.getByRole('button',{name:'Back to map',exact:true}).click();
   await context.clearPermissions();
   await context.setOffline(true);
@@ -1396,13 +1396,18 @@ test('saved defaults survive reload and retired layers without saving temporary 
   await page.getByLabel('PA State Game Lands',{exact:true}).click();
   if(await compact(page))await page.getByRole('button',{name:'Back to map',exact:true}).click();
   else await page.getByRole('button',{name:'Layers',exact:true}).click();
-  const values={radius:'914.4',whitetailSeason:'rut',whitetailLandscape:'plateau',accessFilter:'Moderate',accessPreference:'easy'};
+  const values={radius:'914.4',whitetailSeason:'rut',whitetailLandscape:'plateau',accessFilter:'Moderate',
+    accessPreference:'easy',landMode:'forest',filter:'ridge',offlineRadius:'2',offlineQuality:'detail',callVolume:'0'};
   await page.evaluate(values=>{
     for(const [id,value] of Object.entries(values))document.getElementById(id).value=value;
+    document.getElementById('openingMapLocation').value='last';
+    document.getElementById('offlineHydrography').checked=true;
+    document.getElementById('avoidRoads').checked=false;
+    document.getElementById('scoutWind').value='90';
     map.setZoom(16,{animate:false});
   },values);
   await fieldTool(page,'#settingsOpen');
-  await page.getByRole('button',{name:'Save as Default'}).click();
+  await page.getByRole('button',{name:'Save All Settings'}).click();
   await expect(page.locator('#settingsStatus')).toContainText('saved as defaults');
   const key='keystone-field-settings:/';
   await page.evaluate(async key=>{
@@ -1416,12 +1421,20 @@ test('saved defaults survive reload and retired layers without saving temporary 
   await expect(page.locator('#northIndicator')).toHaveAttribute('aria-label',/^North up/);
   expect(await page.evaluate(()=>[map.getZoom(),map.hasLayer(satellite),map.hasLayer(gameLands)])).toEqual([16,true,true]);
   for(const [id,value] of Object.entries(values))await expect(page.locator('#'+id)).toHaveValue(value);
+  await expect(page.locator('#offlineHydrography')).toBeChecked();
+  await expect(page.locator('#avoidRoads')).not.toBeChecked();
+  await expect(page.locator('#openingMapLocation')).toHaveValue('last');
+  await expect(page.locator('#scoutWind')).toHaveValue('');
+  expect(await page.locator('#callAudio').evaluate(audio=>audio.volume)).toBe(0);
   await fieldTool(page,'#settingsOpen');
   await page.getByRole('button',{name:'Restore Defaults'}).click();
   await expect(page.locator('#settingsStatus')).toHaveText('App defaults restored.');
   expect(await page.evaluate(()=>[map.getZoom(),map.hasLayer(topo),map.hasLayer(gameLands),localStorage.pahuntscout1])).toEqual([14,true,false,'production sentinel']);
   await page.reload();
   await expect(page.locator('#radius')).toHaveValue('457.2');
+  await expect(page.locator('#offlineHydrography')).not.toBeChecked();
+  await expect(page.locator('#offlineQuality')).toHaveValue('standard');
+  await expect(page.locator('#callVolume')).toHaveValue('75');
   await expect(page.locator('#northIndicator')).toHaveAttribute('aria-label',/^Heading up/);
   expect(errors).toEqual([]);
 });
