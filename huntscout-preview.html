@@ -1337,6 +1337,7 @@ const cancelScan=document.getElementById('cancelScan'),scoutProgress=document.ge
 cancelScan.onclick=()=>scanAbort?.abort();
 const scanProgress=document.getElementById('scanProgress'),scanStage=document.getElementById('scanStage'),guideBox=document.getElementById('guideBox'),guideText=document.getElementById('guideText');new MutationObserver(()=>{scoutProgress.textContent=scanStage.textContent}).observe(scanStage,{childList:true,characterData:true,subtree:true});
 let guideTarget=null,guideName='',guideOwnsGps=false,guideNeedsFit=false;
+map.on('dragstart zoomstart',()=>{guideNeedsFit=false});
 const guideLine=L.polyline([],{color:'#f6d44b',weight:4,dashArray:'8 8',interactive:false}).addTo(map);
 function bearingTo(a,b){const rad=Math.PI/180,lat1=a.lat*rad,lat2=b.lat*rad,dl=(b.lng-a.lng)*rad;return (Math.atan2(Math.sin(dl)*Math.cos(lat2),Math.cos(lat1)*Math.sin(lat2)-Math.sin(lat1)*Math.cos(lat2)*Math.cos(dl))/rad+360)%360}function guidePopup(name,ll){const box=document.createElement('div'),title=document.createElement('p'),b=document.createElement('button');title.textContent=name;b.textContent='Navigate here';b.onclick=()=>{map.closePopup();startGuide(ll,name)};box.append(title,b);return box}function clearGuide(){
  guideTarget=null;

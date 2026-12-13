@@ -3,7 +3,10 @@
 ## Updated stabilization orders
 
 ### Retired tools and Bushcraft
-Bigfoot was removed in the previous checkpoint. Wildlife Calls, its six bundled recordings and its preview-scoped audio cache are now retired as well. Existing personal imports remain untouched on the device, with no preview code reading them. Bushcraft now has Fire, Water, Shelter, Food and First Aid. Food opens the existing Wild Edibles and Mushroom collections with local photos and poisoning guidance. The earlier recording-completion assignment is superseded.
+Bigfoot was removed in the previous checkpoint. Wildlife Calls, its six bundled recordings and its preview-scoped audio cache are now retired as well. Existing personal imports remain untouched on the device, with no preview code reading them. Bushcraft now has Fire, Water, Shelter, Food and First Aid. Food opens the existing Wild Edibles and Mushroom collections with local photos and poisoning guidance. The earlier recording-completion assignment is superseded. Eight focused browser checks passed, including a disconnected shell update and inspection of both bundled guide collections.
+
+### GPS, breadcrumbs and navigation
+Continuous tracking now rejects missing and excessively future-dated timestamps and ignores older in-window samples. Guidance retains manual zoom or panning while waiting for the initial GPS fix. Existing watch ownership, temporary breadcrumbs and device-local preferences remain in use.
 
 ## Stabilization feature removal and provider checks
 

@@ -6,7 +6,7 @@
 | --- | --- |
 | Bigfoot and Wildlife Calls | Retired in preview source. Existing personal import records are preserved. Public artifact verification pending. |
 | Bushcraft and Food | Five topics implemented. Existing plant and mushroom guides now live under Food. |
-| GPS, breadcrumbs and navigation | Reliability checks underway. |
+| GPS, breadcrumbs and navigation | Repaired watch timestamp validation and preservation of manual map movement while a route waits for GPS. Physical GPS remains open. |
 | Waypoint, property, journal and backup | Audit limited to isolated synthetic records and preview workflows. |
 
 ## Comprehensive stabilization defect register

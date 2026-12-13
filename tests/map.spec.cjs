@@ -408,6 +408,10 @@ test('GPS handles permission denial, weak and stale fixes, recovery and watch cl
   await expect(page.locator('#gpsLookup')).toBeDisabled();
   await deliver(8);
   await expect(status).toContainText('Following');
+  await deliver(8,-6000);
+  await expect(status).toContainText('No recent GPS fix');
+  await page.evaluate(point=>testGps.callback({coords:{...point,accuracy:8}}),publicCenter);
+  await expect(page.locator('#gpsLookup')).toBeDisabled();
   await deliver(8,31000);
   await expect(status).toContainText('Showing last known position');
   await page.evaluate(()=>testGps.error({code:2}));
@@ -2067,8 +2071,10 @@ test('temporary map and address selections navigate without scanning or saving',
     await fieldTool(page,'#locationOpen');
     await page.locator('#locationNavigate').click();
     expect(await page.evaluate(()=>[guideTarget.lat,guideTarget.lng])).toEqual([40.635,-76.405]);
+    const userZoom=await page.evaluate(()=>{map.setZoom(map.getZoom()+1,{animate:false});return map.getZoom()});
     await page.evaluate(coords=>navigationFixture.fix({coords:{...coords,accuracy:5},timestamp:Date.now()}),publicCenter);
     await expect(page.locator('#guideText')).toContainText(/straight-line.*°/);
+    expect(await page.evaluate(()=>map.getZoom())).toBe(userZoom);
     await context.setOffline(true);
     await tapMap(page,.28,.75);
     await page.locator('#navigateSelected').click();

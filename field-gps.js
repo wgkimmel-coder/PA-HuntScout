@@ -82,13 +82,14 @@
     lost('GPS fix unavailable.');
     return;
    }
-   clearTimeout(timer);
-   const age=Number.isFinite(position.timestamp)?Math.max(0,Date.now()-position.timestamp):0;
-   if(age>=staleAfter){
+   const age=Date.now()-position.timestamp;
+   if(!Number.isFinite(position.timestamp)||age< -5000||age>=staleAfter){
     lost('No recent GPS fix.');
     return;
    }
-   fix={point:L.latLng(latitude,longitude),accuracy,heading,speed,timestamp:Date.now()-age,sourceTimestamp:position.timestamp};
+   if(fix&&position.timestamp<fix.sourceTimestamp)return;
+   clearTimeout(timer);
+   fix={point:L.latLng(latitude,longitude),accuracy,heading,speed,timestamp:position.timestamp,sourceTimestamp:position.timestamp};
    quality=accuracy>accuracyLimit?'poor':'good';
    message=quality==='poor'?'Low GPS accuracy ±'+Math.round(accuracy)+' m. Waiting for a better fix.':
     'GPS accuracy ±'+Math.round(accuracy)+' m · '+(following?'Following':'Follow paused');
@@ -98,7 +99,7 @@
     record(fix.point);
     if(following)recenter();
    }else lastPoint=null;
-   timer=setTimeout(()=>lost('No recent GPS fix.'),staleAfter-age);
+   timer=setTimeout(()=>lost('No recent GPS fix.'),staleAfter-Math.max(0,age));
    render();
   }
 
