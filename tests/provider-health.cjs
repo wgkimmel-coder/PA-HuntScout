@@ -71,6 +71,11 @@ async function json(url){
     }
     assert.ok(response.ok,'HTTP '+response.status);
     const body=await response.json();
+    if(url.startsWith(mvum+'/1/query?')&&body.error?.code===400&&body.error.extendedCode===-2147467261&&attempt<attempts){
+      console.warn('USFS road query returned a transient ArcGIS operation error; retry '+attempt);
+      await delay(500*attempt);
+      continue;
+    }
     assert.ok(!body.error,JSON.stringify(body.error));
     return body;
   }

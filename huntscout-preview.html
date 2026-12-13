@@ -547,6 +547,7 @@ b.append(title,use,why,meta);
 b.onclick=()=>{map.panTo(p.ll);p.marker.openPopup();p.openDetails();document.getElementById('candidateDetails').scrollIntoView({block:'nearest'})};list.append(b)});if(rankedResults.length&&!shown.length)list.textContent='No shortlisted candidates match this access filter.'}
 const {ringContains,validHuntRing,visiblePolygonLabel}=scoutingGeometry;
 function landContains(features,lat,lon){return features.some(f=>{const g=f.geometry;if(!g)return false;const polys=g.type==='Polygon'?[g.coordinates]:g.type==='MultiPolygon'?g.coordinates:[];return polys.some(p=>p.length&&ringContains(p[0],lon,lat)&&!p.slice(1).some(r=>ringContains(r,lon,lat)))})}
+const mvumRoot='https://apps.fs.usda.gov/arcx/rest/services/EDW/EDW_MVUM_01/MapServer';
 const pgcRoot='https://pgcmaps.pa.gov/arcgis/rest/services/PGC/PGC_PUBLIC/MapServer';
 const pasdaPgc='https://mapservices.pasda.psu.edu/server/rest/services/pasda/PennsylvaniaGameCommission/MapServer';
 // PGC public map metadata lists these layers, but its spatial queries returned no SGL or parking features.
@@ -564,8 +565,23 @@ async function queryLayers(sources, query, signal, accept=()=>true){
   signal?.throwIfAborted();
   try{
    const layers=await Promise.all(ids.map(async id=>{
-    const response=await fetch(root+'/'+id+'/query?'+query,{signal:signal ? AbortSignal.any([signal,AbortSignal.timeout(10000)]) : AbortSignal.timeout(10000)});
-    const data=await response.json();
+    const url=root+'/'+id+'/query?'+query;
+    let response,data;
+    const retryRoads=root===mvumRoot&&id===1;
+    for(let attempt=0;attempt<(retryRoads?3:1);attempt++){
+     signal?.throwIfAborted();
+     try{
+      const timeout=AbortSignal.timeout(retryRoads?5000:10000);
+      response=await fetch(url,{signal:signal?AbortSignal.any([signal,timeout]):timeout});
+      data=await response.json();
+      const arcgisFailure=data?.error;
+      if(!retryRoads||attempt===2||!(response.status===429||response.status>=500||
+         arcgisFailure?.code===400&&arcgisFailure.extendedCode===-2147467261))break;
+     }catch(error){
+      if(!retryRoads||attempt===2||signal?.aborted)throw error;
+     }
+     await new Promise(resolve=>setTimeout(resolve,350*(attempt+1)));
+    }
     if(!response.ok||data.type!=='FeatureCollection'||!Array.isArray(data.features)||(data.exceededTransferLimit||data.properties?.exceededTransferLimit)||!data.features.every(accept)){
      throw Error('Invalid or incomplete ArcGIS response for layer '+id);
     }
@@ -960,7 +976,6 @@ const landCover=L.tileLayer.wms('https://www.mrlc.gov/geoserver/mrlc_display/NLC
  opacity:.7,maxZoom:19,attribution:'USGS / MRLC 2021 NLCD',
 });
 const seasonalRoadSource=accessSources.find(source=>source.kind==='seasonalRoad');
-const mvumRoot='https://apps.fs.usda.gov/arcx/rest/services/EDW/EDW_MVUM_01/MapServer';
 const campsiteRoot='https://www.gis.dcnr.pa.gov/agsprod/rest/services/BOF/Camping/MapServer';
 const mvumVehicles=[
  ['passengervehicle','Passenger vehicle','passengervehicle_datesopen'],

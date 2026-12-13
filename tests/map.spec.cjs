@@ -1908,3 +1908,17 @@ test('Mark Location requires a selection or a fresh accurate GPS fix',async({pag
   await dialog.getByRole('button',{name:'Mark selected location'}).click();
   await expect(page.locator('.leaflet-popup').filter({hasText:'Mark 2'})).toBeVisible();
 });
+
+test('USFS vehicle roads recover from a transient ArcGIS operation error',async({page})=>{
+  await setup(page,route=>route.fulfill({json:collection([])}));
+  let requests=0;
+  await page.route('**/EDW_MVUM_01/MapServer/1/query?*',route=>{
+    if(++requests===1)return route.fulfill({json:{error:{code:400,extendedCode:-2147467261,message:'Unable to complete operation.'}}});
+    return route.fulfill({json:collection([feature('LineString',[[-79.046,41.603],[-79.038,41.609]],{name:'Synthetic road',passengervehicle:'open'})])});
+  });
+  await page.goto(preview);
+  await page.evaluate(()=>map.setView([41.605,-79.0422],13,{animate:false}));
+  await toggleLayer(page,'USFS full-size vehicle roads');
+  await expect(page.locator('svg path[stroke="#e2a35d"]')).toBeInViewport();
+  expect(requests).toBe(2);
+});

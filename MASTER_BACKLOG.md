@@ -12,7 +12,7 @@ Production integration remains outside the preview work. Research and synthetic 
 
 ## Release blocker
 
-V15 preview publication awaits a passing hosted gate. The existing USFS full-size vehicle roads check failed in the live browser and provider tests. The verified public preview remains at V14.
+V16 adds bounded recovery for the USFS roads query. V15 publication awaits the resulting hosted gate. The existing USFS full-size vehicle roads check failed in the live browser and provider tests. The verified public preview remains at V14.
 
 ## Unfinished and held work
 
