@@ -16,6 +16,7 @@
   const accessLimit=256*1024;
   const accessCredit='Pennsylvania Game Commission via PASDA (downloaded)';
   const trailCredit='Pennsylvania DCNR (downloaded)';
+  const roadCredit='PennDOT, PGC, DCNR, USFS (downloaded roads)';
   const covers=(outer,inner)=>outer[0]<=inner[0]&&outer[1]<=inner[1]&&outer[2]>=inner[2]&&outer[3]>=inner[3];
 
   async function boundedJson(response,limit){
@@ -199,10 +200,13 @@
     return {lines,bytes:storedBytes,downloadedAt:new Date().toISOString().slice(0,10)};
   }
 
-  function initialize({map,L,gps,navigate,captureElevation,captureBoundaries,captureAccess}){
+  function initialize({map,L,gps,navigate,captureElevation,captureBoundaries,captureAccess,roadSources,captureRoads}){
     if(!document.documentElement.hasAttribute('data-isolated-preview')||
       !navigator.serviceWorker||!root.indexedDB||!root.isSecureContext)return;
     const scope=new URL('./',location.href);
+    const roads=new Map(roadSources.map(source=>[source[3],source]));
+    const componentTypes={...accessTypes,...Object.fromEntries(roadSources.map(([, ,label,key])=>
+      [key,{label,color:'#f4dc9a',line:true}]))};
     const get=id=>document.getElementById(id);
     const launcher=get('offlineOpen'), panel=get('offlineMaps'), status=get('offlineStatus');
     const list=get('offlineList'), radius=get('offlineRadius'), quality=get('offlineQuality'), save=get('offlineDownload');
@@ -211,9 +215,10 @@
     const lastArea=()=>{try{return localStorage.getItem(lastAreaKey)}catch{return null}};
     const estimate=get('offlineEstimate'),includeElevation=get('offlineElevation'),includeHydro=get('offlineHydrography');
     const includeBoundaries=get('offlineBoundaries'),includeAccess=get('offlineAccess'),includeTrails=get('offlineTrails');
+    const includeRoads=get('offlineRoads');
     const updateEstimate=()=>{
       const {size,cap}=resolutions[quality.value];
-      estimate.textContent=size+' × '+size+' pixels. Allow up to '+cap+' MiB for the map, up to 512 KiB for optional hydrography, up to 4 MiB for optional boundaries, up to 512 KiB each for optional parking and gates and for trails, and about 8 MiB for the app and guides.';
+      estimate.textContent=size+' × '+size+' pixels. Allow up to '+cap+' MiB for the map, up to 512 KiB for optional hydrography, up to 4 MiB for optional boundaries, up to 512 KiB each for optional parking and gates and for trails, up to 1.25 MiB for roads, and about 8 MiB for the app and guides.';
       includeElevation.disabled=radius.value!=='1';
       if(includeElevation.disabled)includeElevation.checked=false;
     };
@@ -248,6 +253,7 @@
         map.removeLayer(accessLayer);
         if(accessCredits.pgc)map.attributionControl.removeAttribution(accessCredit);
         if(accessCredits.dcnr)map.attributionControl.removeAttribution(trailCredit);
+        if(accessCredits.roads)map.attributionControl.removeAttribution(roadCredit);
       }
       accessLayer.clearLayers();
       accessCredits={};
@@ -280,7 +286,7 @@
         hydroLayer=L.polyline(area.hydrography.lines,{color:'#52cbef',weight:2,interactive:false}).addTo(map);
         map.attributionControl.addAttribution(hydroCredit);
       }
-      for(const [key,{label,color,line}] of Object.entries(accessTypes)){
+      for(const [key,{label,color,line}] of Object.entries(componentTypes)){
         const snapshot=area.access?.[key];
         if(!snapshot)continue;
         const popup=land=>{
@@ -290,9 +296,9 @@
           return description;
         };
         if(line&&snapshot.lines?.length){
-          L.polyline(snapshot.lines,{className:'offline-'+key,color,weight:3,dashArray:'6 4'})
+          L.polyline(snapshot.lines,{className:'offline-'+key,color,weight:3,dashArray:roads.has(key)?null:'6 4'})
             .bindPopup(()=>popup()).addTo(accessLayer);
-          accessCredits[key==='forestTrails'?'dcnr':'pgc']=true;
+          accessCredits[roads.has(key)?'roads':key==='forestTrails'?'dcnr':'pgc']=true;
         }
         for(const feature of snapshot.features||[]){
           const [lon,lat]=feature.geometry.coordinates;
@@ -305,6 +311,7 @@
         accessLayer.addTo(map);
         if(accessCredits.pgc)map.attributionControl.addAttribution(accessCredit);
         if(accessCredits.dcnr)map.attributionControl.addAttribution(trailCredit);
+        if(accessCredits.roads)map.attributionControl.addAttribution(roadCredit);
       }
       if(fit){
         gps.suspend();
@@ -331,7 +338,7 @@
           if(snapshot)title.textContent+=' · '+label+' boundaries downloaded '+snapshot.downloadedAt+
             (snapshot.features.length?'':' (no mapped parcels returned)');
         }
-        for(const [key,{label}] of Object.entries(accessTypes)){
+        for(const [key,{label}] of Object.entries(componentTypes)){
           const snapshot=area.access?.[key];
           if(snapshot)title.textContent+=' · '+label+' downloaded '+snapshot.downloadedAt+
             ' ('+(snapshot.lines?snapshot.lines.length+' mapped segments':snapshot.features.length+' mapped')+')';
@@ -380,9 +387,11 @@
       const wantsHydro=includeHydro.checked;
       const wantedBoundaries=includeBoundaries.checked?Object.keys(boundaryTypes):[];
       const wantsAccess=includeAccess.checked,wantsTrails=includeTrails.checked;
+      const wantsRoads=includeRoads.checked;
       const wantedAccess=[
         ...(wantsAccess?['parking','gates']:[]),
         ...(wantsTrails?['gameTrails','forestTrails']:[]),
+        ...(wantsRoads?roads.keys():[]),
       ];
       const width=2*Number(radius.value);
       const query=new URLSearchParams({f:'image',bbox:[...min,...max].join(','),bboxSR:'3857',
@@ -438,13 +447,14 @@
         const access={...previous?.access};
         for(const key of wantedAccess){
           if(access[key])continue;
-          status.textContent='Downloading '+accessTypes[key].label+'…';
+          status.textContent='Downloading '+componentTypes[key].label+'…';
           try{
-            const features=await captureAccess(key,requested,signal,accessLimit);
-            const data=accessTypes[key].line?{lines:clipLines(L,boundsFor(coverage),features)}:{features};
+            const features=roads.has(key)?await captureRoads(roads.get(key),requested,signal,accessLimit):
+              await captureAccess(key,requested,signal,accessLimit);
+            const data=componentTypes[key].line?{lines:clipLines(L,boundsFor(coverage),features)}:{features};
             const bytes=new Blob([JSON.stringify(data)]).size;
             if(bytes>accessLimit)throw Error('Access data exceed the area storage limit.');
-            access[key]={...data,bytes,downloadedAt:new Date().toISOString().slice(0,10)};
+            access[key]={...data,bytes,bounds:requested,downloadedAt:new Date().toISOString().slice(0,10)};
           }catch{signal.throwIfAborted()}
         }
         signal.throwIfAborted();
@@ -454,13 +464,13 @@
         const missing=[wantsElevation&&!elevation?'USGS scouting elevation':null,
           wantsHydro&&!hydrography?'USGS hydrography':null,
           ...wantedBoundaries.filter(key=>!boundaries[key]).map(key=>boundaryTypes[key]+' boundaries'),
-          ...wantedAccess.filter(key=>!access[key]).map(key=>accessTypes[key].label)].filter(Boolean);
+          ...wantedAccess.filter(key=>!access[key]).map(key=>componentTypes[key].label)].filter(Boolean);
         if(missing.length)status.textContent='Topo map saved. '+missing.join(' and ')+
-          (missing.length>1||/(boundaries|gates|trails)$/.test(missing[0])?' were':' was')+' unavailable. Retry to add the missing data.';
+          (missing.length>1||/(boundaries|gates|trails|roads)$/.test(missing[0])?' were':' was')+' unavailable. Retry to add the missing data.';
         else if(savedNew)status.textContent='Downloaded '+Math.ceil(blob.size/1024)+' KiB'+(elevation?' plus scouting elevation':'')+
           (hydrography?' plus USGS hydrography':'')+(wantedBoundaries.length?' plus public-land boundaries':'')+
           (wantsAccess?' plus PGC parking and gates':'')+
-          (wantsTrails?' plus agency trails':'')+'. Use Show area to view it.';
+          (wantsTrails?' plus agency trails':'')+(wantsRoads?' plus mapped roads':'')+'. Use Show area to view it.';
         else status.textContent='This area and detail level are already saved.';
       }catch(error){
         status.textContent=signal.aborted?'Download cancelled.':error?.message||'Map storage unavailable.';

@@ -6,6 +6,10 @@
 
 Public HTML and service worker matched isolated release `e47c29c` byte for byte. Hosted CI `49122482324` was successful. A fresh public Chromium run downloaded, rendered, restored after disconnected reload, and removed official parking, gates and trails in phone portrait, phone landscape and desktop. No V20 defect reproduced in this audit. Production main remained at `96206d2a`. [V20 hosted gate](https://github.com/wgkimmel-coder/PA-HuntScout/actions/runs/49122482324)
 
+### Offline road downloads
+
+The existing Offline maps workflow downloads bounded centerlines from the five official sources already used by Scout. Each source is capped at 256 KiB, clipped to the selected extent and saved locally with its download date. The package renders roads separately from trails and removes them on deletion. A failed source can be retried while preserving other components. Official metadata and bounded GeoJSON queries verified both PennDOT layers, PGC roads, DCNR seasonal roads and USFS MVUM roads. The DCNR query completed with zero seasonal roads in the sample extent. The focused browser run passed on mobile and desktop, including a simulated source outage, upgrade of an existing package, rendering after disconnected reload, deletion and unchanged online Scout behavior. The downloaded geometry is excluded from the public app bundle.
+
 ## Operation FUNGUS V20
 
 ### V19 provider recovery

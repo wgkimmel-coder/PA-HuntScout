@@ -167,7 +167,7 @@
 <dialog id="offlineMaps" aria-labelledby="offlineTitle">
  <form method="dialog"><button>Back to map</button></form>
  <h2 id="offlineTitle">Offline maps</h2>
- <p>Download a USGS topographic image around the map center. Add elevation to a 2 km area for offline Scout. Adjacent aligned downloads can combine their coverage. Download public-land boundaries for offline Scout screening. Road screening and other live overlays require a connection.</p>
+ <p>Download a USGS topographic image around the map center. Add elevation to a 2 km area for offline Scout. Adjacent aligned downloads can combine their coverage. Download public-land boundaries for offline Scout screening. Optional road downloads show mapped centerlines and their saved coverage.</p>
  <p>Map center <output id="offlineCenter"></output></p>
  <label>Area width <select id="offlineRadius"><option value="1">2 km</option><option value="2">4 km</option><option value="4">8 km</option></select></label>
  <label>Map detail <select id="offlineQuality"><option value="standard">Standard</option><option value="detail">Higher detail</option></select></label>
@@ -176,6 +176,7 @@
  <label><input type="checkbox" id="offlineBoundaries"> Include State Game Lands and State Forest boundaries (up to 4 MiB)</label>
  <label><input type="checkbox" id="offlineAccess"> Include PGC parking and gates (up to 512 KiB)</label>
  <label><input type="checkbox" id="offlineTrails"> Include PGC and DCNR trails (up to 512 KiB)</label>
+ <label><input type="checkbox" id="offlineRoads"> Include mapped roads (up to 1.25 MiB)</label>
  <p>Boundaries stay on this device. Open a downloaded area to check its coverage. Boundary screening does not establish legal hunting access.</p>
  <p>Downloaded waterways illustrate mapped coverage. Check water conditions on site.</p>
  <p id="offlineEstimate"></p>
@@ -728,19 +729,34 @@ function projectGeometry(feature){
  if(type==='LineString')return [coordinates.map(project)];
  return coordinates.map(line=>line.map(project));
 }
-async function mappedRoads(bbox,signal){
- const [w,s,e,n]=bbox,padding=100;
+function geographicRoadExtent(bbox,padding){
+ const [w,s,e,n]=bbox;
  const corners=[toLL(w-padding,s-padding),toLL(w-padding,n+padding),toLL(e+padding,s-padding),toLL(e+padding,n+padding)];
  const lat=corners.map(p=>p[0]),lon=corners.map(p=>p[1]);
- const request=arcQuery([Math.min(...lon),Math.min(...lat),Math.max(...lon),Math.max(...lat)]);
+ return [Math.min(...lon),Math.min(...lat),Math.max(...lon),Math.max(...lat)];
+}
+async function readRoadSource([root,id],bounds,signal,maxBytes){
+ const request=arcQuery(bounds);
  request.set('outFields','OBJECTID');
- const available=await Promise.allSettled(keystoneWhitetail.roadSources.map(async([root,id])=>{
-  const found=await queryLayers([[root,[id]]],request,AbortSignal.any([signal,AbortSignal.timeout(8000)]),f=>['LineString','MultiLineString'].includes(f.geometry?.type));
+ const validLine=line=>Array.isArray(line)&&line.length>=2&&line.every(point=>Array.isArray(point)&&
+  Number.isFinite(point[0])&&Math.abs(point[0])<=180&&Number.isFinite(point[1])&&Math.abs(point[1])<=90);
+ const sources=root===mvumFallback?[[mvumRoot,[id]],[mvumFallback,[id]]]:[[root,[id]]];
+ return queryLayers(sources,request,signal,feature=>{
+  const {type,coordinates}=feature.geometry||{};
+  return type==='LineString'?validLine(coordinates):
+   type==='MultiLineString'&&Array.isArray(coordinates)&&coordinates.length>0&&coordinates.every(validLine);
+ },maxBytes);
+}
+async function mappedRoads(bbox,signal){
+ const bounds=geographicRoadExtent(bbox,100);
+ const available=await Promise.allSettled(keystoneWhitetail.roadSources.map(async source=>{
+  const found=await readRoadSource(source,bounds,AbortSignal.any([signal,AbortSignal.timeout(8000)]));
   return found.map(projectGeometry);
  }));
  return {lines:available.flatMap(entry=>entry.status==='fulfilled'?entry.value:[]),
   missing:available.flatMap((entry,i)=>entry.status==='rejected'?[keystoneWhitetail.roadSources[i][2]]:[])};
 }
+
 function seasonalRoadSchedule(properties={}){
  const stamp=value=>Number.isFinite(value)?new Date(value).toISOString().slice(0,10):null;
  const {Date_Opened,Date_Closed,Date_ReOpened,Date_ReClosed,LastEditedDate}=properties;
@@ -1369,6 +1385,8 @@ const gps=keystoneFieldGps.initialize({map,L,onChange:state=>{orientation.update
 document.getElementById('guideStop').onclick=stopGuide;
 const offline=keystoneOffline.initialize({map,L,gps,navigate:(name,point)=>startGuide(point,name),
  captureBoundaries:readPublicBoundaries,
+ roadSources:keystoneWhitetail.roadSources,
+ captureRoads:readRoadSource,
  async captureAccess(key,bounds,signal,maxBytes){
   const query=arcQuery(bounds);
   const options={
@@ -1415,7 +1433,7 @@ function initializeSettings(){
  }
  const fields=['radius','whitetailSeason','whitetailLandscape','accessFilter','accessPreference','landMode','maxDistance','filter'];
  const downloadFields=['offlineRadius','offlineQuality'];
- const downloadChecks=['offlineElevation','offlineHydrography','offlineBoundaries','offlineAccess','offlineTrails'];
+ const downloadChecks=['offlineElevation','offlineHydrography','offlineBoundaries','offlineAccess','offlineTrails','offlineRoads'];
  const current=()=>({
   version:1,
   basemap:Object.keys(basemaps).find(name=>hasLayer(basemaps[name]))||'Topographic',

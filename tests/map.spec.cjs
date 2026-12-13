@@ -803,12 +803,38 @@ test('offline preview cancels, downloads and navigates after a disconnected relo
   await expect(page.locator('#offlineStorage')).toContainText('1 of 6 areas saved');
   expect([gameTrailRequests,forestTrailRequests,repeatExports]).toEqual([1,1,0]);
   await page.getByLabel('Include PGC and DCNR trails').uncheck();
+  let localRoadRequests=0,stateRoadRequests=0;
+  await page.route('**/PennDOT/MapServer/{3,4}/query?*',route=>{
+    const request=new URL(route.request().url());
+    if(request.pathname.endsWith('/3/query')){
+      localRoadRequests++;
+      if(localRoadRequests===1)return route.fulfill({status:503,json:{error:'fixture outage'}});
+    }else stateRoadRequests++;
+    const [west,south,east,north]=request.searchParams.get('geometry').split(',').map(Number);
+    const y=(south+north)/2;
+    return route.fulfill({json:collection([feature('LineString',[[west-.01,y],[east+.01,y]])])});
+  });
+  for(const endpoint of ['PennsylvaniaGameCommission/MapServer/8','HuntStateForest/MapServer/9','EDW_MVUM_02/MapServer/1']){
+    await page.route('**/'+endpoint+'/query?*',route=>route.fulfill({json:collection([])}));
+  }
+  await page.getByLabel('Include mapped roads').check();
+  await page.locator('#offlineDownload').click();
+  await expect(page.locator('#offlineStatus')).toContainText('PennDOT local roads were unavailable');
+  await expect(page.locator('#offlineList li')).toContainText('PennDOT state roads downloaded');
+  await page.locator('#offlineDownload').click();
+  await expect(page.locator('#offlineStatus')).toContainText('plus mapped roads');
+  await expect(page.locator('#offlineList li')).toContainText('PennDOT local roads downloaded');
+  await expect(page.locator('#offlineStorage')).toContainText('1 of 6 areas saved');
+  expect([localRoadRequests,stateRoadRequests,repeatExports]).toEqual([2,1,0]);
+  await page.getByLabel('Include mapped roads').uncheck();
   await page.getByRole('button',{name:'Show area'}).click();
   await expect(page.locator('svg path[stroke="#52cbef"]')).toHaveCount(1);
   await expect(page.locator('path.offline-parking')).toHaveCount(1);
   await expect(page.locator('path.offline-gates')).toHaveCount(1);
   await expect(page.locator('path.offline-gameTrails')).toBeInViewport();
   await expect(page.locator('path.offline-forestTrails')).toBeInViewport();
+  await expect(page.locator('path.offline-road-local')).toBeInViewport();
+  await expect(page.locator('path.offline-road-state')).toBeInViewport();
   const clipped=await page.evaluate(()=>{
     const lines={};
     map.eachLayer(layer=>{
@@ -859,6 +885,9 @@ test('offline preview cancels, downloads and navigates after a disconnected relo
     await expect(page.locator('path.offline-gameTrails')).toBeInViewport();
     await expect(page.locator('path.offline-forestTrails')).toBeInViewport();
     expect([gameTrailRequests,forestTrailRequests]).toEqual([1,1]);
+    await expect(page.locator('path.offline-road-local')).toBeInViewport();
+    await expect(page.locator('path.offline-road-state')).toBeInViewport();
+    expect([localRoadRequests,stateRoadRequests]).toEqual([2,1]);
     await expect(page.locator('#radius')).toHaveValue('914.4');
     expect(await page.evaluate(()=>map.getZoom())).toBe(15);
     await expect.poll(()=>page.evaluate(()=>map.getCenter().lat)).toBeCloseTo(40.629,4);
@@ -933,7 +962,7 @@ test('offline preview cancels, downloads and navigates after a disconnected relo
     await expect(page.locator('#offlineStatus')).toContainText('Deleted');
     await expect(downloads).toHaveCount(0);
     await expect(page.locator('.leaflet-image-layer')).toHaveCount(0);
-    await expect(page.locator('path.offline-parking,path.offline-gates,path.offline-gameTrails,path.offline-forestTrails')).toHaveCount(0);
+    await expect(page.locator('path.offline-parking,path.offline-gates,path.offline-gameTrails,path.offline-forestTrails,path.offline-road-local,path.offline-road-state')).toHaveCount(0);
     await page.getByRole('button',{name:'Back to Field tools',exact:true}).click();
     await closeToolsIfOpen(page);
     await openGuide(page);
@@ -1379,7 +1408,7 @@ test('point scouting needs no start and recomputes optional access without refet
       });
       return route.fulfill({json:collection([feature('MultiLineString',lines)])});
     }
-    if(roadGrid&&url.pathname.includes('/EDW_MVUM_01/MapServer/1/query'))return route.abort('failed');
+    if(roadGrid&&/EDW_MVUM_0[12]\/MapServer\/1\/query/.test(url.pathname))return route.abort('failed');
     if(url.pathname.includes('State_Forests/MapServer/1/query')){
       expect(url.searchParams.get('outFields')).toContain('UPDATE_');
       return route.fulfill({json:collection([feature('Point',[-76.388,40.628],{
