@@ -13,6 +13,14 @@ Verified that Photon returned the official-name Pennsylvania game-lands query wi
 Verified live geometry for both USFS motor-vehicle layers, both DCNR campsite layers and DCNR deer-season roads. DCNR metadata and bounded sample queries confirmed the published campsite type, visibility and permit fields and the actual road schedule date types. Added one bounded retry for transient DCNR recreation requests. The existing overlay retains its previous geometry on failure and existing notices still direct users to confirm closures, permits and legal access. No control was removed because all five rendered in both profiles. PFBC stocked-water geometry and the official calendar remain available. A supported in-app stocking feed is still unverified.
 
 
+### Regression and release
+
+Tested source `2be1712fa4759f83529c629eea9f9a38c97a7ac0`. All 38 unit and synthetic synchronization checks passed. The staged bundle passed live search, campsite and ATV geometry, existing PFBC geometry, removal of retired assets and disconnected Food guides in phone portrait, phone landscape and desktop.
+
+The first local and hosted full runs each passed 78 cases, skipped two expected profile cases and failed two live MRLC land-cover tile assertions. Direct Chromium verification then decoded 256-pixel PNG tiles at the same reference extent, including a passing instrumented desktop replay of the unchanged assertion. The unchanged full local retry passed 80 with two expected skips. The unchanged hosted browser retry passed and all three hosted jobs succeeded. [Hosted regression](https://github.com/wgkimmel-coder/PA-HuntScout/actions/runs/49181225448)
+
+Published isolated preview commit `0f7fb6e933ab8964563481e87f18edfdaf535f55` from tested source `2be1712`. Public HTML and service worker matched the built bytes. The same public smoke passed portrait, landscape and desktop, including real Photon result selection, live campsite and ATV geometry, and disconnected Food guides. Production main remained at `96206d2a06ef06f22b481bb8e1236234120f7077`. [Verified preview](https://wgkimmel-coder.github.io/Keystone-Fieldcraft-Preview/)
+
 ## Updated stabilization orders
 
 ### Retired tools and Bushcraft

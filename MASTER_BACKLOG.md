@@ -8,6 +8,7 @@
 | Find location | Repaired malformed result handling, ZIP labels, empty and stale cache behavior, and provider backoff. Live Photon access verified. Service availability remains external. |
 | Motorized routes and camping | Five existing overlays rendered in both profiles. DCNR calls now retry once for transient failures. Official designation, permit and closure limitations remain in the popups. |
 | PFBC stocking | Official calendar and stocked-water geometry retained. Supported in-app event feed remains unverified. |
+| Release | Preview `0f7fb6e` from `2be1712`. Hosted run `49181225448` passed after unchanged MRLC retry. Public online and offline checks passed in three viewports. |
 
 
 ## Updated stabilization orders
