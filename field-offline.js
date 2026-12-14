@@ -233,7 +233,7 @@
     return {lines,bytes:storedBytes,downloadedAt:new Date().toISOString().slice(0,10)};
   }
 
-  function initialize({map,L,gps,navigate,captureElevation,captureBoundaries,captureAccess,roadSources,captureRoads}){
+  function initialize({map,L,gps,refreshLayerControls,navigate,captureElevation,captureBoundaries,captureAccess,roadSources,captureRoads}){
     if(!document.documentElement.hasAttribute('data-isolated-preview')||
       !navigator.serviceWorker||!root.indexedDB||!root.isSecureContext)return;
     const scope=new URL('./',location.href);
@@ -300,6 +300,7 @@
       for(const layer of layersBefore)map.addLayer(layer);
       layersBefore=[];
       reset.hidden=true;
+      refreshLayerControls();
       coverageStatus();
     }
     function show(area,fit=true){
@@ -355,6 +356,7 @@
       }
       map.attributionControl.addAttribution('USGS National Map');
       reset.hidden=false;
+      refreshLayerControls();
       coverageStatus();
     }
     async function refresh(){
@@ -561,11 +563,14 @@
         }
         return {lines,missing};
       },
+      showingDownloadedMap:()=>Boolean(active),
       hasOnlineLayer:layer=>map.hasLayer(layer)||layersBefore.includes(layer),
       setOnlineLayer(layer,enabled){
         if(active&&layer instanceof L.TileLayer){
+          if(layersBefore.includes(layer)===enabled)return;
           layersBefore=layersBefore.filter(item=>item!==layer);
           if(enabled)layersBefore.push(layer);
+          refreshLayerControls();
         }else if(enabled)map.addLayer(layer);
         else map.removeLayer(layer);
       },

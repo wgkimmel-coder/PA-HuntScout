@@ -134,6 +134,7 @@
    }
   }
   async function perform(action,success,selectedAccount=account.value){
+   if(action)restoreSequence++;
    const revision=selection;
    try{
     const state=await transaction(await storage(),selectedAccount,action);

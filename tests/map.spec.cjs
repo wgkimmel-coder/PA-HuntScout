@@ -251,19 +251,23 @@ test('parking, scouting point, boundary, tab persistence, GPS and measurement',a
   await expect(selected).toHaveText('Coordinates copied.');
   expect(await page.evaluate(()=>testClipboard)).toMatch(/^\d+\.\d{6}, -\d+\.\d{6}$/);
   await scoutStep(page,'area');
+  await scoutStep(page,'start');
+  await page.locator('#clearStart').click();
+  await scoutStep(page,'area');
   await page.locator('#drawArea').click();
   for(const [x,y] of [[.44,.40],[.56,.40],[.56,.59],[.44,.59]])await tapMap(page,x,y);
   await page.locator('#undoCorner').click();
   await expect(selected).toContainText('3 boundary corners');
   await tapMap(page,.44,.59);
   await page.locator('#drawArea').click();
-  await expect(selected).toContainText('Boundary set');
+  await expect(selected).toHaveText('Boundary set. Find hunting spots.');
+  expect(await page.evaluate(()=>({settingStart,startPoint}))).toEqual({settingStart:false,startPoint:null});
   await expect(page.locator('#undoCorner')).toBeHidden();
   await page.evaluate(()=>window.setHuntMode('Map'));
   await page.evaluate(()=>window.setHuntMode('Scout'));
   await scoutStep(page,'area');
   await expect(page.locator('#drawArea')).toHaveText('Redraw boundary');
-  await expect(page.locator('.hunt-pin')).toHaveCount(2);
+  await expect(page.locator('.hunt-pin')).toHaveCount(1);
   await page.locator('#clearArea').click();
   await expect(selected).toContainText('new circle center');
   if(mobile)await page.getByRole('button',{name:'Back to map',exact:true}).click();
@@ -720,6 +724,23 @@ test('synthetic test records persist, reject unknown backups and preserve sync c
   const {account,...legacy}=exported;
   await restore.setInputFiles(input(legacy));
   await expect(status).toContainText('Synthetic backup restored');
+  await page.evaluate(()=>{
+    const text=File.prototype.text;
+    File.prototype.text=function(){
+      File.prototype.text=text;
+      return new Promise(resolve=>{window.releaseBackupRead=()=>text.call(this).then(resolve)});
+    };
+  });
+  await restore.setInputFiles(input(legacy));
+  await page.waitForFunction(()=>typeof window.releaseBackupRead==='function');
+  await dialog.getByRole('button',{name:'Add test property'}).click();
+  await expect(dialog.getByText('Properties · 2 local, 3 replica')).toBeVisible();
+  await page.evaluate(()=>window.releaseBackupRead());
+  const afterEdit=page.waitForEvent('download');
+  await dialog.getByRole('button',{name:'Export test backup'}).click();
+  const savedAfterEdit=JSON.parse(fs.readFileSync(await (await afterEdit).path(),'utf8'));
+  expect(savedAfterEdit.records.properties).toEqual(['Synthetic property 1','Synthetic property 2']);
+
   expect(await page.evaluate(()=>[window.actualRecordReads,localStorage.pahuntscout1])).toEqual([0,'production sentinel']);
 });
 
@@ -893,6 +914,17 @@ test('offline preview cancels, downloads and navigates after a disconnected relo
   await page.locator('#offlineDownload').click();
   await expect(page.locator('#offlineStorage')).toContainText('2 of 6 areas saved');
   await page.locator('#offlineList li').filter({hasText:'40.6280'}).getByRole('button',{name:'Show area'}).click();
+  const layers=page.getByRole('button',{name:'Layers',exact:true});
+  await layers.click();
+  await expect(page.getByLabel('Topographic',{exact:true})).toBeChecked();
+  await page.getByLabel('Satellite',{exact:true}).check();
+  await expect(page.getByLabel('Satellite',{exact:true})).toBeChecked();
+  await page.getByLabel('USGS contours',{exact:true}).check();
+  await expect(page.getByLabel('USGS contours',{exact:true})).toBeChecked();
+  expect(await page.evaluate(()=>[map.hasLayer(topo),map.hasLayer(satellite),map.hasLayer(usContours)])).toEqual([false,false,false]);
+  if(await compact(page))await page.getByRole('button',{name:'Back to map',exact:true}).click();
+  else await layers.click();
+
   await page.evaluate(()=>{
     map.setZoom(15,{animate:false});
     document.getElementById('radius').value='914.4';
@@ -931,6 +963,9 @@ test('offline preview cancels, downloads and navigates after a disconnected relo
     expect([localRoadRequests,stateRoadRequests]).toEqual([2,1]);
     await expect(page.locator('#radius')).toHaveValue('914.4');
     expect(await page.evaluate(()=>map.getZoom())).toBe(15);
+    expect(await page.evaluate(()=>[offline.hasOnlineLayer(topo),offline.hasOnlineLayer(satellite),offline.hasOnlineLayer(usContours)]))
+      .toEqual([false,true,true]);
+
     await expect.poll(()=>page.evaluate(()=>map.getCenter().lat)).toBeCloseTo(40.629,4);
     await context.grantPermissions(['geolocation']);
     await context.setGeolocation({...publicCenter,latitude:40.630,accuracy:9});
@@ -1006,6 +1041,9 @@ test('offline preview cancels, downloads and navigates after a disconnected relo
     await expect(page.locator('#offlineStatus')).toContainText('Deleted');
     await expect(downloads).toHaveCount(0);
     await expect(page.locator('.leaflet-image-layer')).toHaveCount(0);
+    expect(await page.evaluate(()=>[map.hasLayer(topo),map.hasLayer(satellite),map.hasLayer(usContours)]))
+      .toEqual([false,true,true]);
+
     await expect(page.locator('path.offline-parking,path.offline-gates,path.offline-gameTrails,path.offline-forestTrails,path.offline-road-local,path.offline-road-state')).toHaveCount(0);
     await page.getByRole('button',{name:'Back to Field tools',exact:true}).click();
     await closeToolsIfOpen(page);

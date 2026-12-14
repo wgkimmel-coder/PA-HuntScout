@@ -125,7 +125,7 @@
    }
   }
   group();
-  map.on('layeradd layerremove',()=>requestAnimationFrame(group));
+  map.on('layeradd layerremove fieldlayerselection',()=>requestAnimationFrame(group));
  }
  function initializeMobile({map,L,gps,layersMenu,isExploring,getDrawing,getScoutStatus,getFieldPoint,guidePopup}){
   const find=id=>document.getElementById(id);
