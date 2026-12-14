@@ -21,7 +21,7 @@ async function setup(page,arcgis,{tiles=false}={}){
     if(url.hostname==='127.0.0.1')return route.continue();
     if(assets.has(url.pathname))return route.fulfill({path:assets.get(url.pathname)});
     if(/\/(query|exportImage)$/.test(url.pathname))return arcgis(route,url);
-    if(tiles&&(url.hostname.endsWith('.nationalmap.gov')&&(url.pathname.endsWith('/export')||url.pathname.includes('/tile/'))
+    if(tiles&&(url.hostname.endsWith('.nationalmap.gov')&&(url.pathname.endsWith('/export')||url.pathname.endsWith('/WMSServer')||url.pathname.includes('/tile/'))
       ||url.hostname==='www.mrlc.gov'&&url.pathname==='/geoserver/mrlc_display/NLCD_2021_Land_Cover_L48/wms'))return arcgis(route,url);
     return route.abort();
   });
@@ -1370,7 +1370,7 @@ test('DCNR campsite rendering recovers from a temporary server response',async({
 test('a raster layer reports an outage and clears the error after fresh tiles load',async({page})=>{
   let outage=true;
   const errors=await setup(page,(route,url)=>{
-    if(url.pathname.endsWith('/export')&&!outage)return route.fulfill({path:require('node:path').join(__dirname,'../icon-192.png')});
+    if(url.pathname.endsWith('/WMSServer')&&!outage)return route.fulfill({path:require('node:path').join(__dirname,'../icon-192.png')});
     return route.abort('internetdisconnected');
   },{tiles:true});
   await page.goto(preview);
@@ -1389,13 +1389,17 @@ test('official contour and hydrography tiles load',async({page})=>{
   const failures=new Set();
   page.on('response',response=>{
     const url=new URL(response.url());
-    if((url.pathname.endsWith('/export')||url.pathname.includes('/USGSHydroCached/'))&&response.status()>=400)failures.add(url.hostname+' HTTP '+response.status());
+    if((url.pathname.endsWith('/WMSServer')||url.pathname.includes('/USGSHydroCached/'))&&response.status()>=400)failures.add(url.hostname+' HTTP '+response.status());
   });
   await page.goto(preview);
   await page.evaluate(()=>map.setView([40.62,-76.38],13,{animate:false}));
   const hasTile=name=>page.evaluate(name=>Object.values(overlayChoices[name]?._tiles??topo._tiles)
     .some(tile=>tile.el.complete&&tile.el.naturalWidth===256),name);
   await expect.poll(()=>hasTile('Topographic'),{timeout:25000}).toBe(true);
+  const scaleLayers=await page.evaluate(()=>[8,10,12,14].map(z=>
+    new URL(usContours.getTileUrl(Object.assign(L.point(0,0),{z}))).searchParams.get('layers')));
+  expect(scaleLayers).toEqual(['34,35','23,24,25,26','18,19,20,21','11,12,15,16']);
+
   for(const name of ['USGS contours','USGS hydrography']){
     await toggleLayer(page,name);
     try{
