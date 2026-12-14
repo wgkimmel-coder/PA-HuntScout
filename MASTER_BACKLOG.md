@@ -1,6 +1,16 @@
 # Keystone Fieldcraft master backlog
 
 
+## Scout-only stabilization
+
+| Area | State |
+| --- | --- |
+| Scope | Records and sync work paused. The preceding completed backup repair was already published in `5d5017e`. |
+| Bench continuity | Published the synthetic ramp correction in `5d5017e`. Frozen validation recall stayed 3/12 displayed and 7/12 raw. Independent bench positives remain open. |
+| Modeled movement | Corrected the steep diagonal false link. Tuscarora metrics matched. The Ellicott primary route stayed within the frozen buffer and grew 6 m. The alternate moved slightly farther from the reference. |
+| Whitetail intelligence | Existing bedding, feeding and pressure evidence informs field checks. Independent animal-use and pressure calibration remain open. |
+| Release | Scout-only preview `eb45c04` from `4021b64`. Hosted run `49403226643` passed on unchanged retry. Public live Scout verified in mobile and desktop Chromium. |
+
 ## Stabilization resumed
 
 | Item | Status |

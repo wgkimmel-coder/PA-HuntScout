@@ -1,6 +1,20 @@
 # Project Whitetail terrain validation
 
 
+## Scout-only corridor grade correction
+
+The released bench improvement rejects a synthetic shelf with a 4 m rise in one 10 m interval where the previous detector counted the shelf continuously. On identical 3DEP grids at 16 scored validation windows, both versions displayed 3/12 positives and detected 7/12 raw, with zero scored unsupported picks or duplicates. No scored bench positives were available.
+
+The Scout-only correction enforces the existing 55% diagonal grade limit using the maximum absolute endpoint derivative of bilinear elevation along the edge. A 10 m grid fixture with equal diagonal endpoints and higher flanking cells changed from one false feasible link to zero. The low-grade control remains linked. This measures consistency with the existing slope constraint. It does not establish real-world passability or animal use.
+
+| Frozen corridor reference | Baseline | Corrected |
+| --- | --- | --- |
+| Tuscarora primary and alternative | 1,157 m each. 90/91 and 91/91 vertices inside 55 m. | Identical metrics. |
+| Ellicott primary | 1,304 m. 109/109 vertices inside 55 m. Median offset 11.4 m. | 1,310 m. 110/110 inside. Median offset 12.2 m. |
+| Ellicott alternative | 1,329 m. 61/109 vertices inside 55 m. Median offset 29.0 m. | 1,329 m. 60/109 inside. Median offset 31.1 m. |
+
+Each pair used the same decoded samples and reference coordinates. The Ellicott export succeeded on a targeted retry. No reserve labels were opened. The correction removes a reproducible geometric failure. The two reference comparisons do not show an improvement in reference-line agreement. [Corridor references](tests/terrain-corridor-references.json)
+
 ## Habitat and Scout stabilization · December 14, 2026
 
 Compared the released detector with a lab-only saddle orientation check on identical 10 m 3DEP exports for all 44 scored windows outside the reserve set. The variant retains any existing saddle and otherwise tries every high/low profile pair that meets the same 3 m relief and crossing-angle gates, selecting the pair with the strongest weaker axis. Search extents, grid registration, frozen tolerances and shortlist were held fixed. The already reviewed test partition was included as a retrospective comparison. Reserve windows stayed unopened.

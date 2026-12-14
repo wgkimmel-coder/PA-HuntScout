@@ -1,6 +1,16 @@
 # Keystone Fieldcraft development report
 
 
+## Scout-only stabilization
+
+The preceding `5051a9a` bench and cross-tab backup fix had already reached isolated preview `5d5017e` when the Scout-only order arrived. Its hosted run was `49364909551`, with 82 local browser passes, two expected skips, 38 unit and synthetic checks and three successful existing-storage upgrade profiles. Records and sync development is paused. The subsequent source and preview bundle changes are Scout only.
+
+The corridor model now checks both endpoint gradients of the bilinear DEM surface on diagonal steps. The maximum of those gradients enforces the existing 55% limit. Equal endpoints no longer hide a steep intermediate rise. Cardinal checks, ranking weights and terrain classification remain unchanged in this checkpoint. Existing result details give feature-specific field checks drawn from the curated cover and forage records `B-DFS-COVER` and `C-PA-FORAGE`. Pressure wording uses `D-GA-HUNTERS` to keep access geometry separate from actual hunter activity. These checks add no behavior weight and confirm no bedding, feeding or movement site. [Whitetail evidence](WHITETAIL_KNOWLEDGE_BASE.md)
+
+On the preceding bench change's 16 evaluated validation windows, both versions displayed 3 of 12 positives and detected 7 of 12 before ranking. The synthetic ramp false positive was removed. The benchmark has no independently scored benches. The new Scout-only corridor comparison and synthetic defect reproduction are documented separately. [Terrain validation](TERRAIN_VALIDATION.md)
+
+Published Scout-only source `4021b64e738be76d3e768711436c9684864df6c7` as isolated preview `eb45c04bb3b8de57dc6a5a6a4798ee5649032cfb`. Local regression passed 82 browser cases with two expected skips and 39 unit and synthetic checks. Hosted provider and terrain jobs passed and the browser job passed unchanged on retry after a location-search fixture timeout. Public HTML and worker matched. Portrait, landscape and desktop smoke checks passed. Public mobile and desktop Scout each rendered two live-elevation results, showed the evidence-based field check and exercised the modeled corridor control. No actual user records were accessed and production main remained at `96206d2a06ef06f22b481bb8e1236234120f7077`. [Preview](https://wgkimmel-coder.github.io/Keystone-Fieldcraft-Preview/) · [Hosted gate](https://github.com/wgkimmel-coder/PA-HuntScout/actions/runs/49403226643)
+
 ## Stabilization resumed after the Android acceptance hold
 
 Resumed the unpublished `eeceb90` GPS follow repair and retained its permanent test. Corrected three additional issues at `d70a801`.
