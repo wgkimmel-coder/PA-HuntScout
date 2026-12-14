@@ -1,5 +1,22 @@
 # Keystone Fieldcraft development report
 
+## Saddle detection investigation
+
+Tested the released detector at baseline `0a777893272cee673c58570c38657ba3b313bb96` against lab-only variants using the same 10 m USGS 3DEP elevation grids and shortlist. The prototype used elevation connectivity to locate where two higher terrain regions join. A second variant accepted observed rises at the grid edge as evidence of ridge continuity and required opposing higher branches, local grade at or below 25%, and descent in both transverse directions at two of three distances.
+
+The two original misses occurred during candidate generation. At Blue Knob and East Big Flat Ridge, 87 and 97 cells respectively passed the grade gate, but zero met both opposed 3 m relief gates on the 40 m profiles. Wider grids showed likely ridge joins 85 m and 100 m from the frozen reference coordinates. Those offsets exceed the 55 m scoring tolerance and are DEM estimates without independent survey confirmation.
+
+| Benchmark at 55 m tolerance | Released detector | Second lab variant |
+| --- | ---: | ---: |
+| Original natural saddles, raw matches | 0/2 | 0/2 |
+| Original natural saddles, displayed matches | 0/2 | 0/2 |
+| Waggoners Gap and Sterretts Gap, raw and displayed matches | 0/2 | 2/2 |
+| Negative-control windows with displayed saddle markers | 0/9 | 0/9 |
+
+The two new matches were road-crossed passes, localized at 32 m and 42 m. Scout road filtering was outside the experiment. Neither version displayed a matching saddle at Nancys Saddle or Opperman Pass. Blazer Gap's reference coordinate remained provisional, and Fox Gap was excluded after the elevation export failed. The wider variant also added a candidate 436 m from a Myers Gap control center, outside its annotated window. The control results therefore establish only the observed false-positive count inside the nine scored windows.
+
+All 30 existing scouting tests passed (`node tests/scouting.test.cjs`). The prototype fell short of the natural-saddle release requirement. This documentation-only commit records the completed investigation on `stabilization-v1.3`. The last verified preview remains `54f613e5ddda726bd1fad88fe0229cbb5686000f`. [Frozen references](tests/terrain-lab-expansion.json) · [USGS elevation service](https://elevation.nationalmap.gov/arcgis/rest/services/3DEPElevation/ImageServer)
+
 ## Scout detection and field checks
 
 Added five supplemental terrain windows interpreted from USGS Topo contours, with two constrictions, two provisional shelf interpretations, and one developed-slope control. Both the current detector and an experimental alternate-axis bench detector found zero of four same-class candidates and displayed zero of four within tolerance. Neither generated an unsupported displayed marker in those windows. The experiment stayed in the lab. Broad saddle and ridge misses, confirmed natural benches, and funnel detection remain open. [Terrain validation](TERRAIN_VALIDATION.md)
