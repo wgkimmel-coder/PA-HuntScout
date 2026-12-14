@@ -1,5 +1,24 @@
 # Project Whitetail terrain validation
 
+
+## Habitat and Scout stabilization · December 14, 2026
+
+Compared the released detector with a lab-only saddle orientation check on identical 10 m 3DEP exports for all 44 scored windows outside the reserve set. The variant retains any existing saddle and otherwise tries every high/low profile pair that meets the same 3 m relief and crossing-angle gates, selecting the pair with the strongest weaker axis. Search extents, grid registration, frozen tolerances and shortlist were held fixed. The already reviewed test partition was included as a retrospective comparison. Reserve windows stayed unopened.
+
+| Metric | Release | Alternate saddle pairing |
+| --- | ---: | ---: |
+| Same-class raw matches | 14 / 33 | 14 / 33 |
+| Displayed positive matches | 7 / 33 | 7 / 33 |
+| Displayed saddle matches | 0 / 2 | 0 / 2 |
+| Displayed ridge matches | 3 / 14 | 3 / 14 |
+| Scored unsupported picks / duplicates | 0 / 0 | 0 / 0 |
+| Mean matched offset | 34.1 m | 34.1 m |
+| Median detector and shortlist | 36.5 ms | 37.1 ms |
+
+Candidate counts were identical for every window. The released detector's validation split matched 3 of 12 displayed and 7 of 12 raw, including 1 of 4 ridge references, 2 of 7 channel references displayed, and no match for its scored saddle. There were no independently scored bench positives in the evaluated corpus. The alternate saddle pair was withheld. Overall precision remains limited to annotated windows, with 47 displayed picks outside scoring windows. These are terrain metrics.
+
+The five mapped road-margin controls and 12 natural reference anchors repeated the established road-distance comparison. The 25 m and 50 m screens each excluded 3 of 5 road controls and 0 of 12 natural positives. The 100 m screen excluded the same three road controls and 2 of 12 natural positives. Two controls lacked a returned nearby centerline. At least one road provider was unavailable in 11 of the 17 query windows, so distances apply to returned geometry. Road-margin controls do not establish grading. Retain the existing options and default. The preview now identifies an empty shortlist caused by mapped-road exclusions and reports the exclusion count. [Frozen annotations](tests/terrain-lab-expansion.json) · [Benchmark](tests/terrain-benchmark.cjs) · [Road audit](tests/road-buffer-lab.cjs)
+
 ## V17 · 100 frozen reference windows
 
 Added 13 independently interpreted windows from official USGS Topo exports. Ohiopyle has five, Trough Creek has four and McConnells Mill has four. The eight positives cover closed crests, a connected spur and mapped channels. The five controls cover open water, planar flanks, a developed valley floor and a mapped road junction. The junction is an artificial surface control with unverified grading. None of the channel windows establishes crossing safety.

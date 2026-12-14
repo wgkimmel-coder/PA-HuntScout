@@ -7,8 +7,8 @@
 | State Forest openings | Verified as a shared classification and clarified in the layer popup, Layers note and guide. Live geometry retained. |
 | Dedicated food plots | PGC statewide count returned zero. No dedicated control or inferred plot locations shipped. |
 | Scout screening results | Result distinguishes an empty eligible shortlist after road exclusions from an absence of terrain candidates. Complete empty road coverage remains distinct from unavailable coverage. |
-| Detector accuracy | Existing reference benchmark rerun. Preserve the candidate and rank model until independent measured improvement supports promotion. |
-
+| Detector accuracy | Alternate saddle pairing provided no gain across 44 scored windows and was withheld. Scored bench positives and road-grading evidence remain outstanding. |
+| Release | Preview `855740b` from source `5be2c7a`. Hosted run `49184224641` passed after unchanged ATV timeout retry. Public portrait, landscape and desktop checks passed. |
 
 ## Search and recreation continuation
 
