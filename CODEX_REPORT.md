@@ -1,5 +1,24 @@
 # Keystone Fieldcraft development report
 
+## Adaptive saddle sampling experiment
+
+Kept the released 40 m and 80 m uphill / 120 m downhill checks as the baseline. The lab-only fallback chose the shortest supported endpoint for each of four arms independently, using 20 m steps from 60 m to 240 m on 10 m USGS 3DEP rasters. The endpoint had to clear a relief floor or a higher distance-scaled floor. The check also required halfway support, growth beyond halfway, and transverse uphill and downhill axes. A local maximum check consolidated neighboring pixels before the existing shortlist and, where cached official centerlines were available, the existing 25 m road screen.
+
+Four conservative variants tested relief floors of 1.15–1.60 m, distance multipliers of 0.008–0.012 m per meter, and grade limits of 10–12%. Three relaxed variants admitted up to 0.65 m of opposite-sign inner relief and tested floors of 1.40–1.90 m with multipliers of 0.010–0.015 m per meter. The conservative variants found the synthetic broad asymmetric saddle within 29 m and produced zero candidates on the synthetic plane, bowl and one-sided slope.
+
+| Field check | Released detector | Released detector plus adaptive candidates |
+| --- | ---: | ---: |
+| Original frozen references, displayed within 55 m | 0/2 | 0/2 across all seven variants |
+| Nancys Saddle, displayed with the available PennDOT 25 m screen | One match at 41 m | One match at 41 m across all seven variants |
+| Existing negative-control windows with a displayed saddle inside the annotated tolerance | 0/28 | 0/28 across all seven variants |
+| New USGS Topo annotations at Belltown and Bressler gaps, displayed within 55 m before road screening | 1/2 | 1/2 across all seven variants |
+
+The Belltown match was present in the baseline at 22 m. Bressler remained a miss. These two contour interpretations were recorded before evaluating the DEM, at NAD83 / UTM 18N coordinates 295093.17 E, 4511278.89 N and 288082.11 E, 4530134.53 N respectively. Belltown is road-adjacent. Neither annotation establishes legal access. [USGS Topo](https://basemap.nationalmap.gov/arcgis/rest/services/USGSTopo/MapServer) · [USGS elevation](https://elevation.nationalmap.gov/arcgis/rest/services/3DEPElevation/ImageServer)
+
+The closest new displayed candidates at the original sites in the relaxed trials were 76 m from Blue Knob and 60 m from East Big Flat Ridge, outside the frozen tolerance. The 457 m shortlist gained an unverified saddle outside the Mountville Road pond control's annotated window in every variant. Individual variants also added unverified results outside two other annotated controls. With no additional verified natural-saddle matches and more unverified results, the adaptive changes did not meet the release gate.
+
+All 41 unit and synthetic project tests passed. This commit records the experiment only. The runtime remains at `e05343d`, and the public preview repository was verified at `c77886580b95e37a5bee6f2f60d8bdc74e77f4e4`. [Public preview](https://wgkimmel-coder.github.io/Keystone-Fieldcraft-Preview/)
+
 ## Wider saddle thresholds
 
 Compared an exploratory grid of 945 asymmetric uphill/downhill profile configurations on existing 10 m USGS 3DEP samples. Sampling distances ranged from 40 m to 320 m, endpoint relief from 1 m to 3 m, and inner shoulder thresholds from −0.25 m to 0.5 m. Eight configurations advanced to shortlist comparison. The shipping candidate adds an 80 m uphill and 120 m downhill check with 2 m minimum relief on each arm, the existing 0.5 m inner and outer shoulder checks, transverse directions, and a 25% grade limit. The 40 m detector remains the first check, and the wider check uses existing raster coverage. The road filters, ranking formula and provider requests are unchanged. The 240 m uphill and 160 m downhill variant recovered one original reference at display stage but also produced 104 added raw saddle candidates within 180 m at Blue Knob. That variant stayed in the lab.
