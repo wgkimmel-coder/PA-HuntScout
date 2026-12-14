@@ -1,6 +1,22 @@
 # Keystone Fieldcraft development report
 
 
+## Stabilization resumed after the Android acceptance hold
+
+Resumed the unpublished `eeceb90` GPS follow repair and retained its permanent test. Corrected three additional issues at `d70a801`.
+
+- The online basemap and tile overlays selected while viewing a downloaded map now use the same state as Save All Settings, reload, and return to the online map. The downloaded image stays active while those preferences change.
+- Finishing a drawn Scout area leaves the starting point optional and does not arm the next map tap as a starting point. Terrain classification and scoring are unchanged.
+- A synthetic backup read cannot supersede a newer edit. The regression delays the file read, makes an edit and exports the resulting records to check storage. Production records are outside this test.
+
+Permanent Chromium coverage exercises all three cases and the GPS follow repair in both browser profiles. All 38 unit and synthetic checks, all 44 provider contracts and both official regulation edition checks passed.
+
+USGS's legacy REST contour export failed both local browser profiles and direct requests for the same reference tile, including a format retry. USGS metadata advertised its WMS. Its GetCapabilities identified the contour scale groups, and a GetMap request rendered a nonempty 256 × 256 image at the failing extent. Source `f4409b1` uses this official contour transport and retains the layer control, live tile checks and simulated outage recovery. [Official WMS](https://carto.nationalmap.gov/arcgis/services/contours/MapServer/WMSServer?service=WMS&request=GetCapabilities)
+
+The first full local run failed two contour assertions. Its hosted run also had DCNR and PGC live-layer timeouts. A contour scale assertion initially ran before the Leaflet layer was attached. Source `f13f923` verifies the same scale IDs on an attached layer and still requires live rendering. Its build matches `f4409b1` byte for byte. The two focused contour and hydrography cases passed. The staged bundle rendered live contours and restored the offline basemap in three viewports after an intermittent staged tile timeout. Existing-storage upgrade checks in the same three viewports preserved synthetic properties, waypoints, journal records, saved preferences, legacy sentinels and downloaded map and elevation hashes. Disconnected Scout used both adjacent packages. The final local browser suite passed 82 cases with two expected skips, and all three hosted jobs passed on the exact tested revision. [Hosted regression](https://github.com/wgkimmel-coder/PA-HuntScout/actions/runs/49303550686)
+
+Published exact source `f13f9235008ec0ebd3d1e920db22b6217084a2fc` as isolated preview `5573d59e069846e765c6e711dcebd5ce82098589`. The public HTML and worker matched the gated artifact. Public phone portrait, phone landscape and desktop Chromium all rendered real WMS contour images and restored the selected basemap after a downloaded-map reload. The same runs verified live habitat, location search, campsite and ATV layers, trout geometry and disconnected guides. Android hardware, native Back and installed Android PWA lifecycle remain outside these emulated checks. Production main and actual user records were untouched. [Verified preview](https://wgkimmel-coder.github.io/Keystone-Fieldcraft-Preview/)
+
 ## Final development audit
 
 **Release gate closed.** The existing public preview remains at `855740bb2260f3bb0d93577eed864a105d5759b7`. Production main remains at `96206d2a06ef06f22b481bb8e1236234120f7077`. The candidate repair is `eeceb90050767ae29f09e2729ea16dd899e8af8b` on `stabilization-v1.3`. This environment provides Linux Chromium and Android handset emulation. No Android device, Android runtime, or device-test service was available. Android Chrome and installed PWA behavior, native Back, real GPS and storage behavior on a handset therefore remain unverified. A complete acceptance pass cannot be claimed.

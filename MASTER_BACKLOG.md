@@ -1,6 +1,18 @@
 # Keystone Fieldcraft master backlog
 
 
+## Stabilization resumed
+
+| Item | Status |
+| --- | --- |
+| GPS follow | Retained the verified explicit recenter and resume fix from `eeceb90`. |
+| Offline map preferences | Fixed the mismatch between the layer menu, saved defaults and return to online map. Permanent regression verifies selection, offline reload and restoration. |
+| Drawn Scout boundary | Removed implicit starting-point mode after drawing. Permanent regression checks the optional start stays empty. Existing detector limitations remain documented. |
+| Synthetic backup restore | A delayed file read can no longer overwrite a newer edit. Permanent regression verifies the exported records. |
+| USGS contours | Replaced the repeatedly timed-out REST image endpoint with the provider’s documented WMS. Scale mapping, actual 256-pixel tiles and outage recovery are covered by the permanent regression. |
+| Android coverage | Chromium mobile profiles and disposable upgrade storage exercised. Native handset behavior remains unverified. |
+| Release | Preview `5573d59` from `f13f923`. Hosted run `49303550686` and all three published browser profiles passed. |
+
 ## Final development audit
 
 | Item | Status |
