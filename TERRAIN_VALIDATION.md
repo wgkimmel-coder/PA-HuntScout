@@ -1,6 +1,19 @@
 # Project Whitetail terrain validation
 
 
+## Relative relief shortlist promotion
+
+Reproduced the existing balanced-ranker experiment and froze its scoring and spacing rules before evaluating the three V17 reserve sites. Both versions used the same approved 10 m 3DEP samples, window centers, class definitions and localization tolerances. The runtime change reproduced these reserve results. It retains the existing road strength penalty when mapped road screening is used. The terrain benchmark compares unpenalized ranking.
+
+| Split | Windows | Raw matches | Displayed matches, previous → updated | Unsupported picks, previous → updated |
+| --- | ---: | ---: | ---: | ---: |
+| Known validation | 16 | 7/12 | 3/12 → 4/12 | 0 → 0 |
+| V17 reserve | 13 | 6/8 | 3/8 → 4/8 | 1 → 0 |
+
+Neither comparison added duplicates. The known validation recovered Ellicott Run upper incision at 31.6 m. The previously unopened Trough Creek site recovered Laurel Run and Great Trough Creek junction at 53.9 m. The unsupported marker at Cucumber Run above the falls in Ohiopyle dropped out without a new match there. McConnells Mill scored the same. Combined reserve window-scoped F1 increased from 0.50 to 0.67. These three sites are now evaluated and should not be reused for blind tuning. Other reserves stayed unopened.
+
+The improvement concerns shortlist selection for mapped terrain. No improved raw saddle, ridge, bench or funnel detection, biological deer-use accuracy, or crossing safety follows from these results.
+
 ## Scout-only corridor grade correction
 
 The released bench improvement rejects a synthetic shelf with a 4 m rise in one 10 m interval where the previous detector counted the shelf continuously. On identical 3DEP grids at 16 scored validation windows, both versions displayed 3/12 positives and detected 7/12 raw, with zero scored unsupported picks or duplicates. No scored bench positives were available.

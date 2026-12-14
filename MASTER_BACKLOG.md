@@ -1,6 +1,16 @@
 # Keystone Fieldcraft master backlog
 
 
+## Scout ranking and evidence
+
+| Area | State |
+| --- | --- |
+| Shortlist | Class-normalized terrain support improved known validation from 3/12 to 4/12 displayed and new reserves from 3/8 to 4/8. One reserve unsupported pick removed. |
+| Terrain detection | Raw counts unchanged. Broad and asymmetric saddles, ridge misses, independent bench evidence and funnels remain open. |
+| Whitetail evidence | Feature-specific interpretation and seasonal hypothesis separated. Independent deer-use validation remains open. |
+| Scope | Existing functionality preserved. Records, sync and other non-Scout development stayed frozen. |
+| Release | Scout preview `de752ab` from `5a5b4e2`. Hosted run `49406345765` and public mobile and desktop live Scout checks passed. |
+
 ## Scout-only stabilization
 
 | Area | State |

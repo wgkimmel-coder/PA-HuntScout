@@ -1,6 +1,14 @@
 # Keystone Fieldcraft development report
 
 
+## Scout ranking and evidence
+
+Replaced fixed terrain-class priority with the previously evaluated class-normalized relief and broad terrain support score. Existing road exclusions, distance penalty, terrain filter and five visible slots remain. The independent test reproduced the laboratory results using the exact runtime shortlist. On 13 previously unopened windows, displayed positives rose from 3/8 to 4/8 and unsupported picks fell from one to zero. On 16 previously evaluated validation windows, displayed positives rose from 3/12 to 4/12. No validation or reserve duplicates were added. The recovered matches were drainage references, so these results support shortlist accuracy. Raw candidate recall and unresolved saddle, ridge, bench and funnel detector limitations remain. [Terrain validation](TERRAIN_VALIDATION.md)
+
+The existing result cards keep their terrain-specific bedding, feeding or movement interpretation when the season changes. Existing details now identify the seasonal interpretation explicitly as a hypothesis. Evidence-based field checks remain separate from measured terrain and ranking. Non-Scout development remains frozen.
+
+Published isolated preview `de752ab099241d8fb976bc3ea5e80e7993cd83c5` from tested source `5a5b4e2`. Local regression passed 82 browser cases with two expected skips and 39 unit and synthetic cases. All three hosted jobs passed. Public HTML and worker matched the bundle. Mobile and desktop Chromium each displayed two live Scout results and the modeled corridor control and evidence-linked field checks passed. Production main and actual records were untouched. [Public preview](https://wgkimmel-coder.github.io/Keystone-Fieldcraft-Preview/) · [Hosted regression](https://github.com/wgkimmel-coder/PA-HuntScout/actions/runs/49406345765)
+
 ## Scout-only stabilization
 
 The preceding `5051a9a` bench and cross-tab backup fix had already reached isolated preview `5d5017e` when the Scout-only order arrived. Its hosted run was `49364909551`, with 82 local browser passes, two expected skips, 38 unit and synthetic checks and three successful existing-storage upgrade profiles. Records and sync development is paused. The subsequent source and preview bundle changes are Scout only.
