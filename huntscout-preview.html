@@ -1145,7 +1145,11 @@ const overlayChoices={
  'DCNR designated primitive sites':officialCampsiteLayer(false,'#9ed9ee'),
  'USGS land cover (2021)':landCover,
  'State Forest openings':vectorOverlay([['https://www.gis.dcnr.pa.gov/agsprod/rest/services/BOF/HuntStateForest/MapServer',[4]]],
-  '#d1a54a','DCNR State Forest openings',{minZoom:12}),
+  '#d1a54a','DCNR State Forest openings',{minZoom:12,fields:['Habitat_Type'],
+  details:()=>featureDetails('State Forest opening',
+   'DCNR groups meadows, food plots and other herbaceous openings in one classification. The specific opening type is unverified.',
+   'Official DCNR habitat layer','https://www.gis.dcnr.pa.gov/agsprod/rest/services/BOF/HuntStateForest/MapServer/4'),
+ }),
  'PGC pheasant allocation sites':vectorOverlay([['https://services1.arcgis.com/k8yxvICm95iIFicb/arcgis/rest/services/Pheasant_Hunting_Pennsylvania/FeatureServer',[100]]],
   '#eecd67','PGC pheasant allocation sites',{minZoom:12,details:properties=>{
    const name=[properties?.property_type,properties?.property_name].filter(Boolean).join(' ');
@@ -1191,7 +1195,7 @@ baseHeading.textContent='Base map';
 layersMenu.prepend(layerStatus,baseHeading);
 const habitatCoverage=document.createElement('p');
 habitatCoverage.className='layerCoverage';
-habitatCoverage.textContent='State Forest openings include meadows and food plots. The public PGC food plot feed returned no mapped features.';
+habitatCoverage.textContent='State Forest openings are a combined habitat layer. Individual polygons don’t identify confirmed food plots. The dedicated public PGC layer provides no mapped food plots.';
 layersMenu.append(habitatCoverage);
 layersButton.setAttribute('aria-controls',layersMenu.id);
 function showLayers(open){
@@ -1251,6 +1255,7 @@ document.getElementById('start').onclick=()=>{if(document.getElementById('run').
   pool=pool.filter(p=>publicLandContains(...toLL(result.bbox[0]+(p.x+.5)*result.spacing,result.bbox[3]-(p.y+.5)*result.spacing)));
  }
  if(maxDistance)pool=pool.filter(p=>Math.hypot(result.bbox[0]+(p.x+.5)*result.spacing-startPoint.east,result.bbox[3]-(p.y+.5)*result.spacing-startPoint.north)<=maxDistance*.9144);scanStage.textContent='Ranking terrain and estimating access…';await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));const roadStatus=document.getElementById('roadScoutStatus');
+ let roadExcluded=0;
  if(document.getElementById('avoidRoads').checked){
   const buffer=Number(document.getElementById('roadBuffer').value);
   scanStage.textContent=result.offline?'Checking downloaded roads…':'Checking mapped roads…';
@@ -1263,16 +1268,18 @@ document.getElementById('start').onclick=()=>{if(document.getElementById('run').
    missing=snapshot.missing;
   }else ({lines,missing}=await mappedRoads(result.bbox,abort.signal));
   abort.signal.throwIfAborted();
+  const beforeRoadScreen=pool.length;
   pool=pool.filter(p=>keystoneWhitetail.screenRoads(p,[result.bbox[0]+(p.x+.5)*result.spacing,
    result.bbox[3]-(p.y+.5)*result.spacing],lines,buffer));
+  roadExcluded=beforeRoadScreen-pool.length;
   const coverage=missing.length?'Road coverage incomplete. Unavailable: '+missing.join(', ')+'. ':'';
   const source=result.offline?'downloaded':'known mapped';
   const noRoads=result.offline&&missing.length===keystoneWhitetail.roadSources.length?
    'No downloaded road coverage for the full scouting area and buffer. Download roads while online.':
    'No '+(result.offline?'downloaded':'mapped')+' road centerlines were returned.';
   roadStatus.textContent=coverage+(lines.length?
-   'Candidates within '+buffer+' m of '+source+' roads were excluded. Other roads may be present.':
-   noRoads+' Results are unscreened for roads.');
+   'Candidates within '+buffer+' m of '+source+' roads were excluded ('+roadExcluded+'). Other roads may be present.':
+   noRoads+(missing.length?' Results are unscreened for roads.':' No mapped road exclusion was applied.'));
  }
 
  abort.signal.throwIfAborted();const groups=shortlist(pool,result.n,result.spacing,Infinity,filter).slice(0,5);let known=0;for(const p of groups){const ll=toLL(result.bbox[0]+(p.x+.5)*result.spacing,result.bbox[3]-(p.y+.5)*result.spacing);const marker=L.circleMarker(ll,{radius:17,bubblingMouseEvents:false,color:'white',weight:1,fillOpacity:.9,fillColor:{saddle:'orange',bench:'limegreen',ridge:'red',drainage:'deepskyblue',habitat:'#b69cff'}[p.type]}).bindPopup(p.type+' candidate · '+p.elevation.toFixed(1)+' m elevation · '+p.grade.toFixed(1)+'% local grade').on('click',()=>{showProfile(result.grid,p,result.spacing);showCandidate(p)}).addTo(markers);p.marker=marker;p.ll=ll;p.openDetails=()=>{showProfile(result.grid,p,result.spacing);showCandidate(p)};ctx.fillStyle={saddle:'orange',bench:'limegreen',ridge:'red',drainage:'deepskyblue',habitat:'#b69cff'}[p.type];ctx.beginPath();ctx.arc((p.x+.5)*scale,(p.y+.5)*scale,3,0,Math.PI*2);ctx.fill()}const ranked=groups;rankedResults=ranked;activeScan=result;result.center={...center};updateResultAccess(false);
@@ -1282,7 +1289,7 @@ result.allows=(x,y)=>{
  const east=result.bbox[0]+(x+.5)*result.spacing,north=result.bbox[3]-(y+.5)*result.spacing;
  return (!boundaryCoords||ringContains(boundaryCoords,east,north))&&(!publicLandContains||publicLandContains(...toLL(east,north)));
 };
-scoutAccess.disabled=!ranked.length;windLookup.disabled=!ranked.length;ranked.forEach((p,i)=>{p.recommendation=terrainReason(p)[2];p.marker.bindTooltip(String(i+1),{permanent:true,direction:'center',className:'rank-label'});p.marker.setPopupContent(guidePopup('Spot '+(i+1)+' · '+terrainReason(p)[0]+' — '+terrainReason(p)[1],p.ll));if(p.marker.isPopupOpen())showCandidate(p)});renderResults();if(ranked.length)list.scrollIntoView({block:'nearest'});if(!ranked.length)list.textContent='No strong terrain features found. Try a different area or radius.';habitatStatus.textContent=ranked.length+' potential terrain spots found. Verify in the field.'+
+scoutAccess.disabled=!ranked.length;windLookup.disabled=!ranked.length;ranked.forEach((p,i)=>{p.recommendation=terrainReason(p)[2];p.marker.bindTooltip(String(i+1),{permanent:true,direction:'center',className:'rank-label'});p.marker.setPopupContent(guidePopup('Spot '+(i+1)+' · '+terrainReason(p)[0]+' — '+terrainReason(p)[1],p.ll));if(p.marker.isPopupOpen())showCandidate(p)});renderResults();if(ranked.length)list.scrollIntoView({block:'nearest'});if(!ranked.length)list.textContent=roadExcluded?'All '+roadExcluded+' eligible terrain candidates were within the selected mapped-road buffer.':'No strong terrain features found. Try a different area or radius.';habitatStatus.textContent=ranked.length+' potential terrain spots found. Verify in the field.'+
  (result.offline&&publicLandContains?' Filtered using downloaded boundaries. Check current hunting restrictions.':'');status.textContent=(result.offline?'Decoded downloaded USGS elevation · '+(result.coverageAreas>1?result.coverageAreas+' areas · ':''):'Decoded ')+result.n+' × '+result.n+' cells; elevation '+min.toFixed(1)+'–'+max.toFixed(1)+' m. Candidates: '+groups.length+' (not validated).'}catch(e){const message=abort.signal.aborted&&abort.signal.reason?.name==='AbortError'?'Analysis cancelled.':'Analysis failed: '+(abort.signal.aborted?abort.signal.reason:e).message;status.textContent=message;habitatStatus.textContent=message;}finally{clearTimeout(timer);scanAbort=null;cancelScan.hidden=true;scoutProgress.hidden=true;scanProgress.hidden=true;btn.textContent='Find hunting spots';btn.disabled=false}};
 // Read-only view of existing app data. Never write or sync from this preview.
 const propertySelect=document.getElementById('propertySelect'),propertyStatus=document.getElementById('propertyStatus'),propertyLayer=L.layerGroup().addTo(map);

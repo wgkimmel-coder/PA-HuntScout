@@ -1196,6 +1196,17 @@ test('official MRLC cover, DCNR openings and PGC pheasant allocation sites rende
   await page.evaluate(()=>map.setView([39.7449,-78.046],14));
   await toggleLayer(page,'State Forest openings');
   await expect(page.locator('svg path[stroke="#d1a54a"]').first()).toBeInViewport({timeout:20000});
+  const habitatType=await page.evaluate(()=>{
+    const shape=overlayChoices['State Forest openings'].getLayers()[0];
+    shape.fire('click',{latlng:map.getCenter()});
+    return shape.feature.properties.Habitat_Type;
+  });
+  expect(habitatType).toMatch(/Meadows.*Other Herb\. Openings/);
+  const popup=page.locator('.leaflet-popup');
+  await expect(popup).toContainText('The specific opening type is unverified.');
+  await expect(popup.getByRole('link',{name:'Official DCNR habitat layer'}))
+    .toHaveAttribute('href',/HuntStateForest\/MapServer\/4$/);
+  await page.evaluate(()=>map.closePopup());
   await toggleLayer(page,'USGS land cover (2021)');
   await expect.poll(()=>page.evaluate(()=>Object.values(landCover._tiles)
     .some(tile=>tile.el.complete&&tile.el.naturalWidth===256)),{timeout:35000}).toBe(true);
@@ -1606,7 +1617,7 @@ test('point scouting needs no start and recomputes optional access without refet
   await expect(page.locator('#roadScoutStatus')).toContainText('USFS motor vehicle roads');
   await expect(page.locator('#roadScoutStatus')).toContainText('Candidates within 25 m of known mapped roads were excluded');
   await expect(page.locator('.scoutResult')).toHaveCount(0);
-  await expect(page.locator('#resultsList')).toContainText('No strong terrain features found');
+  await expect(page.locator('#resultsList')).toHaveText(/All [1-9]\d* eligible terrain candidates were within the selected mapped-road buffer\./);
   expect(errors).toEqual([]);
 });
 

@@ -1,5 +1,15 @@
 # Keystone Fieldcraft master backlog
 
+## Habitat and terrain stabilization
+
+| Area | State |
+| --- | --- |
+| State Forest openings | Verified as a shared classification and clarified in the layer popup, Layers note and guide. Live geometry retained. |
+| Dedicated food plots | PGC statewide count returned zero. No dedicated control or inferred plot locations shipped. |
+| Scout screening results | Result distinguishes an empty eligible shortlist after road exclusions from an absence of terrain candidates. Complete empty road coverage remains distinct from unavailable coverage. |
+| Detector accuracy | Existing reference benchmark rerun. Preserve the candidate and rank model until independent measured improvement supports promotion. |
+
+
 ## Search and recreation continuation
 
 | Area | State |

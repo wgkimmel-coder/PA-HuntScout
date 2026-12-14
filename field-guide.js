@@ -29,7 +29,7 @@
   },
   rabbit:{
    name:'Cottontail rabbit',
-   note:'Compare mapped openings and neighboring cover on land you can access. The DCNR layer groups meadows, food plots and other herbaceous openings. Animal presence is unverified.',
+   note:'Compare mapped openings and neighboring cover on land you can access. DCNR groups meadows, food plots and other herbaceous openings in one classification. Individual food plots and animal presence are unverified.',
    layers:[openings,cover,'PA State Game Lands','PGC parking and gates'],
    links:smallGameRules('Cottontail rabbit','accordion-70bbeb7d22-item-ff221c0e0d-button'),
   },

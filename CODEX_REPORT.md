@@ -1,5 +1,12 @@
 # Keystone Fieldcraft development report
 
+## Habitat and terrain stabilization
+
+Verified the DCNR opening layer's metadata and distinct value query. Every returned type uses the provider's shared meadow, food-plot and herbaceous-opening category. The dedicated PGC layer 15 returned zero records in a count-only query. The existing openings control now exposes a source-linked detail explaining the shared category, and the guide uses the same language. No dedicated food-plot control or inferred coordinates were added. Official MRLC land-cover tiles and PGC wetlands and ponds remain separate. [DCNR opening metadata](https://www.gis.dcnr.pa.gov/agsprod/rest/services/BOF/HuntStateForest/MapServer/4) · [PGC food-plot count](https://pgcmaps.pa.gov/arcgis/rest/services/PGC/PGC_PUBLIC/MapServer/15/query?f=json&where=1%3D1&returnCountOnly=true)
+
+Scout now reports the number of candidates excluded by mapped roads. When screening removes all eligible terrain candidates, the result explains the exclusion. Complete queries with no centerlines have separate status from absent or partial coverage. Detection, preset buffers and ranking are preserved pending evidence. The 16 focused mobile and desktop browser cases passed for search, recreation, habitat and offline Scout. Terrain and road benchmark results are recorded separately. [Terrain validation](TERRAIN_VALIDATION.md)
+
+
 ## Search and recreation stabilization
 
 Rechecked the prior stabilization repairs with 12 passing browser cases across mobile and desktop, including GPS, navigation, synthetic records, offline guides and all five live recreation layers.
