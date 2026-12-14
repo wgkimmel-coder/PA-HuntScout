@@ -1396,12 +1396,13 @@ test('official contour and hydrography tiles load',async({page})=>{
   const hasTile=name=>page.evaluate(name=>Object.values(overlayChoices[name]?._tiles??topo._tiles)
     .some(tile=>tile.el.complete&&tile.el.naturalWidth===256),name);
   await expect.poll(()=>hasTile('Topographic'),{timeout:25000}).toBe(true);
-  const scaleLayers=await page.evaluate(()=>[8,10,12,14].map(z=>
-    new URL(usContours.getTileUrl(Object.assign(L.point(0,0),{z}))).searchParams.get('layers')));
-  expect(scaleLayers).toEqual(['34,35','23,24,25,26','18,19,20,21','11,12,15,16']);
-
   for(const name of ['USGS contours','USGS hydrography']){
     await toggleLayer(page,name);
+    if(name==='USGS contours'){
+      const scaleLayers=await page.evaluate(()=>[8,10,12,14].map(z=>
+        new URL(usContours.getTileUrl(Object.assign(L.point(0,0),{z}))).searchParams.get('layers')));
+      expect(scaleLayers).toEqual(['34,35','23,24,25,26','18,19,20,21','11,12,15,16']);
+    }
     try{
       await expect.poll(()=>hasTile(name),{timeout:12000}).toBe(true);
     }catch{
