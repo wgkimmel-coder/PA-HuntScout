@@ -188,12 +188,14 @@ test('experimental valley axis follows a sustained valley and rejects a plane or
   assert.equal(center(addValleyAxes(bowl,10,[])),undefined);
 });
 
-test('experimental balanced ranking tests terrain support before class order and avoids duplicate markers',()=>{
-  const {balancedShortlist}=require('./terrain-lab-model.cjs');
+test('shortlist favors measured support across classes and keeps road penalties effective',()=>{
   const saddle={x:12,y:12,type:'saddle',strength:3};
   const drainage={x:11,y:11,type:'drainage',strength:8,terrain:{broadSupport:true}};
   const ridge={x:23,y:23,type:'ridge',strength:5};
-  assert.deepEqual(balancedShortlist([saddle,drainage,ridge],41,10,300),[drainage,ridge]);
+  assert.deepEqual(Array.from(shortlist([saddle,drainage,ridge],41,10,300)),[drainage,ridge]);
+  const penalized={...drainage,roadRankStrength:3};
+  assert.deepEqual(Array.from(shortlist([saddle,penalized,ridge],41,10,300)),[saddle,ridge]);
+  assert.deepEqual(Array.from(shortlist([saddle,drainage,ridge],41,10,300,'saddle')),[saddle]);
 });
 
 test('check projected TIFF registration and signed spacing before trusting terrain coordinates',()=>{

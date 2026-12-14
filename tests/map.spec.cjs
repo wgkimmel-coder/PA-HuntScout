@@ -1549,17 +1549,23 @@ for(const {id,lat,lng} of gameLands){
   await expect(cards.first()).toContainText('Potential use:');
   if(id===229){
     const names=await cards.locator('strong').allTextContents();
+    const fixedUse=await cards.first().locator('span').first().textContent();
+    await cards.first().click();
     await page.getByText('Filter results and whitetail profile',{exact:true}).click();
     for(const [profile,evidence] of [['early','current feed'],['preRut','between use areas'],['rut','used by does'],
       ['postRut','Cover-to-feed'],['firearms','security terrain'],['late','Lower-effort travel']]){
       await page.getByLabel('Scouting season').selectOption(profile);
-      await expect(cards.first()).toContainText(evidence);
+      await expect(cards.first().locator('span').first()).toHaveText(fixedUse);
+      await cards.first().click();
+      await expect(page.locator('#candidateDetails')).toContainText('Seasonal hypothesis:');
+      await expect(page.locator('#candidateDetails')).toContainText(evidence);
     }
     await page.getByLabel('Landscape context').selectOption('plateau');
     await page.locator('#accessPreference').selectOption('potential');
     await expect(page.locator('#potentialNote')).toContainText('experimental terrain weights');
     const expected=await page.evaluate(()=>[...rankedResults].sort((a,b)=>keystoneWhitetail.potential(b)-keystoneWhitetail.potential(a))[0].marker.getTooltip().getContent());
-    expect(expected).toBe('1');
+    await cards.first().click();
+    expect(await page.evaluate(()=>openCandidate.marker.getTooltip().getContent())).toBe(expected);
     await page.locator('#accessPreference').selectOption('species');
     await cards.first().click();
     await expect(page.locator('#candidateDetails')).toContainText('branching drainages');
