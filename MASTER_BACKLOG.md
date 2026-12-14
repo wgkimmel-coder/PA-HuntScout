@@ -1,5 +1,15 @@
 # Keystone Fieldcraft master backlog
 
+
+## Final development audit
+
+| Item | Status |
+| --- | --- |
+| GPS follow default | Public defect reproduced. Candidate `eeceb90` persists explicit mobile recenter and desktop resume. Temporary map suspension and reload tested. |
+| Settings and storage upgrade | All 26 overlay toggles and three basemaps checked individually. Saved settings, legacy sentinels and exact map and elevation hashes survived the staged worker upgrade. Disconnected Scout passed in three profiles. |
+| Physical Android acceptance | Open. No Android device, Android runtime or device-test service was available. Chromium emulation does not exercise native Android lifecycle, Back, sensors or storage. |
+| Release | Held. Public preview remains `855740b` and no production deployment was performed. |
+
 ## Habitat and terrain stabilization
 
 | Area | State |

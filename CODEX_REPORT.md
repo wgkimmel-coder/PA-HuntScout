@@ -1,5 +1,22 @@
 # Keystone Fieldcraft development report
 
+
+## Final development audit
+
+**Release gate closed.** The existing public preview remains at `855740bb2260f3bb0d93577eed864a105d5759b7`. Production main remains at `96206d2a06ef06f22b481bb8e1236234120f7077`. The candidate repair is `eeceb90050767ae29f09e2729ea16dd899e8af8b` on `stabilization-v1.3`. This environment provides Linux Chromium and Android handset emulation. No Android device, Android runtime, or device-test service was available. Android Chrome and installed PWA behavior, native Back, real GPS and storage behavior on a handset therefore remain unverified. A complete acceptance pass cannot be claimed.
+
+Reproduced the GPS default defect on the public preview in a disposable Android-shaped Chromium profile. An explicit tap to recenter and resume changed live follow but saved the old paused default. The candidate now updates that default from either explicit resume control. Temporary suspension on map movement leaves the follow preference intact. Both browser profiles verified save, reload and a later GPS start. The removed audio preference is no longer advertised in Settings or the field checklist.
+
+| Audit | Observed result |
+| --- | --- |
+| Public app and providers | Phone portrait, phone landscape and desktop Chromium passed live address/place selection, map tiles, habitat geometry and detail, campsites, ATV routes, stocked trout geometry, retired asset checks and disconnected Food guides. The public HTML and worker matched the recorded released artifact. All 44 provider contracts and both bundled regulation editions verified. |
+| Layer controls and settings | Individually switched all 26 overlays and three basemaps with provider requests blocked. Confirmed each control changed the map state and that a saved Satellite basemap and all 26 selected overlays restored together across reload in three profiles. Geometry and raster tests use separate live checks. |
+| Same-origin upgrade | From the exact prior public artifact on a disposable local origin, downloaded two overlapping official topo and scouting packages, saved settings and seeded legacy sentinels. Activated the candidate worker, disconnected and reloaded. Stored preferences, legacy sentinels, package metadata, topo hashes and elevation hashes matched before and after. Adjacent Scout used both packages and screened roads in all three profiles. |
+| Automated coverage | Full local regression passed 82 cases with two profile-specific skips. The exact candidate hosted browser, provider and terrain jobs all passed. All 38 unit and synthetic checks passed. Workflows covered Scout, tool navigation and browser Back, GPS and temporary marks, guide content, provider failures, offline download and deletion, and synthetic backup, sync and account isolation. Six terrain references were evaluated, which establishes neither complete terrain accuracy nor biological validity. |
+| Unverified or outside the released preview | Physical handset behavior and every live-data and control combination remain unverified. Real production waypoint, property and journal workflows remain outside the isolated preview. The dedicated PFBC in-app stocking feed and independent bench and road-grading accuracy remain open. No actual records were accessed during the audit. |
+
+The emulated device and same-origin upgrade checks complement the regression suite. The physical Android release requirement still blocks publishing the candidate. [Current public build](https://wgkimmel-coder.github.io/Keystone-Fieldcraft-Preview/) · [Hosted candidate regression](https://github.com/wgkimmel-coder/PA-HuntScout/actions/runs/49185701476)
+
 ## Habitat and terrain stabilization
 
 Verified the DCNR opening layer's metadata and distinct value query. Every returned type uses the provider's shared meadow, food-plot and herbaceous-opening category. The dedicated PGC layer 15 returned zero records in a count-only query. The existing openings control now exposes a source-linked detail explaining the shared category, and the guide uses the same language. No dedicated food-plot control or inferred coordinates were added. Official MRLC land-cover tiles and PGC wetlands and ponds remain separate. [DCNR opening metadata](https://www.gis.dcnr.pa.gov/agsprod/rest/services/BOF/HuntStateForest/MapServer/4) · [PGC food-plot count](https://pgcmaps.pa.gov/arcgis/rest/services/PGC/PGC_PUBLIC/MapServer/15/query?f=json&where=1%3D1&returnCountOnly=true)
