@@ -1573,8 +1573,7 @@ test('point scouting needs no start and recomputes optional access without refet
   const card=page.locator('.scoutResult').first();
   await expect(card).toContainText('from scouting center');
   await expect(card).not.toContainText(/approach|Access difficulty/);
-  await expect(page.locator('#roadScoutStatus')).toContainText('No mapped road centerlines were returned');
-  await expect(page.locator('#roadScoutStatus')).toContainText('Results are unscreened for roads');
+  await expect(page.locator('#roadScoutStatus')).toHaveText('No mapped road centerlines were returned. No mapped road exclusion was applied.');
   expect(requests).toBe(3);
   await card.click();
   await page.getByText('Filter results and whitetail profile',{exact:true}).click();
