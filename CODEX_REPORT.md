@@ -1,5 +1,22 @@
 # Keystone Fieldcraft development report
 
+## Wider saddle thresholds
+
+Compared an exploratory grid of 945 asymmetric uphill/downhill profile configurations on existing 10 m USGS 3DEP samples. Sampling distances ranged from 40 m to 320 m, endpoint relief from 1 m to 3 m, and inner shoulder thresholds from −0.25 m to 0.5 m. Eight configurations advanced to shortlist comparison. The shipping candidate adds an 80 m uphill and 120 m downhill check with 2 m minimum relief on each arm, the existing 0.5 m inner and outer shoulder checks, transverse directions, and a 25% grade limit. The 40 m detector remains the first check, and the wider check uses existing raster coverage. The road filters, ranking formula and provider requests are unchanged. The 240 m uphill and 160 m downhill variant recovered one original reference at display stage but also produced 104 added raw saddle candidates within 180 m at Blue Knob. That variant stayed in the lab.
+
+| Comparison | Baseline | 80 m uphill / 120 m downhill |
+| --- | ---: | ---: |
+| Original frozen natural saddles, raw and displayed within 55 m | 0/2 | 0/2 |
+| Nancys Saddle, raw candidates within 55 m | 1 | 8 |
+| Nancys Saddle, displayed within 55 m with PennDOT screening at 25, 50 and 100 m | 0 | 1 at every buffer |
+| Previously evaluated stream gaps with an in-tolerance saddle marker | 0/9 | 0/9 |
+| Fresh stream gaps with an in-tolerance saddle marker | 0/7 | 0/7 |
+| Independently annotated terrain controls with an in-tolerance saddle marker | 0/12 | 0/12 |
+
+Nancys Saddle uses GNIS feature 1182156 and USGS contours. The displayed result was 41 m from the reference in the raster comparison and 42 m in the staged browser build. Mobile and desktop Chromium rendered it with the default 25 m screening and live elevation and road data. Wymps Gap, a separately reviewed road-crossed pass, went from zero to one displayed match within 55 m in the unscreened 180 m comparison. The nearest displayed candidate there was 17.3 m from a PennDOT centerline and was screened out at 25 m. Another candidate at 27.8 m survived the 25 m buffer and was removed at 50 m. The default 500 yd all-terrain shortlist with PennDOT screening displayed neither version within 55 m at Wymps Gap. Road-crossed passes are terrain checks. The two original misses and broader natural-saddle generalization remain open. [USGS named features](https://carto.nationalmap.gov/arcgis/rest/services/geonames/MapServer/5) · [Frozen terrain references](tests/terrain-lab-expansion.json)
+
+The 41 unit and synthetic checks passed, including the new shallow asymmetric saddle, bowl, one-sided slope, raster edge and three road-buffer cases. The full local browser suite passed 82 cases with two expected profile-specific skips. All three hosted jobs passed for source `e05343d`. Published isolated preview `c77886580b95e37a5bee6f2f60d8bdc74e77f4e4` and verified that the public HTML and service worker matched the built bundle. The previous public release returned no matching result at Nancys Saddle in mobile or desktop Chromium. The new public release returned one match in each profile at 42 m from the reference and 182 m from the nearest mapped road, with 25 m road screening active. Physical handset verification remains open. Production main was verified at `96206d2a06ef06f22b481bb8e1236234120f7077`. [Public preview](https://wgkimmel-coder.github.io/Keystone-Fieldcraft-Preview/) · [Hosted regression](https://github.com/wgkimmel-coder/PA-HuntScout/actions/runs/49413951960)
+
 ## Saddle detection investigation
 
 Tested the released detector at baseline `0a777893272cee673c58570c38657ba3b313bb96` against lab-only variants using the same 10 m USGS 3DEP elevation grids and shortlist. The prototype used elevation connectivity to locate where two higher terrain regions join. A second variant accepted observed rises at the grid edge as evidence of ridge continuity and required opposing higher branches, local grade at or below 25%, and descent in both transverse directions at two of three distances.
