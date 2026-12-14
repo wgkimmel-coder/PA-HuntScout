@@ -1,0 +1,62 @@
+[
+  {
+    "site": "jacks-mountain",
+    "label": "Juniata River at Jacks Narrows",
+    "type": "funnel",
+    "pixel": [
+      315,
+      751
+    ],
+    "confidence": "high for topographic constriction",
+    "toleranceMeters": 65,
+    "reason": "Steep opposing contours constrain the Juniata valley at the named water gap. US 22 and the river occupy the throat. This is a geometry reference and a control against assuming a usable deer crossing."
+  },
+  {
+    "site": "pine-creek",
+    "label": "Pine Creek gorge throat north of Stowell Run",
+    "type": "funnel",
+    "pixel": [
+      477,
+      727
+    ],
+    "confidence": "high for topographic constriction",
+    "toleranceMeters": 65,
+    "reason": "The east and west gorge walls crowd the narrow mapped channel upstream of Stowell Run. River and trail geometry are visible. No animal use or traversable route is annotated."
+  },
+  {
+    "site": "jacks-mountain",
+    "label": "North wall contour shelf above Jacks Narrows",
+    "type": "bench",
+    "pixel": [
+      441,
+      487
+    ],
+    "confidence": "provisional",
+    "toleranceMeters": 55,
+    "reason": "A widened strip of contours follows the north wall above the steep descent into the Juniata water gap. The uphill shoulder forms a broad spur, so independent field or profile review could change the shelf interpretation."
+  },
+  {
+    "site": "michaux",
+    "label": "Southwest shoulder of Smallaugh Hill",
+    "type": "bench",
+    "pixel": [
+      555,
+      912
+    ],
+    "confidence": "provisional",
+    "toleranceMeters": 55,
+    "reason": "A gently dipping contour strip appears between the higher shoulder and tighter west-facing contours. Shelf width and both slope transitions need independent confirmation."
+  },
+  {
+    "site": "blue-knob",
+    "label": "Blue Knob developed slope near Ski Bunny Lane",
+    "type": null,
+    "pixel": [
+      429,
+      666
+    ],
+    "confidence": "high for development footprint",
+    "toleranceMeters": 55,
+    "reason": "Contours near mapped roads and ski development cannot independently establish a natural bench. Use specifically as a natural-bench screening control, not as absence of every landform."
+  }
+]

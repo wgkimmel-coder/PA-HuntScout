@@ -1,5 +1,14 @@
 # Project Whitetail terrain validation
 
+## Scout bench and funnel development samples
+
+Five windows were interpreted from the archived official USGS Topo exports before examining the detector output. The supplemental JSON inherits the source URL, map extent, pixel scale, and PNG hashes from the existing site records. It identifies Jacks Narrows and the Pine Creek gorge throat as valley constrictions, two provisional contour shelves above Jacks Narrows and near Smallaugh Hill, and one developed-slope control at Blue Knob. These are single-reviewer interpretations at previously used map sites. The shelf labels require corroboration, and the constrictions do not establish that a crossing is usable. The frozen corpus and unopened reserves are unchanged.
+
+The bench experiment kept the same 40 m profiles, 7 m shoulder contrast, 20 m continuity in each direction, and shortlist. When the strongest profile failed continuity, it tried other profiles that independently cleared the same relief floor. Both versions found zero of four same-class candidates and displayed zero of four within tolerance. No unsupported shortlist picks or duplicates appeared inside the five windows. One drainage outside the Pine Creek tolerance remained unscored. Candidate precision and localization error are undefined because there were no matched outputs. The Blue Knob control is a single sample and gives no estimate of general false-positive rates.
+
+The two provisional shelves reached only 1.67 m and 2.01 m of eligible shoulder strength within 55 m. No cells there failed the 35% prefilter. The experiment never reached its continuity fallback inside either tolerance. This points to profile scale, geometry or label definition before shortlist selection. The result does not justify changing the contrast threshold. Neither version classifies funnels. Independent verification of the shelf geometry and a separately validated constriction detector remain open, as do saddle and ridge misses.
+
+Reproduce the baseline with `KEYSTONE_TERRAIN_SPLIT=bench-funnel KEYSTONE_TERRAIN_TRACE=/tmp/bench-funnel.json node --use-env-proxy tests/terrain-benchmark.cjs`. Compare an experimental HTML file by setting `KEYSTONE_TERRAIN_CANDIDATE` and passing the baseline HTML as the positional argument. All five aligned USGS rasters were 66,695 bytes each. The first fetch run stopped on a USGS export failure and the unchanged retry completed.
 
 ## Relative relief shortlist promotion
 

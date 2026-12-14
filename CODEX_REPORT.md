@@ -1,5 +1,10 @@
 # Keystone Fieldcraft development report
 
+## Scout detection and field checks
+
+Added five supplemental terrain windows interpreted from USGS Topo contours, with two constrictions, two provisional shelf interpretations, and one developed-slope control. Both the current detector and an experimental alternate-axis bench detector found zero of four same-class candidates and displayed zero of four within tolerance. Neither generated an unsupported displayed marker in those windows. The experiment stayed in the lab. Broad saddle and ridge misses, confirmed natural benches, and funnel detection remain open. [Terrain validation](TERRAIN_VALIDATION.md)
+
+Scout details now distinguish screening cover from repeated bedding evidence, current forage availability from feeding evidence, and a single set of tracks from recurring travel. The checks draw on existing curated evidence and add no behavior weights. Independent animal-use accuracy was outside this benchmark. [Whitetail research](WHITETAIL_KNOWLEDGE_BASE.md)
 
 ## Scout ranking and evidence
 

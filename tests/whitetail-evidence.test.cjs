@@ -41,3 +41,15 @@ test('synthetic field feedback preserves uncertainty and observation effort',()=
   assert.throws(()=>summarizeSyntheticVisits([visits[0],visits[0]]),/synthetic visits/);
   assert.throws(()=>summarizeSyntheticVisits([{...visits[0],synthetic:false}]),/synthetic visits/);
 });
+
+test('Scout field checks distinguish bedding, feeding and movement observations',()=>{
+  require('../whitetail-scouting.js');
+  const {terrainFieldCheck}=globalThis.keystoneWhitetail;
+  for(const type of ['bench','ridge']){
+    assert.match(terrainFieldCheck(type),/screening cover and fresh beds separately/);
+    assert.match(terrainFieldCheck(type),/repeated bedding use/);
+  }
+  assert.match(terrainFieldCheck('drainage'),/available now.*fresh feeding sign/);
+  assert.match(terrainFieldCheck('drainage'),/Tracks alone may indicate travel/);
+  assert.match(terrainFieldCheck('saddle'),/tracks on nearby alternatives.*Repeat visits/);
+});

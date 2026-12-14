@@ -38,6 +38,12 @@ function resolvedSites(){
     }
   }
   if(split==='pilot')return pilot;
+  if(split==='bench-funnel'){
+    const features=require('./terrain-bench-funnel-references.json');
+    return [...lab,...extension].filter(site=>(!selected||site.id===selected)&&
+      features.some(reference=>reference.site===site.id))
+      .map(site=>({...site,points:features.filter(reference=>reference.site===site.id)}));
+  }
   if(!['all',...partitions].includes(split))throw Error('Unknown terrain partition '+split);
   const subset=sources.filter(site=>(split==='all'?site.split!=='reserve':site.split===split)&&(!selected||site.id===selected));
   if(!subset.length)throw Error('No matching terrain sites');
@@ -52,7 +58,7 @@ async function publicFetch(url,options){
     }catch{}
     if(attempt<2)await delay(750*(attempt+1));
   }
-  throw Error('USGS terrain export unavailable after retries');
+  throw Error('USGS terrain export unavailable after retries: '+new URL(url).searchParams.get('bbox'));
 }
 function detector(source){
   const html=readFileSync(source,'utf8');
@@ -143,7 +149,7 @@ function grouped(rows,key){
 }
 if(require.main===module)(async()=>{
   const {fromArrayBuffer}=await import('geotiff');
-  const next=detector(current);
+  const next=detector(process.env.KEYSTONE_TERRAIN_CANDIDATE||current);
   if(model||rank){
     if(diagnostic)throw Error('Use the ordinary detector and ranker for candidate-level traces');
     const {addBroadCrests,addValleyAxes,addSaddles,addCurvatureCols,balancedShortlist}=require('./terrain-lab-model.cjs');

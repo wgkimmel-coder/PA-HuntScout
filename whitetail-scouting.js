@@ -38,13 +38,14 @@
  function terrainFieldCheck(type){
   if(type==='bench'||type==='ridge'){
    // B-DFS-COVER. Individual PA GPS examples support checking cover and disturbance.
-   return 'Check screening cover, visibility, escape options and fresh bedding sign on site.';
+   return 'Check screening cover and fresh beds separately. Revisit to distinguish repeated bedding use from a single bed.';
   }
   if(type==='drainage'){
    // C-PA-FORAGE. Seasonal forage must be observed.
-   return 'Check current mast, browse or crop use and fresh tracks before treating this as a feeding connection.';
+   return 'Check whether mast, browse or crops are available now, then look for fresh feeding sign. Tracks alone may indicate travel.';
   }
-  return 'Compare fresh tracks on both sides of the crossing and look for other usable travel lines.';
+  // H-FL-CAMERA-TELEMETRY: observations depend on sampling location and effort.
+  return 'Compare fresh tracks on both sides of the crossing with tracks on nearby alternatives. Repeat visits before assuming regular use.';
  }
  function nearest([x,y],features){
   let closest;
