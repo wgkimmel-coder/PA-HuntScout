@@ -207,7 +207,7 @@
   button.onclick=()=>active?stop():start();
   function resume(){
    if(quality!=='good')return;
-   following=true;
+   following=followPreference=true;
    recenter();
    message='GPS accuracy ±'+Math.round(fix.accuracy)+' m · Following';
    render();

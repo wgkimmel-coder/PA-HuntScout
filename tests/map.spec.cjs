@@ -320,6 +320,37 @@ test('moving GPS follows, pauses after a manual zoom, and recenters with in-memo
   expect(errors).toEqual([]);
 });
 
+test('explicit GPS recenter saves follow while temporary map movement does not',async({page})=>{
+  await simulateCourse(page);
+  const errors=await setup(page,route=>route.fulfill({json:collection([])}));
+  await page.goto(preview);
+  await gpsOn(page);
+  const deliver=()=>page.evaluate(point=>deliverCourse({...point,accuracy:8}),publicCenter);
+  await deliver();
+  await gpsOption(page,'#gpsFollow','click');
+  await fieldTool(page,'#settingsOpen');
+  const save=page.getByRole('button',{name:'Save All Settings'});
+  const savedFollow=()=>page.evaluate(()=>JSON.parse(localStorage.getItem('keystone-field-settings:/')).gps.follow);
+  await save.click();
+  expect(await savedFollow()).toBe(false);
+  await page.getByRole('button',{name:'Back to Field tools',exact:true}).click();
+  await closeToolsIfOpen(page);
+  if(await compact(page))await page.locator('#mobileGps').tap();
+  else await gpsOption(page,'#gpsFollow','click');
+  await expect(page.locator('#gpsStatus')).toContainText('Following');
+  await page.evaluate(()=>map.zoomIn(1,{animate:false}));
+  await expect(page.locator('#gpsStatus')).toContainText('Follow paused');
+  await fieldTool(page,'#settingsOpen');
+  await save.click();
+  expect(await savedFollow()).toBe(true);
+  await page.reload();
+  expect(await page.evaluate(()=>gps.active)).toBe(false);
+  await gpsOn(page);
+  await deliver();
+  await expect(page.locator('#gpsStatus')).toContainText('Following');
+  expect(errors).toEqual([]);
+});
+
 test('heading-up follows trusted GPS course and keeps rotated taps and pinch aligned',async({page,context})=>{
   await simulateCourse(page);
   const errors=await setup(page,(route,url)=>route.fulfill({json:collection(
