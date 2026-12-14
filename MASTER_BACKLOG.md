@@ -5,6 +5,7 @@
 - **Bench and funnel samples** — Five supplemental windows added from USGS Topo. Two shelf interpretations are provisional and one developed slope is a control. Two funnel references describe terrain constrictions only.
 - **Detection** — Alternate shelf-axis experiment tied the unchanged detector at zero of four raw and displayed matches, with zero unsupported displayed markers in the scored windows. No promotion. Saddles, benches, ridges and funnels remain open.
 - **Whitetail evidence** — Field checks now separate repeated observations from habitat indicators and one-off sign. Behavior ranking remains unchanged and actual deer-use calibration remains open.
+- **Release** — Isolated preview `54f613e` from `e61278b`. Local checks passed 40 unit and synthetic cases and 82 browser cases with two expected skips. Hosted run `49408688571` passed all jobs, and public mobile and desktop Scout rendered two live results each. Physical handset testing remains open.
 
 ## Scout ranking and evidence
 
