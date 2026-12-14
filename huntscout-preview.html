@@ -510,7 +510,7 @@ function angularDetails(point){
  });
 }
 function showCandidate(p){openCandidate=p;const d=document.getElementById('candidateDetails');d.hidden=false;d.replaceChildren();const [name,behavior,why]=terrainReason(p);const profile=whitetailProfile();for(const [tag,value] of [['strong',name],
- ['p','Potential whitetail use: '+(profile.use||behavior)],['p',why],...([profile.check,profile.landscape].filter(Boolean).map(text=>['p',text])),['p',resultDistance(p)],...(p.terrain?[['p','Measured from the DEM · slope '+p.grade.toFixed(1)+'% · 40 m relative elevation '+p.terrain.tpi40.toFixed(1)+' m'+
+ ['p','Potential whitetail use: '+(profile.use||behavior)],['p',why],...([keystoneWhitetail.terrainFieldCheck(p.type),profile.check,profile.landscape].filter(Boolean).map(text=>['p',text])),['p',resultDistance(p)],...(p.terrain?[['p','Measured from the DEM · slope '+p.grade.toFixed(1)+'% · 40 m relative elevation '+p.terrain.tpi40.toFixed(1)+' m'+
  (p.terrain.tpi80===null?'': ' · 80 m relative elevation '+p.terrain.tpi80.toFixed(1)+' m')]]:[]),
  ...((p.accessContext||[]).map(({label,text})=>['p',label+' · '+text])),
  ...(p.terrain?.benchSpan?[['p','Bench continuity · '+p.terrain.benchSpan+' m of sampled low cross-slope along the shelf.']]:[]),
@@ -816,7 +816,7 @@ function accessHints(candidate,groups,scan){
  hints.push(...(hints[0].alternatives||[]));
  const [parking,,road]=hints;
  if(parking.direct?.difficulty==='Easy'&&road.distance<=120){
-  hints.push({label:'Estimated pressure context',text:'Easy direct terrain near mapped parking and a mapped road may concentrate access. Verify use, gates and hunter activity.'});
+  hints.push({label:'Estimated pressure context',text:'Easy direct terrain near mapped parking and a mapped road may concentrate access. Check entry routes and actual hunter activity at the time you plan to scout.'});
  }else{
   hints.push({label:'Estimated pressure context',text:'Uncertain. Mapped access and direct terrain cannot establish low or high hunter activity.'});
  }

@@ -147,6 +147,13 @@ test('bench dimensions require uninterrupted low cross-slope in both directions'
 
 });
 
+test('rejects a diagonal terrain link with a steep grade between equal endpoints',()=>{
+  const {terrainLink}=globalThis.keystoneWhitetail;
+  const start=[0,0],end=[1,1],allowed=()=>true;
+  assert.equal(terrainLink([[100,120],[120,100]],10,start,end,allowed),null);
+  assert.deepEqual(terrainLink([[100,102],[102,100]],10,start,end,allowed).points,[start,end]);
+});
+
 test('modeled alternatives require distinct ground and retain narrow-boundary fallback',()=>{
   const {terrainAlternatives}=globalThis.keystoneWhitetail;
   const level=grid(()=>0);

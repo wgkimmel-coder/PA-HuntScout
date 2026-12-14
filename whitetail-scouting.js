@@ -35,6 +35,17 @@
   const entry=seasons[season];
   return {use:entry?.use,check:entry?.check,landscape:landscapes[landscape]};
  }
+ function terrainFieldCheck(type){
+  if(type==='bench'||type==='ridge'){
+   // B-DFS-COVER. Individual PA GPS examples support checking cover and disturbance.
+   return 'Check screening cover, visibility, escape options and fresh bedding sign on site.';
+  }
+  if(type==='drainage'){
+   // C-PA-FORAGE. Seasonal forage must be observed.
+   return 'Check current mast, browse or crop use and fresh tracks before treating this as a feeding connection.';
+  }
+  return 'Compare fresh tracks on both sides of the crossing and look for other usable travel lines.';
+ }
  function nearest([x,y],features){
   let closest;
   for(const feature of features)for(const line of feature)for(let i=0;i<line.length;i++){
@@ -119,6 +130,13 @@
     const distance=spacing*(dx&&dy?Math.SQRT2:1),nextZ=grid[v][u];
     const grade=Math.abs(nextZ-z)/distance;
     if(!Number.isFinite(grade)||grade>.55)continue;
+    if(dx&&dy){
+     // Along a diagonal, the bilinear surface can rise and fall between equal endpoints.
+     const shoulders=grid[y][u]+grid[v][x];
+     const peakGrade=Math.max(Math.abs(shoulders-2*z),Math.abs(2*nextZ-shoulders))/distance;
+     if(!Number.isFinite(peakGrade)||peakGrade>.55)continue;
+    }
+
     const deviation=contour?Math.min(3,Math.abs(nextZ-goalElevation)/20):0;
     const next=current.cost+distance*(1+5*grade+deviation+(penalty?.(u,v)||0)),j=index(u,v);
     if(next>=cost[j])continue;
@@ -169,5 +187,5 @@
   candidate.roadRankStrength=candidate.strength*(.75+.25*Math.min(1,(distance-buffer)/75));
   return true;
  }
- root.keystoneWhitetail={profile,nearest,windHint,terrainLink,terrainAlternatives,potential,roadSources,screenRoads};
+ root.keystoneWhitetail={profile,terrainFieldCheck,nearest,windHint,terrainLink,terrainAlternatives,potential,roadSources,screenRoads};
 })(globalThis);
