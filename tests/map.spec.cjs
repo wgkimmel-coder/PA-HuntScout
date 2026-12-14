@@ -2011,7 +2011,8 @@ test('location lookup handles missing results, rate limits and disconnected coor
     return calls===1?route.fulfill({json:collection([])}):
       route.fulfill({status:429,headers:{'Retry-After':'30'}});
   });
-  await page.clock.install();
+  const now=Date.UTC(2026,11,13,12);
+  await page.clock.setFixedTime(now);
   await page.goto(preview);
   await fieldTool(page,'#locationOpen');
   const query=page.getByRole('searchbox'),submit=page.getByRole('button',{name:'Search',exact:true});
@@ -2019,7 +2020,7 @@ test('location lookup handles missing results, rate limits and disconnected coor
   await query.fill('zzzzzz nonexistent fixture');
   await submit.click();
   await expect(status).toHaveText('No locations matched.');
-  await page.clock.fastForward(1200);
+  await page.clock.setFixedTime(now+1200);
   await query.fill('Harrisburg');
   await submit.click();
   await expect(status).toContainText('Search provider is busy');
