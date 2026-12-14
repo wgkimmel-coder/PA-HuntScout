@@ -327,10 +327,13 @@ function detectFeatures(grid,spacing=10,trace){
   const step=Math.max(1,10/spacing);
   const lengths=[];
   for(const direction of [-1,1]){
-   let length=0;
+   let length=0,previous=elevation(x,y);
    for(let offset=step;offset*spacing<=80;offset+=step){
     const cx=x+direction*tangent.x*offset,cy=y+direction*tangent.y*offset;
     if(!canContinue(cx,cy))break;
+    const next=elevation(cx,cy);
+    if(Math.abs(next-previous)>.12*step*spacing)break;
+    previous=next;
     length+=step*spacing;
    }
    lengths.push(length);

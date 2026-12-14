@@ -740,6 +740,32 @@ test('synthetic test records persist, reject unknown backups and preserve sync c
   await dialog.getByRole('button',{name:'Export test backup'}).click();
   const savedAfterEdit=JSON.parse(fs.readFileSync(await (await afterEdit).path(),'utf8'));
   expect(savedAfterEdit.records.properties).toEqual(['Synthetic property 1','Synthetic property 2']);
+  // IndexedDB is shared across tabs, so a per-tab cancellation token is insufficient.
+  await page.evaluate(()=>{
+    delete window.releaseBackupRead;
+    const text=File.prototype.text;
+    File.prototype.text=function(){
+      File.prototype.text=text;
+      return new Promise(resolve=>{window.releaseBackupRead=()=>text.call(this).then(resolve)});
+    };
+  });
+  await restore.setInputFiles(input(legacy));
+  await page.waitForFunction(()=>typeof window.releaseBackupRead==='function');
+  const otherTab=await page.context().newPage();
+  await setup(otherTab,route=>route.abort());
+  await otherTab.goto(page.url());
+  await fieldTool(otherTab,'#testRecordsOpen');
+  const otherRecords=otherTab.getByRole('dialog',{name:'Test records'});
+  await otherRecords.getByRole('button',{name:'Add test property'}).click();
+  await expect(otherRecords.getByText('Properties · 3 local, 3 replica')).toBeVisible();
+  await page.evaluate(()=>window.releaseBackupRead());
+  await expect(status).toContainText('Test records changed while reading the backup.');
+  const afterCrossTabEdit=page.waitForEvent('download');
+  await dialog.getByRole('button',{name:'Export test backup'}).click();
+  const persisted=JSON.parse(fs.readFileSync(await (await afterCrossTabEdit).path(),'utf8'));
+  expect(persisted.records.properties).toEqual(['Synthetic property 1','Synthetic property 2','Synthetic property 3']);
+  await otherTab.close();
+
 
   expect(await page.evaluate(()=>[window.actualRecordReads,localStorage.pahuntscout1])).toEqual([0,'production sentinel']);
 });

@@ -80,9 +80,11 @@
     state.replica.observations??=[];
     state.local.settings??=null;
     state.replica.settings??=null;
+    state.revision??=0;
     if(!action)return;
     try{
      action(state);
+     state.revision++;
      store.put(state,key);
     }catch(error){
      failure=error;
@@ -227,10 +229,14 @@
    input.value='';
    try{
     if(file.size>65536)throw Error('Synthetic backup exceeds the file-size limit.');
+    const database=await storage();
+    const before=await transaction(database,selectedAccount);
+    if(revision!==selection||request!==restoreSequence)return;
     const json=await file.text();
     if(revision!==selection||request!==restoreSequence)return;
     const restored=validateBackup(JSON.parse(json),selectedAccount);
     await perform(state=>{
+     if(state.revision!==before.revision)throw Error('Test records changed while reading the backup. Choose the file again to restore.');
      state.local=restored;
      state.localEdited=true;
     },'Synthetic backup restored to the local copy.',selectedAccount);

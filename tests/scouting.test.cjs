@@ -142,6 +142,9 @@ test('bench dimensions require uninterrupted low cross-slope in both directions'
   assert.equal(continuous.terrain.benchSpan,160);
   const interrupted=detectFeatures(grid((x,y)=>y===1?x*5:shelf(x))).find(p=>p.x===10&&p.y===10);
   assert.notEqual(interrupted?.type,'bench');
+  const ramp=detectFeatures(grid((x,y)=>shelf(x)+(y>=2?4:0))).find(p=>p.x===10&&p.y===10);
+  assert.notEqual(ramp?.type,'bench');
+
 });
 
 test('modeled alternatives require distinct ground and retain narrow-boundary fallback',()=>{
