@@ -8,6 +8,7 @@ function rejection(row,type){
   if(row.reason==='grade-over-35')return 'Grade above 35%';
   if(type&&row.type===type)return 'Candidate generated';
   if(type==='saddle'){
+    if(row.extendedSaddle)return 'Candidate generated at extended saddle scale';
     if(row.grade>25)return 'Saddle grade above 25%';
     if(row.high<3||row.low<3)return 'Opposing relief below 3 m or inner shoulders fail';
     if(!row.crossing)return 'High and low axes insufficiently transverse';

@@ -308,6 +308,20 @@ function detectFeatures(grid,spacing=10,trace){
  }
  const bestProfile=(profiles,key)=>profiles.reduce((best,p)=>p[key]>best[key]?p:best);
  const crossing=(high,low)=>Math.abs(Math.sin(high.angle-low.angle))>=.7;
+ function extendedSaddleStrength(x,y,z){
+  // Sample ridge shoulders at 80 m and the opposite hollows at 120 m.
+  // The existing inner and outer shoulder checks still apply on both arms.
+  const rise=80/spacing,drop=120/spacing;
+  if(x<drop||y<drop||x+drop>width-1||y+drop>height-1)return 0;
+  const shoulders=profilesAt(x,y,z,rise).filter(profile=>profile.high>=2);
+  if(!shoulders.length)return 0;
+  const hollows=profilesAt(x,y,z,drop).filter(profile=>profile.low>=2);
+  let strength=0;
+  for(const high of shoulders)for(const low of hollows){
+   if(crossing(high,low))strength=Math.max(strength,Math.min(high.high,low.low));
+  }
+  return strength;
+ }
  const meanRelative=(profiles,inner=false)=>-profiles.reduce((sum,p)=>sum+(inner?p.innerA+p.innerB:p.a+p.b),0)/16;
  function benchStrength({a,b,innerA,innerB}){
   if(a*b>=0||Math.max(Math.abs(innerA),Math.abs(innerB))>terrainProfileMeters*.06)return 0;
@@ -356,10 +370,12 @@ function detectFeatures(grid,spacing=10,trace){
   const shelfLengths=bench?.strength>=7?shelfSpan(x,y,bench.angle):null;
   const isBench=shelfLengths?.every(length=>length>=20);
   const type=saddle?'saddle':isBench?'bench':low.low>=5&&low.low>high.high?'ridge':high.high>=5?'drainage':null;
-  if(trace)trace({x,y,grade,elevation:z,type,reason:type?'classified':'no-eligible-profile',
+  const extendedStrength=!saddle&&grade<=25?extendedSaddleStrength(x,y,z):0;
+  if(trace)trace({x,y,grade,elevation:z,type,extendedSaddle:extendedStrength,
+   reason:extendedStrength?'extended-saddle':type?'classified':'no-eligible-profile',
    high:high.high,low:low.low,highAngle:high.angle,lowAngle:low.angle,
    crossing:crossing(high,low),bench:bench?.strength??null,shelfLengths,profiles});
-  if(!type)continue;
+  if(!type&&!extendedStrength)continue;
 
   const outer=radius*2;
   const broad=x>=outer&&y>=outer&&x+outer<=width-1&&y+outer<=height-1?
@@ -387,7 +403,9 @@ function detectFeatures(grid,spacing=10,trace){
    aspect:grade>=1?(Math.atan2(-dx,dy)*180/Math.PI+360)%360:null,
    curvature:(grid[y-1][x]+grid[y+1][x]+grid[y][x-1]+grid[y][x+1]-4*z)/(spacing*spacing),
   };
-  features.push({x,y,type,form,axis,grade,elevation:z,strength,terrain});
+  if(type)features.push({x,y,type,form,axis,grade,elevation:z,strength,terrain});
+  if(extendedStrength)features.push({x,y,type:'saddle',grade,elevation:z,strength:extendedStrength,
+   terrain:{...terrain,benchSpan:null,broadSupport:false}});
  }
  return features;
 }

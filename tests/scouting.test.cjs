@@ -42,6 +42,24 @@ test('production preview detector distinguishes flat ground, ridges, drainages a
   }
 });
 
+test('extended saddle detection accepts shallow asymmetric relief and rejects one-sided flanks',()=>{
+  const surface=fn=>Array.from({length:31},(_,y)=>Array.from({length:31},(_,x)=>200+fn(x-15,y-15)));
+  const shallow=(x,y)=>(x<0?.065:.04)*x*x-(y<0?.035:.02)*y*y;
+  const centerSaddle=values=>detectFeatures(values).find(p=>p.x===15&&p.y===15&&p.type==='saddle');
+  const saddle=centerSaddle(surface(shallow));
+  assert.ok(saddle&&saddle.strength>=2&&saddle.strength<3);
+  assert.equal(centerSaddle(surface((x,y)=>.04*x*x+.02*y*y)),undefined);
+  assert.equal(centerSaddle(surface((x,y)=>.04*x*x-y)),undefined);
+  const nearEdge=surface(shallow).slice(4);
+  assert.equal(detectFeatures(nearEdge).find(p=>p.x===15&&p.y===11&&p.type==='saddle'),undefined);
+  require('../whitetail-scouting.js');
+  const road=[[[[0,0],[100,0]]]];
+  for(const buffer of [25,50,100]){
+    assert.equal(globalThis.keystoneWhitetail.screenRoads({...saddle},[50,buffer],road,buffer),false);
+    assert.equal(globalThis.keystoneWhitetail.screenRoads({...saddle},[50,buffer+1],road,buffer),true);
+  }
+});
+
 test('shortlist returns actual eligible raster cells and spaces them apart',()=>{
   const polygon=[[5,5],[15,5],[15,15],[10,10],[5,15]];
   const pool=detectFeatures(grid(x=>-x*x)).filter(p=>ringContains(polygon,p.x,p.y));
