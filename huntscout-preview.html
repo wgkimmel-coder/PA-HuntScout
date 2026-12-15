@@ -240,9 +240,10 @@
  <label for="guideRule">Species and season</label><select id="guideRule"></select>
  <label id="guideRuleUnit" hidden>Wildlife Management Unit <select id="guideWMU"><option value="">Choose a WMU</option></select></label>
  <article id="guideRuleBody" aria-live="polite"></article>
+ <details><summary>What’s New</summary><div id="guideRegulationUpdates"></div></details>
 </section>
 </dialog>
-<script src="field-layout.js"></script><script src="field-offline.js"></script><script src="field-records.js"></script><script src="field-plants.js"></script><script src="field-mushrooms.js"></script><script src="field-guide.js"></script><script src="field-gps.js"></script><script src="field-location.js"></script><script src="field-orientation.js"></script><script src="scouting-geometry.js"></script><script src="whitetail-scouting.js"></script><script>// USGS experimental adapter. Decoder injected; no storage or production access.
+<script src="field-layout.js"></script><script src="field-offline.js"></script><script src="field-records.js"></script><script src="field-plants.js"></script><script src="field-mushrooms.js"></script><script src="field-regulation-update.js"></script><script src="field-guide.js"></script><script src="field-gps.js"></script><script src="field-location.js"></script><script src="field-orientation.js"></script><script src="scouting-geometry.js"></script><script src="whitetail-scouting.js"></script><script>// USGS experimental adapter. Decoder injected; no storage or production access.
 const scoutRetired=document.documentElement.hasAttribute('data-scout-retired');
 const terrainContextCells=4,terrainProfileMeters=40;
 function elevationRequest({east,north,radius=457.2,spacing=10}){

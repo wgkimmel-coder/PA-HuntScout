@@ -1,0 +1,50 @@
+name: Isolated preview Pages and monthly PA regulations
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: '17 13 1 * *'
+  workflow_dispatch:
+concurrency:
+  group: isolated-preview-pages
+  cancel-in-progress: false
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+jobs:
+  preview:
+    if: github.repository == 'wgkimmel-coder/Keystone-Fieldcraft-Preview'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    environment:
+      name: github-pages
+      url: ${{ steps.pages.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Compare official publications
+        if: github.event_name != 'push'
+        run: |
+          command -v pdftotext || (sudo apt-get update && sudo apt-get install -y poppler-utils)
+          node .github/monthly-regulations.cjs field-regulation-update.js .
+          git diff --check
+          if ! git diff --quiet; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add index.html preview-offline-worker.js field-regulation-update.js
+            git commit -m "Update verified Pennsylvania regulation check"
+            git push origin HEAD:main
+          fi
+      - name: Stage preview files
+        run: |
+          mkdir -p "$RUNNER_TEMP/keystone-pages"
+          git archive HEAD | tar -x -C "$RUNNER_TEMP/keystone-pages"
+          rm -rf "$RUNNER_TEMP/keystone-pages/.github"
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: ${{ runner.temp }}/keystone-pages
+      - uses: actions/deploy-pages@v4
+        id: pages

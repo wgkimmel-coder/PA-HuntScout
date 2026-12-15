@@ -1179,6 +1179,10 @@ test('preview install recovers from a temporary shell asset outage',async({page,
     await page.getByLabel('Guide',{exact:true}).selectOption('regulations');
     await page.getByLabel('Species and season').selectOption('trout');
     await expect(page.getByRole('dialog',{name:'Field guide'})).toContainText('7 inches minimum');
+    await page.getByText('What’s New',{exact:true}).click();
+    await expect(page.locator('#guideRegulationUpdates')).toContainText('Current bundled edition 2026-27');
+    await expect(page.locator('#guideRegulationUpdates')).toContainText('Last successful check');
+    await expect(page.getByRole('link',{name:'Official PFBC publication'})).toBeVisible();
   }finally{
     server.closeAllConnections();
     await new Promise(resolve=>server.close(resolve));

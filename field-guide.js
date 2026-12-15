@@ -195,7 +195,8 @@
   const edition=regulationEditions[['trout','bass','walleye'].includes(ruleId)?'fishing':'hunting'];
   const date=pennsylvaniaDate.format(now);
   if(date>edition.ends)return {edition,warning:'Expired edition. These archived dates and limits may have changed. Check the current official rules before hunting or fishing.'};
-  const end=ruleId==='fall-turkey'
+  const grouseEnd=root.keystoneRegulationUpdate?.agencies.PGC.rule[0].match(/Dec\. (\d+)$/)?.[1];
+  const end=ruleId==='grouse'&&grouseEnd?edition.startYear+'-12-'+grouseEnd.padStart(2,'0'):ruleId==='fall-turkey'
    ? (unit?fallTurkeyEnds[turkeyUnits.findIndex(([list])=>list.split(' ').includes(unit))]:'2026-11-27')
    : seasonEnds[ruleId];
   return {edition,warning:end&&date>end?'Expired season. The last date listed in this selection has passed. Check the current official rules for other seasons or exceptions.':''};
@@ -246,7 +247,31 @@
    ['Jan. 1–March 14 and May 2–Dec. 31, 2026','15 inches minimum. 6 daily per the inland waters table.'],
   ]},
  ];
+ function renderRegulationUpdates(){
+  const state=root.keystoneRegulationUpdate;
+  const updates=document.getElementById('guideRegulationUpdates');
+  if(!state)return;
+  const paragraph=text=>{
+   const p=document.createElement('p');
+   p.textContent=text;
+   return p;
+  };
+  for(const [agency,edition] of Object.entries(state.agencies)){
+   const summary=paragraph(agency+' · Current bundled edition '+edition.edition+' · Last successful check '+edition.checked+
+    '. '+edition.status+(edition.observedEdition?' Official edition detected: '+edition.observedEdition+'.':'')+' ');
+   summary.append(officialLink('Official '+agency+' publication',agency==='PGC'?seasons:summaryBook));
+   updates.append(summary);
+  }
+  if(!state.changes.length)updates.append(paragraph('No verified changes in the monthly update log.'));
+  for(const item of state.changes){
+   const change=paragraph(item.rule+' ('+item.agency+') · '+item.before+' → '+item.after+
+    ' · Effective '+item.effective+' · Verified '+item.checked+'. ');
+   change.append(officialLink('Official source',item.source));
+   updates.append(change);
+  }
+ }
  function initializeRules(){
+  renderRegulationUpdates();
   const picker=document.getElementById('guideRule');
   const field=document.getElementById('guideRuleUnit');
   const unit=document.getElementById('guideWMU');
@@ -258,7 +283,18 @@
    const rule=rules.find(item=>item.id===picker.value);
    field.hidden=!rule.unit;
    const information=document.createElement('dl');
-   for(const [name,value] of rule.rows(unit.value)){
+   const rows=rule.rows(unit.value);
+   const edits=root.keystoneRegulationUpdate?.agencies;
+   if(rule.id==='grouse'&&edits){
+    const [dates,daily,possession]=edits.PGC.rule;
+    rows[0][1]=dates.replace('-', '–')+', '+regulationEditions.hunting.startYear;
+    rows[1][1]=daily+' daily, '+possession+' in possession.';
+   }
+   if(rule.id==='walleye'&&edits){
+    const [,size,daily]=edits.PFBC.rule;
+    rows[0][1]=size+' inches minimum. '+daily+' daily per the inland waters table.';
+   }
+   for(const [name,value] of rows){
     const term=document.createElement('dt'),detail=document.createElement('dd');
     term.textContent=name;
     detail.textContent=value;
