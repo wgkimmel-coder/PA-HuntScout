@@ -1,5 +1,23 @@
 # Keystone Fieldcraft development report
 
+## Hourglass contour saddle benchmark
+
+Recovered the interrupted connected-crest experiment by letting synthetic grids without a coordinate reference bypass the geographic road check. Both connected-crest variants finished all 50 windows, including 46 field windows and four synthetic grids. Both recovered 0/2 frozen natural references within 55 m, preserved the 41 m road-screened Nancys Saddle result, and displayed zero saddles inside the 28 negative-control tolerances.
+
+The hourglass experiment first searched for four alternating contour sectors on rings at 60, 100, 140 and 180 m on the existing 10 m USGS grids. It then checked the center elevation and required at least 1.5 m of relief in each sector. Nearby candidates were consolidated before the existing shortlist and available 25 m road screening. The synthetic asymmetric saddle produced one candidate 20 m from its center. The synthetic bowl, plane and one-sided shelf produced none.
+
+| Configuration | Original natural references matched | Negative controls with a displayed saddle inside tolerance | Control shortlists gaining a saddle outside the annotation at 457 m |
+| --- | ---: | ---: | ---: |
+| Released detector | 0/2 | 0/28 | Baseline |
+| Hourglass, one supporting ring | 1/2 | 1/28 | 16/28 |
+| Hourglass, one ring and 10% grade limit | 1/2 | 0/28 | 5/28 |
+| Hourglass, two rings and 15% grade limit | 0/2 | 0/28 | 3/28 |
+| Hourglass, two rings and 10% grade limit | 0/2 | 0/28 | 2/28 |
+
+The single-ring Blue Knob candidate was 22 m from its map annotation but had 8.4% local grade and lacked support at a second ring. Its relation to the DEM-derived ridge join, which is about 85 m from the annotation, remains unconfirmed. East Big Flat Ridge and Bressler Gap remained misses. Belltown and Nancys Saddle retained their baseline matches. The extra markers outside annotated control windows are unverified, so they cannot be counted as confirmed false positives. The single-ring Elk Gap marker was inside a scored negative-control window. [Frozen terrain references](tests/terrain-lab-expansion.json)
+
+All 41 existing unit and synthetic tests passed. These experiments stayed outside the runtime because the apparent gain lacked corroboration and the wider lists contained more unverified markers. This documentation-only commit retains the release baseline at source `e05343d` and isolated preview `c778865`.
+
 ## Simplified ridge-first saddle experiment
 
 Tested two lab-only approaches against the released saddle detector. One identified a crest and compared the highest ground in neighboring cross sections along the ridge. The other followed connected crest cells in both directions, allowing lateral drift to follow a bend. Both looked for higher ground in each direction and lower terrain on both sides of the pass. Nearby experimental candidates were consolidated before the existing shortlist and screened with the existing 25 m road filter where cached centerlines were available.
