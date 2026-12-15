@@ -1,5 +1,13 @@
 # Keystone Fieldcraft development report
 
+## Field Guide 3.0 tiles
+
+The Field Guide now uses the same two-column tile grid for the main index, subject lists, and search results. The main screen gives direct access to Shelter, Fire, Water treatment, First Aid, Wild Edibles, Mushrooms, Camp food, Hunting and fishing, and PA Regulations. The compact header has one back arrow, a title, and a search icon. Back restores the preceding screen, scroll position, and tile focus. Shelter tile thumbnails reuse the existing diagrams. Shelter instructions and full illustrations are preserved.
+
+The build passed. All 47 local unit and loopback checks and 72 browser regression cases passed, with 20 configured skips, including opt-in live-map cases. Browser coverage included offline access to all 16 shelter entries and the 30 plant and 30 mushroom profiles, map actions, WMU regulations, search, and back navigation. On the public preview, the returning Pixel 7 browser profile started from shell `e06cd7e6b45884c852fd` and reached `0c09b3ddb0bc90a0dc03` using ordinary reloads without clearing its cache. The tiled guide then reopened offline. The public HTML, guide, CSS, worker, and regulation state matched the release files.
+
+Source `b77764b25f7d13a26957701a94ab766b23202cbf` and preview `1ded8123fd416389b2ecd6de5e7761b4e4291cbd`. Production main was verified at `96206d2a06ef06f22b481bb8e1236234120f7077`. No additional cost. [Public preview](https://wgkimmel-coder.github.io/Keystone-Fieldcraft-Preview/) · [Pages deployment](https://github.com/wgkimmel-coder/Keystone-Fieldcraft-Preview/actions/runs/49654249233)
+
 ## Field Guide 2.0 deployment correction
 
 The redesign existed in development commit `add3bf5` while the isolated public preview still served `8e80c34`. The live Field tools → Field guide route opened the only guide dialog and showed the old category and species dropdowns. The deployed offline shell also contained that release. Published the existing redesign as preview `8e3ae559992fcc9b109e8c6796e802a790986d34` and verified the public HTML, worker, guide assets, and regulation state against the release files. Production main remained at `96206d2a06ef06f22b481bb8e1236234120f7077`.
