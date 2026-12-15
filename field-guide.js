@@ -80,6 +80,62 @@
  const essentials='https://www.nps.gov/articles/10essentials.htm';
  const emergency='https://www.nps.gov/articles/gtgemergencyplan.htm';
  const stateCode='https://www.pacodeandbulletin.gov/Display/pacode?file=/secure/pacode/data/017/';
+ const forestStructures=stateCode+'chapter21/s21.122.html';
+ const forestResources=stateCode+'chapter21/s21.115.html';
+ const gameLandsRules='https://www.pacodeandbulletin.gov/Display/pacode?file=/secure/pacode/data/058/chapter135/s135.41.html';
+ const federalStructures='https://www.ecfr.gov/current/title-36/chapter-II/part-261/subpart-A/section-261.10';
+ const timberDesign='https://awc.org/resources/2024-nds/';
+ const carbonMonoxide='https://www.cdc.gov/carbon-monoxide/about/index.html';
+ const logPreservation='https://www.nps.gov/orgs/1739/upload/preservation-brief-26-log-buildings.pdf';
+ const semiPermanentShelters=[
+  ['Site, permissions and safety',[
+   'Use an authorized site for extended stays. On private land, get the landowner’s written permission for construction, occupancy, tree work, fires and eventual removal. Confirm permits, setbacks and occupied-building requirements with the local code office before buying or cutting material.',
+   'Pennsylvania State Forests generally require written DCNR permission to build, alter or remove structures, excavate or harvest timber. A camping permit covers camping only. State parks limit camping to permitted sites and facilities. The State Game Lands rule prohibits placing or using structures, with narrow exceptions for eligible portable hunting blinds or stands. On National Forest System land, verify special-use authorization and current district orders before placing a structure.',
+   'Check the site for hazard trees, floodwater, slope failure and wind exposure. Design footings, uplift anchors, joints and bracing for the actual soil, span, occupancy, wind and snow loads. These diagrams show construction concepts without specifying structural sizes or capacities. Have a qualified designer review load-bearing timber and connections. Keep people clear of suspended timbers and brace each frame during erection.',
+   'Keep a clear exit and vent paths. Keep campfires, charcoal, portable stoves and fuel-burning heaters outdoors, away from shelter openings and combustible fabric. For an approved fixed heating installation, follow local code and manufacturer clearances and install smoke and carbon monoxide alarms. Check fire bans and extinguish permitted fires completely.',
+   'Keep sleepers dry with a stable raised bed or freestanding cot, an insulated pad and ventilated bedding. Inspect anchors, braces, roof seams, drainage and rot after storms and before each extended stay. Leave if a frame moves, a connection opens or the roof sags.',
+  ],[['State Forest structures · 17 Pa. Code § 21.122',forestStructures],
+     ['State Forest timber and resources · 17 Pa. Code § 21.115',forestResources],
+     ['State parks · 17 Pa. Code § 11.218',stateCode+'chapter11/s11.218.html'],
+     ['State Game Lands · 58 Pa. Code § 135.41',gameLandsRules],
+     ['National Forest improvements · 36 CFR § 261.10',federalStructures],
+     ['American Wood Council timber design reference',timberDesign],['CDC carbon monoxide safety',carbonMonoxide]]],
+  ['Timber-frame lean-to',[
+   'Use high front and low rear framed posts on approved footings with uplift anchors. Raise the bents with temporary bracing, fit rated connectors or designer-specified pegged mortise-and-tenon joints, then install permanent knee braces and longitudinal bracing. Bearings carry downward loads. Specified fasteners and anchors resist uplift and racking.',
+   'Seat the rafters on both beams and secure them before installing purlins or roof decking. Use the roof maker’s minimum pitch, laps and flashing. Carry the low drip edge beyond the rear wall and keep runoff away from footings. Face the opening away from prevailing wind while retaining an open exit. Keep a raised bed within the dry footprint.',
+   'Check open joints, uplift hardware, post bases and both ends of each brace. Keep end grain clear of standing water and replace damaged roof or hardware before reuse.',
+  ],[['American Wood Council timber design reference',timberDesign]],
+   {caption:'Section through two braced posts. Rafters bear on high and low beams. The low eave sheds water beyond the rear footing. Bracing along the length is out of view.',
+    art:[' front beam','   ●╲╲╲╲╲╲ roof','   │╲      ╲╲╲╲●╲→ runoff','   │           ╱│ rear post','   │  raised bed│','  ▔▔▔          ▔▔▔ footings'].join('\n')}],
+  ['Substantial A-frame shelter',[
+   'Set two anchored bases on approved supports. Assemble matching rafter pairs with designed apex joints and bottom ties to control spreading. Brace the first frame temporarily, erect successive frames, then brace or sheath them along the length. Lay out the entry before choosing tie and floor details so a tie is never cut to clear a doorway.',
+   'Install roof panels with sealed ridge flashing and drip edges. Provide protected intake and high exhaust vents, a clear exit and an independent raised sleeping deck inside the dry footprint. Direct runoff away from both sides and avoid placing beds under condensation drips.',
+   'Inspect tie-to-rafter connections, ridge flashing, anchor bolts and ground clearance after storms. Recheck snow load before occupancy and leave if rafters or ties deform.',
+  ],[['American Wood Council timber design reference',timberDesign]],
+   {caption:'End section. The bottom tie connects the rafter feet. Both feet bear on anchored supports. Longitudinal bracing runs between successive frames.',
+    art:['          ● ridge joint','         ╱ ╲','        ╱ ↑ ╲ high vent','       ╱ bed ╲','      ●═══════● bottom tie','     ▔▔▔     ▔▔▔ anchors'].join('\n')}],
+  ['Super shelter',[
+   'For an extended-stay version, frame an anchored lean-to with a weatherproof outer roof, reflective lining facing the interior, and a separately supported, removable clear front panel. Keep an air gap behind the liner where the assembly calls for it, and leave a clear exit plus protected high and low vents. The clear panel admits daylight and can reduce wind exposure.',
+   'Traditional fire-heated versions place a fire in front of the transparent face. Use this passive version without a fire in front of the panel. Clear sheeting and liners can melt or burn, and exhaust can enter through vents. Use layers, an insulated pad and a raised bed for warmth. Reduce solar heat gain by opening or shading the panel.',
+   'Lap the roof over the face, keep the lower edge clear of ground runoff and dry the liner between stays. Inspect for torn tie-outs, pooling, blocked vents and condensation. Remove the clear panel or use a safer shelter when high wind or snow exceeds the assembly’s design.',
+  ],[['CDC carbon monoxide safety',carbonMonoxide]],
+   {caption:'Side section of a passively warmed super shelter. The clear front admits daylight. Upper and lower vents stay open and the panel leaves a separate unobstructed exit.',
+    art:['      high vent ↑','      ╱────────╲ roof','     ╱  liner   ╲','    │   raised   ║ clear panel','    │    bed     ║','    └────────────   ← low vent'].join('\n')}],
+  ['Traditional longhunter canvas and oilcloth camp',[
+   'Use the historic ridge-and-pole camp as a layout reference. Pitch rated canvas or compatible oilcloth on a sound ridge support and two anchored uprights. Lay out the guy lines before lifting the ridge, tension opposing lines in pairs and stake the side hems clear of the sleeping footprint.',
+   'Lap any separate rain fly over the ridge, leave a ventilating gap and keep seams pitched to shed rain. Position a cot and insulated pad away from wet walls and leave an open doorway. Keep oilcloth and canvas well clear of flame and sparks. Choose a commercial weatherproof fabric and follow its care instructions.',
+   'After heavy rain, re-tension loose lines, check pole feet and replace frayed lashings. Dry the fabric completely before storage and repair worn stitching with compatible materials.',
+  ],[['NPS Leave No Trace','https://www.nps.gov/articles/leave-no-trace-seven-principles.htm'],['CDC carbon monoxide safety',carbonMonoxide]],
+   {caption:'End view. Canvas slopes away from the ridge support. Opposing guy lines stabilize the poles. Leave a clear opening at the end and keep the cot inside the drip line.',
+    art:['           ● ridge','        ╱╱ │ ╲╲',' guy ╱╱    │    ╲╲ guy','   ●       │ cot   ●','  stake  pole foot  stake'].join('\n')}],
+  ['Small woodland log cabin',[
+   'Start with approved plans and a drained, anchored foundation that separates the sill logs from soil and splashback. Stack sound logs with designed interlocking corner notches, such as saddle notches for a round-log system. Fit each course to bear evenly and secure the wall as specified. Plan door and window openings with engineered support and allowances for log settlement.',
+   'Install ties and a weatherproof roof with flashing and generous eaves. Use compatible chinking and sealants. Keep exterior grade sloping away from the foundation and include protected ventilation, a clear exit and a raised bed inside the dry envelope. If a chimney is approved, detail its joints and clearances for differential settlement.',
+   'Inspect sill logs, corners, roof edges, chinking and flashing each season. Address recurring leaks, insect damage and settlement before repairing finishes. Stop occupancy when you find structural movement, active decay or a compromised exit.',
+  ],[['NPS preservation guidance for log buildings',logPreservation],['American Wood Council timber design reference',timberDesign]],
+   {caption:'Wall and roof section. The eave keeps runoff away from the stacked wall. Interlocking notches connect courses at the corners. The sill bears above the drained foundation.',
+    art:['          ╱╲ ridge','   eave ╱╱  ╲╲ eave','      ═══╪══╪═══ corner courses','      ═══╪══╪═══','        sill log','     ▔▔▔▔▔▔▔▔▔ raised base','   runoff ↙       ↘ runoff'].join('\n')}],
+ ];
  const campcraft=[
   ['Shelter',[
    'Pick a durable, level site away from drainage channels, rising water, and dead overhead limbs. Follow local setbacks and site rules.',
@@ -89,6 +145,12 @@
    'Check posted restrictions and skip the fire during bans or windy conditions. Use a designated ring where allowed and keep water at hand.',
    'Keep the fire small and attended. Drown the embers, stir, and repeat until the ashes are cold.',
   ],[['Smokey Bear campfire safety','https://smokeybear.com/campfire-safety']]],
+  ['Tarp tent',[
+   'Choose an authorized, durable campsite beyond flood channels and overhead hazards. Set the corners of a purpose-made tarp tent following its pitch instructions. Raise the peak with the intended pole and tension opposing anchors in pairs.',
+   'Face the lowest closed end into the wind, keep the doorway and protected vents clear, and set a groundsheet entirely inside the drip line. Check for pooling and loose stakes after rain. Keep combustion equipment outside.',
+  ],[['NPS Ten Essentials',essentials]],
+  {caption:'Side view. The pole supports the peak. The front guy pulls away from the pole. The floor stays inside the drip line, with gaps for airflow.',
+   art:['             ● peak','     roof  ╱ │ ╲',' rear ●───╱  │  ╲─────● front stake','      gap  floor       guy'].join('\n')}],
   ['A-frame tarp',[
    'Choose an established, durable campsite outside drainage channels. Check overhead for dead limbs. Use sound supports and broad tree straps where the site allows them.',
    'Run the ridgeline between the supports, spread the tarp evenly, then stake both sides away from the ridge. Place the low end into the prevailing wind and keep an opening for ventilation.',
@@ -365,7 +427,7 @@
   const topics={
    Fire:['Fire','Tinder and fire lays'],
    Water:['Water treatment'],
-   Shelter:['Shelter','A-frame tarp','Lean-to tarp','Pennsylvania camping rules'],
+   Shelter:['Shelter','Tarp tent','A-frame tarp','Lean-to tarp','Pennsylvania camping rules'],
    Food:['Food'],
    'First Aid':['First Aid'],
   };
@@ -431,6 +493,13 @@
   plantPicker.onchange=renderPlant;
   function renderCamp(){
    instructions.replaceChildren(...topics[topic.value].flatMap(name=>renderTopic(campcraft.find(entry=>entry[0]===name))));
+   if(topic.value==='Shelter'){
+    const category=document.createElement('details');
+    const title=document.createElement('summary');
+    title.textContent='Semi-Permanent Bushcraft Shelters';
+    category.append(title,...semiPermanentShelters.flatMap(renderTopic));
+    instructions.append(category);
+   }
    foodPanel.hidden=topic.value!=='Food';
    ediblePanel.hidden=foodType.value!=='edibles';
    mushroomPanel.hidden=foodType.value!=='mushrooms';

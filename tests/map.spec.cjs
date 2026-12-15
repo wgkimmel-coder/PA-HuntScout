@@ -1113,7 +1113,23 @@ test('offline preview cancels, downloads and navigates after a disconnected relo
     await guide.getByLabel('Guide',{exact:true}).selectOption('camp');
     const topics=guide.getByLabel('Topic');
     await topics.selectOption('Shelter');
-    await expect(guide.locator('#guideCampBody figure')).toHaveCount(2);
+    const shelter = guide.locator('#guideCampBody');
+    await expect(shelter.locator(':scope > figure')).toHaveCount(3);
+    for(const name of ['Tarp tent','A-frame tarp','Lean-to tarp']){
+      await expect(shelter.getByRole('heading',{name,exact:true})).toBeVisible();
+    }
+    const category=shelter.locator('details').filter({hasText:'Semi-Permanent Bushcraft Shelters'});
+    await category.locator('summary').click();
+    await expect(category.getByRole('heading')).toHaveText([
+      'Site, permissions and safety','Timber-frame lean-to','Substantial A-frame shelter',
+      'Super shelter','Traditional longhunter canvas and oilcloth camp','Small woodland log cabin',
+    ]);
+    await expect(category.locator('figure pre:visible')).toHaveCount(5);
+    await expect(category).toContainText('landowner’s written permission');
+    await expect(category).toContainText('carbon monoxide alarms');
+    await expect(category.getByRole('link',{name:/State Forest structures/})).toHaveAttribute('href',/s21\.122\.html/);
+    await expect(category.getByRole('link',{name:/State Game Lands/})).toHaveAttribute('href',/s135\.41\.html/);
+    await expect(category).not.toContainText(/debris hut/i);
     await topics.selectOption('Fire');
     await expect(guide.locator('#guideCampBody figure')).toBeVisible();
     await guide.getByLabel('Topic',{exact:true}).selectOption('Food');
