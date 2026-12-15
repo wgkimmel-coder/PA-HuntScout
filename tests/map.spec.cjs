@@ -193,7 +193,8 @@ test('phone map fills the screen with five controls and a compass and keeps its 
       finally{run.disabled=false}
     });
     await expect(layers.getByRole('radio')).toHaveCount(4);
-    await expect(layers.getByRole('checkbox')).toHaveCount(27);
+    await expect(layers.getByRole('checkbox')).toHaveCount(28);
+    await expect(layers.getByLabel('Forecast',{exact:true})).not.toBeChecked();
     await expect(layers.getByText(/bigfoot/i)).toHaveCount(0);
     await expect(layers.getByLabel('Topographic',{exact:true})).toBeVisible();
     await page.getByLabel('PA Wildlife Management Units',{exact:true}).check();
@@ -1065,7 +1066,7 @@ test('offline preview cancels, downloads and navigates after a disconnected relo
     await page.getByRole('button',{name:'Layers',exact:true}).click();
     const offlineLayers=page.locator('#mapLayersMenu');
     await expect(offlineLayers.getByRole('radio')).toHaveCount(4);
-    await expect(offlineLayers.getByRole('checkbox')).toHaveCount(27);
+    await expect(offlineLayers.getByRole('checkbox')).toHaveCount(28);
     await expect(offlineLayers.getByText(/bigfoot/i)).toHaveCount(0);
     if(await compact(page))await page.getByRole('button',{name:'Back to map',exact:true}).click();
     else await page.getByRole('button',{name:'Layers',exact:true}).click();
