@@ -248,3 +248,9 @@ dialog form{float:right;margin-left:5px}
 #mapLayersMenu .layerCoverage a{display:inline-flex;align-items:center;min-height:48px;color:var(--accent)}
 #mapLayersMenu details{margin:.4rem 0;white-space:normal;overflow-wrap:anywhere}
 #mapLayersMenu details input[type=file]{max-width:100%}
+
+/* Keep the archived Scout controls available to the storage and test code. */
+[data-scout-retired] :is(#modeToggle,#mobileScout,#mobileScoutScreen,#locationScout,#locationStart,#startSelected,#mobileDrawing,[data-scout-setting]){
+ display:none!important;
+}
+[data-scout-retired] #mobileActions{grid-template-columns:repeat(2,minmax(0,1fr))}

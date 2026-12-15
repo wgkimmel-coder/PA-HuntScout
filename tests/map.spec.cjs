@@ -605,9 +605,30 @@ test('bundled preview boots without CDNs and never reads a preexisting waypoint 
     const path=new URL(route.request().url()).pathname.slice('/isolated/'.length);
     return route.fulfill({path:join(folder,path||'index.html')});
   });
-  await page.goto('/isolated/');
+  await page.goto('/isolated/?mode=Scout');
   await expect(page.locator('.leaflet-map-pane')).toBeAttached();
   await expect(page.locator('#propertySelect')).toBeDisabled();
+  await expect(page.locator('body')).toHaveClass(/exploring/);
+  for(const id of ['modeToggle','mobileScout','locationScout','locationStart','run','avoidRoads','roadBuffer'])
+    await expect(page.locator('#'+id)).toBeHidden();
+  const result=await page.evaluate(async()=>{
+    const originalFetch=window.fetch;
+    let terrainRequests=0;
+    window.fetch=(url,...args)=>{
+      if(String(url).includes('3DEPElevation'))terrainRequests++;
+      return originalFetch(url,...args);
+    };
+    try{
+      setHuntMode('Scout');
+      map.fire('click',{latlng:map.getCenter()});
+      await document.getElementById('run').onclick();
+      document.getElementById('mobileScout').click();
+      return [terrainRequests,rankedResults.length,document.getElementById('mobileScoutScreen').open];
+    }finally{
+      window.fetch=originalFetch;
+    }
+  });
+  expect(result).toEqual([0,0,false]);
   if(await compact(page)){
     await tapMap(page,.47,.65);
     await page.locator('#mobileMark').click();
@@ -1798,7 +1819,7 @@ test('saved GPS and WMU preferences survive shell upgrade without restoring loca
   const fs=require('node:fs');
   const source=join(__dirname,'..'),folder=testInfo.outputPath('prefs-preview');
   fs.mkdirSync(testInfo.outputDir,{recursive:true});
-  execFileSync(process.execPath,[join(source,'scripts/build-preview.cjs'),folder]);
+  execFileSync(process.execPath,[join(source,'scripts/build-preview.cjs'),folder,'--scout-test-fixture']);
   // The fixture server sends Last-Modified at whole-second precision.
   const priorTimestamp=new Date(Date.now()-5000);
   fs.utimesSync(join(folder,'preview-offline-worker.js'),priorTimestamp,priorTimestamp);
@@ -1825,7 +1846,7 @@ test('saved GPS and WMU preferences survive shell upgrade without restoring loca
   await fieldTool(page,'#settingsOpen');
   await page.getByRole('button',{name:'Save All Settings'}).click();
   await expect(page.getByText('Current preferences saved as defaults.')).toBeVisible();
-  const old=await page.locator('html').getAttribute('data-shell-version'),next='2a167e80123456789abc';
+  const old=await page.locator('html').getAttribute('data-shell-version');
   expect(fs.existsSync(join(folder,'field-bigfoot.js'))).toBe(false);
   await page.evaluate(async old=>{
     const scope=new URL('./',location.href);
@@ -1834,10 +1855,9 @@ test('saved GPS and WMU preferences survive shell upgrade without restoring loca
     const audio=await caches.open('keystone-preview-audio:'+scope.pathname);
     await audio.put(new URL('field-call-audio/test.mp3',scope),new Response('offline audio sentinel'));
   },old);
-  for(const file of ['index.html','preview-offline-worker.js']){
-    const path=join(folder,file);
-    fs.writeFileSync(path,fs.readFileSync(path,'utf8').replaceAll(old,next));
-  }
+  const retired=testInfo.outputPath('retired-preview');
+  execFileSync(process.execPath,[join(source,'scripts/build-preview.cjs'),retired]);
+  fs.cpSync(retired,folder,{recursive:true});
   await page.evaluate(async()=>{
     const registration=await navigator.serviceWorker.ready;
     await new Promise((resolve,reject)=>{
@@ -1847,7 +1867,10 @@ test('saved GPS and WMU preferences survive shell upgrade without restoring loca
   });
   await context.setOffline(true);
   expect((await page.reload()).fromServiceWorker()).toBe(true);
-  await expect(page.locator('html')).toHaveAttribute('data-shell-version',next);
+  await expect(page.locator('html')).toHaveAttribute('data-scout-retired','');
+  expect(await page.locator('html').getAttribute('data-shell-version')).not.toBe(old);
+  await expect(page.locator('#mobileScout')).toBeHidden();
+  await expect(page.locator('#modeToggle')).toBeHidden();
   const cached=await page.evaluate(async()=>{
     const scope=new URL('./',location.href);
     const retired=await caches.match(new URL('field-bigfoot.js',scope));
@@ -1884,7 +1907,7 @@ for(const joins of [false,true])test('optional stored elevation supports a bound
   const fs=require('node:fs');
   const source=join(__dirname,'..'),folder=testInfo.outputPath('terrain-offline');
   fs.mkdirSync(testInfo.outputDir,{recursive:true});
-  execFileSync(process.execPath,[join(source,'scripts/build-preview.cjs'),folder]);
+  execFileSync(process.execPath,[join(source,'scripts/build-preview.cjs'),folder,'--scout-test-fixture']);
   const forestPath='/State_Forests/MapServer/4/query';
   const gameLandsPath='/PennsylvaniaGameCommission/MapServer/4/query';
   let forestIncomplete=true,gameLandsRequests=0,forestRequests=0,roadRequests=0;

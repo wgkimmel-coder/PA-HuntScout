@@ -1,5 +1,11 @@
 # Keystone Fieldcraft development report
 
+## Automated Scout retired
+
+The owner retired automated scouting. Public preview builds hide the mobile and desktop Scout controls, the search-to-Scout and starting-point actions, and the Scout-only road preference controls. They always open in map mode and reject scan execution, including attempts through the old Scout URL or the archived Run handler. Map selection still supports navigation and marking. Build fixtures retain Scout so the existing engine and offline terrain tests remain executable.
+
+The settings keys and storage schemas are unchanged. Hidden Scout preferences remain serializable. The download controls still support elevation and other map components. Existing property, journal, navigation, GPS, map, guide and isolated storage behavior remains in place. The shell upgrade test now opens an archived Scout-capable build, saves GPS and WMU preferences, then installs the retired build and checks the settings and unavailable Scout controls on a disconnected reload.
+
 ## Hourglass contour saddle benchmark
 
 Recovered the interrupted connected-crest experiment by letting synthetic grids without a coordinate reference bypass the geographic road check. Both connected-crest variants finished all 50 windows, including 46 field windows and four synthetic grids. Both recovered 0/2 frozen natural references within 55 m, preserved the 41 m road-screened Nancys Saddle result, and displayed zero saddles inside the 28 negative-control tolerances.

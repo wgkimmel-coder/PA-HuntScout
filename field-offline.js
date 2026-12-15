@@ -241,6 +241,7 @@
     const componentTypes={...accessTypes,...Object.fromEntries(roadSources.map(([, ,label,key])=>
       [key,{label,color:'#f4dc9a',line:true}]))};
     const get=id=>document.getElementById(id);
+    const elevationLabel=document.documentElement.hasAttribute('data-scout-retired')?'elevation':'scouting elevation';
     const launcher=get('offlineOpen'), panel=get('offlineMaps'), status=get('offlineStatus');
     const list=get('offlineList'), radius=get('offlineRadius'), quality=get('offlineQuality'), save=get('offlineDownload');
     const lastAreaKey='keystone-field-preview-last-offline:'+scope.pathname;
@@ -369,7 +370,7 @@
       for(const area of areas){
         const item=document.createElement('li');
         const title=document.createElement('span');
-        title.textContent=area.label+' · '+(area.pixels||1440)+' px wide · '+Math.ceil(area.blob.size/1024)+' KiB'+(area.elevation?' · scouting elevation':'')+
+        title.textContent=area.label+' · '+(area.pixels||1440)+' px wide · '+Math.ceil(area.blob.size/1024)+' KiB'+(area.elevation?' · '+elevationLabel:'')+
           (area.hydrography?' · USGS water downloaded '+area.hydrography.downloadedAt+(area.hydrography.lines.length?'':' (no flowlines returned)'):'');
         for(const [key,label] of Object.entries(boundaryTypes)){
           const snapshot=area.boundaries?.[key];
@@ -463,7 +464,7 @@
         signal.throwIfAborted();
         let elevation=previous?.elevation,hydrography=previous?.hydrography;
         if(wantsElevation&&!elevation){
-          status.textContent='Downloading USGS scouting elevation…';
+          status.textContent='Downloading USGS '+elevationLabel+'…';
           try{elevation=await captureElevation(point,signal)}catch{signal.throwIfAborted()}
         }
         if(wantsHydro&&!hydrography){
@@ -501,13 +502,13 @@
         const label=point.lat.toFixed(4)+', '+point.lng.toFixed(4)+' · '+width+' km';
         const savedNew=await saveArea(await db(),{id:crypto.randomUUID(),created:Date.now(),label,...coverage,blob,elevation,hydrography,boundaries,access});
         await refresh();
-        const missing=[wantsElevation&&!elevation?'USGS scouting elevation':null,
+        const missing=[wantsElevation&&!elevation?'USGS '+elevationLabel:null,
           wantsHydro&&!hydrography?'USGS hydrography':null,
           ...wantedBoundaries.filter(key=>!boundaries[key]).map(key=>boundaryTypes[key]+' boundaries'),
           ...wantedAccess.filter(key=>!access[key]).map(key=>componentTypes[key].label)].filter(Boolean);
         if(missing.length)status.textContent='Topo map saved. '+missing.join(' and ')+
           (missing.length>1||/(boundaries|gates|trails|roads)$/.test(missing[0])?' were':' was')+' unavailable. Retry to add the missing data.';
-        else if(savedNew)status.textContent='Downloaded '+Math.ceil(blob.size/1024)+' KiB'+(elevation?' plus scouting elevation':'')+
+        else if(savedNew)status.textContent='Downloaded '+Math.ceil(blob.size/1024)+' KiB'+(elevation?' plus '+elevationLabel:'')+
           (hydrography?' plus USGS hydrography':'')+(wantedBoundaries.length?' plus public-land boundaries':'')+
           (wantsAccess?' plus PGC parking and gates':'')+
           (wantsTrails?' plus agency trails':'')+(wantsRoads?' plus mapped roads':'')+'. Use Show area to view it.';

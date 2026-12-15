@@ -4,6 +4,9 @@ const {tmpdir}=require('node:os');
 const {join,resolve}=require('node:path');
 
 const source=resolve(__dirname,'..');
+// The historical Scout browser tests use a local fixture, never a public build.
+const scoutFixture=process.argv[3]==='--scout-test-fixture';
+if(process.argv[3]&&!scoutFixture)throw Error('Unknown preview build option');
 const output=process.argv[2]?resolve(process.argv[2]):mkdtempSync(join(tmpdir(),'keystone-preview-'));
 if(process.argv[2])mkdirSync(output);
 const assets=join(output,'assets');
@@ -19,6 +22,12 @@ const dependencies=[
 let html=readFileSync(join(source,'huntscout-preview.html'),'utf8')
   .replace('<html lang="en">','<html lang="en" data-isolated-preview>')
   .replace('<a href="index.html">Saved data</a>','');
+if(!scoutFixture){
+  html=html.replace('data-isolated-preview>','data-isolated-preview data-scout-retired>')
+    .replace('aria-label="Map and scouting"','aria-label="Map"')
+    .replace('Include 10 m scouting elevation','Include 10 m elevation')
+    .replace('map, GPS, scouting and download preferences','map, GPS and download preferences');
+}
 for(const [pkg,path,name,cdn] of dependencies){
   if(!html.includes(cdn))throw new Error('Preview dependency URL changed for '+pkg);
   copyFileSync(join(source,'node_modules',pkg,path),join(assets,name));
@@ -42,7 +51,7 @@ const worker=readFileSync(join(source,'preview-offline-worker.js'),'utf8');
 hash.update(worker);
 for(const name of shellVersionFiles)hash.update(readFileSync(join(output,name)));
 const version=hash.digest('hex').slice(0,20);
-html=html.replace('data-isolated-preview>','data-isolated-preview data-shell-version="'+version+'">');
+html=html.replace('data-isolated-preview','data-isolated-preview data-shell-version="'+version+'"');
 for(const name of versionedFiles)html=html.replace('="'+name+'"','="'+name+'?v='+version+'"');
 writeFileSync(join(output,'index.html'),html);
 writeFileSync(join(output,'preview-offline-worker.js'),worker.replaceAll('__SHELL_VERSION__',version)

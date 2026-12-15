@@ -158,6 +158,7 @@
    scout.scrollTop=0;
   }
   function openScout(){
+   if(document.documentElement.hasAttribute('data-scout-retired'))return;
    if(isExploring())root.setHuntMode('Scout');
    const {hasArea,hasResults}=getScoutStatus();
    chooseStep(hasArea?'results':'area');

@@ -1,5 +1,10 @@
 # Keystone Fieldcraft master backlog
 
+## Owner decision to retire automated scouting
+
+- **Automated Scout** — Retired from the isolated preview by owner direction. Archive the detector, experiments, and regression tests. The historical Scout and terrain investigation entries below are reference material, with no outstanding implementation work for automated scouting.
+- **Data and tools** — Keep map selection, GPS, navigation, waypoints, properties, journal, maps, layers, offline downloads, and field guides at their existing scope. Preserve saved settings and downloaded data through the shell update.
+
 ## Scout detection and field checks
 
 - **Bench and funnel samples** — Five supplemental windows added from USGS Topo. Two shelf interpretations are provisional and one developed slope is a control. Two funnel references describe terrain constrictions only.
