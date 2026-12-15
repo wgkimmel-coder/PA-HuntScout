@@ -259,3 +259,10 @@ dialog form{float:right;margin-left:5px}
 .hybrid-contours .leaflet-tile{
  filter:grayscale(1) invert(1) contrast(1.25) drop-shadow(0 0 0.75px #111);
 }
+
+.wind-marker > span{
+ display:flex;align-items:center;justify-content:center;gap:5px;
+ padding:3px 6px;border:1px solid #b9e9f2;border-radius:6px;background:#14292f;
+ color:#f3fbfd;font:600 12px/20px system-ui,sans-serif;white-space:nowrap;
+}
+.wind-arrow{display:inline-block;color:#8ae8ec;font-size:18px;line-height:18px}

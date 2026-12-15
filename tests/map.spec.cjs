@@ -193,7 +193,7 @@ test('phone map fills the screen with five controls and a compass and keeps its 
       finally{run.disabled=false}
     });
     await expect(layers.getByRole('radio')).toHaveCount(4);
-    await expect(layers.getByRole('checkbox')).toHaveCount(26);
+    await expect(layers.getByRole('checkbox')).toHaveCount(27);
     await expect(layers.getByText(/bigfoot/i)).toHaveCount(0);
     await expect(layers.getByLabel('Topographic',{exact:true})).toBeVisible();
     await page.getByLabel('PA Wildlife Management Units',{exact:true}).check();
@@ -1065,7 +1065,7 @@ test('offline preview cancels, downloads and navigates after a disconnected relo
     await page.getByRole('button',{name:'Layers',exact:true}).click();
     const offlineLayers=page.locator('#mapLayersMenu');
     await expect(offlineLayers.getByRole('radio')).toHaveCount(4);
-    await expect(offlineLayers.getByRole('checkbox')).toHaveCount(26);
+    await expect(offlineLayers.getByRole('checkbox')).toHaveCount(27);
     await expect(offlineLayers.getByText(/bigfoot/i)).toHaveCount(0);
     if(await compact(page))await page.getByRole('button',{name:'Back to map',exact:true}).click();
     else await page.getByRole('button',{name:'Layers',exact:true}).click();
@@ -1431,6 +1431,63 @@ test('a raster layer reports an outage and clears the error after fresh tiles lo
   outage=false;
   await page.evaluate(()=>usContours.redraw());
   await expect(page.locator('#layerStatus')).toContainText('USGS contours: tiles received');
+  expect(errors).toEqual([]);
+});
+
+test('Wind shows current NWS winds and preserves the layer preference',async({page,context})=>{
+  const errors=await setup(page,route=>route.fulfill({json:collection([])}));
+  await page.clock.setFixedTime(new Date('2026-12-14T16:30:00Z'));
+  let pointRequests=0,hourlyRequests=0;
+  await page.route('https://api.weather.gov/**',route=>{
+    const path=new URL(route.request().url()).pathname;
+    if(path.startsWith('/points/')){
+      pointRequests++;
+      const grid=Number(path.split('/').at(-1).split(',')[0])>41?90:85;
+      return route.fulfill({json:{properties:{forecastHourly:'https://api.weather.gov/gridpoints/CTP/'+grid+',56/forecast/hourly'}}});
+    }
+    hourlyRequests++;
+    const moved=path.includes('/90,56/');
+    return route.fulfill({json:{properties:{
+      updateTime:'2026-12-14T15:45:00Z',
+      periods:[{startTime:'2026-12-14T16:00:00Z',endTime:'2026-12-14T17:00:00Z',
+        windDirection:moved?'N':'W',windSpeed:moved?'5 to 10 mph':'12 mph'}],
+    }}});
+  });
+  await page.goto(preview);
+  await page.evaluate(()=>map.setView([40.628,-76.388],14,{animate:false}));
+  expect(pointRequests).toBe(0);
+  await toggleLayer(page,'Wind');
+  const markers=page.locator('.wind-marker');
+  await expect(markers).toHaveCount(3);
+  await expect(markers.first()).toContainText('12 mph');
+  await expect(markers.first().locator('.wind-arrow')).toHaveAttribute('data-bearing','90');
+  expect([pointRequests,hourlyRequests]).toEqual([3,1]);
+  await markers.nth(1).click();
+  const popup=page.locator('.leaflet-popup');
+  await expect(popup).toContainText('W → E');
+  await expect(popup).toContainText('Forecast: Dec 14, 11:00 AM EST to Dec 14, 12:00 PM EST');
+  await expect(popup).toContainText('NWS updated: Dec 14, 10:45 AM EST');
+  await expect(popup).toContainText('Checked: Dec 14, 11:30 AM EST');
+  await page.evaluate(()=>{map.closePopup();map.setBearing(90)});
+  await expect(markers.first().locator('.wind-arrow')).toHaveAttribute('style',/rotate\(180deg\)/);
+  await page.evaluate(()=>{map.setBearing(0);map.setView([41.2,-76.388],14,{animate:false})});
+  await expect(markers.first()).toContainText('5–10 mph');
+  await expect(markers.first().locator('.wind-arrow')).toHaveAttribute('data-bearing','180');
+  expect([pointRequests,hourlyRequests]).toEqual([6,2]);
+  await fieldTool(page,'#settingsOpen');
+  await page.getByRole('button',{name:'Save All Settings'}).click();
+  await expect(page.locator('#settingsStatus')).toContainText('saved as defaults');
+  expect(await page.evaluate(()=>JSON.parse(localStorage.getItem('keystone-field-settings:/')).overlays)).toContain('Wind');
+  await page.reload();
+  await expect(markers).toHaveCount(3);
+  await context.setOffline(true);
+  await expect(markers).toHaveCount(0);
+  await expect(page.locator('#layerStatus')).toContainText('Wind: offline');
+  await context.setOffline(false);
+  await expect(markers).toHaveCount(3);
+  await page.getByRole('button',{name:'Layers',exact:true}).click();
+  await page.getByLabel('Wind',{exact:true}).uncheck();
+  await expect(markers).toHaveCount(0);
   expect(errors).toEqual([]);
 });
 

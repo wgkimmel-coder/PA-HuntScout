@@ -694,6 +694,23 @@ let activeScan=null,accessRequest=null;
 const scoutAccess=document.getElementById('scoutAccessCheck'),scoutAccessStatus=document.getElementById('scoutAccessStatus');
 const windLookup=document.getElementById('scoutWindLookup'),windStatus=document.getElementById('scoutWindStatus');
 const nwsDirections=['N','NNE','NE','ENE','E','ESE','SE','SSE','S','SSW','SW','WSW','W','WNW','NW','NNW'];
+async function currentNwsWind(lat,lon,signal,hourlyRequests=new Map()){
+ async function nws(url){
+  const response=await fetch(url,{signal,headers:{Accept:'application/geo+json'}});
+  if(!response.ok)throw Error('NWS unavailable');
+  return (await response.json()).properties;
+ }
+ const point=await nws('https://api.weather.gov/points/'+lat.toFixed(4)+','+lon.toFixed(4));
+ const hourly=new URL(point.forecastHourly);
+ if(hourly.origin!=='https://api.weather.gov'||!/^\/gridpoints\/[A-Z]+\/\d+,\d+\/forecast\/hourly$/.test(hourly.pathname))
+  throw Error('Invalid NWS forecast location');
+ if(!hourlyRequests.has(hourly.href))hourlyRequests.set(hourly.href,nws(hourly));
+ const data=await hourlyRequests.get(hourly.href);
+ const now=Date.now();
+ const period=data.periods.find(p=>Date.parse(p.startTime)<=now&&now<Date.parse(p.endTime));
+ if(!period)throw Error('Current forecast unavailable');
+ return {period,updated:Date.parse(data.updateTime||data.generatedAt),fetched:now};
+}
 let windRequest;
 windLookup.onclick=async()=>{
  const scan=activeScan;
@@ -703,20 +720,9 @@ windLookup.onclick=async()=>{
  windLookup.disabled=true;
  windStatus.textContent='Checking the National Weather Service…';
  const [lat,lon]=toLL(scan.center.east,scan.center.north);
- async function nws(url){
-  const response=await fetch(url,{signal,headers:{Accept:'application/geo+json'}});
-  if(!response.ok)throw Error('NWS unavailable');
-  return (await response.json()).properties;
- }
  try{
-  const point=await nws('https://api.weather.gov/points/'+lat.toFixed(4)+','+lon.toFixed(4));
-  const hourly=new URL(point.forecastHourly);
-  if(hourly.origin!=='https://api.weather.gov'||!/^\/gridpoints\/[A-Z]+\/\d+,\d+\/forecast\/hourly$/.test(hourly.pathname))
-   throw Error('Invalid NWS forecast location');
-  const data=await nws(hourly);
-  const now=Date.now();
-  const period=data.periods.find(p=>Date.parse(p.startTime)<=now&&now<Date.parse(p.endTime));
-  const compass=nwsDirections.indexOf(period?.windDirection);
+  const {period}=await currentNwsWind(lat,lon,signal);
+  const compass=nwsDirections.indexOf(period.windDirection);
   if(compass<0||!Number.isFinite(parseFloat(period.windSpeed))||parseFloat(period.windSpeed)<=0)throw Error('Current forecast direction unavailable');
   if(scan!==activeScan||signal.aborted)return;
   scan.wind={direction:compass*22.5,until:Date.parse(period.endTime),
@@ -1167,7 +1173,111 @@ const stateForestTrails=vectorOverlay([[stateForestSource,[1,2]]],'#65c9a8','DCN
   return featureDetails(name,info.filter(Boolean).join(' · '),'Official DCNR trail and access data',stateForestSource);
  },
 });
+function forecastWindLayer(){
+ const layer=L.layerGroup();
+ const cache=new Map();
+ const clock=new Intl.DateTimeFormat('en-US',{
+  timeZone:'America/New_York',month:'short',day:'numeric',hour:'numeric',minute:'2-digit',timeZoneName:'short',
+ });
+ let timer,request;
+ const ttl=5*60*1000;
+ function turnArrows(){
+  layer.eachLayer(marker=>{
+   const arrow=marker.getElement()?.querySelector('.wind-arrow[data-bearing]');
+   if(arrow)arrow.style.transform='rotate('+(Number(arrow.dataset.bearing)+map.getBearing())+'deg)';
+  });
+ }
+ function markerFor(point,{period,updated,fetched}){
+  const compass=nwsDirections.indexOf(period.windDirection);
+  const speed=String(period.windSpeed||'').trim();
+  const measured=/^(\d+)(?: to (\d+))? mph$/.exec(speed);
+  if(!measured)return null;
+  const calm=Number(measured[2]??measured[1])===0;
+  const bearing=compass>=0&&!calm?(compass*22.5+180)%360:null;
+  const content=document.createElement('span');
+  const arrow=document.createElement('span');
+  arrow.className='wind-arrow';
+  arrow.textContent=bearing===null?'•':'↑';
+  if(bearing!==null)arrow.dataset.bearing=bearing;
+  content.append(arrow,document.createTextNode(speed.replace(' to ','–')));
+  const direction=bearing===null?(calm?'Calm':'Direction unavailable'):
+   period.windDirection+' → '+nwsDirections[(compass+8)%16];
+  const popup=document.createElement('div');
+  for(const text of ['NWS hourly wind · '+direction+' · '+speed,
+   'Forecast: '+clock.format(Date.parse(period.startTime))+' to '+clock.format(Date.parse(period.endTime)),
+   Number.isFinite(updated)?'NWS updated: '+clock.format(updated):'NWS update time unavailable',
+   'Checked: '+clock.format(fetched)]){
+   const line=document.createElement('p');
+   line.textContent=text;
+   popup.append(line);
+  }
+  return L.marker(point,{title:'NWS wind: '+direction+' · '+speed,
+   icon:L.divIcon({className:'wind-marker',html:content,iconSize:[96,28],iconAnchor:[48,14]})}).bindPopup(popup);
+ }
+ async function load(){
+  if(!navigator.onLine){
+   reportLayer(layer,'Wind: offline. Connect for NWS forecasts.');
+   return;
+  }
+  const controller=request=new AbortController();
+  const signal=AbortSignal.any([controller.signal,AbortSignal.timeout(12000)]);
+  const {x,y}=map.getSize();
+  const points=(x>=340?[.2,.5,.8]:[.5]).map(f=>map.containerPointToLatLng([x*f,y*.48]).wrap());
+  const hourlyRequests=new Map();
+  const results=await Promise.allSettled(points.map(async point=>{
+   const key=point.lat.toFixed(3)+','+point.lng.toFixed(3);
+   let forecast=cache.get(key);
+   if(!forecast||Date.now()-forecast.fetched>=ttl||Date.now()>=Date.parse(forecast.period.endTime)){
+    forecast=await currentNwsWind(point.lat,point.lng,signal,hourlyRequests);
+    signal.throwIfAborted();
+    cache.delete(key);
+    cache.set(key,forecast);
+    if(cache.size>24)cache.delete(cache.keys().next().value);
+   }
+   const marker=markerFor(point,forecast);
+   if(!marker)throw Error('NWS wind speed unavailable');
+   return {marker,forecast};
+  }));
+  if(controller.signal.aborted)return;
+  const available=results.flatMap(result=>result.status==='fulfilled'?[result.value]:[]);
+  for(const {marker} of available)layer.addLayer(marker);
+  turnArrows();
+  const center=available[Math.floor(available.length/2)]?.forecast;
+  reportLayer(layer,center?'Wind: NWS hourly forecast sampled at '+available.length+' '+(available.length===1?'point':'points')+
+   ' · checked '+clock.format(center.fetched)+(available.length<points.length?' · partial coverage':'')+'. Tap an arrow for forecast times.':
+   'Wind: current NWS forecast unavailable.');
+  const refreshAt=center?Math.min(...available.flatMap(({forecast})=>[
+   forecast.fetched+ttl,Date.parse(forecast.period.endTime),
+  ])):Date.now()+ttl;
+  timer=setTimeout(refresh,Math.max(1000,refreshAt-Date.now()));
+ }
+ function refresh(){
+  request?.abort();
+  clearTimeout(timer);
+  layer.clearLayers();
+  timer=setTimeout(load,350);
+ }
+ layer.on('add',()=>{
+  map.on('moveend resize',refresh);
+  map.on('rotate',turnArrows);
+  window.addEventListener('online',refresh);
+  window.addEventListener('offline',refresh);
+  refresh();
+ });
+ layer.on('remove',()=>{
+  request?.abort();
+  clearTimeout(timer);
+  map.off('moveend resize',refresh);
+  map.off('rotate',turnArrows);
+  window.removeEventListener('online',refresh);
+  window.removeEventListener('offline',refresh);
+  layer.clearLayers();
+  reportLayer(layer);
+ });
+ return layer;
+}
 const overlayChoices={
+ 'Wind':forecastWindLayer(),
  'DCNR deer-season access roads':seasonalRoadLayer(),
  'USFS full-size vehicle roads':officialMotorLayer(1,'#e2a35d',false),
  'USFS designated ATV trails':officialMotorLayer(2,'#a9dd79',true),
@@ -1251,6 +1361,7 @@ layersButton.onclick=()=>showLayers(layersMenu.hidden);
 layersContainer.prepend(layersButton);
 keystoneFieldLayout.groupLayers(map,layersContainer,{
  Terrain:['USGS contours','Terrain shading','USGS hydrography'],
+ Weather:['Wind'],
  Hunting:['PA State Game Lands','PA State Forests','DCNR State Forest trails and access','PA Wildlife Management Units','PGC parking and gates','PGC roads and trails (preview)','PGC pheasant allocation sites'],
  Fishing:['Trout — stocked waters','Trout — stocked sections','PFBC Best Fishing Waters','Trout — Class A wild streams','Trout — natural reproduction','Trout — wilderness streams','Fishing and boating access','Fishing special regulations'],
  Habitat:['USGS land cover (2021)','State Forest openings','PGC ponds and wetlands (preview)'],
