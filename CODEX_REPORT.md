@@ -1,5 +1,15 @@
 # Keystone Fieldcraft development report
 
+## Monthly Pennsylvania regulation checks
+
+Rechecked Wind first. The published overlay still handles unavailable forecasts, and the official NWS point endpoint again returned HTTP 403 from this workspace. Live Wind success remains unverified here.
+
+Added an offline **What’s New** section within Field Guide → PA Regulations. It shows the bundled edition, each agency’s last successful check, official publication links and validated changes with before/after text and effective dates. The checker compares official PGC page text and the official PFBC PDF against verified publication fingerprints. The current automatic validation covers the PGC ruffed grouse dates and limits and the PFBC statewide walleye/saugeye length and daily limits. New editions, changes outside those rows, unexpected formats and unavailable sources flag review or unavailability and retain the last verified rules. No new legal changes were found on the successful real run.
+
+Installed the monthly workflow on the public isolated preview repository, at 13:17 UTC on the first day of the month. It uses standard GitHub-hosted Actions and existing Pages, with no paid services. The legacy Pages settings change was denied by GitHub HTTP 403. The Actions artifact deployment worked with the existing configuration, so no Pages settings change was required. Manual dispatch performed the same validation path as the schedule, checked both real official publications, committed the update and deployed preview `61dc231c5875d70bff563137ca50c0eaedbb1ef4`. The calendar trigger itself has yet to fire. PFBC’s first hosted run flagged an extractor layout difference. A later run verified the byte-identical official PDF and matching rule row, and recorded successful checks for both agencies. Preserve the automation-maintained `field-regulation-update.js` when rebuilding the preview, and version the shell when updating that file.
+
+Source `251b23d52025a5d01993a3afa9ec3f934b871653`. The initial local release suite passed 84 browser cases with two expected skips. Final local unit and synthetic checks passed 44 cases, and all three final hosted source jobs passed. Public index, service worker and regulation state matched the workflow commit. Public portrait, landscape and desktop Chromium verified editions, check dates, source links and What’s New after a disconnected reload. Production main was verified at `96206d2a06ef06f22b481bb8e1236234120f7077`. [Public preview](https://wgkimmel-coder.github.io/Keystone-Fieldcraft-Preview/) · [Monthly run](https://github.com/wgkimmel-coder/Keystone-Fieldcraft-Preview/actions/runs/49512875895) · [Hosted source regression](https://github.com/wgkimmel-coder/PA-HuntScout/actions/runs/49512824086)
+
 ## NWS Wind overlay
 
 Verified the existing Shelter assignment before adding Wind. Both offline browser profiles passed the Shelter topic checks, including the A-frame and lean-to illustrations and Pennsylvania camping guidance. The branch and backlog contained no separate unfinished Shelter task.
