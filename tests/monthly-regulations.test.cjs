@@ -31,3 +31,16 @@ test('monthly validation retains last-known rules and date for ambiguous changes
  assert.match(state.agencies.PGC.status,/unavailable or ambiguous/);
  assert.deepEqual(state.changes,[]);
 });
+
+test('identical official PDF bytes validate a different text extractor layout',()=>{
+ const state=seed('PFBC',pfbc());
+ state.agencies.PFBC.pdfHash='official-bytes';
+ const alternative=pfbc()+'\nEquivalent extractor line order';
+ evaluate(state,'PFBC',{pdfHash:'official-bytes',text:alternative},'2026-12-16');
+ assert.equal(state.agencies.PFBC.checked,'2026-12-16');
+ assert.equal(state.agencies.PFBC.contexts.length,1);
+ const changed=alternative.replace('15 inches','16 inches');
+ evaluate(state,'PFBC',{pdfHash:'changed-official-bytes',text:changed},'2026-12-17');
+ assert.equal(state.agencies.PFBC.rule[1],'16');
+ assert.equal(state.changes.length,1);
+});

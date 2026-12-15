@@ -59,10 +59,13 @@ function effective(agency,edition,rule){
 }
 function evaluate(state,agency,publication,checked,checkedAt){
  try{
-  const parsed=parse(agency,publication);
+  const {text,pdfHash}=typeof publication==='string'?{text:publication}:publication||{};
+  const parsed=parse(agency,text);
   if(!validRule(agency,parsed.rule))throw Error('Official rule values outside supported bounds');
   const base=state.agencies[agency];
-  if(parsed.edition!==base.edition||parsed.context!==base.context){
+  const knownContext=parsed.context===base.context||base.contexts?.includes(parsed.context);
+  const identicalPdf=pdfHash&&pdfHash===base.pdfHash&&same(base.rule,parsed.rule);
+  if(parsed.edition!==base.edition||(!knownContext&&!identicalPdf)){
    base.status='Review required. Official publication differs outside the supported rule row. Bundled rules retained.';
    base.observedEdition=parsed.edition;
    return;
@@ -73,6 +76,8 @@ function evaluate(state,agency,publication,checked,checkedAt){
    state.changes=state.changes.slice(0,12);
    base.rule=parsed.rule;
   }
+  if(identicalPdf&&!knownContext)base.contexts=[...new Set([...(base.contexts||[]),parsed.context])].slice(-6);
+  if(pdfHash)base.pdfHash=pdfHash;
   delete base.observedEdition;
   base.checked=checked;
   if(checkedAt)base.checkedAt=checkedAt;
@@ -86,7 +91,7 @@ function download(agency,dir){
  if(agency==='PGC')return execFileSync('curl',[...args,sources.PGC],{encoding:'utf8'});
  const path=join(dir,'summary.pdf');
  execFileSync('curl',[...args,'--output',path,sources.PFBC]);
- return execFileSync('pdftotext',['-layout',path,'-'],{encoding:'utf8',maxBuffer:10_000_000});
+ return {pdfHash:hash(readFileSync(path)),text:execFileSync('pdftotext',['-layout',path,'-'],{encoding:'utf8',maxBuffer:10_000_000})};
 }
 function bundle(dir,state){
  const htmlPath=join(dir,'index.html'),workerPath=join(dir,'preview-offline-worker.js');
@@ -111,7 +116,9 @@ function main(){
  try{
   for(const agency of Object.keys(sources)){
    if(seed){
-    const parsed=parse(agency,download(agency,temp));
+    const publication=download(agency,temp);
+    const parsed=parse(agency,publication.text??publication);
+    if(publication.pdfHash)parsed.pdfHash=publication.pdfHash;
     const expected=initial[agency];
     if(parsed.edition!==expected.edition||!same(parsed.rule,expected.rule))throw Error(agency+' differs from the verified seed');
     state.agencies[agency]={...parsed,checked,status:'Official publication checked.'};
