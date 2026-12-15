@@ -127,7 +127,9 @@ test('desktop field navigation retains the map and accessible controls',async({p
   await openGuide(page);
   await expect(page.getByRole('dialog',{name:'Field guide'})).toBeVisible();
   await page.keyboard.press('Escape');
-  await expect(page.getByRole('button',{name:'Field guide',exact:true})).toBeFocused();
+  await expect(page.getByRole('dialog',{name:'Field tools'})).toBeVisible();
+  await closeToolsIfOpen(page);
+  await expect(nav.getByRole('button',{name:'Journal',exact:true})).toHaveAttribute('aria-current','page');
   await nav.getByRole('button',{name:'Map',exact:true}).click();
   expect(await page.evaluate(()=>map.getZoom())).toBe(14);
   await page.getByRole('button',{name:'Layers',exact:true}).click();
