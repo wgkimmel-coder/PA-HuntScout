@@ -1,5 +1,13 @@
 # Keystone Fieldcraft development report
 
+## NWS Wind overlay
+
+Verified the existing Shelter assignment before adding Wind. Both offline browser profiles passed the Shelter topic checks, including the A-frame and lean-to illustrations and Pennsylvania camping guidance. The branch and backlog contained no separate unfinished Shelter task.
+
+Added Wind under Layers → Weather, disabled by default. It samples the NWS hourly forecast at up to three points across the map view. Arrows show where the wind is blowing and align with map rotation. Badges show mph or a forecast speed range. Tap a badge for its forecast window, NWS update time and retrieval time. The layer refreshes after map movement and at forecast expiry or after five minutes. Disabled and offline views do not request or display live wind. The existing Save All Settings workflow persists the layer choice. The same free NWS hourly provider serves the archived Scout forecast and Wind. This is sampled regional forecast data without simulated local airflow.
+
+Published source `6f2348a7c7693b1c74df08b963faac9dd81b00dc` to isolated preview `224a46261d3e1d1f8f89b273358fe24b90fcb1c3`. All 41 unit and synthetic checks and 84 browser cases passed, with two expected skips. All three hosted jobs passed. The public HTML and worker matched the built bundle. Public portrait, landscape and desktop Chromium displayed direction, speed and forecast freshness with controlled NWS responses. Unmocked public tests displayed the unavailable status. Direct NWS point and API-root requests from this workspace returned HTTP 403, so successful live forecasts could not be verified from this environment. Production main was verified at `96206d2a06ef06f22b481bb8e1236234120f7077`. [Public preview](https://wgkimmel-coder.github.io/Keystone-Fieldcraft-Preview/) · [Hosted regression](https://github.com/wgkimmel-coder/PA-HuntScout/actions/runs/49507880842)
+
 ## Hybrid basemap
 
 Added Hybrid under Base map. It combines the existing Esri World Imagery tiles and USGS contour service with contrast styling for contour lines and their elevation labels. The original Topographic, Satellite and Street options and the independent USGS contours overlay remain available. Hybrid follows map rotation and saves through the existing basemap preference. Downloaded USGS topographic maps continue to display offline. Hybrid resumes when returning to the online map. No subscription or billing was added.
