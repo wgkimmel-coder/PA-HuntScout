@@ -215,7 +215,6 @@ test('phone map fills the screen with five controls and a compass and keeps its 
     await page.getByRole('button',{name:'Back to map',exact:true}).tap();
     await fieldTool(page,'#toolsFieldGuide');
     const guide=page.getByRole('dialog',{name:'Field guide'});
-    await guideTopic(page,'Bushcraft');
     await expect(guideRows(page)).toContainText('Shelter');
     await guide.getByRole('button',{name:/Back to/}).tap();
     await expect(page.locator('#gpsStatus')).toContainText('Following');
@@ -1026,9 +1025,10 @@ test('offline preview cancels, downloads and navigates after a disconnected relo
     await expect(page.locator('.leaflet-image-layer')).toBeVisible();
     expect(await page.evaluate(()=>gps.active)).toBe(false);
     await fieldTool(page,'#toolsFieldGuide');
-    await guidePath(page,'Bushcraft','Food','Mushrooms');
+    await guidePath(page,'Mushrooms');
     const mushroomGuide=page.locator('#fieldGuide');
     const search=mushroomGuide.getByRole('searchbox');
+    await page.locator('#guideSearchToggle').click();
     await search.fill('maitake');
     await expect(guideRows(page).getByRole('button')).toHaveCount(1);
     await guideRows(page).getByRole('button').click();
@@ -1067,6 +1067,7 @@ test('offline preview cancels, downloads and navigates after a disconnected relo
         images.length>0&&images.every(image=>image.complete&&image.naturalWidth>0))).toBe(true);
       await guideBack(page).click();
     }
+    await guidePath(page);
     await mushroomGuide.getByRole('button',{name:'Back to Field tools'}).click();
     await closeToolsIfOpen(page);
     await page.evaluate(()=>map.setView([40.69,-76.388],14));
@@ -1103,15 +1104,12 @@ test('offline preview cancels, downloads and navigates after a disconnected relo
     await closeToolsIfOpen(page);
     await openGuide(page);
     const guide=page.getByRole('dialog',{name:'Field guide'});
-    await guidePath(page,'Bushcraft');
-    await expect(guideRows(page).getByRole('button')).toHaveText(['Fire','Water','Shelter','Food','First Aid']);
-    await guideTopic(page,'Water');
-    await guideTopic(page,'Water treatment');
+    await guidePath(page,'Water treatment');
     await expect(guide.locator('#guideReader')).toContainText('rolling boil for 1 minute');
     await expect(guide.locator('#guideReader')).toContainText('filter and then disinfect');
-    await guidePath(page,'Bushcraft','First Aid');
+    await guidePath(page,'First Aid');
     await expect(guide.locator('#guideReader')).toContainText('Carry a first aid kit');
-    await guidePath(page,'Bushcraft','Shelter','Pennsylvania camping rules');
+    await guidePath(page,'Shelter','Pennsylvania camping rules');
     await expect(guide.locator('#guideReader')).toContainText('March 1 through May 25');
     await expect(guide.getByRole('link',{name:/State parks/})).toHaveAttribute('href',/s11\.218\.html/);
     await guideBack(page).click();
@@ -1123,9 +1121,11 @@ test('offline preview cancels, downloads and navigates after a disconnected relo
     ];
     for(const [group,entries] of shelterGroups){
       await guideTopic(page,group);
-      await expect(guideRows(page).getByRole('button')).toHaveText(entries);
+      await expect.poll(()=>guideRows(page).getByRole('button').evaluateAll(buttons=>buttons.map(b=>b.getAttribute('aria-label')))).toEqual(entries);
       for(const title of entries){
-        await guideTopic(page,title);
+        const tile=guideRows(page).getByRole('button',{name:title,exact:true});
+        if(title!=='Site, permissions and safety')await expect(tile.locator('.guideThumbnail')).toBeVisible();
+        await tile.click();
         const entry=guide.locator('#guideReader');
         if(title==='Site, permissions and safety'){
           await expect(entry).toContainText('landowner’s written permission');
@@ -1146,9 +1146,9 @@ test('offline preview cancels, downloads and navigates after a disconnected relo
       }
       await guideBack(page).click();
     }
-    await guidePath(page,'Bushcraft','Fire','Tinder and fire lays');
+    await guidePath(page,'Fire','Tinder and fire lays');
     await expect(guide.locator('#guideCampBody figure')).toBeVisible();
-    await guidePath(page,'Bushcraft','Food','Wild Edibles');
+    await guidePath(page,'Wild Edibles');
     const plants=guideRows(page).getByRole('button');
     const plantBody=guide.locator('#guidePlantBody');
     await expect(plants).toHaveCount(30);
@@ -1209,7 +1209,7 @@ test('preview install recovers from a temporary shell asset outage',async({page,
     expect((await page.reload()).fromServiceWorker()).toBe(true);
     await expect(page.locator('#topo')).toBeVisible();
     await fieldTool(page,'#toolsFieldGuide');
-    await guidePath(page,'Bushcraft','Water','Water treatment');
+    await guidePath(page,'Water treatment');
     await expect(page.getByRole('dialog',{name:'Field guide'})).toContainText('filter and then disinfect');
     await guidePath(page,'PA Regulations','Trout · inland waters');
     await expect(page.getByRole('dialog',{name:'Field guide'})).toContainText('7 inches minimum');
@@ -1224,15 +1224,27 @@ test('preview install recovers from a temporary shell asset outage',async({page,
   }
 });
 
-test('field guide lists topics, searches across categories and restores the previous position',async({page})=>{
+test('field guide tiles open topics, search across categories and restore the previous position',async({page})=>{
   await setup(page,route=>route.abort());
   await page.goto(preview);
   await openGuide(page);
   const guide=page.locator('#fieldGuide');
   const search=guide.getByRole('searchbox',{name:'Search field guide'});
-  await expect(guideRows(page).getByRole('button')).toHaveText(['Hunting and fishing','Bushcraft','PA Regulations']);
+  await expect(guideRows(page).locator('.guideTileLabel')).toHaveText([
+    'Hunting and fishing','PA Regulations','Shelter','Fire','Water treatment','First Aid','Wild Edibles','Mushrooms','Camp food',
+  ]);
+  await expect(guide.locator('#guideHeader button:visible')).toHaveCount(2);
+  await expect(search).toBeHidden();
+  const firstTwo=await guideRows(page).getByRole('button').evaluateAll(buttons=>buttons.slice(0,2).map(button=>{
+    const {x,y,width,height}=button.getBoundingClientRect();
+    return {x,y,width,height};
+  }));
+  expect(firstTwo[0].x).toBeLessThan(firstTwo[1].x);
+  expect(firstTwo[0].y).toBe(firstTwo[1].y);
+  expect(firstTwo[0].width).toBeCloseTo(firstTwo[1].width,0);
+  expect(firstTwo[0].height).toBe(firstTwo[1].height);
   await expect(guide.locator('#guideReader')).toBeHidden();
-  await guidePath(page,'Bushcraft','Food','Wild Edibles');
+  await guidePath(page,'Wild Edibles');
   const plant=guideRows(page).getByRole('button',{name:'Wild strawberry',exact:true});
   await plant.scrollIntoViewIfNeeded();
   const y=await guide.evaluate(element=>element.scrollTop);
@@ -1242,6 +1254,7 @@ test('field guide lists topics, searches across categories and restores the prev
   await guideBack(page).click();
   await expect(plant).toBeFocused();
   expect(await guide.evaluate(element=>element.scrollTop)).toBeCloseTo(y,0);
+  await page.locator('#guideSearchToggle').click();
   await search.pressSequentially('open a-frame');
   await expect(guideRows(page).getByRole('button')).toHaveCount(1);
   await guideRows(page).getByRole('button').click();
@@ -1344,6 +1357,7 @@ test('field guide links to official current information and opens mapped trout l
     await openGuide(page);
     await guidePath(page,'Hunting and fishing',value);
     await expect(guide.getByRole('link').first()).toHaveAttribute('href',/^https:\/\/www\.pa\.gov\/agencies\//);
+    await guidePath(page);
     await guide.locator('form button').click();
   }
   await closeToolsIfOpen(page);
@@ -2640,8 +2654,8 @@ test('categorized Tools returns to the previous screen with Android-style and in
   else await expect(tools.locator('#toolsMark')).toBeVisible();
   await tools.getByRole('button',{name:'Field guide',exact:true}).click();
   const guide=page.getByRole('dialog',{name:'Field guide'});
-  await guidePath(page,'Bushcraft','Water','Water treatment');
-  await guide.getByRole('button',{name:'Back to Field tools'}).click();
+  await guidePath(page,'Water treatment');
+  await page.goBack();
   await expect(tools).toBeVisible();
   await tools.getByRole('button',{name:'Settings'}).click();
   const settings=page.getByRole('dialog',{name:'Settings'});

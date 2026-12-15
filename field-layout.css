@@ -282,41 +282,65 @@ dialog form{float:right;margin-left:5px}
 .forecast-popup ul { padding-inline-start: 1.2em; }
 .forecast-popup li { margin-bottom: .35em; }
 
-/* The field manual keeps one reading column and uses list rows for navigation. */
+/* The guide uses the same tile grid from the index through each subject. */
 #fieldGuide{
  width:min(100% - 16px,37rem);box-sizing:border-box;
  max-height:min(100dvh - 16px,52rem);
- padding:12px clamp(12px,4vw,24px) 24px;
+ padding:10px clamp(12px,4vw,24px) 20px;
  overscroll-behavior:contain;overflow:auto;
 }
-#fieldGuideTitle{display:flex;align-items:center;min-height:48px;margin:0;font-size:1rem}
-#fieldGuide form button,#guideToolbar button,#guideReader :is(button,select),#guideMushroomFilter select{
- min-height:48px;max-width:100%;
-}
-#guideToolbar{
- clear:both;position:sticky;top:0;z-index:1;background:var(--sheet);
- display:flex;align-items:center;gap:8px;padding:4px 0;margin:4px 0 12px;
-}
-#guideSearch{
- box-sizing:border-box;min-width:0;width:100%;min-height:48px;padding:8px 10px;
- background:var(--surface);color:var(--text);border:1px solid var(--edge);border-radius:6px;font:inherit;
-}
-#guideSearch::placeholder{color:var(--muted);opacity:1}
 .fieldMobile #fieldGuide{
  padding-left:max(12px,env(safe-area-inset-left),calc((100vw - 40rem)/2));
  padding-right:max(12px,env(safe-area-inset-right),calc((100vw - 40rem)/2));
 }
-#guideBack{flex:none}
-#guidePageTitle{font-size:1.2rem;margin:8px 0 12px;overflow-wrap:anywhere}
-#guidePath{color:var(--muted);font-size:.85rem;margin:0}
-#fieldGuide #guideBrowse{list-style:none;padding:0;margin:0}
-#guideBrowse li{border-bottom:1px solid var(--edge)}
-#guideBrowse button{
- width:100%;min-height:52px;padding:9px 0;border:0;border-radius:0;
- background:transparent;color:var(--text);font:inherit;text-align:left;white-space:normal;
+#guideHeader{
+ position:sticky;top:0;z-index:1;display:grid;grid-template-columns:44px minmax(0,1fr) 44px;
+ align-items:center;gap:8px;padding:4px 0 8px;background:var(--sheet);
 }
-#guideBrowse button:is(:hover,:focus-visible){background:var(--surface)}
-#guideBrowse small{display:block;color:var(--muted);margin-block-start:3px}
+#guideHeader form{float:none;margin:0}
+#guideHeader :is(form,#guideBack){grid-column:1;grid-row:1}
+#guidePageTitle{
+ grid-column:2;grid-row:1;margin:0;text-align:center;font-size:1rem;line-height:1.25;
+}
+#guideSearchToggle{grid-column:3;grid-row:1}
+#guideHeader button{
+ width:44px;min-width:44px;height:44px;min-height:44px;padding:0;display:grid;place-items:center;
+ position:relative;background:transparent;border:0;font-size:0;
+}
+#guideHeader button:is(:hover,:focus-visible){background:var(--surface)}
+#guideHeader :is(form button,#guideBack)::after{content:'←';font-size:1.45rem;line-height:1}
+#guideSearchToggle::before{
+ content:'';width:13px;height:13px;border:2px solid currentColor;border-radius:50%;transform:translate(-2px,-2px);
+}
+#guideSearchToggle::after{
+ content:'';position:absolute;top:27px;left:26px;width:8px;height:2px;background:currentColor;transform:rotate(45deg);
+}
+#guideSearch{
+ box-sizing:border-box;width:100%;min-height:44px;margin:0 0 10px;padding:8px 10px;
+ background:var(--surface);color:var(--text);border:1px solid var(--edge);border-radius:6px;font:inherit;
+}
+#guideSearch::placeholder{color:var(--muted);opacity:1}
+#fieldGuide #guideBrowse{
+ display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;list-style:none;padding:0;margin:0;
+}
+#fieldGuide #guideBrowse li{min-width:0;margin:0}
+#guideBrowse button{
+ display:grid;grid-template-rows:37px 2.45em;align-content:center;justify-items:center;align-items:center;
+ width:100%;height:88px;min-height:88px;padding:4px 5px;border:1px solid var(--edge);border-radius:6px;
+ background:#2b3c30;color:var(--text);text-align:center;font:inherit;font-size:.86rem;line-height:1.15;
+ white-space:normal;overflow-wrap:anywhere;
+}
+#guideBrowse button[data-tone=water]{background:#293b3a}
+#guideBrowse button[data-tone=bark]{background:#3c382d}
+#guideBrowse button[data-tone=stone]{background:#343a34}
+#guideBrowse button:is(:hover,:focus-visible){border-color:var(--accent)}
+.guideSymbol{font-size:1.75rem;line-height:1;filter:saturate(.55)}
+.guideThumbnail{
+ max-width:100%;white-space:pre;overflow:hidden;text-align:left;
+ font:700 clamp(4px,1.45vw,6px)/1.02 monospace;color:var(--accent);
+}
+.guideTileLabel{max-width:100%}
+#guideReader :is(button,select),#guideMushroomFilter select{min-height:48px;max-width:100%}
 #guideReader{line-height:1.55;overflow-wrap:anywhere}
 #guideReader :is(h3,h4){font-size:1rem;margin:18px 0 4px}
 #guideReader :is(p,dl,ul,figure){margin:0 0 14px}

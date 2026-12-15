@@ -1,5 +1,11 @@
 # Changelog
 
+## Field Guide 3.0
+
+- Browse subjects and topics in a compact two-column tile grid with woodland colors and offline icons.
+- Open shelters, water treatment, first aid, Wild Edibles, and Mushrooms directly from the index. Shelter tiles preview the existing diagrams.
+- Use the compact header to search or return to the previous screen at its saved scroll position.
+
 ## Field Guide 2.0
 
 - Browse Hunting and fishing, Bushcraft, and PA Regulations through a single-column topic list.

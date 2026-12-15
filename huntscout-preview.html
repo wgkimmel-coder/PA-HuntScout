@@ -201,15 +201,14 @@
  <p id="settingsStatus" role="status"></p>
  <p id="mobileGpsHint">Start GPS from the map to change tracking options.</p><div id="mobileGpsSettings"></div>
 </dialog>
-<script src="https://cdn.jsdelivr.net/npm/geotiff@2.1.3/dist-browser/geotiff.js"></script><dialog id="fieldGuide" data-guide-version="2" aria-labelledby="fieldGuideTitle">
-<form method="dialog"><button type="submit" aria-label="Close field guide">Close</button></form>
-<h2 id="fieldGuideTitle">Field guide</h2>
-<div id="guideToolbar">
- <input type="search" id="guideSearch" aria-label="Search field guide" placeholder="Search field guide" autocomplete="off">
- <button type="button" id="guideBack" hidden>Back</button>
+<script src="https://cdn.jsdelivr.net/npm/geotiff@2.1.3/dist-browser/geotiff.js"></script><dialog id="fieldGuide" data-guide-version="3" aria-label="Field guide">
+<div id="guideHeader">
+ <form id="guideExit" method="dialog"><button type="submit" aria-label="Back to field tools">Back to field tools</button></form>
+ <button type="button" id="guideBack" aria-label="Back" hidden></button>
+ <h2 id="guidePageTitle" tabindex="-1">Field guide</h2>
+ <button type="button" id="guideSearchToggle" aria-label="Search field guide" aria-controls="guideSearch" aria-expanded="false"></button>
 </div>
-<p id="guidePath" hidden></p>
-<h3 id="guidePageTitle" tabindex="-1" hidden></h3>
+<input type="search" id="guideSearch" aria-label="Search field guide" placeholder="Search field guide" autocomplete="off" hidden>
 <div id="guideFilter"></div>
 <ul id="guideBrowse"></ul>
 <p id="guideNoResults" role="status" hidden>No matching topics.</p>
