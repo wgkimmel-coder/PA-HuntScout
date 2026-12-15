@@ -262,6 +262,12 @@
    summary.append(officialLink('Official '+agency+' publication',agency==='PGC'?seasons:summaryBook));
    updates.append(summary);
   }
+  for(const source of Object.values(state.monitors||{})){
+   if(source.status==='Official source checked.')continue;
+   const pending=paragraph(source.status+' ');
+   pending.append(officialLink(source.label,source.url));
+   updates.append(pending);
+  }
   if(!state.changes.length)updates.append(paragraph('No verified changes in the monthly update log.'));
   for(const item of state.changes){
    const change=paragraph(item.rule+' ('+item.agency+') · '+item.before+' → '+item.after+
@@ -289,6 +295,18 @@
     const [dates,daily,possession]=edits.PGC.rule;
     rows[0][1]=dates.replace('-', '–')+', '+regulationEditions.hunting.startYear;
     rows[1][1]=daily+' daily, '+possession+' in possession.';
+   }
+   const regularLimit=edits?.PGC.limits?.[rule.id];
+   if(regularLimit){
+    const [daily,possession]=regularLimit;
+    rows[1][1]=rows[1][1].replace(/^\d+ daily, \d+ in possession\./,daily+' daily, '+possession+' in possession.');
+   }
+   const inland=edits?.PFBC.limits;
+   for(const [row,id] of ({trout:[[0,'troutRegular'],[1,'troutExtended']],bass:[[0,'bassWinter'],[2,'bassSummer']]}[rule.id]||[])){
+    if(!inland?.[id])continue;
+    const [size,daily]=inland[id];
+    rows[row][1]=rows[row][1].replace(/\d+ inches minimum[.,] (?:and )?\d+ daily/,match=>
+     match.replace(/^\d+/,size).replace(/\d+ daily$/,daily+' daily'));
    }
    if(rule.id==='walleye'&&edits){
     const [,size,daily]=edits.PFBC.rule;
