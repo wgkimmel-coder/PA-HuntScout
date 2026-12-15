@@ -4,6 +4,7 @@
 
 - **Automated Scout** — Retired from the isolated preview by owner direction. Archive the detector, experiments, and regression tests. The historical Scout and terrain investigation entries below are reference material, with no outstanding implementation work for automated scouting.
 - **Data and tools** — Keep map selection, GPS, navigation, waypoints, properties, journal, maps, layers, offline downloads, and field guides at their existing scope. Preserve saved settings and downloaded data through the shell update.
+- **Release verified** — Preview `1d5571a` from source `f0ed268`. Hosted run `49453474669` passed all jobs. Local checks passed 41 unit and synthetic cases and 82 browser cases, with two expected skips. Public portrait, landscape and desktop checks confirmed map selection and guidance with Scout retired.
 
 ## Scout detection and field checks
 
