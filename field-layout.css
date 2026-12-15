@@ -257,5 +257,5 @@ dialog form{float:right;margin-left:5px}
 
 /* High-contrast contour strokes over both bright and dark aerial imagery. */
 .hybrid-contours .leaflet-tile{
- filter:brightness(0) invert(1) drop-shadow(0 0 1px #111) drop-shadow(0 0 1px #111);
+ filter:grayscale(1) invert(1) contrast(1.25) drop-shadow(0 0 0.75px #111);
 }
