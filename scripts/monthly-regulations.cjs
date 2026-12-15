@@ -57,7 +57,7 @@ function effective(agency,edition,rule){
  if(agency==='PFBC')return 'Jan. 1–March 14 and May 2–Dec. 31, '+year;
  return rule[0].replace('-', '–')+', '+year;
 }
-function evaluate(state,agency,publication,checked){
+function evaluate(state,agency,publication,checked,checkedAt){
  try{
   const parsed=parse(agency,publication);
   if(!validRule(agency,parsed.rule))throw Error('Official rule values outside supported bounds');
@@ -75,6 +75,7 @@ function evaluate(state,agency,publication,checked){
   }
   delete base.observedEdition;
   base.checked=checked;
+  if(checkedAt)base.checkedAt=checkedAt;
   base.status='Official publication checked.';
  }catch{
   state.agencies[agency].status='Official publication unavailable or ambiguous. Bundled rules retained.';
@@ -105,7 +106,8 @@ function main(){
  const prior=seed?'':readFileSync(statePath,'utf8').trim();
  if(!seed&&(!prior.startsWith(storagePrefix)||!prior.endsWith(';')))throw Error('Invalid bundled regulation state');
  const state=seed?{agencies:{},changes:[]}:JSON.parse(prior.slice(storagePrefix.length,-1));
- const checked=new Date().toISOString().slice(0,10);
+ const checkedAt=new Date().toISOString();
+ const checked=checkedAt.slice(0,10);
  try{
   for(const agency of Object.keys(sources)){
    if(seed){
@@ -116,7 +118,7 @@ function main(){
    }else{
     let publication;
     try{publication=download(agency,temp)}catch{}
-    evaluate(state,agency,publication,checked);
+    evaluate(state,agency,publication,checked,checkedAt);
    }
    console.log(agency+': '+state.agencies[agency].status);
   }
