@@ -266,3 +266,21 @@ dialog form{float:right;margin-left:5px}
  color:#f3fbfd;font:600 12px/20px system-ui,sans-serif;white-space:nowrap;
 }
 .wind-arrow{display:inline-block;color:#8ae8ec;font-size:18px;line-height:18px}
+
+.forecast-marker > span {
+ display: grid;
+ place-content: center;
+ min-height: 34px;
+ padding: 2px 6px;
+ border: 1px solid #f2f5ee;
+ border-radius: 6px;
+ background: #203f34;
+ color: #fff;
+ text-align: center;
+ font-size: 11px;
+ font-weight: 700;
+ line-height: 1.15;
+}
+.forecast-popup details { margin: .65em 0; }
+.forecast-popup ul { padding-inline-start: 1.2em; }
+.forecast-popup li { margin-bottom: .35em; }

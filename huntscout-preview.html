@@ -1313,8 +1313,161 @@ function forecastWindLayer(){
  });
  return layer;
 }
+function weatherForecastLayer(){
+ const layer=L.layerGroup();
+ const cache=new Map();
+ const refreshInterval=15*60*1000,maxAge=6*60*60*1000;
+ const fields='temperature_2m,apparent_temperature,wind_speed_10m,wind_direction_10m,wind_gusts_10m,precipitation_probability,weather_code,relative_humidity_2m,pressure_msl';
+ const days='weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,sunrise,sunset';
+ const conditions={
+  0:'Clear',1:'Mostly clear',2:'Partly cloudy',3:'Overcast',45:'Fog',48:'Freezing fog',
+  51:'Light drizzle',53:'Drizzle',55:'Heavy drizzle',56:'Light freezing drizzle',57:'Freezing drizzle',
+  61:'Light rain',63:'Rain',65:'Heavy rain',66:'Light freezing rain',67:'Freezing rain',
+  71:'Light snow',73:'Snow',75:'Heavy snow',77:'Snow grains',80:'Light rain showers',
+  81:'Rain showers',82:'Heavy rain showers',85:'Snow showers',86:'Heavy snow showers',
+  95:'Thunderstorms',96:'Thunderstorms with hail',99:'Severe thunderstorms with hail',
+ };
+ let timer,controller,rateLimitedUntil=0;
+ const condition=code=>conditions[code]||'Conditions unavailable';
+ const number=(value,unit,digits=0)=>Number.isFinite(value)?value.toFixed(digits)+unit:'Unavailable';
+ const windFrom=value=>Number.isFinite(value)?nwsDirections[Math.round(value/22.5)%16]:'direction unavailable';
+ const key=point=>point.lat.toFixed(2)+','+point.lng.toFixed(2);
+ const valueAt=(series,field,index)=>series?.[field]?.[index];
+ const format=(forecast,options)=>new Intl.DateTimeFormat('en-US',{timeZone:forecast.timezone,...options});
+ function marker(point,{forecast,fetched},stale){
+  const {current,hourly,daily}=forecast;
+  const clock=format(forecast,{hour:'numeric',minute:'2-digit',timeZoneName:'short'});
+  const stamp=format(forecast,{month:'short',day:'numeric',hour:'numeric',minute:'2-digit',timeZoneName:'short'});
+  const weekday=format(forecast,{weekday:'short',month:'short',day:'numeric'});
+  const time=(value,formatter)=>Number.isFinite(value)?formatter.format(value*1000):'Unavailable';
+  const label=number(current.temperature_2m,'°F')+' · '+condition(current.weather_code)+(stale?' · Stale':'');
+  const badge=document.createElement('span');
+  badge.textContent=label;
+  const popup=document.createElement('div');
+  popup.className='forecast-popup';
+  const add=(target,tag,text)=>{
+   const node=document.createElement(tag);
+   node.textContent=text;
+   target.append(node);
+   return node;
+  };
+  add(popup,'h3','Forecast near '+key(point));
+  add(popup,'p',label+' · Feels like '+number(current.apparent_temperature,'°F'));
+  add(popup,'p','Wind '+number(current.wind_speed_10m,' mph')+' from '+windFrom(current.wind_direction_10m)+
+   ' · Gusts '+number(current.wind_gusts_10m,' mph'));
+  const precipitationType=Number.isFinite(current.weather_code)&&current.weather_code<51?'None indicated':condition(current.weather_code);
+  add(popup,'p','Precipitation '+number(current.precipitation_probability,'%')+' · Type '+precipitationType);
+  add(popup,'p','Humidity '+number(current.relative_humidity_2m,'%')+' · Sea-level pressure '+number(current.pressure_msl,' hPa',1));
+  const dayIndex=daily.time.findLastIndex(value=>value<=current.time);
+  add(popup,'p','Sunrise '+time(daily.sunrise?.[dayIndex],clock)+' · Sunset '+time(daily.sunset?.[dayIndex],clock));
+  add(popup,'p','Valid '+time(current.time,stamp)+' · Retrieved '+stamp.format(fetched)+
+   (stale?' · Stale cached forecast':'')+' · Model issue time unavailable');
+  for(const [title,series,items,formatter] of [
+   ['24-hour forecast',hourly,hourly.time.map((_,i)=>i).filter(i=>hourly.time[i]>=current.time).slice(0,24),stamp],
+   ['7-day forecast',daily,daily.time.map((_,i)=>i).slice(Math.max(dayIndex,0),Math.max(dayIndex,0)+7),weekday],
+  ]){
+   const details=add(popup,'details','');
+   add(details,'summary',title);
+   const list=add(details,'ul','');
+   for(const index of items){
+    const dailyRow=series===daily;
+    const temperatures=dailyRow?number(valueAt(series,'temperature_2m_max',index),'°F')+' high / '+
+     number(valueAt(series,'temperature_2m_min',index),'°F')+' low':number(valueAt(series,'temperature_2m',index),'°F');
+    add(list,'li',time(series.time[index],formatter)+' · '+temperatures+' · '+condition(valueAt(series,'weather_code',index))+
+     ' · '+number(valueAt(series,dailyRow?'precipitation_probability_max':'precipitation_probability',index),'%')+' precipitation');
+   }
+   if(!items.length)add(list,'li','Unavailable');
+  }
+  const credit=add(popup,'a','Open-Meteo forecast');
+  credit.href='https://open-meteo.com/';
+  add(popup,'span',' · ');
+  const license=add(popup,'a','CC BY 4.0');
+  license.href='https://creativecommons.org/licenses/by/4.0/';
+  return L.marker(point,{title:label,alt:label,icon:L.divIcon({className:'forecast-marker',
+   html:badge,iconSize:[116,34],iconAnchor:[58,17]})}).bindPopup(popup,{
+   autoPan:false,maxWidth:Math.min(310,map.getSize().x-70),
+   maxHeight:Math.min(350,Math.max(76,Math.floor(map.getSize().y*.68)-65)),
+  });
+ }
+ function recent(entry,now){
+  return entry&&now-entry.fetched<refreshInterval&&now<(entry.forecast.current.time+entry.forecast.current.interval)*1000;
+ }
+ async function load(){
+  const active=controller=new AbortController();
+  const signal=AbortSignal.any([active.signal,AbortSignal.timeout(10000)]);
+  const now=Date.now(),{x,y}=map.getSize();
+  const points=(x>=640?[.27,.73]:[.5]).map(f=>map.containerPointToLatLng([x*f,y*.68]).wrap());
+  const locations=new Map(points.map(point=>[key(point),point]));
+  const missing=[...locations.keys()].filter(id=>!recent(cache.get(id),now));
+  if(navigator.onLine&&missing.length&&now>=rateLimitedUntil){
+   try{
+    const query=new URLSearchParams({
+     latitude:missing.map(id=>id.split(',')[0]).join(','),longitude:missing.map(id=>id.split(',')[1]).join(','),
+     current:fields,hourly:fields,daily:days,temperature_unit:'fahrenheit',wind_speed_unit:'mph',
+     timezone:'auto',timeformat:'unixtime',forecast_days:'7',
+    });
+    const response=await fetch('https://api.open-meteo.com/v1/forecast?'+query,{signal});
+    if(response.status===429)rateLimitedUntil=now+refreshInterval;
+    if(!response.ok)throw Error('Forecast unavailable');
+    const data=await response.json();
+    signal.throwIfAborted();
+    const results=Array.isArray(data)?data:[data];
+    if(results.length!==missing.length)throw Error('Forecast locations disagree');
+    for(const [index,forecast] of results.entries()){
+     const {current,hourly,daily,timezone}=forecast;
+     if(!Number.isFinite(current?.temperature_2m)||!Number.isFinite(current.time)||!Number.isFinite(current.interval)||
+        current.interval<=0||now-current.time*1000>=maxAge||
+        !Array.isArray(hourly?.time)||!Array.isArray(daily?.time))continue;
+     try{format(forecast,{hour:'numeric'});if(!timezone)continue;}catch{continue;}
+     const id=missing[index];
+     cache.delete(id);
+     cache.set(id,{forecast,fetched:Date.now()});
+     if(cache.size>24)cache.delete(cache.keys().next().value);
+    }
+   }catch{ /* Retain the last forecast for matching locations. */ }
+  }
+  if(active.signal.aborted)return;
+  let available=0,staleCount=0,nextRefresh=refreshInterval;
+  layer.clearLayers();
+  for(const [id,point] of locations){
+   const entry=cache.get(id);
+   if(!entry||Date.now()-entry.fetched>=maxAge)continue;
+   const stale=!navigator.onLine||!recent(entry,Date.now());
+   layer.addLayer(marker(point,entry,stale));
+   available++;
+   if(stale)staleCount++;
+   else nextRefresh=Math.min(nextRefresh,(entry.forecast.current.time+entry.forecast.current.interval)*1000-Date.now());
+  }
+  reportLayer(layer,available?'Forecast: '+available+' of '+locations.size+' locations'+
+   (staleCount?' · '+staleCount+' stale cached':' · Open-Meteo')+'. Tap a marker for details.':
+   'Forecast: '+(navigator.onLine?'unavailable.':'offline and no cached data for this area.'));
+  timer=setTimeout(refresh,Math.max(1000,nextRefresh));
+ }
+ function refresh(){
+  controller?.abort();
+  clearTimeout(timer);
+  timer=setTimeout(load,400);
+ }
+ layer.on('add',()=>{
+  map.on('moveend resize',refresh);
+  window.addEventListener('online',refresh);
+  window.addEventListener('offline',refresh);
+  refresh();
+ });
+ layer.on('remove',()=>{
+  controller?.abort();
+  clearTimeout(timer);
+  map.off('moveend resize',refresh);
+  window.removeEventListener('online',refresh);
+  window.removeEventListener('offline',refresh);
+  layer.clearLayers();
+  reportLayer(layer);
+ });
+ return layer;
+}
 const overlayChoices={
  'Wind':forecastWindLayer(),
+ 'Forecast':weatherForecastLayer(),
  'DCNR deer-season access roads':seasonalRoadLayer(),
  'USFS full-size vehicle roads':officialMotorLayer(1,'#e2a35d',false),
  'USFS designated ATV trails':officialMotorLayer(2,'#a9dd79',true),
@@ -1398,7 +1551,7 @@ layersButton.onclick=()=>showLayers(layersMenu.hidden);
 layersContainer.prepend(layersButton);
 keystoneFieldLayout.groupLayers(map,layersContainer,{
  Terrain:['USGS contours','Terrain shading','USGS hydrography'],
- Weather:['Wind'],
+ Weather:['Wind','Forecast'],
  Hunting:['PA State Game Lands','PA State Forests','DCNR State Forest trails and access','PA Wildlife Management Units','PGC parking and gates','PGC roads and trails (preview)','PGC pheasant allocation sites'],
  Fishing:['Trout — stocked waters','Trout — stocked sections','PFBC Best Fishing Waters','Trout — Class A wild streams','Trout — natural reproduction','Trout — wilderness streams','Fishing and boating access','Fishing special regulations'],
  Habitat:['USGS land cover (2021)','State Forest openings','PGC ponds and wetlands (preview)'],

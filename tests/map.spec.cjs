@@ -1514,6 +1514,55 @@ test('Wind renders an attributed fallback forecast after an NWS 403',async({page
   expect(errors).toEqual([]);
 });
 
+test('Forecast shows details, caches locations and stays independent of Wind',async({page,context})=>{
+  const errors=await setup(page,route=>route.fulfill({json:collection([])}));
+  const now=Date.parse('2026-12-14T16:30:00Z')/1000;
+  await page.clock.setFixedTime(now*1000);
+  const times=Array.from({length:48},(_,i)=>now-1800+i*3600);
+  const dayStart=Date.parse('2026-12-14T05:00:00Z')/1000;
+  const dailyTimes=Array.from({length:7},(_,i)=>dayStart+i*86400);
+  const forecast={
+    timezone:'America/New_York',
+    current:{time:now,interval:900,temperature_2m:40,apparent_temperature:36,weather_code:61,
+      wind_speed_10m:8,wind_direction_10m:270,wind_gusts_10m:14,precipitation_probability:65,
+      relative_humidity_2m:80,pressure_msl:1014.2},
+    hourly:{time:times,temperature_2m:times.map(()=>40),weather_code:times.map(()=>61),precipitation_probability:times.map(()=>65)},
+    daily:{time:dailyTimes,weather_code:dailyTimes.map(()=>61),temperature_2m_max:dailyTimes.map(()=>45),
+      temperature_2m_min:dailyTimes.map(()=>35),precipitation_probability_max:dailyTimes.map(()=>65),
+      sunrise:dailyTimes.map(t=>t+7*3600),sunset:dailyTimes.map(t=>t+17*3600)},
+  };
+  let requests=0;
+  await page.route('https://api.open-meteo.com/v1/forecast?*',route=>{
+    requests++;
+    const count=new URL(route.request().url()).searchParams.get('latitude').split(',').length;
+    return route.fulfill({json:count===1?forecast:Array(count).fill(forecast)});
+  });
+  await page.goto(preview);
+  await toggleLayer(page,'Forecast');
+  const markers=page.locator('.forecast-marker');
+  await expect(markers.first()).toContainText('40°F · Light rain');
+  await expect(page.locator('.wind-marker')).toHaveCount(0);
+  await markers.first().click();
+  const popup=page.locator('.forecast-popup');
+  await expect(popup).toContainText(/Feels like 36°F.*Gusts 14 mph.*65%.*Type Light rain.*80%.*1014\.2 hPa.*Sunrise.*Sunset.*Valid.*Retrieved/s);
+  await popup.getByText('24-hour forecast',{exact:true}).click();
+  await expect(popup.locator('details').first().locator('li')).toHaveCount(24);
+  await popup.getByText('7-day forecast',{exact:true}).click();
+  await expect(popup.locator('details').last().locator('li')).toHaveCount(7);
+  await expect(popup.getByRole('link',{name:'Open-Meteo forecast'})).toHaveCount(1);
+  await context.setOffline(true);
+  await expect(markers.first()).toContainText('Stale');
+  await context.setOffline(false);
+  await expect(markers.first()).not.toContainText('Stale');
+  expect(requests).toBe(1);
+  await fieldTool(page,'#settingsOpen');
+  await page.getByRole('button',{name:'Save All Settings'}).click();
+  expect(await page.evaluate(()=>JSON.parse(localStorage.getItem('keystone-field-settings:/')).overlays)).toContain('Forecast');
+  await page.reload();
+  await expect(markers.first()).toContainText('40°F');
+  expect(errors).toEqual([]);
+});
+
 test('official contour and hydrography tiles load',async({page})=>{
   test.skip(!process.env.KEYSTONE_LIVE_MAP,'Run the live provider test explicitly');
   test.setTimeout(110000);
