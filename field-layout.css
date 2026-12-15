@@ -52,7 +52,7 @@ body.embedded header{display:none}
 .exploring #scoutControls> :not(#propertySlot):not(#propertyStatus),
 .exploring #panelContent> :not(#layerStatus):not(#scoutControls){display:none!important}
 #fieldNav{
- grid-area:nav;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:3px;
+ grid-area:nav;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px;
  background:#17231c;border-top:1px solid #627462;padding:3px 5px max(4px,env(safe-area-inset-bottom));
 }
 #fieldNav button{border-color:transparent;border-radius:6px;background:transparent;font-size:14px}
@@ -147,7 +147,7 @@ dialog form{float:right;margin-left:5px}
 /* The phone map has no persistent panel. Task screens are separate modal views. */
 .fieldMobile{overflow:hidden;-webkit-tap-highlight-color:transparent}
 .fieldMobile header,.fieldMobile #panel,.fieldMobile #fieldNav,
-.fieldMobile #mapSizeToggle,.fieldMobile .leaflet-control-zoom,
+.fieldMobile #toolsMark,.fieldMobile #mapSizeToggle,.fieldMobile .leaflet-control-zoom,
 .fieldMobile .leaflet-control-layers,.fieldMobile #gpsRail{display:none!important}
 .fieldMobile #workspace{
  height:100dvh;grid-template:"map" minmax(0,1fr) "actions" auto / minmax(0,1fr);

@@ -46,14 +46,12 @@
 <button type="button" id="scoutAccessCheck" disabled>Check mapped access</button><p id="scoutAccessStatus" role="status"></p><label>Access <select id="accessFilter"><option value="all">All</option><option>Easy</option><option>Moderate</option><option>Difficult</option><option>Very difficult</option><option value="unknown">Unknown</option></select></label> <label>Preference <select id="accessPreference"><option value="species">Terrain priority</option><option value="potential">Overall scouting potential</option><option value="easy">Easier access</option><option value="remote">Farther from reference point</option></select></label><p id="potentialNote" hidden>Overall potential uses experimental terrain weights. Access remains separate.</p></details><p style="font-size:.85rem">Analyze uses downloaded elevation offline or requests it from USGS online. Terrain clues are not proof of deer activity.</p><div id="resultsList"></div><p id="accessStatus">Set parking independently of your scouting area. Distance works outside the scan; approach grade requires elevation coverage.</p><p id="roadScoutStatus" role="status"></p><p id="habitatStatus" role="status"></p><div id="candidateDetails" style="padding:12px;border:1px solid #849985;border-radius:8px" hidden></div><details><summary>Technical analysis details</summary><p id="profile"></p><canvas id="section" width="465" height="160" hidden></canvas><pre id="status" role="status">Ready</pre><canvas id="map" width="465" height="465"></canvas></details><details><summary>Map legend &amp; limitations</summary><p>Orange: saddle; green: bench; red: ridge; blue: drainage. Verify access and hunting permission.</p></details></div></section>
 <section id="savedView" aria-label="Saved" hidden><h2>Saved</h2><p id="savedSummary"></p><div id="savedProperties"></div></section>
 <section id="journalView" aria-label="Journal" hidden><h2>Journal</h2><p>The journal is unavailable in this field-test preview.</p></section>
-<section id="moreView" aria-label="More" hidden><h2>More</h2><button type="button" id="guideOpen">Field guide</button></section>
 </div>
 </aside>
 <nav id="fieldNav" aria-label="Field navigation">
  <button type="button" data-view="map" aria-controls="mapView" aria-current="page">Map</button>
  <button type="button" data-view="saved" aria-controls="savedView">Saved</button>
  <button type="button" data-view="journal" aria-controls="journalView">Journal</button>
- <button type="button" data-view="more" aria-controls="moreView">More</button>
 </nav>
 <nav id="mobileActions" aria-label="Map actions" hidden>
  <button id="mobileScout" type="button" aria-haspopup="dialog" aria-controls="mobileScoutScreen">Scout</button>
@@ -76,7 +74,6 @@
  </div></section>
  <section class="toolsSection toolsGuides" aria-label="Field guides"><h3>Field guides</h3>
   <button type="button" id="toolsFieldGuide">Field guide</button>
-  <button type="button" data-guide="regulations">PA Regulations</button>
  </section>
  <section id="mobileToolLinks" class="toolsSection" aria-label="Personal records" hidden><h3>Personal records</h3>
   <button type="button" data-screen="mobileSavedScreen">Saved locations</button><button type="button" data-screen="mobileJournalScreen">Journal</button>

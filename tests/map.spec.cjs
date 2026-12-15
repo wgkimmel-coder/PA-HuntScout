@@ -74,11 +74,7 @@ async function closeToolsIfOpen(page){
 }
 
 async function openGuide(page){
-  if(await compact(page))await fieldTool(page,'#toolsFieldGuide');
-  else{
-    await page.getByRole('navigation',{name:'Field navigation'}).getByRole('button',{name:'More',exact:true}).click();
-    await page.getByRole('button',{name:'Field guide',exact:true}).click();
-  }
+  await fieldTool(page,'#toolsFieldGuide');
 }
 
 async function scoutStep(page,step){
@@ -1177,6 +1173,9 @@ test('preview install recovers from a temporary shell asset outage',async({page,
     await page.getByLabel('Guide',{exact:true}).selectOption('camp');
     await page.getByLabel('Topic').selectOption('Water');
     await expect(page.getByRole('dialog',{name:'Field guide'})).toContainText('filter and then disinfect');
+    await page.getByLabel('Guide',{exact:true}).selectOption('regulations');
+    await page.getByLabel('Species and season').selectOption('trout');
+    await expect(page.getByRole('dialog',{name:'Field guide'})).toContainText('7 inches minimum');
   }finally{
     server.closeAllConnections();
     await new Promise(resolve=>server.close(resolve));
@@ -1187,8 +1186,10 @@ test('regulations distinguish WMU seasons and water-specific exceptions',async({
   await setup(page,route=>route.abort());
   await page.goto(preview);
   await openTools(page);
-  await page.getByRole('button',{name:'PA Regulations',exact:true}).click();
+  await expect(page.getByRole('button',{name:'PA Regulations',exact:true})).toHaveCount(0);
+  await page.locator('#toolsFieldGuide').click();
   const guide=page.getByRole('dialog',{name:'Field guide'});
+  await guide.getByLabel('Guide',{exact:true}).selectOption('regulations');
   const season=guide.getByLabel('Species and season');
   const wmu=guide.getByLabel('Wildlife Management Unit');
   await season.selectOption('fall-turkey');
@@ -1211,8 +1212,9 @@ test('regulations show source dates and distinguish expired seasons from annual 
   await setup(page,route=>route.abort());
   await page.clock.setFixedTime(new Date('2026-12-14T04:59:00Z'));
   await page.goto(preview);
-  await fieldTool(page,'[data-guide=regulations]');
+  await openGuide(page);
   const guide=page.getByRole('dialog',{name:'Field guide'});
+  await guide.getByLabel('Guide',{exact:true}).selectOption('regulations');
   const season=guide.getByLabel('Species and season');
   const warning=guide.locator('#guideRuleBody [role=status]');
   await season.selectOption('deer-firearms');
@@ -2407,7 +2409,10 @@ test('categorized Tools returns to the previous screen with Android-style and in
     await expect(tools.getByRole('region',{name,exact:true})).toBeVisible();
   await expect(tools.getByRole('button',{name:'Bushcraft',exact:true})).toHaveCount(0);
   await expect(tools.getByRole('button',{name:'Field guide',exact:true})).toHaveCount(1);
-  await expect(tools.getByRole('region',{name:'Field guides',exact:true}).getByRole('button')).toHaveText(['Field guide','PA Regulations']);
+  await expect(tools.getByRole('region',{name:'Field guides',exact:true}).getByRole('button')).toHaveText(['Field guide']);
+  await expect(page.locator('#fieldNav button')).toHaveText(['Map','Saved','Journal']);
+  if(await compact(page))await expect(tools.locator('#toolsMark')).toBeHidden();
+  else await expect(tools.locator('#toolsMark')).toBeVisible();
   await tools.getByRole('button',{name:'Field guide',exact:true}).click();
   const guide=page.getByRole('dialog',{name:'Field guide'});
   await guide.getByLabel('Guide',{exact:true}).selectOption('camp');

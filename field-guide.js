@@ -413,19 +413,7 @@
   }
   picker.onchange=render;
   render();
-  document.getElementById('guideOpen').onclick=()=>{
-   mode.value='species';
-   mode.onchange();
-   keystoneFieldLayout.openScreen(dialog.id);
-  };
   document.getElementById('toolsFieldGuide').onclick=()=>keystoneFieldLayout.openScreen(dialog.id);
-  for(const button of document.querySelectorAll('button[data-guide]')){
-   button.onclick=()=>{
-    mode.value=button.dataset.guide;
-    mode.onchange();
-    keystoneFieldLayout.openScreen(dialog.id);
-   };
-  }
   document.getElementById('guideMap').onclick=()=>{
    showLayer(layers.value);
    keystoneFieldLayout.exitScreens();
