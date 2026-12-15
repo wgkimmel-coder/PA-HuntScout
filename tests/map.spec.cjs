@@ -74,7 +74,7 @@ async function closeToolsIfOpen(page){
 }
 
 async function openGuide(page){
-  if(await compact(page))await fieldTool(page,'#mobileToolLinks [data-screen=fieldGuide]');
+  if(await compact(page))await fieldTool(page,'#toolsFieldGuide');
   else{
     await page.getByRole('navigation',{name:'Field navigation'}).getByRole('button',{name:'More',exact:true}).click();
     await page.getByRole('button',{name:'Field guide',exact:true}).click();
@@ -206,13 +206,11 @@ test('phone map fills the screen with five controls and a compass and keeps its 
     await page.locator('[data-scout-step=start]').tap();
     await expect(page.locator('#start')).toBeVisible();
     await page.getByRole('button',{name:'Back to map',exact:true}).tap();
-    for(const [label,mode] of [['Bushcraft','camp']]){
-      await openTools(page);
-      await page.getByRole('button',{name:label,exact:true}).tap();
-      const guide=page.getByRole('dialog',{name:'Field guide'});
-      await expect(guide.getByLabel('Guide',{exact:true})).toHaveValue(mode);
-      await guide.getByRole('button',{name:/Back to/}).tap();
-    }
+    await fieldTool(page,'#toolsFieldGuide');
+    const guide=page.getByRole('dialog',{name:'Field guide'});
+    await guide.getByLabel('Guide',{exact:true}).selectOption('camp');
+    await expect(guide.getByLabel('Topic')).toBeVisible();
+    await guide.getByRole('button',{name:/Back to/}).tap();
     await expect(page.locator('#gpsStatus')).toContainText('Following');
     const after=await page.evaluate(()=>[map.getCenter(),map.getZoom()]);
     expect(after[1]).toBe(before[1]);
@@ -1020,7 +1018,8 @@ test('offline preview cancels, downloads and navigates after a disconnected relo
     await expect.poll(()=>page.evaluate(()=>map.getCenter().lat)).toBeCloseTo(40.630,4);
     await expect(page.locator('.leaflet-image-layer')).toBeVisible();
     expect(await page.evaluate(()=>gps.active)).toBe(false);
-    await fieldTool(page,'[data-guide="camp"]');
+    await fieldTool(page,'#toolsFieldGuide');
+    await page.getByLabel('Guide',{exact:true}).selectOption('camp');
     await page.getByLabel('Topic',{exact:true}).selectOption('Food');
     await page.getByLabel('Food guide').selectOption('mushrooms');
     const mushroomGuide=page.locator('#fieldGuide');
@@ -1174,7 +1173,8 @@ test('preview install recovers from a temporary shell asset outage',async({page,
     await context.setOffline(true);
     expect((await page.reload()).fromServiceWorker()).toBe(true);
     await expect(page.locator('#topo')).toBeVisible();
-    await fieldTool(page,'[data-guide="camp"]');
+    await fieldTool(page,'#toolsFieldGuide');
+    await page.getByLabel('Guide',{exact:true}).selectOption('camp');
     await page.getByLabel('Topic').selectOption('Water');
     await expect(page.getByRole('dialog',{name:'Field guide'})).toContainText('filter and then disinfect');
   }finally{
@@ -2405,8 +2405,12 @@ test('categorized Tools returns to the previous screen with Android-style and in
   const tools=page.getByRole('dialog',{name:'Field tools'});
   for(const name of ['Map and GPS','Field guides','Downloads and settings'])
     await expect(tools.getByRole('region',{name,exact:true})).toBeVisible();
-  await tools.getByRole('button',{name:'Bushcraft'}).click();
+  await expect(tools.getByRole('button',{name:'Bushcraft',exact:true})).toHaveCount(0);
+  await expect(tools.getByRole('button',{name:'Field guide',exact:true})).toHaveCount(1);
+  await expect(tools.getByRole('region',{name:'Field guides',exact:true}).getByRole('button')).toHaveText(['Field guide','PA Regulations']);
+  await tools.getByRole('button',{name:'Field guide',exact:true}).click();
   const guide=page.getByRole('dialog',{name:'Field guide'});
+  await guide.getByLabel('Guide',{exact:true}).selectOption('camp');
   await guide.getByLabel('Topic').selectOption('Water');
   await guide.getByRole('button',{name:'Back to Field tools'}).click();
   await expect(tools).toBeVisible();
@@ -2417,7 +2421,7 @@ test('categorized Tools returns to the previous screen with Android-style and in
   await page.goBack();
   await expect(tools).toBeVisible();
   await expect(settings).toBeHidden();
-  await tools.getByRole('button',{name:'Bushcraft'}).click();
+  await tools.getByRole('button',{name:'Field guide',exact:true}).click();
   await expect(guide.getByLabel('Topic').locator('option:checked')).toHaveText('Water');
   await page.goBack();
   await expect(tools).toBeVisible();

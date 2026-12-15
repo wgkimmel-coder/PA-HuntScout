@@ -418,6 +418,7 @@
    mode.onchange();
    keystoneFieldLayout.openScreen(dialog.id);
   };
+  document.getElementById('toolsFieldGuide').onclick=()=>keystoneFieldLayout.openScreen(dialog.id);
   for(const button of document.querySelectorAll('button[data-guide]')){
    button.onclick=()=>{
     mode.value=button.dataset.guide;
