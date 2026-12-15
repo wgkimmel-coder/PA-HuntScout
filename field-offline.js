@@ -309,7 +309,7 @@
       removeImage();
       const bounds=boundsFor(area);
       if(!hadImage){
-        map.eachLayer(layer=>{if(layer instanceof L.TileLayer)layersBefore.push(layer)});
+        map.eachLayer(layer=>{if(layer instanceof L.TileLayer&&!layer.options.basemapCompanion)layersBefore.push(layer)});
         for(const layer of layersBefore)map.removeLayer(layer);
       }
       active=area;

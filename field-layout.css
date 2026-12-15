@@ -254,3 +254,8 @@ dialog form{float:right;margin-left:5px}
  display:none!important;
 }
 [data-scout-retired] #mobileActions{grid-template-columns:repeat(2,minmax(0,1fr))}
+
+/* High-contrast contour strokes over both bright and dark aerial imagery. */
+.hybrid-contours .leaflet-tile{
+ filter:brightness(0) invert(1) drop-shadow(0 0 1px #111) drop-shadow(0 0 1px #111);
+}

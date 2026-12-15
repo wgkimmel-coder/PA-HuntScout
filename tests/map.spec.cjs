@@ -960,11 +960,11 @@ test('offline preview cancels, downloads and navigates after a disconnected relo
   const layers=page.getByRole('button',{name:'Layers',exact:true});
   await layers.click();
   await expect(page.getByLabel('Topographic',{exact:true})).toBeChecked();
-  await page.getByLabel('Satellite',{exact:true}).check();
-  await expect(page.getByLabel('Satellite',{exact:true})).toBeChecked();
+  await page.getByLabel('Hybrid',{exact:true}).check();
+  await expect(page.getByLabel('Hybrid',{exact:true})).toBeChecked();
   await page.getByLabel('USGS contours',{exact:true}).check();
   await expect(page.getByLabel('USGS contours',{exact:true})).toBeChecked();
-  expect(await page.evaluate(()=>[map.hasLayer(topo),map.hasLayer(satellite),map.hasLayer(usContours)])).toEqual([false,false,false]);
+  expect(await page.evaluate(()=>[map.hasLayer(topo),map.hasLayer(hybrid),map.hasLayer(hybridContours),map.hasLayer(usContours)])).toEqual([false,false,false,false]);
   if(await compact(page))await page.getByRole('button',{name:'Back to map',exact:true}).click();
   else await layers.click();
 
@@ -1006,7 +1006,7 @@ test('offline preview cancels, downloads and navigates after a disconnected relo
     expect([localRoadRequests,stateRoadRequests]).toEqual([2,1]);
     await expect(page.locator('#radius')).toHaveValue('914.4');
     expect(await page.evaluate(()=>map.getZoom())).toBe(15);
-    expect(await page.evaluate(()=>[offline.hasOnlineLayer(topo),offline.hasOnlineLayer(satellite),offline.hasOnlineLayer(usContours)]))
+    expect(await page.evaluate(()=>[offline.hasOnlineLayer(topo),offline.hasOnlineLayer(hybrid),offline.hasOnlineLayer(usContours)]))
       .toEqual([false,true,true]);
 
     await expect.poll(()=>page.evaluate(()=>map.getCenter().lat)).toBeCloseTo(40.629,4);
@@ -1085,8 +1085,8 @@ test('offline preview cancels, downloads and navigates after a disconnected relo
     await expect(page.locator('#offlineStatus')).toContainText('Deleted');
     await expect(downloads).toHaveCount(0);
     await expect(page.locator('.leaflet-image-layer')).toHaveCount(0);
-    expect(await page.evaluate(()=>[map.hasLayer(topo),map.hasLayer(satellite),map.hasLayer(usContours)]))
-      .toEqual([false,true,true]);
+    expect(await page.evaluate(()=>[map.hasLayer(topo),map.hasLayer(hybrid),map.hasLayer(hybridContours),map.hasLayer(usContours)]))
+      .toEqual([false,true,true,true]);
 
     await expect(page.locator('path.offline-parking,path.offline-gates,path.offline-gameTrails,path.offline-forestTrails,path.offline-road-local,path.offline-road-state')).toHaveCount(0);
     await page.getByRole('button',{name:'Back to Field tools',exact:true}).click();
@@ -1462,6 +1462,20 @@ test('official contour and hydrography tiles load',async({page})=>{
       await expect.poll(()=>hasTile(name),{timeout:20000,message:name+' must render a live tile after redraw'}).toBe(true);
     }
   }
+  const layers=page.getByRole('button',{name:'Layers',exact:true});
+  await layers.click();
+  await page.getByLabel('Hybrid',{exact:true}).check();
+  expect(await page.getByLabel('USGS contours',{exact:true}).isChecked()).toBe(true);
+  await page.getByLabel('USGS contours',{exact:true}).uncheck();
+  await expect.poll(()=>page.evaluate(()=>{
+    const loaded=layer=>Object.values(layer._tiles).some(tile=>tile.el.complete&&tile.el.naturalWidth===256);
+    return [loaded(hybrid),loaded(hybridContours),map.hasLayer(usContours)];
+  }),{timeout:25000}).toEqual([true,true,false]);
+  await expect(page.locator('.hybrid-contours .leaflet-tile-loaded').first()).toHaveCSS('filter',/drop-shadow/);
+  expect(await page.evaluate(()=>hybridContours.getPane().parentNode===map.getPane('tilePane').parentNode)).toBe(true);
+  await page.getByLabel('Satellite',{exact:true}).check();
+  expect(await page.evaluate(()=>[map.hasLayer(satellite),map.hasLayer(hybrid),map.hasLayer(hybridContours)]))
+    .toEqual([true,false,false]);
   expect(errors).toEqual([]);
 });
 
