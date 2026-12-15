@@ -1,5 +1,11 @@
 # Keystone Fieldcraft development report
 
+## Hybrid basemap
+
+Added Hybrid under Base map. It combines the existing Esri World Imagery tiles and USGS contour service with contrast styling for contour lines and their elevation labels. The original Topographic, Satellite and Street options and the independent USGS contours overlay remain available. Hybrid follows map rotation and saves through the existing basemap preference. Downloaded USGS topographic maps continue to display offline. Hybrid resumes when returning to the online map. No subscription or billing was added.
+
+Published source `36229f5033b1762ab2d0d8a76d5a0f5827eae1cd` as preview `c69571afe979ff04a6f2f364b23f6c24b49fe124`. All 41 unit and synthetic checks and 82 browser cases passed, with two expected skips. The initial browser run exposed stale basemap count assertions and a live-test route that blocked the official Esri tiles. Both were corrected before the full rerun. All three hosted jobs passed. The public HTML and service worker matched the bundle. Public Chromium rendered both providers in portrait, landscape and desktop, and staged screenshots were reviewed for contour and elevation label contrast. Production main was verified at `96206d2a06ef06f22b481bb8e1236234120f7077`. [Public preview](https://wgkimmel-coder.github.io/Keystone-Fieldcraft-Preview/) · [Hosted regression](https://github.com/wgkimmel-coder/PA-HuntScout/actions/runs/49504044272)
+
 ## Regulations and duplicate shortcuts cleanup
 
 Removed the standalone PA Regulations shortcut. The same regulations browser is available through Tools → Field guide → PA Regulations, including WMU and species selection, date and edition warnings, official source links, and the live PFBC stocking calendar. Removed the desktop More tab because it contained only a duplicate Field Guide shortcut. Hid Mark Location in mobile Tools because the mobile map's Mark button opens the same dialog. Desktop Mark Location and contextual mark actions remain available. Maps, layers, guide content, settings and storage are outside the change.
