@@ -400,7 +400,10 @@
   for(const [key,entry] of Object.entries(species))picker.add(new Option(entry.name,key));
   function render(){
    const entry=species[picker.value];
-   document.getElementById('guideNote').textContent=entry.note;
+   const note=document.documentElement.hasAttribute('data-scout-retired')
+    ?entry.note.replace(' The Scout tools provide terrain and straight-line access estimates.','')
+    :entry.note;
+   document.getElementById('guideNote').textContent=note;
    layers.replaceChildren(...entry.layers.map(name=>new Option(name,name)));
    links.replaceChildren(...entry.links.map(([label,url])=>{
     const li=document.createElement('li');

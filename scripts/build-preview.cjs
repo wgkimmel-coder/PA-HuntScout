@@ -26,6 +26,9 @@ if(!scoutFixture){
   html=html.replace('data-isolated-preview>','data-isolated-preview data-scout-retired>')
     .replace('aria-label="Map and scouting"','aria-label="Map"')
     .replace('Include 10 m scouting elevation','Include 10 m elevation')
+    .replace('Add elevation to a 2 km area for offline Scout.','Elevation is available for 2 km areas.')
+    .replace('Download public-land boundaries for offline Scout screening.','Public-land boundaries are available offline.')
+    .replace('Scout · Heading Up','Heading Up')
     .replace('map, GPS, scouting and download preferences','map, GPS and download preferences');
 }
 for(const [pkg,path,name,cdn] of dependencies){
