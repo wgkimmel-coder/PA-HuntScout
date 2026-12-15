@@ -1114,17 +1114,36 @@ test('offline preview cancels, downloads and navigates after a disconnected relo
     const topics=guide.getByLabel('Topic');
     await topics.selectOption('Shelter');
     const shelter = guide.locator('#guideCampBody');
-    await expect(shelter.locator(':scope > figure')).toHaveCount(3);
-    for(const name of ['Tarp tent','A-frame tarp','Lean-to tarp']){
-      await expect(shelter.getByRole('heading',{name,exact:true})).toBeVisible();
+    const shelterGroups=[
+      ['Tarp Tents',['Pyramid','Modified pyramid','Plow point','Adirondack','Enclosed A-frame','Holden tent']],
+      ['Tarp Shelters',['Traditional lean-to','Open A-frame','Diamond fly','Wedge','Storm configurations']],
+      ['Semi-Permanent Bushcraft Shelters',['Timber-frame lean-to','Substantial A-frame shelter',
+        'Super shelter','Traditional longhunter canvas and oilcloth camp','Small woodland log cabin']],
+    ];
+    await expect(shelter.locator(':scope > details > summary')).toHaveText(shelterGroups.map(([name])=>name));
+    for(const [name,entries] of shelterGroups){
+      const group=shelter.locator('details').filter({has:page.getByText(name,{exact:true})});
+      const summary=group.locator('summary');
+      await expect(group.locator('article:visible')).toHaveCount(0);
+      await summary.click();
+      await expect(group.locator('article h3')).toHaveText(entries);
+      for(const title of entries){
+        const entry=group.locator('article').filter({has:page.getByRole('heading',{name:title,exact:true})});
+        await expect(entry.locator('figure pre')).toBeVisible();
+        await expect(entry.locator('figcaption')).toHaveText(/.{40,}/);
+        await expect(entry.getByText('Materials',{exact:true})).toBeVisible();
+        await expect(entry.getByText('Advantages',{exact:true})).toBeVisible();
+        await expect(entry.getByText('Disadvantages',{exact:true})).toBeVisible();
+        await expect(entry.getByText('Weather suitability',{exact:true})).toBeVisible();
+        if(name.startsWith('Tarp')){
+          await expect(entry.getByText('Example tarp dimensions',{exact:true})).toBeVisible();
+          await expect(entry.getByText('Construction',{exact:true})).toBeVisible();
+          await expect(entry.getByText('Rigging',{exact:true})).toBeVisible();
+        }else await expect(entry.getByRole('heading',{name:'Construction and rigging'})).toBeVisible();
+      }
+      if(name.startsWith('Tarp'))await summary.click();
     }
     const category=shelter.locator('details').filter({hasText:'Semi-Permanent Bushcraft Shelters'});
-    await category.locator('summary').click();
-    await expect(category.getByRole('heading')).toHaveText([
-      'Site, permissions and safety','Timber-frame lean-to','Substantial A-frame shelter',
-      'Super shelter','Traditional longhunter canvas and oilcloth camp','Small woodland log cabin',
-    ]);
-    await expect(category.locator('figure pre:visible')).toHaveCount(5);
     await expect(category).toContainText('landowner’s written permission');
     await expect(category).toContainText('carbon monoxide alarms');
     await expect(category.getByRole('link',{name:/State Forest structures/})).toHaveAttribute('href',/s21\.122\.html/);

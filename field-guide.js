@@ -136,6 +136,106 @@
    {caption:'Wall and roof section. The eave keeps runoff away from the stacked wall. Interlocking notches connect courses at the corners. The sill bears above the drained foundation.',
     art:['          ╱╲ ridge','   eave ╱╱  ╲╲ eave','      ═══╪══╪═══ corner courses','      ═══╪══╪═══','        sill log','     ▔▔▔▔▔▔▔▔▔ raised base','   runoff ↙       ↘ runoff'].join('\n')}],
  ];
+ const tarpShelterGroups=[
+  ['Tarp Tents',[
+   ['Pyramid','10 × 10 ft square','Square tarp with reinforced center support, one pole, perimeter stakes and optional side guys.',
+    'Lay out a square footprint and loosely stake the corners. Lift the reinforced center with a capped pole. Stake the side centers, leaving the entrance panel movable.',
+    'Balance tension from opposite corners. Secure the door independently, and leave a protected ventilation gap.',
+    'Protection on four sides with one pole.','The pole takes floor space. Low edges reduce airflow.',
+    'Useful in cool rain and shifting moderate winds on a sheltered site. Use a rated shelter for snow or severe wind.',
+    ['        ● peak','       ╱│╲','      ╱ │ ╲','     ●──┼──● near corners','    ╱   │   ╲','   ●─────────● far corners'],
+    'Schematic view. Four corners surround the center pole. The nearest edge includes a movable entry panel.'],
+   ['Modified pyramid','10 × 10 ft square','Square tarp with rated pullouts, one padded pole or overhead suspension, stakes and guylines.',
+    'Stake the rear edge close to the ground. Place the peak forward of center at a reinforced pullout, then fold or tuck the spare edge into wing panels. Stake the wings leaving a front entry.',
+    'Guy the high front pullout forward and stake the two wings outward. Adjust the opening or overlap the wings if the tarp layout allows.',
+    'More clear sleeping space toward the rear.','Asymmetric load requires strong pullouts. The entry is less protected.',
+    'Best for a steady wind blowing against the low rear edge. Close the wings or choose a more enclosed shelter if wind shifts.',
+    [' FRONT:  guy ← ● peak','              ╱│╲','       wing ● │ ● wing','             ╲│╱','          ●───────● low rear'],
+    'Plan concept. The peak sits toward the entry. Two angled wings flank the opening, and a low rear edge provides wind protection.'],
+   ['Plow point','9 × 9 or 10 × 10 ft square','Square tarp, three corner stakes, a high corner anchor or capped pole and guy, plus spare stakes.',
+    'Rotate the tarp to a diamond. Stake the rear corner and both side corners low, then raise the opposite front corner for entry.',
+    'Tension the front corner along the long diagonal. Stake intermediate side loops where available, keeping a safe walking path.',
+    'Fast one-high-point pitch with no center obstruction.','Wide opening can admit wind-driven rain. It offers less usable headroom toward the rear.',
+    'Good for rain with a consistent wind from the rear. Avoid exposed sites or winds blowing into the opening.',
+    ['        ● raised front','       ╱│╲',' side ● │ ● side','       ╲│╱','        ● staked rear'],
+    'Plan view. The upwind rear and side corners are staked low. The raised front corner is the opening.'],
+   ['Adirondack','10 × 10 ft square','Square tarp with reinforced edge loops, two poles or a front support line, stakes and guys.',
+    'Pitch a high front line set one panel back from the front edge. Stake the rear edge low. Fold the loose front corners down and back to form two side wings, leaving an entrance between them.',
+    'Guy each end of the front line outward. Stake each wing separately so runoff falls outside the sleeping area.',
+    'Side wings add coverage to a lean-to while leaving a roomy entrance.','Needs more anchor points and precise folding. The open front remains exposed.',
+    'Good for rain from the back or side. Face the front toward the lee and avoid severe crosswinds.',
+    ['       ●─────● high front line',' wing ╱ open  ╲ wing','     ●         ● wing stakes','      ╲       ╱','       ●─────● low rear edge'],
+    'Plan view. The high line spans the entrance. Folded wings run down toward separate stakes, and the rear edge meets the ground.'],
+   ['Enclosed A-frame','10 × 12 ft rectangle with door panels, or a flat tarp plus compatible end panels','Rectangular tarp, ridgeline or two poles, stakes and end panels with their own tie-outs.',
+    'Center the ridge along the tarp’s length. Stake both eaves low in opposing pairs. Close each end with its purpose-made flap or separate panel, leaving an exit you can open from inside.',
+    'Guy end poles along the ridge and tension each end panel separately. Keep protected ventilation gaps and an inward floor edge.',
+    'End panels reduce drafts and blown rain.','More fabric and tension points than an open A-frame. Closing both ends increases condensation.',
+    'Suitable for cool rain and moderate shifting wind at a sheltered site. Use suitable rated gear for snow or severe weather.',
+    ['         ● ridge','        ╱│╲','       ╱ door╲','      ╱  │    ╲','     ●───┴─────● eave stakes'],
+    'End view. Both eaves are staked. The independent end panel covers the opening and leaves a protected vent and releasable door.'],
+   ['Holden tent','10 × 10 ft square for a solo practice pitch','Square tarp with reinforced front-edge midpoint, one capped pole or overhead line, and stakes.',
+    'This is a modern square-tarp interpretation. Lay the square flat. Stake the two back corners. Raise the center of the opposite edge at the entry. Bring the front corners down and adjust their positions inward until the sloping panels are taut.',
+    'Guy the entry point forward. Stake the lower sides and pull out the back when supported by the tie-outs. Keep the doorway clear.',
+    'One raised point leaves a long low shelter behind the entrance.','Front coverage and floor width depend on the fold. Rear headroom is limited.',
+    'Use in light to moderate rain with the low rear to wind. Carry an enclosed shelter for strong or shifting winds.',
+    ['        ● raised front midpoint','       ╱ ╲',' front ●   ● front','       │   │',' back  ●───● back'],
+    'Front and footprint schematic. The center of the front edge rises while its two corners and both back corners remain low.'],
+  ]],
+  ['Tarp Shelters',[
+   ['Traditional lean-to','8 × 10 ft rectangle','Rectangular tarp, ridgeline or two poles, rear stakes and front guys.',
+    'Set the long front edge high and stake the opposite edge low. Face the open side away from wind and put a groundsheet wholly under the drip line.',
+    'Guy the front supports outward and align rear stakes with tarp tension. Tighten the back uniformly.',
+    'Open working space and quick setup.','Open front and ends offer little protection when wind shifts.',
+    'Useful for steady rain in one wind direction. Lower the front or switch pitch if spray enters.',
+    ['           ● high front','          ╱│','         ╱ │ open side',' rear ●╱   │',' stake    bed'],
+    'Side view. The high edge is supported and the low rear edge drains outside the bed.'],
+   ['Open A-frame','8 × 10 or 10 × 12 ft rectangle','Rectangular tarp, ridgeline, two permitted supports, four corner stakes and optional side stakes.',
+    'Align the ridge with the long dimension. Drape the tarp evenly, then stake the two eaves in opposing pairs. Place the floor entirely inside the drip line.',
+    'Use broad straps where tree attachment is allowed, or guy poles along the ridge. Lower the ridge and eaves to reduce exposure.',
+    'Two-sided coverage with good cross ventilation.','Rain and drafts can enter either end.',
+    'Good for steady rain when the ends are sheltered. Close the ends or change the pitch in driving rain.',
+    ['        ● ridge','       ╱ ╲','      ╱   ╲','     ●     ● eave stakes','       bed'],
+    'End view. The roof slopes to both staked eaves. Both ridge ends remain open.'],
+   ['Diamond fly','9 × 9 or 10 × 10 ft square','Square tarp, ridgeline or two poles, two side guys and stakes.',
+    'Raise opposite corners along a diagonal ridge. Pull the other corners out to each side, lowering them to add rain protection.',
+    'Run the two side guys away from the ridge. Balance their tension so the roof does not twist.',
+    'Long ridge and two primary side stakes.','The covered area narrows toward each end. High sides expose the bed to spray.',
+    'Useful for ventilation and light to moderate rain. Choose a broader, lower pitch for wind-driven rain.',
+    ['         ● high ridge end','        ╱│╲','  low ●──│──● low','        ╲│╱','         ● high ridge end'],
+    'Plan view. Opposite corners form the elevated ridge. The other pair of corners are guyed lower.'],
+   ['Wedge','8 × 10 ft rectangle','Rectangular tarp, low front pole or short line, ground stakes and a front guy.',
+    'Stake the broad rear edge and the rear portion of each side. Lift the front edge on a short support line or a pole at its reinforced midpoint. Keep the front low and the rear taut.',
+    'Guy the front axis downwind so it opposes the loaded rear edge. Stake remaining side loops with gradual, even tension.',
+    'Low profile and good protection from a steady rear wind.','Little sitting room and an exposed entrance.',
+    'Useful in moderate wind and slanting rain with the rear to weather. Repitch if the wind reverses.',
+    ['         ● low raised front','        ╱│╲ ← entry',' side ●  │  ● side','      │     │',' rear ●─────● ground edge'],
+    'Plan view. The rear edge is wide and fully staked. The front support is low and the sides narrow toward the opening.'],
+   ['Storm configurations','10 × 12 ft rectangle, or a 10 × 10 ft square for the low plow variation','Tarp with rated tie-outs, extra stakes and guys, lower poles or ridgeline and compatible end panels.',
+    'For shifting rain, lower an A-frame, stake both eaves close to the ground and add a releasable windward end panel. For a stable wind, pitch a low plow point with the rear corner into the wind.',
+    'Use all reinforced storm tie-outs, place stakes in firm ground and tension opposing sides evenly. Keep a lee exit and protected ventilation gaps.',
+    'Low profile reduces exposed fabric and splash.','Less usable space and ventilation. Additional anchors take time.',
+    'Use for worsening rain only at a sheltered site within the gear’s rating. Leave exposed ground and use an appropriate shelter during lightning, severe wind, flooding or accumulating snow.',
+    [' A-frame end     plow plan','     ● ridge       ● lee entry','    ╱║╲           ╱ ╲','   ●─║─● eaves   ●   ●',' end panel        ╲ ╱','                   ● windward'],
+    'Two low pitches. The A-frame uses a windward end panel. The plow pitch puts its low rear corner toward the wind.'],
+  ]],
+ ];
+ const structuralShelterFields=[
+  ['Sound posts and beams, approved footings, uplift anchors, braces, roof decking or purlins, and rated roofing.',
+   'Open access, simple drainage and a generous work area.','Wind and rain can reach through the open face.',
+   'Sheltered sites with a dependable lee. Have the roof and frame designed for local wind and snow loads.'],
+  ['Structural rafters, ties, braces, anchored footings, roof panels, ridge flashing, vent screens and a raised bed.',
+   'Steep sides shed rain and reduce exposure at the eaves.','Sloping walls reduce usable floor-side height. Connections must resist spreading.',
+   'Cool rain and more exposed sites when the design meets local load conditions.'],
+  ['Anchored frame, weatherproof roofing, reflective liner, vented removable clear panel, cot and insulated pad.',
+   'Clear front admits daylight, and the panel limits drafts.','Condensation, overheating and panel damage become concerns without ventilation and inspection.',
+   'Cool sunny or breezy weather. Remove the panel or move when conditions exceed the frame rating.'],
+  ['Weatherproof canvas or oilcloth, two uprights, ridge support, stakes, guys and a cot. An example solo cover is 10 × 12 ft before allowance for laps.',
+   'Serviceable fabric and a ventilated, roomy footprint.','Wet canvas is heavy and needs complete drying. Open ends and fabric seams can admit spray.',
+   'Moderate rain at sheltered sites. Use design-rated fabric, poles and anchorage for exposed conditions.'],
+  ['Sound structural logs, an approved anchored foundation, designed connections, chinking, flashing and finished roofing.',
+   'Durable occupancy and broad enclosure when designed and maintained correctly.','Heavy material, substantial labor and ongoing inspection for decay and settlement.',
+   'Extended occupancy in a range of conditions within the locally approved building design.'],
+ ];
  const campcraft=[
   ['Shelter',[
    'Pick a durable, level site away from drainage channels, rising water, and dead overhead limbs. Follow local setbacks and site rules.',
@@ -145,25 +245,6 @@
    'Check posted restrictions and skip the fire during bans or windy conditions. Use a designated ring where allowed and keep water at hand.',
    'Keep the fire small and attended. Drown the embers, stir, and repeat until the ashes are cold.',
   ],[['Smokey Bear campfire safety','https://smokeybear.com/campfire-safety']]],
-  ['Tarp tent',[
-   'Choose an authorized, durable campsite beyond flood channels and overhead hazards. Set the corners of a purpose-made tarp tent following its pitch instructions. Raise the peak with the intended pole and tension opposing anchors in pairs.',
-   'Face the lowest closed end into the wind, keep the doorway and protected vents clear, and set a groundsheet entirely inside the drip line. Check for pooling and loose stakes after rain. Keep combustion equipment outside.',
-  ],[['NPS Ten Essentials',essentials]],
-  {caption:'Side view. The pole supports the peak. The front guy pulls away from the pole. The floor stays inside the drip line, with gaps for airflow.',
-   art:['             ● peak','     roof  ╱ │ ╲',' rear ●───╱  │  ╲─────● front stake','      gap  floor       guy'].join('\n')}],
-  ['A-frame tarp',[
-   'Choose an established, durable campsite outside drainage channels. Check overhead for dead limbs. Use sound supports and broad tree straps where the site allows them.',
-   'Run the ridgeline between the supports, spread the tarp evenly, then stake both sides away from the ridge. Place the low end into the prevailing wind and keep an opening for ventilation.',
-   'Set a groundsheet inside the drip line, then tension each corner. Keep spare line out of footpaths. Inspect anchors if wind increases.',
-  ],[['NPS Ten Essentials',essentials],['NPS Leave No Trace','https://www.nps.gov/articles/leave-no-trace-seven-principles.htm']],
-  {caption:'End view. The ridgeline holds the peak and both side stakes pull away from it.',
-   art:['        ridge','          ●','         ╱ ╲','        ╱   ╲',' stake ●     ● stake'].join('\n')}],
-  ['Lean-to tarp',[
-   'Use a lean-to only when its open side can face away from the wind. Attach the raised edge to a supported line and stake the lower edge close to the ground.',
-   'Overlap a separate groundsheet under the roof coverage without letting it collect runoff. If wind shifts or rain blows in, lower the front edge or switch to an enclosed pitch.',
-  ],[['NPS Ten Essentials',essentials]],
-  {caption:'Side view. The high side opens away from the wind. The low edge sheds rain outside the sleeping area.',
-   art:['                ● high edge','            ╱╱╱╱│','        ╱╱╱╱    │',' low ●╱╱   bed  │ support'].join('\n')}],
   ['Tinder and fire lays',[
    'Where fires are permitted, collect a small handful of dry tinder such as torn paper or fine dry wood shavings. Keep kindling and a few small dry sticks ready before lighting. Use only fuel permitted at the site.',
    'For a cone lay, loosely lean pencil-thin sticks around the tinder and leave a gap to light it and admit air. Add fuel gradually as the kindling catches.',
@@ -427,7 +508,7 @@
   const topics={
    Fire:['Fire','Tinder and fire lays'],
    Water:['Water treatment'],
-   Shelter:['Shelter','Tarp tent','A-frame tarp','Lean-to tarp','Pennsylvania camping rules'],
+   Shelter:['Shelter','Pennsylvania camping rules'],
    Food:['Food'],
    'First Aid':['First Aid'],
   };
@@ -494,11 +575,49 @@
   function renderCamp(){
    instructions.replaceChildren(...topics[topic.value].flatMap(name=>renderTopic(campcraft.find(entry=>entry[0]===name))));
    if(topic.value==='Shelter'){
-    const category=document.createElement('details');
-    const title=document.createElement('summary');
-    title.textContent='Semi-Permanent Bushcraft Shelters';
-    category.append(title,...semiPermanentShelters.flatMap(renderTopic));
-    instructions.append(category);
+    const fieldList=fields=>{
+     const list=document.createElement('dl');
+     for(const [label,value] of fields){
+      const term=document.createElement('dt');
+      term.textContent=label;
+      const description=document.createElement('dd');
+      description.textContent=value;
+      list.append(term,description);
+     }
+     return list;
+    };
+    const shelterCategory=(name,entries)=>{
+     const category=document.createElement('details');
+     const title=document.createElement('summary');
+     title.textContent=name;
+     category.append(title,...entries);
+     instructions.append(category);
+    };
+    for(const [name,pitches] of tarpShelterGroups){
+     const sizing=document.createElement('p');
+     sizing.textContent='Sizes are examples for a solo practice pitch. Usable space depends on pitch height, cut and tie-outs. Use reinforced anchor points and practice in fair weather.';
+     const entries=pitches.map(([title,size,materials,construction,rigging,advantages,disadvantages,weather,lines,caption])=>{
+      const entry=document.createElement('article');
+      entry.append(...renderTopic([title,[],[],{caption,art:lines.join('\n')}]),fieldList([
+       ['Materials',materials],['Example tarp dimensions',size],['Construction',construction],['Rigging',rigging],
+       ['Advantages',advantages],['Disadvantages',disadvantages],['Weather suitability',weather],
+      ]));
+      return entry;
+     });
+     shelterCategory(name,[sizing,...entries]);
+    }
+    const entries=semiPermanentShelters.slice(1).map((shelter,index)=>{
+     const [materials,advantages,disadvantages,weather]=structuralShelterFields[index];
+     const entry=document.createElement('article');
+     const [heading,diagram,...guidance]=renderTopic(shelter);
+     const construction=document.createElement('h4');
+     construction.textContent='Construction and rigging';
+     entry.append(heading,diagram,fieldList([
+      ['Materials',materials],['Advantages',advantages],['Disadvantages',disadvantages],['Weather suitability',weather],
+     ]),construction,...guidance);
+     return entry;
+    });
+    shelterCategory('Semi-Permanent Bushcraft Shelters',[...renderTopic(semiPermanentShelters[0]),...entries]);
    }
    foodPanel.hidden=topic.value!=='Food';
    ediblePanel.hidden=foodType.value!=='edibles';
