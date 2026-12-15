@@ -1,5 +1,13 @@
 # Keystone Fieldcraft development report
 
+## Simplified ridge-first saddle experiment
+
+Tested two lab-only approaches against the released saddle detector. One identified a crest and compared the highest ground in neighboring cross sections along the ridge. The other followed connected crest cells in both directions, allowing lateral drift to follow a bend. Both looked for higher ground in each direction and lower terrain on both sides of the pass. Nearby experimental candidates were consolidated before the existing shortlist and screened with the existing 25 m road filter where cached centerlines were available.
+
+The four completed cross-section variants recovered 0 of 2 original natural saddles at the fixed 55 m tolerance. They preserved the road-screened Nancys Saddle result at 41 m. None added a saddle inside the tolerance of the 28 previously annotated controls. All four added an unverified marker outside the annotated Mountville Road pond control in the wider shortlist. The connected-crest experiment retained the Nancys Saddle result in the completed rows. Its consolidated candidates nearest the original Blue Knob and East Big Flat Ridge references were about 71 m and 78 m away, respectively, before road screening.
+
+The connected-crest benchmark stopped during shortlist evaluation because the synthetic raster had no geographic bounds for the road-screening helper. After the interruption, the Cloud control plane reported the instance running, but the selected executor remained unavailable for shell commands. The complete comparison and regression suite could not be rerun. The experiment has no verified release gain. This documentation-only commit records the partial results. Runtime `e05343d` and the last verified preview `c77886580b95e37a5bee6f2f60d8bdc74e77f4e4` remain the release baseline. [Frozen terrain references](tests/terrain-lab-expansion.json)
+
 ## Adaptive saddle sampling experiment
 
 Kept the released 40 m and 80 m uphill / 120 m downhill checks as the baseline. The lab-only fallback chose the shortest supported endpoint for each of four arms independently, using 20 m steps from 60 m to 240 m on 10 m USGS 3DEP rasters. The endpoint had to clear a relief floor or a higher distance-scaled floor. The check also required halfway support, growth beyond halfway, and transverse uphill and downhill axes. A local maximum check consolidated neighboring pixels before the existing shortlist and, where cached official centerlines were available, the existing 25 m road screen.
