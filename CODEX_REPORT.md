@@ -1,5 +1,13 @@
 # Keystone Fieldcraft development report
 
+## Complete shelter assignment
+
+Organized Field Guide → Bushcraft → Shelter into three collapsible categories. **Tarp Tents** contains Pyramid, Modified pyramid, Plow point, Adirondack, Enclosed A-frame, and Holden tent. **Tarp Shelters** contains Traditional lean-to, Open A-frame, Diamond fly, Wedge, and Storm configurations. **Semi-Permanent Bushcraft Shelters** retains the timber-frame lean-to, substantial A-frame, super shelter, longhunter canvas and oilcloth camp, and small woodland log cabin.
+
+All 16 entries include a bundled diagram, materials, construction and rigging guidance, advantages, disadvantages, and weather suitability. The tarp entries give example tarp dimensions for a solo practice pitch and the longhunter entry retains a canvas sizing example. Semi-permanent guidance remains conceptual and preserves landowner permission, Pennsylvania public-land restrictions, construction safety, and fire guidance. The Holden entry is a modern square-tarp interpretation. Its historic geometry could not be confirmed from a primary source.
+
+Both targeted offline browser tests and all 47 local unit and loopback checks passed. Verified each of the 16 shelter entries individually after a disconnected reload on the published preview in portrait, landscape, and desktop Chromium. Source `cdd23ee341875c06abfc6dc47ac82f6ebade8256` and preview `8e80c349f3b209d778ac0d28bd590ac251ba25e0`. Production main was verified at `96206d2a06ef06f22b481bb8e1236234120f7077`. No additional cost. [Isolated preview](https://wgkimmel-coder.github.io/Keystone-Fieldcraft-Preview/) · [Pages deployment](https://github.com/wgkimmel-coder/Keystone-Fieldcraft-Preview/actions/runs/49638883282) · [Hosted source regression](https://github.com/wgkimmel-coder/PA-HuntScout/actions/runs/49638850746)
+
 ## Shelter order amendment
 
 Added a collapsible **Semi-Permanent Bushcraft Shelters** section under Field Guide → Bushcraft → Shelter. It covers timber-frame lean-tos, substantial A-frames, passive super shelters, traditional longhunter canvas and oilcloth camps, and small woodland log cabins. Each entry includes an offline construction diagram and guidance on extended occupancy, stability, roofing, drainage, ventilation, raised beds, and maintenance. The existing A-frame and lean-to tarp entries remain available alongside a dedicated tarp-tent entry. The five new structural diagrams are conceptual and omit engineering dimensions and load ratings. The super shelter uses a passive, fire-free setup at its clear front.
