@@ -712,6 +712,26 @@ async function currentNwsWind(lat,lon,signal,hourlyRequests=new Map()){
  if(!period)throw Error('Current forecast unavailable');
  return {period,updated:Date.parse(data.updateTime||data.generatedAt),fetched:now};
 }
+// Open-Meteo's free endpoint is used only by this noncommercial preview.
+async function currentOpenMeteoWind(lat,lon,signal){
+ const query=new URLSearchParams({
+  latitude:lat.toFixed(3),longitude:lon.toFixed(3),
+  current:'wind_speed_10m,wind_direction_10m',wind_speed_unit:'mph',timeformat:'unixtime',
+ });
+ const response=await fetch('https://api.open-meteo.com/v1/forecast?'+query,{signal});
+ if(!response.ok)throw Error('Open-Meteo unavailable');
+ const {current, current_units:units}=await response.json();
+ const now=Date.now(),start=current?.time*1000,end=start+current?.interval*1000;
+ const speed=current?.wind_speed_10m,from=current?.wind_direction_10m;
+ if(units?.wind_speed_10m!=='mp/h'||units?.wind_direction_10m!=='°'||
+    !Number.isFinite(speed)||speed<0||!Number.isFinite(from)||from<0||from>360||
+    !Number.isFinite(start)||!Number.isFinite(end)||start>now||now>=end)
+  throw Error('Current Open-Meteo forecast unavailable');
+ return {provider:'Open-Meteo',from,updated:NaN,fetched:now,period:{
+  windSpeed:Math.round(speed)+' mph',windDirection:nwsDirections[Math.round(from/22.5)%16],
+  startTime:new Date(start).toISOString(),endTime:new Date(end).toISOString(),
+ }};
+}
 let windRequest;
 windLookup.onclick=async()=>{
  const scan=activeScan;
@@ -1188,13 +1208,13 @@ function forecastWindLayer(){
    if(arrow)arrow.style.transform='rotate('+(Number(arrow.dataset.bearing)+map.getBearing())+'deg)';
   });
  }
- function markerFor(point,{period,updated,fetched}){
+ function markerFor(point,{period,updated,fetched,provider='NWS',from}){
   const compass=nwsDirections.indexOf(period.windDirection);
   const speed=String(period.windSpeed||'').trim();
   const measured=/^(\d+)(?: to (\d+))? mph$/.exec(speed);
   if(!measured)return null;
   const calm=Number(measured[2]??measured[1])===0;
-  const bearing=compass>=0&&!calm?(compass*22.5+180)%360:null;
+  const bearing=compass>=0&&!calm?((from??compass*22.5)+180)%360:null;
   const content=document.createElement('span');
   const arrow=document.createElement('span');
   arrow.className='wind-arrow';
@@ -1204,20 +1224,29 @@ function forecastWindLayer(){
   const direction=bearing===null?(calm?'Calm':'Direction unavailable'):
    period.windDirection+' → '+nwsDirections[(compass+8)%16];
   const popup=document.createElement('div');
-  for(const text of ['NWS hourly wind · '+direction+' · '+speed,
+  for(const text of [provider+' forecast wind · '+direction+' · '+speed,
    'Forecast: '+clock.format(Date.parse(period.startTime))+' to '+clock.format(Date.parse(period.endTime)),
-   Number.isFinite(updated)?'NWS updated: '+clock.format(updated):'NWS update time unavailable',
+   Number.isFinite(updated)?provider+' updated: '+clock.format(updated):'Model update time unavailable',
    'Checked: '+clock.format(fetched)]){
    const line=document.createElement('p');
    line.textContent=text;
    popup.append(line);
   }
-  return L.marker(point,{title:'NWS wind: '+direction+' · '+speed,
+  if(provider==='Open-Meteo'){
+   const credit=document.createElement('a');
+   credit.href='https://open-meteo.com/';
+   credit.textContent='Weather data by Open-Meteo';
+   const license=document.createElement('a');
+   license.href='https://creativecommons.org/licenses/by/4.0/';
+   license.textContent='CC BY 4.0';
+   popup.append(credit,document.createTextNode(' · '),license,document.createTextNode(' · rounded to whole mph'));
+  }
+  return L.marker(point,{title:provider+' wind: '+direction+' · '+speed,
    icon:L.divIcon({className:'wind-marker',html:content,iconSize:[96,28],iconAnchor:[48,14]})}).bindPopup(popup);
  }
  async function load(){
   if(!navigator.onLine){
-   reportLayer(layer,'Wind: offline. Connect for NWS forecasts.');
+   reportLayer(layer,'Wind: offline. Connect for forecasts.');
    return;
   }
   const controller=request=new AbortController();
@@ -1229,14 +1258,20 @@ function forecastWindLayer(){
    const key=point.lat.toFixed(3)+','+point.lng.toFixed(3);
    let forecast=cache.get(key);
    if(!forecast||Date.now()-forecast.fetched>=ttl||Date.now()>=Date.parse(forecast.period.endTime)){
-    forecast=await currentNwsWind(point.lat,point.lng,signal,hourlyRequests);
+    try{
+     const nwsSignal=AbortSignal.any([signal,AbortSignal.timeout(5000)]);
+     forecast=await currentNwsWind(point.lat,point.lng,nwsSignal,hourlyRequests);
+    }catch{
+     signal.throwIfAborted();
+     forecast=await currentOpenMeteoWind(point.lat,point.lng,signal);
+    }
     signal.throwIfAborted();
     cache.delete(key);
     cache.set(key,forecast);
     if(cache.size>24)cache.delete(cache.keys().next().value);
    }
    const marker=markerFor(point,forecast);
-   if(!marker)throw Error('NWS wind speed unavailable');
+   if(!marker)throw Error('Wind speed unavailable');
    return {marker,forecast};
   }));
   if(controller.signal.aborted)return;
@@ -1244,9 +1279,10 @@ function forecastWindLayer(){
   for(const {marker} of available)layer.addLayer(marker);
   turnArrows();
   const center=available[Math.floor(available.length/2)]?.forecast;
-  reportLayer(layer,center?'Wind: NWS hourly forecast sampled at '+available.length+' '+(available.length===1?'point':'points')+
+  const providers=[...new Set(available.map(({forecast})=>forecast.provider||'NWS'))].join(' / ');
+  reportLayer(layer,center?'Wind: '+providers+' forecast sampled at '+available.length+' '+(available.length===1?'point':'points')+
    ' · checked '+clock.format(center.fetched)+(available.length<points.length?' · partial coverage':'')+'. Tap an arrow for forecast times.':
-   'Wind: current NWS forecast unavailable.');
+   'Wind: current forecast unavailable.');
   const refreshAt=center?Math.min(...available.flatMap(({forecast})=>[
    forecast.fetched+ttl,Date.parse(forecast.period.endTime),
   ])):Date.now()+ttl;

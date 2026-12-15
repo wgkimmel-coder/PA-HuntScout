@@ -1495,6 +1495,25 @@ test('Wind shows current NWS winds and preserves the layer preference',async({pa
   expect(errors).toEqual([]);
 });
 
+test('Wind renders an attributed fallback forecast after an NWS 403',async({page})=>{
+  const errors=await setup(page,route=>route.fulfill({json:collection([])}));
+  await page.clock.setFixedTime(new Date('2026-12-14T16:32:00Z'));
+  await page.route('https://api.weather.gov/**',route=>route.fulfill({status:403}));
+  await page.route('https://api.open-meteo.com/v1/forecast?*',route=>route.fulfill({json:{
+    current_units:{wind_speed_10m:'mp/h',wind_direction_10m:'°'},
+    current:{time:Date.parse('2026-12-14T16:30:00Z')/1000,interval:900,wind_speed_10m:8.3,wind_direction_10m:203},
+  }}));
+  await page.goto(preview);
+  await toggleLayer(page,'Wind');
+  const marker=page.locator('.wind-marker').first();
+  await expect(marker).toContainText('8 mph');
+  await expect(marker.locator('.wind-arrow')).toHaveAttribute('data-bearing','23');
+  await marker.click();
+  await expect(page.locator('.leaflet-popup')).toContainText('Open-Meteo forecast wind · SSW → NNE');
+  await expect(page.getByRole('link',{name:'Weather data by Open-Meteo'})).toBeVisible();
+  expect(errors).toEqual([]);
+});
+
 test('official contour and hydrography tiles load',async({page})=>{
   test.skip(!process.env.KEYSTONE_LIVE_MAP,'Run the live provider test explicitly');
   test.setTimeout(110000);
