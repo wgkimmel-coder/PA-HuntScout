@@ -191,7 +191,7 @@ test('phone map fills the screen with five controls and a compass and keeps its 
       try{map.fire('click',{latlng:map.getCenter()})}
       finally{run.disabled=false}
     });
-    await expect(layers.getByRole('radio')).toHaveCount(3);
+    await expect(layers.getByRole('radio')).toHaveCount(4);
     await expect(layers.getByRole('checkbox')).toHaveCount(26);
     await expect(layers.getByText(/bigfoot/i)).toHaveCount(0);
     await expect(layers.getByLabel('Topographic',{exact:true})).toBeVisible();
@@ -1063,7 +1063,7 @@ test('offline preview cancels, downloads and navigates after a disconnected relo
     await expect(page.locator('#offlineCoverage')).toHaveText('Downloaded USGS map');
     await page.getByRole('button',{name:'Layers',exact:true}).click();
     const offlineLayers=page.locator('#mapLayersMenu');
-    await expect(offlineLayers.getByRole('radio')).toHaveCount(3);
+    await expect(offlineLayers.getByRole('radio')).toHaveCount(4);
     await expect(offlineLayers.getByRole('checkbox')).toHaveCount(26);
     await expect(offlineLayers.getByText(/bigfoot/i)).toHaveCount(0);
     if(await compact(page))await page.getByRole('button',{name:'Back to map',exact:true}).click();
