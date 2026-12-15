@@ -466,12 +466,9 @@
   },
  ];
 
- const normalize=text=>text.normalize('NFKD').toLowerCase().replace(/[’']/g,'');
 
  function initialize(link){
-  const get=id=>document.getElementById(id);
-  const search=get('mushroomSearch'),season=get('mushroomSeason'),picker=get('mushroomSpecies');
-  const body=get('mushroomBody'),status=get('mushroomStatus');
+  const body=document.getElementById('mushroomBody');
   function render(profile){
    body.replaceChildren();
    if(!profile)return;
@@ -495,19 +492,7 @@
    }
    body.append(link('Species description · MushroomExpert',expert+profile.reference+'.html'));
   }
-  function filter(){
-   const current=picker.value,term=normalize(search.value.trim());
-   const matches=profiles.filter(profile=>(!season.value||profile.seasons.includes(season.value))&&
-     normalize([profile.name,profile.aliases,profile.taxon].join(' ')).includes(term));
-   picker.replaceChildren(...matches.map(profile=>new Option(profile.name,profile.taxon)));
-   picker.disabled=!matches.length;
-   if(matches.some(profile=>profile.taxon===current))picker.value=current;
-   status.textContent=matches.length?matches.length+' guide '+(matches.length===1?'entry':'entries'):'No matching guide entries.';
-   render(matches.find(profile=>profile.taxon===picker.value));
-  }
-  picker.onchange=()=>render(profiles.find(profile=>profile.taxon===picker.value));
-  search.oninput=season.onchange=filter;
-  return filter;
+  return {entries:profiles,render};
  }
  root.keystoneMushrooms={initialize};
 })(globalThis);

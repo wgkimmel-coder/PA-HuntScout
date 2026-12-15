@@ -421,15 +421,14 @@
  }
  function initializeRules(){
   renderRegulationUpdates();
-  const picker=document.getElementById('guideRule');
   const field=document.getElementById('guideRuleUnit');
   const unit=document.getElementById('guideWMU');
   const body=document.getElementById('guideRuleBody');
-  picker.replaceChildren(...rules.map(rule=>new Option(rule.title,rule.id)));
+  let activeRule=rules[0];
   const units=turkeyUnits.flatMap(([list])=>list.split(' ')).sort();
   units.forEach(id=>unit.add(new Option(id,id)));
   function render(){
-   const rule=rules.find(item=>item.id===picker.value);
+   const rule=activeRule;
    field.hidden=!rule.unit;
    const information=document.createElement('dl');
    const rows=rule.rows(unit.value);
@@ -483,9 +482,11 @@
    status.hidden=!warning;
    body.replaceChildren(freshness,status,information,note,sources);
   }
-  picker.onchange=unit.onchange=render;
-  render();
-  return render;
+  unit.onchange=render;
+  return id=>{
+   activeRule=rules.find(item=>item.id===id);
+   render();
+  };
  }
  function officialLink(label,url){
   const link=document.createElement('a');
@@ -497,22 +498,8 @@
  }
  function initialize(showLayer){
   const dialog=document.getElementById('fieldGuide');
-  const mode=document.getElementById('guideMode');
   const refreshRules=initializeRules();
-  const huntingPanel=document.getElementById('guideHunting');
-  const campPanel=document.getElementById('guideCamp');
-  const topic=document.getElementById('guideCampTopic');
   const instructions=document.getElementById('guideCampBody');
-  const foodPanel=document.getElementById('guideFood');
-  const foodType=document.getElementById('guideFoodType');
-  const topics={
-   Fire:['Fire','Tinder and fire lays'],
-   Water:['Water treatment'],
-   Shelter:['Shelter','Pennsylvania camping rules'],
-   Food:['Food'],
-   'First Aid':['First Aid'],
-  };
-  for(const name of Object.keys(topics))topic.add(new Option(name,name));
   function renderTopic([name,steps,references,diagram]){
    const heading=document.createElement('h3');
    heading.textContent=name;
@@ -540,13 +527,10 @@
    return [heading,...visual,...paragraphs,...citations];
   }
   const mushroomPanel=document.getElementById('guideMushrooms');
-  const filterMushrooms=keystoneMushrooms.initialize(officialLink);
+  const {entries:mushroomEntries,render:renderMushroom}=keystoneMushrooms.initialize(officialLink);
   const ediblePanel=document.getElementById('guideEdibles');
-  const plantPicker=document.getElementById('guidePlant');
   const plantBody=document.getElementById('guidePlantBody');
-  for(const entry of [...ediblePlants].sort((a,b)=>a.name.localeCompare(b.name)))plantPicker.add(new Option(entry.name,entry.slug));
-  function renderPlant(){
-   const plant=ediblePlants.find(entry=>entry.slug===plantPicker.value);
+  function renderPlant(plant){
    const figure=document.createElement('figure'),image=document.createElement('img'), caption=document.createElement('figcaption');
    image.src='field-guide-photos/'+plant.photo;
    image.alt=plant.alt;
@@ -571,77 +555,13 @@
    }
    plantBody.replaceChildren(figure,...content,references);
   }
-  plantPicker.onchange=renderPlant;
-  function renderCamp(){
-   instructions.replaceChildren(...topics[topic.value].flatMap(name=>renderTopic(campcraft.find(entry=>entry[0]===name))));
-   if(topic.value==='Shelter'){
-    const fieldList=fields=>{
-     const list=document.createElement('dl');
-     for(const [label,value] of fields){
-      const term=document.createElement('dt');
-      term.textContent=label;
-      const description=document.createElement('dd');
-      description.textContent=value;
-      list.append(term,description);
-     }
-     return list;
-    };
-    const shelterCategory=(name,entries)=>{
-     const category=document.createElement('details');
-     const title=document.createElement('summary');
-     title.textContent=name;
-     category.append(title,...entries);
-     instructions.append(category);
-    };
-    for(const [name,pitches] of tarpShelterGroups){
-     const sizing=document.createElement('p');
-     sizing.textContent='Sizes are examples for a solo practice pitch. Usable space depends on pitch height, cut and tie-outs. Use reinforced anchor points and practice in fair weather.';
-     const entries=pitches.map(([title,size,materials,construction,rigging,advantages,disadvantages,weather,lines,caption])=>{
-      const entry=document.createElement('article');
-      entry.append(...renderTopic([title,[],[],{caption,art:lines.join('\n')}]),fieldList([
-       ['Materials',materials],['Example tarp dimensions',size],['Construction',construction],['Rigging',rigging],
-       ['Advantages',advantages],['Disadvantages',disadvantages],['Weather suitability',weather],
-      ]));
-      return entry;
-     });
-     shelterCategory(name,[sizing,...entries]);
-    }
-    const entries=semiPermanentShelters.slice(1).map((shelter,index)=>{
-     const [materials,advantages,disadvantages,weather]=structuralShelterFields[index];
-     const entry=document.createElement('article');
-     const [heading,diagram,...guidance]=renderTopic(shelter);
-     const construction=document.createElement('h4');
-     construction.textContent='Construction and rigging';
-     entry.append(heading,diagram,fieldList([
-      ['Materials',materials],['Advantages',advantages],['Disadvantages',disadvantages],['Weather suitability',weather],
-     ]),construction,...guidance);
-     return entry;
-    });
-    shelterCategory('Semi-Permanent Bushcraft Shelters',[...renderTopic(semiPermanentShelters[0]),...entries]);
-   }
-   foodPanel.hidden=topic.value!=='Food';
-   ediblePanel.hidden=foodType.value!=='edibles';
-   mushroomPanel.hidden=foodType.value!=='mushrooms';
-   if(!foodPanel.hidden){
-    if(!mushroomPanel.hidden)filterMushrooms();
-    else if(!plantBody.firstChild)renderPlant();
-   }
-  }
-  topic.onchange=renderCamp;
-  foodType.onchange=renderCamp;
-  mode.onchange=()=>{
-   huntingPanel.hidden=mode.value!=='species';
-   campPanel.hidden=mode.value!=='camp';
-   document.getElementById('guideRegulations').hidden=mode.value!=='regulations';
-   if(mode.value==='regulations')refreshRules();
-  };
-  renderCamp();
-  const picker=document.getElementById('guideSpecies');
+  const hunting=document.getElementById('guideHunting');
+  const regulations=document.getElementById('guideRegulations');
+  const regulationUpdates=document.getElementById('guideRegulationUpdates');
   const layers=document.getElementById('guideLayer');
   const links=document.getElementById('guideSources');
-  for(const [key,entry] of Object.entries(species))picker.add(new Option(entry.name,key));
-  function render(){
-   const entry=species[picker.value];
+  const mapButton=document.getElementById('guideMap');
+  function renderSpecies(entry){
    const note=document.documentElement.hasAttribute('data-scout-retired')
     ?entry.note.replace(' The Scout tools provide terrain and straight-line access estimates.','')
     :entry.note;
@@ -653,13 +573,184 @@
     return li;
    }));
   }
-  picker.onchange=render;
-  render();
-  document.getElementById('toolsFieldGuide').onclick=()=>keystoneFieldLayout.openScreen(dialog.id);
-  document.getElementById('guideMap').onclick=()=>{
+  mapButton.onclick=()=>{
    showLayer(layers.value);
    keystoneFieldLayout.exitScreens();
   };
+
+  function fieldList(fields){
+   const list=document.createElement('dl');
+   for(const [label,value] of fields){
+    const term=document.createElement('dt'),description=document.createElement('dd');
+    term.textContent=label;
+    description.textContent=value;
+    list.append(term,description);
+   }
+   return list;
+  }
+  function article(title,keywords,show){
+   return {title,keywords,show};
+  }
+  function campArticle(entry){
+   return article(entry[0],'',()=>{
+    instructions.replaceChildren(...renderTopic(entry).slice(1));
+    return instructions;
+   });
+  }
+  const shelterGroups=tarpShelterGroups.map(([title,pitches])=>({title,children:pitches.map(
+   ([name,size,materials,construction,rigging,advantages,disadvantages,weather,lines,caption])=>article(name,title,()=>{
+    const sizing=document.createElement('p');
+    sizing.textContent='Sizes are examples for a solo practice pitch. Usable space depends on pitch height, cut and tie-outs. Use reinforced anchor points and practice in fair weather.';
+    instructions.replaceChildren(sizing,...renderTopic([name,[],[],{caption,art:lines.join('\n')}]).slice(1),fieldList([
+     ['Materials',materials],['Example tarp dimensions',size],['Construction',construction],['Rigging',rigging],
+     ['Advantages',advantages],['Disadvantages',disadvantages],['Weather suitability',weather],
+    ]));
+    return instructions;
+   }),
+  )}));
+  shelterGroups.push({title:'Semi-Permanent Bushcraft Shelters',children:semiPermanentShelters.map((entry,index)=>{
+   if(index===0)return campArticle(entry);
+   return article(entry[0],'Semi-Permanent Bushcraft Shelters',()=>{
+    const [,diagram,...guidance]=renderTopic(entry);
+    const [materials,advantages,disadvantages,weather]=structuralShelterFields[index-1];
+    const construction=document.createElement('h3');
+    construction.textContent='Construction and rigging';
+    instructions.replaceChildren(diagram,fieldList([
+     ['Materials',materials],['Advantages',advantages],['Disadvantages',disadvantages],['Weather suitability',weather],
+    ]),construction,...guidance);
+    return instructions;
+   });
+  })});
+  const mushroomSeason=document.getElementById('mushroomSeason');
+  const mushrooms={title:'Mushrooms',filter:document.getElementById('guideMushroomFilter'),children:
+   mushroomEntries.map(profile=>({
+    ...article(profile.name,profile.aliases+' '+profile.taxon,()=>{
+     renderMushroom(profile);
+     return mushroomPanel;
+    }),seasons:profile.seasons,
+   })),
+  };
+  const campEntry=name=>campArticle(campcraft.find(entry=>entry[0]===name));
+  const home={title:'Field guide',children:[
+   {title:'Hunting and fishing',children:Object.entries(species).map(([id,entry])=>article(entry.name,id,()=>{
+    renderSpecies(entry);
+    return hunting;
+   }))},
+   {title:'Bushcraft',children:[
+    {title:'Fire',children:[campEntry('Fire'),campEntry('Tinder and fire lays')]},
+    {title:'Water',children:[campEntry('Water treatment')]},
+    {title:'Shelter',children:[{...campEntry('Shelter'),title:'Shelter basics'},...shelterGroups,campEntry('Pennsylvania camping rules')]},
+    {title:'Food',children:[{...campEntry('Food'),title:'Food and camp hygiene'},
+     {title:'Wild Edibles',children:[...ediblePlants].sort((a,b)=>a.name.localeCompare(b.name)).map(plant=>
+      article(plant.name,plant.scientific,()=>{
+       renderPlant(plant);
+       return ediblePanel;
+      }))},mushrooms]},
+    campEntry('First Aid'),
+   ]},
+   {title:'PA Regulations',children:[...rules.map(rule=>article(rule.title,rule.id+' regulations',()=>{
+    refreshRules(rule.id);
+    return regulations;
+   })),article('What’s New',"what's new regulation updates",()=>regulationUpdates)]},
+  ]};
+
+  const list=document.getElementById('guideBrowse');
+  const reader=document.getElementById('guideReader');
+  const library=document.getElementById('guideLibrary');
+  const search=document.getElementById('guideSearch');
+  const back=document.getElementById('guideBack');
+  const heading=document.getElementById('guidePageTitle');
+  const filterSlot=document.getElementById('guideFilter');
+  const breadcrumb=document.getElementById('guidePath');
+  const trail=[];
+  let current={page:home,path:[],query:'',top:0,focus:null,searchTop:0};
+  function index(entries,path=[]){
+   return entries.flatMap(entry=>entry.children?
+    [{entry,path},...index(entry.children,[...path,entry.title])]:[{entry,path}]);
+  }
+  const all=index(home.children);
+  const normalize=text=>text.toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,' ').trim();
+  function open(entry,path,button){
+   current.top=dialog.scrollTop;
+   current.focus=[...list.querySelectorAll('button')].indexOf(button);
+   trail.push(current);
+   current={page:entry,path,query:'',top:0,focus:null,searchTop:0};
+   renderPage();
+   heading.focus({preventScroll:true});
+  }
+  function renderList(){
+   const {page,path,query}=current;
+   const terms=normalize(query).split(' ').filter(Boolean);
+   const filter=page===mushrooms?mushroomSeason.value:'';
+   const entries=terms.length?(page===mushrooms?index(page.children,[...path,page.title]):all):
+    page.children.map(entry=>({entry,path:page===home?[]:[...path,page.title]}));
+   const matches=entries.filter(({entry,path})=>
+    (!filter||entry.seasons?.includes(filter))&&terms.every(word=>normalize(
+     [entry.title,entry.keywords,...path].join(' ')).includes(word)));
+   list.replaceChildren(...matches.map(({entry,path})=>{
+    const item=document.createElement('li'),button=document.createElement('button');
+    button.type='button';
+    button.textContent=entry.title;
+    if(terms.length&&path.length){
+     const context=document.createElement('small');
+     context.textContent=path.join(' / ');
+     button.append(context);
+    }
+    button.onclick=()=>open(entry,path,button);
+    item.append(button);
+    return item;
+   }));
+   const empty=document.getElementById('guideNoResults');
+   empty.hidden=matches.length>0;
+  }
+  function renderPage(){
+   const {page,path,query,top}=current;
+   library.append(...reader.children,...filterSlot.children);
+   const reading=Boolean(page.show&&!page.children);
+   heading.textContent=page===home?'':query?'Search results':page.title;
+   heading.hidden=page===home&&!query;
+   breadcrumb.textContent=reading?path.join(' / '):'';
+   breadcrumb.hidden=!breadcrumb.textContent;
+   back.hidden=!trail.length&&!query;
+   search.value=query;
+   list.hidden=reading;
+   reader.hidden=!reading;
+   if(reading){
+    document.getElementById('guideNoResults').hidden=true;
+    reader.append(page.show());
+   }else{
+    if(page.filter)filterSlot.append(page.filter);
+    renderList();
+   }
+   dialog.scrollTop=top;
+   if(current.focus!==null)list.querySelectorAll('button')[current.focus]?.focus({preventScroll:true});
+  }
+  search.oninput=()=>{
+   if(!current.query)current.searchTop=dialog.scrollTop;
+   if(current.page.show){
+    trail.push(current);
+    current={page:home,path:[],query:'',top:0,focus:null,searchTop:0};
+   }
+   current.query=search.value;
+   current.focus=null;
+   current.top=current.query?0:current.searchTop;
+   renderPage();
+  };
+  mushroomSeason.onchange=renderList;
+  back.onclick=()=>{
+   if(current.query){
+    current.query='';
+    current.top=current.searchTop;
+    renderPage();
+    search.focus({preventScroll:true});
+    return;
+   }
+   if(!trail.length)return;
+   current=trail.pop();
+   renderPage();
+  };
+  renderPage();
+  document.getElementById('toolsFieldGuide').onclick=()=>keystoneFieldLayout.openScreen(dialog.id);
  }
  root.keystoneFieldGuide={initialize,officialLink,troutRules,fishing,pheasantInfo,pfbcStocking,regulationEditions,regulationFreshness};
 })(globalThis);

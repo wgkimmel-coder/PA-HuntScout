@@ -209,8 +209,6 @@ dialog form{float:right;margin-left:5px}
 #offlineList li{display:flex;align-items:center;flex-wrap:wrap;gap:6px;padding:8px 0;border-top:1px solid var(--edge)}
 #offlineList li span{flex-basis:100%}
 
-#guideHunting,#guideCamp,#guideEdibles{margin-top:12px}
-#guideMode,#guideCampTopic,#guidePlant{min-height:48px;max-width:100%}
 #guidePlantBody figure{margin:14px 0}
 #guidePlantBody img{display:block;max-width:100%;max-height:240px;width:auto;height:auto}
 #guidePlantBody figcaption{font-size:.8rem;margin-top:5px}
@@ -240,7 +238,6 @@ dialog form{float:right;margin-left:5px}
 
 
 #guideMushrooms{margin-top:12px}
-#mushroomSearch{box-sizing:border-box;width:100%;min-height:44px}
 #mushroomBody figure{margin:14px 0}
 #mushroomBody img{display:block;max-width:100%;max-height:280px;width:auto;height:auto}
 #mushroomBody figcaption{font-size:.8rem;margin-top:5px}
@@ -284,3 +281,48 @@ dialog form{float:right;margin-left:5px}
 .forecast-popup details { margin: .65em 0; }
 .forecast-popup ul { padding-inline-start: 1.2em; }
 .forecast-popup li { margin-bottom: .35em; }
+
+/* The field manual keeps one reading column and uses list rows for navigation. */
+#fieldGuide{
+ width:min(100% - 16px,37rem);box-sizing:border-box;
+ max-height:min(100dvh - 16px,52rem);
+ padding:12px clamp(12px,4vw,24px) 24px;
+ overscroll-behavior:contain;overflow:auto;
+}
+#fieldGuideTitle{display:flex;align-items:center;min-height:48px;margin:0;font-size:1rem}
+#fieldGuide form button,#guideToolbar button,#guideReader :is(button,select),#guideMushroomFilter select{
+ min-height:48px;max-width:100%;
+}
+#guideToolbar{
+ clear:both;position:sticky;top:0;z-index:1;background:var(--sheet);
+ display:flex;align-items:center;gap:8px;padding:4px 0;margin:4px 0 12px;
+}
+#guideSearch{
+ box-sizing:border-box;min-width:0;width:100%;min-height:48px;padding:8px 10px;
+ background:var(--surface);color:var(--text);border:1px solid var(--edge);border-radius:6px;font:inherit;
+}
+#guideSearch::placeholder{color:var(--muted);opacity:1}
+.fieldMobile #fieldGuide{
+ padding-left:max(12px,env(safe-area-inset-left),calc((100vw - 40rem)/2));
+ padding-right:max(12px,env(safe-area-inset-right),calc((100vw - 40rem)/2));
+}
+#guideBack{flex:none}
+#guidePageTitle{font-size:1.2rem;margin:8px 0 12px;overflow-wrap:anywhere}
+#guidePath{color:var(--muted);font-size:.85rem;margin:0}
+#fieldGuide #guideBrowse{list-style:none;padding:0;margin:0}
+#guideBrowse li{border-bottom:1px solid var(--edge)}
+#guideBrowse button{
+ width:100%;min-height:52px;padding:9px 0;border:0;border-radius:0;
+ background:transparent;color:var(--text);font:inherit;text-align:left;white-space:normal;
+}
+#guideBrowse button:is(:hover,:focus-visible){background:var(--surface)}
+#guideBrowse small{display:block;color:var(--muted);margin-block-start:3px}
+#guideReader{line-height:1.55;overflow-wrap:anywhere}
+#guideReader :is(h3,h4){font-size:1rem;margin:18px 0 4px}
+#guideReader :is(p,dl,ul,figure){margin:0 0 14px}
+#guideReader dt{font-weight:700}
+#guideReader dd{margin:0 0 10px}
+#guideReader a{color:var(--accent)}
+#guideReader pre{margin:0 0 4px}
+#guideReader #guideCampBody figure{border:0;padding:0}
+#guideMushroomFilter{margin-bottom:8px}

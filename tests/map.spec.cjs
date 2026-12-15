@@ -74,6 +74,13 @@ async function closeToolsIfOpen(page){
   if(await tools.isVisible())await tools.getByRole('button',{name:'Back to map',exact:true}).click();
 }
 
+const guideBack=page=>page.locator('#guideBack');
+const guideRows=page=>page.locator('#guideBrowse');
+const guideTopic=(page,name)=>guideRows(page).getByRole('button',{name,exact:true}).click();
+async function guidePath(page,...names){
+  while(await guideBack(page).isVisible())await guideBack(page).click();
+  for(const name of names)await guideTopic(page,name);
+}
 async function openGuide(page){
   await fieldTool(page,'#toolsFieldGuide');
 }
@@ -208,8 +215,8 @@ test('phone map fills the screen with five controls and a compass and keeps its 
     await page.getByRole('button',{name:'Back to map',exact:true}).tap();
     await fieldTool(page,'#toolsFieldGuide');
     const guide=page.getByRole('dialog',{name:'Field guide'});
-    await guide.getByLabel('Guide',{exact:true}).selectOption('camp');
-    await expect(guide.getByLabel('Topic')).toBeVisible();
+    await guideTopic(page,'Bushcraft');
+    await expect(guideRows(page)).toContainText('Shelter');
     await guide.getByRole('button',{name:/Back to/}).tap();
     await expect(page.locator('#gpsStatus')).toContainText('Following');
     const after=await page.evaluate(()=>[map.getCenter(),map.getZoom()]);
@@ -1019,45 +1026,46 @@ test('offline preview cancels, downloads and navigates after a disconnected relo
     await expect(page.locator('.leaflet-image-layer')).toBeVisible();
     expect(await page.evaluate(()=>gps.active)).toBe(false);
     await fieldTool(page,'#toolsFieldGuide');
-    await page.getByLabel('Guide',{exact:true}).selectOption('camp');
-    await page.getByLabel('Topic',{exact:true}).selectOption('Food');
-    await page.getByLabel('Food guide').selectOption('mushrooms');
+    await guidePath(page,'Bushcraft','Food','Mushrooms');
     const mushroomGuide=page.locator('#fieldGuide');
+    const search=mushroomGuide.getByRole('searchbox');
+    await search.fill('maitake');
+    await expect(guideRows(page).getByRole('button')).toHaveCount(1);
+    await guideRows(page).getByRole('button').click();
     await expect(mushroomGuide.getByRole('link',{name:'Poison Control at 1-800-222-1222'})).toBeVisible();
-    await expect(page.locator('#mushroomSpecies')).toHaveValue('Grifola frondosa');
+    await expect(page.locator('#mushroomBody')).toContainText('Grifola frondosa');
     await expect.poll(()=>page.locator('#mushroomBody img').evaluateAll(images=>
       images.length===2&&images.every(image=>image.complete&&image.naturalWidth>0))).toBe(true);
-    await page.getByLabel('Search mushrooms').fill('maitake');
-    await expect(page.locator('#mushroomStatus')).toHaveText('1 guide entry');
-    await page.getByLabel('Search mushrooms').fill('destroying angel');
-    await expect(page.locator('#mushroomBody')).toContainText('Deadly poisonous');
-    await expect.poll(()=>page.locator('#mushroomBody img').evaluate(image=>image.naturalWidth)).toBeGreaterThan(0);
+    await guideBack(page).click();
+    await expect(search).toHaveValue('maitake');
+    await search.fill('destroying angel');
     await page.getByLabel('Fruiting season').selectOption('Spring');
-    await expect(page.locator('#mushroomStatus')).toContainText('No matching guide entries');
+    await expect(page.locator('#guideNoResults')).toBeVisible();
     await page.getByLabel('Fruiting season').selectOption('Fall');
-    await page.getByLabel('Search mushrooms').fill('false parasol');
-    await expect(page.locator('#mushroomSpecies')).toHaveValue('Chlorophyllum molybdites');
-    await expect(page.locator('#mushroomBody')).toContainText('Poisonous');
-    await expect.poll(()=>page.locator('#mushroomBody img').evaluateAll(images=>
-      images.length===2&&images.every(image=>image.complete&&image.naturalWidth>0))).toBe(true);
-    await page.getByLabel('Search mushrooms').fill('pigskin poison puffball');
-    await expect(page.locator('#mushroomSpecies')).toHaveValue('Scleroderma citrinum');
-    await expect(page.locator('#mushroomBody')).toContainText('Poisonous');
-    await expect.poll(()=>page.locator('#mushroomBody img').evaluate(image=>image.naturalWidth)).toBeGreaterThan(0);
-    for(const [alias,taxon] of [['giant white puffball','Calvatia gigantea'],["lawyer's wig",'Coprinus comatus']]){
-      await page.getByLabel('Search mushrooms').fill(alias);
-      await expect(page.locator('#mushroomSpecies')).toHaveValue(taxon);
-      await expect(page.locator('#mushroomBody')).toContainText('expert');
-      await expect.poll(()=>page.locator('#mushroomBody img').evaluate(image=>image.naturalWidth)).toBeGreaterThan(0);
-    }
-    await page.getByLabel('Search mushrooms').fill('');
-    await page.getByLabel('Fruiting season').selectOption('');
-    const species=page.locator('#mushroomSpecies');
-    await expect(species.locator('option')).toHaveCount(30);
-    for(const taxon of await species.locator('option').evaluateAll(options=>options.map(o=>o.value))){
-      await species.selectOption(taxon);
+    for(const [alias,taxon,warning] of [
+      ['destroying angel','Amanita','Deadly poisonous'],
+      ['false parasol','Chlorophyllum molybdites','Poisonous'],
+      ['pigskin poison puffball','Scleroderma citrinum','Poisonous'],
+      ['giant white puffball','Calvatia gigantea','expert'],["lawyer's wig",'Coprinus comatus','expert'],
+    ]){
+      await search.fill(alias);
+      await expect(guideRows(page).getByRole('button')).toHaveCount(1);
+      await guideRows(page).getByRole('button').click();
+      await expect(page.locator('#mushroomBody')).toContainText(taxon);
+      await expect(page.locator('#mushroomBody')).toContainText(warning);
       await expect.poll(()=>page.locator('#mushroomBody img').evaluateAll(images=>
         images.length>0&&images.every(image=>image.complete&&image.naturalWidth>0))).toBe(true);
+      await guideBack(page).click();
+    }
+    await search.fill('');
+    await page.getByLabel('Fruiting season').selectOption('');
+    const mushrooms=guideRows(page).getByRole('button');
+    await expect(mushrooms).toHaveCount(30);
+    for(let index=0;index<30;index++){
+      await mushrooms.nth(index).click();
+      await expect.poll(()=>page.locator('#mushroomBody img').evaluateAll(images=>
+        images.length>0&&images.every(image=>image.complete&&image.naturalWidth>0))).toBe(true);
+      await guideBack(page).click();
     }
     await mushroomGuide.getByRole('button',{name:'Back to Field tools'}).click();
     await closeToolsIfOpen(page);
@@ -1095,82 +1103,74 @@ test('offline preview cancels, downloads and navigates after a disconnected relo
     await closeToolsIfOpen(page);
     await openGuide(page);
     const guide=page.getByRole('dialog',{name:'Field guide'});
-    await guide.getByLabel('Guide',{exact:true}).selectOption('camp');
-    await guide.getByLabel('Topic').selectOption('Water');
-    await expect(guide).toContainText('rolling boil for 1 minute');
-    await expect(guide).toContainText('filter and then disinfect');
-    await expect(guide.getByLabel('Topic').locator('option')).toHaveText(['Fire','Water','Shelter','Food','First Aid']);
-    await guide.getByLabel('Topic').selectOption('First Aid');
-    await expect(guide).toContainText('Carry a first aid kit');
-    await guide.getByLabel('Topic').selectOption('Shelter');
-    await expect(guide).toContainText('March 1 through May 25');
+    await guidePath(page,'Bushcraft');
+    await expect(guideRows(page).getByRole('button')).toHaveText(['Fire','Water','Shelter','Food','First Aid']);
+    await guideTopic(page,'Water');
+    await guideTopic(page,'Water treatment');
+    await expect(guide.locator('#guideReader')).toContainText('rolling boil for 1 minute');
+    await expect(guide.locator('#guideReader')).toContainText('filter and then disinfect');
+    await guidePath(page,'Bushcraft','First Aid');
+    await expect(guide.locator('#guideReader')).toContainText('Carry a first aid kit');
+    await guidePath(page,'Bushcraft','Shelter','Pennsylvania camping rules');
+    await expect(guide.locator('#guideReader')).toContainText('March 1 through May 25');
     await expect(guide.getByRole('link',{name:/State parks/})).toHaveAttribute('href',/s11\.218\.html/);
-    await guide.getByLabel('Topic',{exact:true}).selectOption('Food');
-    await guide.getByLabel('Food guide').selectOption('edibles');
-    await expect(guide).toContainText('A photo or location alone cannot confirm edibility');
-    await expect(guide.getByRole('link',{name:'Poison Control at 1-800-222-1222'}))
-      .toHaveAttribute('href','tel:18002221222');
-    await guide.getByLabel('Guide',{exact:true}).selectOption('camp');
-    const topics=guide.getByLabel('Topic');
-    await topics.selectOption('Shelter');
-    const shelter = guide.locator('#guideCampBody');
+    await guideBack(page).click();
     const shelterGroups=[
       ['Tarp Tents',['Pyramid','Modified pyramid','Plow point','Adirondack','Enclosed A-frame','Holden tent']],
       ['Tarp Shelters',['Traditional lean-to','Open A-frame','Diamond fly','Wedge','Storm configurations']],
-      ['Semi-Permanent Bushcraft Shelters',['Timber-frame lean-to','Substantial A-frame shelter',
-        'Super shelter','Traditional longhunter canvas and oilcloth camp','Small woodland log cabin']],
+      ['Semi-Permanent Bushcraft Shelters',['Site, permissions and safety','Timber-frame lean-to',
+        'Substantial A-frame shelter','Super shelter','Traditional longhunter canvas and oilcloth camp','Small woodland log cabin']],
     ];
-    await expect(shelter.locator(':scope > details > summary')).toHaveText(shelterGroups.map(([name])=>name));
-    for(const [name,entries] of shelterGroups){
-      const group=shelter.locator('details').filter({has:page.getByText(name,{exact:true})});
-      const summary=group.locator('summary');
-      await expect(group.locator('article:visible')).toHaveCount(0);
-      await summary.click();
-      await expect(group.locator('article h3')).toHaveText(entries);
+    for(const [group,entries] of shelterGroups){
+      await guideTopic(page,group);
+      await expect(guideRows(page).getByRole('button')).toHaveText(entries);
       for(const title of entries){
-        const entry=group.locator('article').filter({has:page.getByRole('heading',{name:title,exact:true})});
-        await expect(entry.locator('figure pre')).toBeVisible();
-        await expect(entry.locator('figcaption')).toHaveText(/.{40,}/);
-        await expect(entry.getByText('Materials',{exact:true})).toBeVisible();
-        await expect(entry.getByText('Advantages',{exact:true})).toBeVisible();
-        await expect(entry.getByText('Disadvantages',{exact:true})).toBeVisible();
-        await expect(entry.getByText('Weather suitability',{exact:true})).toBeVisible();
-        if(name.startsWith('Tarp')){
-          await expect(entry.getByText('Example tarp dimensions',{exact:true})).toBeVisible();
-          await expect(entry.getByText('Construction',{exact:true})).toBeVisible();
-          await expect(entry.getByText('Rigging',{exact:true})).toBeVisible();
-        }else await expect(entry.getByRole('heading',{name:'Construction and rigging'})).toBeVisible();
+        await guideTopic(page,title);
+        const entry=guide.locator('#guideReader');
+        if(title==='Site, permissions and safety'){
+          await expect(entry).toContainText('landowner’s written permission');
+          await expect(entry).toContainText('carbon monoxide alarms');
+          await expect(entry.getByRole('link',{name:/State Forest structures/})).toHaveAttribute('href',/s21\.122\.html/);
+          await expect(entry.getByRole('link',{name:/State Game Lands/})).toHaveAttribute('href',/s135\.41\.html/);
+        }else{
+          await expect(entry.locator('figure pre')).toBeVisible();
+          await expect(entry.locator('figcaption')).toHaveText(/.{40,}/);
+          for(const field of ['Materials','Advantages','Disadvantages','Weather suitability'])
+            await expect(entry.getByText(field,{exact:true})).toBeVisible();
+          if(group.startsWith('Tarp')){
+            for(const field of ['Example tarp dimensions','Construction','Rigging'])
+              await expect(entry.getByText(field,{exact:true})).toBeVisible();
+          }else await expect(entry.getByRole('heading',{name:'Construction and rigging'})).toBeVisible();
+        }
+        await guideBack(page).click();
       }
-      if(name.startsWith('Tarp'))await summary.click();
+      await guideBack(page).click();
     }
-    const category=shelter.locator('details').filter({hasText:'Semi-Permanent Bushcraft Shelters'});
-    await expect(category).toContainText('landowner’s written permission');
-    await expect(category).toContainText('carbon monoxide alarms');
-    await expect(category.getByRole('link',{name:/State Forest structures/})).toHaveAttribute('href',/s21\.122\.html/);
-    await expect(category.getByRole('link',{name:/State Game Lands/})).toHaveAttribute('href',/s135\.41\.html/);
-    await expect(category).not.toContainText(/debris hut/i);
-    await topics.selectOption('Fire');
+    await guidePath(page,'Bushcraft','Fire','Tinder and fire lays');
     await expect(guide.locator('#guideCampBody figure')).toBeVisible();
-    await guide.getByLabel('Topic',{exact:true}).selectOption('Food');
-    await guide.getByLabel('Food guide').selectOption('edibles');
-    const plants=guide.getByLabel('Plant',{exact:true});
+    await guidePath(page,'Bushcraft','Food','Wild Edibles');
+    const plants=guideRows(page).getByRole('button');
     const plantBody=guide.locator('#guidePlantBody');
-    await expect(plants.locator('option')).toHaveCount(30);
-    for(const id of await plants.locator('option').evaluateAll(options=>options.map(o=>o.value))){
-      await plants.selectOption(id);
+    await expect(plants).toHaveCount(30);
+    for(let index=0;index<30;index++){
+      await plants.nth(index).click();
       await expect(guide.getByRole('heading',{name:'Identification'})).toBeVisible();
       await expect(guide.getByRole('heading',{name:'Lookalikes and hazards'})).toBeVisible();
       await expect.poll(()=>plantBody.locator('img').evaluate(img=>img.complete&&img.naturalWidth>0)).toBe(true);
+      await guideBack(page).click();
     }
     for(const [label,lookalike,license] of [
       ['Allegheny blackberry','Pokeweed is poisonous','CC BY-SA 2.0'],
       ['Highbush blueberry','Virginia creeper','CC BY 2.0'],
       ['Wild strawberry','Poison ivy','CC BY-SA 2.0'],
     ]){
-      await guide.getByLabel('Plant',{exact:true}).selectOption({label});
-      await expect(guide).toContainText(lookalike);
+      await guideTopic(page,label);
+      await expect(guide.locator('#guideReader')).toContainText(lookalike);
+      await expect(guide.locator('#guideReader')).toContainText('A photo or location alone cannot confirm edibility');
+      await expect(guide.getByRole('link',{name:'Poison Control at 1-800-222-1222'})).toHaveAttribute('href','tel:18002221222');
       await expect(plantBody.getByRole('link',{name:license,exact:true})).toHaveAttribute('href',/^https:\/\/creativecommons\.org/);
       await expect.poll(()=>plantBody.locator('img').evaluate(img=>img.complete&&img.naturalWidth>0)).toBe(true);
+      await guideBack(page).click();
     }
   }finally{
     renameSync(folder+'-disconnected',folder);
@@ -1209,13 +1209,12 @@ test('preview install recovers from a temporary shell asset outage',async({page,
     expect((await page.reload()).fromServiceWorker()).toBe(true);
     await expect(page.locator('#topo')).toBeVisible();
     await fieldTool(page,'#toolsFieldGuide');
-    await page.getByLabel('Guide',{exact:true}).selectOption('camp');
-    await page.getByLabel('Topic').selectOption('Water');
+    await guidePath(page,'Bushcraft','Water','Water treatment');
     await expect(page.getByRole('dialog',{name:'Field guide'})).toContainText('filter and then disinfect');
-    await page.getByLabel('Guide',{exact:true}).selectOption('regulations');
-    await page.getByLabel('Species and season').selectOption('trout');
+    await guidePath(page,'PA Regulations','Trout · inland waters');
     await expect(page.getByRole('dialog',{name:'Field guide'})).toContainText('7 inches minimum');
-    await page.getByText('What’s New',{exact:true}).click();
+    await guideBack(page).click();
+    await guideTopic(page,'What’s New');
     await expect(page.locator('#guideRegulationUpdates')).toContainText('Current bundled edition 2026-27');
     await expect(page.locator('#guideRegulationUpdates')).toContainText('Last successful check');
     await expect(page.getByRole('link',{name:'Official PFBC publication'})).toBeVisible();
@@ -1225,6 +1224,45 @@ test('preview install recovers from a temporary shell asset outage',async({page,
   }
 });
 
+test('field guide lists topics, searches across categories and restores the previous position',async({page})=>{
+  await setup(page,route=>route.abort());
+  await page.goto(preview);
+  await openGuide(page);
+  const guide=page.locator('#fieldGuide');
+  const search=guide.getByRole('searchbox',{name:'Search field guide'});
+  await expect(guideRows(page).getByRole('button')).toHaveText(['Hunting and fishing','Bushcraft','PA Regulations']);
+  await expect(guide.locator('#guideReader')).toBeHidden();
+  await guidePath(page,'Bushcraft','Food','Wild Edibles');
+  const plant=guideRows(page).getByRole('button',{name:'Wild strawberry',exact:true});
+  await plant.scrollIntoViewIfNeeded();
+  const y=await guide.evaluate(element=>element.scrollTop);
+  expect(y).toBeGreaterThan(0);
+  await plant.click();
+  await expect(guide.locator('#guideReader')).toContainText('Fragaria virginiana');
+  await guideBack(page).click();
+  await expect(plant).toBeFocused();
+  expect(await guide.evaluate(element=>element.scrollTop)).toBeCloseTo(y,0);
+  await search.pressSequentially('open a-frame');
+  await expect(guideRows(page).getByRole('button')).toHaveCount(1);
+  await guideRows(page).getByRole('button').click();
+  await expect(guide.locator('#guidePageTitle')).toHaveText('Open A-frame');
+  await expect(guide.locator('figure pre:visible')).toHaveCount(1);
+  await guideBack(page).click();
+  await expect(search).toHaveValue('open a-frame');
+  await search.fill('nothing matches this');
+  await expect(guide.locator('#guideNoResults')).toBeVisible();
+  await guideBack(page).click();
+  await expect(plant).toBeVisible();
+  const geometry=await guide.evaluate(element=>({
+    fit:element.scrollWidth===element.clientWidth,
+    rowHeight:element.querySelector('#guideBrowse button').getBoundingClientRect().height,
+  }));
+  expect(geometry.fit).toBe(true);
+  expect(geometry.rowHeight).toBeGreaterThanOrEqual(48);
+  await page.setViewportSize({width:844,height:390});
+  expect(await guide.evaluate(element=>element.scrollWidth===element.clientWidth)).toBe(true);
+});
+
 test('regulations distinguish WMU seasons and water-specific exceptions',async({page})=>{
   await setup(page,route=>route.abort());
   await page.goto(preview);
@@ -1232,18 +1270,21 @@ test('regulations distinguish WMU seasons and water-specific exceptions',async({
   await expect(page.getByRole('button',{name:'PA Regulations',exact:true})).toHaveCount(0);
   await page.locator('#toolsFieldGuide').click();
   const guide=page.getByRole('dialog',{name:'Field guide'});
-  await guide.getByLabel('Guide',{exact:true}).selectOption('regulations');
-  const season=guide.getByLabel('Species and season');
+  await guidePath(page,'PA Regulations');
+  const selectRule=async name=>{
+    if(await guide.locator('#guideReader').isVisible())await guideBack(page).click();
+    await guideTopic(page,name);
+  };
   const wmu=guide.getByLabel('Wildlife Management Unit');
-  await season.selectOption('fall-turkey');
+  await selectRule('Fall wild turkey');
   await wmu.selectOption('5C');
   await expect(guide).toContainText('Closed to fall turkey hunting');
   await wmu.selectOption('4C');
   await expect(guide).toContainText('Oct. 31–Nov. 8, 2026');
-  await season.selectOption('deer-archery');
+  await selectRule('Deer · archery');
   await wmu.selectOption('2B');
   await expect(guide).toContainText('Sept. 19–Nov. 27, 2026');
-  await season.selectOption('trout');
+  await selectRule('Trout · inland waters');
   await expect(wmu).toBeHidden();
   await expect(guide).toContainText('7 inches minimum');
   await expect(guide).toContainText('Special water rules');
@@ -1257,25 +1298,28 @@ test('regulations show source dates and distinguish expired seasons from annual 
   await page.goto(preview);
   await openGuide(page);
   const guide=page.getByRole('dialog',{name:'Field guide'});
-  await guide.getByLabel('Guide',{exact:true}).selectOption('regulations');
-  const season=guide.getByLabel('Species and season');
+  await guidePath(page,'PA Regulations');
+  const selectRule=async name=>{
+    if(await guide.locator('#guideReader').isVisible())await guideBack(page).click();
+    await guideTopic(page,name);
+  };
   const warning=guide.locator('#guideRuleBody [role=status]');
-  await season.selectOption('deer-firearms');
+  await selectRule('Deer · regular firearms');
   await expect(guide).toContainText('Source dated November 24, 2026');
   await expect(warning).toBeHidden();
   await page.clock.setFixedTime(new Date('2026-12-14T05:00:00Z'));
-  await season.selectOption('deer-archery');
+  await selectRule('Deer · archery');
   await expect(warning).toBeHidden();
-  await season.selectOption('deer-firearms');
+  await selectRule('Deer · regular firearms');
   await expect(warning).toContainText('Expired season.');
   await page.clock.setFixedTime(new Date('2027-01-01T05:00:00Z'));
-  await season.selectOption('trout');
+  await selectRule('Trout · inland waters');
   await expect(guide).toContainText('Source dated February 27, 2026');
   await expect(warning).toContainText('Expired edition.');
-  await season.selectOption('deer-archery');
+  await selectRule('Deer · archery');
   await expect(warning).toBeHidden();
   await page.clock.setFixedTime(new Date('2027-07-01T04:00:00Z'));
-  await season.selectOption('spring-turkey');
+  await selectRule('Spring gobbler');
   await expect(warning).toContainText('Expired edition.');
 });
 
@@ -1295,13 +1339,12 @@ test('field guide links to official current information and opens mapped trout l
   await page.goto(preview);
   await page.evaluate(({latitude,longitude})=>map.setView([latitude,longitude],14),publicCenter);
   const guide=page.getByRole('dialog',{name:'Field guide'});
-  const species=guide.getByLabel('Species',{exact:true});
   const layer=guide.getByLabel('Map layer');
-  for(const value of ['squirrel','rabbit','grouse','pheasant','deer','bear','turkey','bass','walleye']){
+  for(const value of ['Squirrel','Cottontail rabbit','Ruffed grouse','Ring-necked pheasant','White-tailed deer','Black bear','Wild turkey','Bass','Walleye']){
     await openGuide(page);
-    await species.selectOption(value);
+    await guidePath(page,'Hunting and fishing',value);
     await expect(guide.getByRole('link').first()).toHaveAttribute('href',/^https:\/\/www\.pa\.gov\/agencies\//);
-    await guide.getByRole('button',{name:/Back to/}).click();
+    await guide.locator('form button').click();
   }
   await closeToolsIfOpen(page);
   for(const [name,color] of [
@@ -1310,7 +1353,7 @@ test('field guide links to official current information and opens mapped trout l
     ['Fishing special regulations','#ffd26b'],
   ]){
     await openGuide(page);
-    await species.selectOption('trout');
+    await guidePath(page,'Hunting and fishing','Trout');
     await expect(guide.getByRole('link',{name:'Current adult trout stocking schedule (PFBC)'}))
       .toHaveAttribute('href','https://fbweb.pa.gov/TroutStocking');
     await expect(guide.getByRole('link',{name:'PFBC trout stocking program and updates'}))
@@ -1321,7 +1364,7 @@ test('field guide links to official current information and opens mapped trout l
     await expect(page.locator('svg path[stroke="'+color+'"]').first()).toBeVisible();
   }
   await openGuide(page);
-  await species.selectOption('walleye');
+  await guidePath(page,'Hunting and fishing','Walleye');
   await layer.selectOption('PFBC Best Fishing Waters');
   await guide.getByRole('button',{name:'Show on map'}).click();
   await page.locator('svg path[fill="#87a9fd"]').first().click();
@@ -2597,8 +2640,7 @@ test('categorized Tools returns to the previous screen with Android-style and in
   else await expect(tools.locator('#toolsMark')).toBeVisible();
   await tools.getByRole('button',{name:'Field guide',exact:true}).click();
   const guide=page.getByRole('dialog',{name:'Field guide'});
-  await guide.getByLabel('Guide',{exact:true}).selectOption('camp');
-  await guide.getByLabel('Topic').selectOption('Water');
+  await guidePath(page,'Bushcraft','Water','Water treatment');
   await guide.getByRole('button',{name:'Back to Field tools'}).click();
   await expect(tools).toBeVisible();
   await tools.getByRole('button',{name:'Settings'}).click();
@@ -2609,7 +2651,7 @@ test('categorized Tools returns to the previous screen with Android-style and in
   await expect(tools).toBeVisible();
   await expect(settings).toBeHidden();
   await tools.getByRole('button',{name:'Field guide',exact:true}).click();
-  await expect(guide.getByLabel('Topic').locator('option:checked')).toHaveText('Water');
+  await expect(guide.locator('#guidePageTitle')).toHaveText('Water treatment');
   await page.goBack();
   await expect(tools).toBeVisible();
   await page.goBack();
