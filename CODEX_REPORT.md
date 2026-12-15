@@ -1,5 +1,11 @@
 # Keystone Fieldcraft development report
 
+## Field Guide 2.0 deployment correction
+
+The redesign existed in development commit `add3bf5` while the isolated public preview still served `8e80c34`. The live Field tools → Field guide route opened the only guide dialog and showed the old category and species dropdowns. The deployed offline shell also contained that release. Published the existing redesign as preview `8e3ae559992fcc9b109e8c6796e802a790986d34` and verified the public HTML, worker, guide assets, and regulation state against the release files. Production main remained at `96206d2a06ef06f22b481bb8e1236234120f7077`.
+
+Captured before and after screenshots on the same public route with the same Pixel 7 viewport configuration. The published app showed the new search field and three category rows, then opened the Pyramid shelter instructions and diagram after a disconnected reload. During Pages rollout one returning-browser reload still showed the old page. A controlled same-origin upgrade with the exact old and new deployments replaced shell cache `4a008fde1010360e553d` with `e06cd7e6b45884c852fd` and opened the new guide offline in the returning browser. A clean browser on public Pages also cached the new shell and opened it offline. The worker code and shelter content were preserved. [Pages deployment](https://github.com/wgkimmel-coder/Keystone-Fieldcraft-Preview/actions/runs/49646962615)
+
 ## Complete shelter assignment
 
 Organized Field Guide → Bushcraft → Shelter into three collapsible categories. **Tarp Tents** contains Pyramid, Modified pyramid, Plow point, Adirondack, Enclosed A-frame, and Holden tent. **Tarp Shelters** contains Traditional lean-to, Open A-frame, Diamond fly, Wedge, and Storm configurations. **Semi-Permanent Bushcraft Shelters** retains the timber-frame lean-to, substantial A-frame, super shelter, longhunter canvas and oilcloth camp, and small woodland log cabin.
