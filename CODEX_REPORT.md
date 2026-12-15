@@ -1,5 +1,11 @@
 # Keystone Fieldcraft development report
 
+## Field Guide shortcut cleanup
+
+Moved Field Guide into the former standalone Bushcraft slot under Tools → Field guides, ahead of PA Regulations. Removed its duplicate shortcut under Personal records. Bushcraft remains in the Field Guide selector with all existing topics, photographs, and offline content. The desktop More shortcut remains available.
+
+Source `8191c2c6310d01c87f14b2ddc6874e8775aa5634` was published as isolated preview `d2e5599c7519cc75f743ee0129ba8e04b69dd8b5`. All 41 unit and synthetic checks and 82 browser cases passed, with two expected skips. Local verification passed all 44 provider contracts and both official regulation edition checks. The hosted provider job failed twice before passing on the unchanged third attempt, with USFS connection timeouts reported on the second attempt. All three hosted jobs passed before publication. Public HTML and the service worker matched the bundle. Public portrait, landscape and desktop Chromium verified the new placement, Bushcraft topics, mushroom safety guidance and Back to Field tools. Production main was verified at `96206d2a06ef06f22b481bb8e1236234120f7077`. [Public preview](https://wgkimmel-coder.github.io/Keystone-Fieldcraft-Preview/) · [Hosted regression](https://github.com/wgkimmel-coder/PA-HuntScout/actions/runs/49455061948)
+
 ## Automated Scout retired
 
 The owner retired automated scouting. Public preview builds hide the mobile and desktop Scout controls, the search-to-Scout and starting-point actions, and the Scout-only road preference controls. They always open in map mode and reject scan execution, including attempts through the old Scout URL or the archived Run handler. Map selection still supports navigation and marking. Build fixtures retain Scout so the existing engine and offline terrain tests remain executable.
