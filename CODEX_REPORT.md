@@ -1,5 +1,11 @@
 # Keystone Fieldcraft development report
 
+## Regulations and duplicate shortcuts cleanup
+
+Removed the standalone PA Regulations shortcut. The same regulations browser is available through Tools → Field guide → PA Regulations, including WMU and species selection, date and edition warnings, official source links, and the live PFBC stocking calendar. Removed the desktop More tab because it contained only a duplicate Field Guide shortcut. Hid Mark Location in mobile Tools because the mobile map's Mark button opens the same dialog. Desktop Mark Location and contextual mark actions remain available. Maps, layers, guide content, settings and storage are outside the change.
+
+Published source `32263081154bebf53b815a1eba32f0540a562503` as isolated preview `925674de495672ab6493a388e863f3ec0ca7c56e`. All 41 unit and synthetic checks and 82 browser cases passed, with two expected skips. The first local browser run exhausted workspace disk space. Removing generated test fixtures allowed the full rerun to complete. The browser suite verified regulations from Field Guide on a disconnected reload. Local checks also passed all 44 provider contracts and both regulation editions. All three hosted jobs passed after an unchanged retry of live provider and layer-rendering failures. Public HTML and the service worker matched the build. Public portrait, landscape and desktop Chromium verified shortcut placement, trout regulations and official stocking link, Bushcraft content, and Back navigation. Production main remained at `96206d2a06ef06f22b481bb8e1236234120f7077`. [Public preview](https://wgkimmel-coder.github.io/Keystone-Fieldcraft-Preview/) · [Hosted regression](https://github.com/wgkimmel-coder/PA-HuntScout/actions/runs/49457325929)
+
 ## Field Guide shortcut cleanup
 
 Moved Field Guide into the former standalone Bushcraft slot under Tools → Field guides, ahead of PA Regulations. Removed its duplicate shortcut under Personal records. Bushcraft remains in the Field Guide selector with all existing topics, photographs, and offline content. The desktop More shortcut remains available.
