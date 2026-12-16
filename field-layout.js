@@ -4,7 +4,7 @@
  let stack=[],active=null,returning=false;
  function show(next){
   const dialog=next.length?document.getElementById(next.at(-1)):null;
-  if(dialog===active&&dialog?.open)return;
+  if(dialog===active&&dialog?.open){stack=next;return;}
   if(active){
    scrolls.set(active.id,active.scrollTop);
    active.close();
@@ -27,6 +27,12 @@
   const next=[...stack,id];
   history.pushState({...history.state,[historyKey]:{session,next}},'');
   show(next);
+ }
+ function pushScreenStep(id,state){
+  if(returning||active?.id!==id)return false;
+  stack=[...stack,id];
+  history.pushState({...history.state,...state,[historyKey]:{session,next:stack}},'');
+  return true;
  }
  function backScreen(){
   if(!stack.length||returning)return;
@@ -280,5 +286,5 @@
   });
   configure();
  }
- root.keystoneFieldLayout={initialize,initializeMobile,groupLayers,isMobile,openScreen,exitScreens};
+ root.keystoneFieldLayout={initialize,initializeMobile,groupLayers,isMobile,openScreen,pushScreenStep,backScreen,exitScreens};
 })(globalThis);

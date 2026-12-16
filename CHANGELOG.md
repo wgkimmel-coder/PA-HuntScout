@@ -1,5 +1,10 @@
 # Changelog
 
+## Field Guide 3.1
+
+- The guide arrow and browser Back now move one screen at a time. Returning restores the previous scroll position, search text and mushroom season filter.
+- Updated species, fieldcraft, and regulations descriptions with practical checks and limitations. The tile layout and shelter construction material are preserved.
+
 ## Field Guide 3.0
 
 - Browse subjects and topics in a compact two-column tile grid with woodland colors and offline icons.

@@ -17,62 +17,62 @@
  const species={
   pheasant:{
    name:'Ring-necked pheasant',
-   note:'PGC allocation sites are planned release locations. Check the official allocation map and access information for the current season.',
+   note:'Use the PGC allocation layer to find a planned pheasant release site. Check the current allocation page, public access and parking before leaving. A mapped release site does not tell you when birds were released or whether any are still there.',
    layers:[pheasant,openings,'PA State Game Lands','PGC parking and gates'],
    links:[['Pheasant allocations and access (PGC)',pheasantInfo],...smallGameRules('Pheasant','accordion-70bbeb7d22-item-275c07a6b0-button')],
   },
   squirrel:{
    name:'Squirrel',
-   note:'Use mapped forest cover and public-land boundaries to plan a scouting visit. Cover is a scouting clue, and animal presence is unverified.',
+   note:'Use forest cover and Game Lands boundaries to choose a walk on land you can access. In the woods, pause and listen for movement overhead or look for feeding sign below nut trees. A cover map cannot show this year’s nut crop or whether squirrels are using that stand.',
    layers:[cover,'PA State Game Lands','PGC parking and gates'],
    links:smallGameRules('Squirrel','accordion-70bbeb7d22-item-0312cc2d35-button'),
   },
   rabbit:{
    name:'Cottontail rabbit',
-   note:'Compare mapped openings and neighboring cover on land you can access. DCNR groups meadows, food plots and other herbaceous openings in one classification. Individual food plots and animal presence are unverified.',
+   note:'Walk the edge where a mapped opening meets brush rather than crossing the open ground first. The DCNR openings layer combines meadows, food plots and other herbaceous openings. Check cover and access on the ground because the layer cannot identify a specific food plot or confirm rabbits.',
    layers:[openings,cover,'PA State Game Lands','PGC parking and gates'],
    links:smallGameRules('Cottontail rabbit','accordion-70bbeb7d22-item-ff221c0e0d-button'),
   },
   grouse:{
    name:'Ruffed grouse',
-   note:'Use forest cover and public-land boundaries to plan a visit. The land-cover raster does not identify forest age or grouse presence.',
+   note:'Use forest cover and public-land boundaries to plan a walk, then look for dense young growth and brushy edges on the ground. The land-cover layer cannot distinguish a young stand from mature forest or tell you whether grouse are present.',
    layers:[cover,'PA State Game Lands','PGC parking and gates'],
-   links:smallGameRules('Ruffed grouse','accordion-70bbeb7d22-item-a136d74b2b-button'),
+   links:[...smallGameRules('Ruffed grouse','accordion-70bbeb7d22-item-a136d74b2b-button'),['Ruffed grouse habitat (PGC)','https://www.pa.gov/agencies/pgc/wildlife/discover-pa-wildlife/ruffed-grouse']],
   },
   deer:{
    name:'White-tailed deer',
-   note:'Use the selected point or GPS WMU when reading the current PGC rules. The Scout tools provide terrain and straight-line access estimates.',
+   note:'Use the WMU at your selected point or GPS position to look up the right deer season. Check antlerless license rules and land access before leaving. If you are near a unit boundary, confirm which side your route and hunting location fall on.',
    layers:['PA Wildlife Management Units','PA State Game Lands'],
    links:smallGameRules('Deer'),
   },
   bear:{
    name:'Black bear',
-   note:'Compare wooded travel corridors, saddles and public access, then inspect tracks and other sign in the field. Terrain can guide a visit. Confirm bear season, method and WMU rules on the official page.',
+   note:'Use contours, public boundaries and parking to plan a walk. Check for fresh tracks and feeding sign along the route. A mapped saddle only tells you where the ridge drops between higher points. Verify bear season, permitted methods and WMU rules before hunting.',
    layers:['USGS contours','PA Wildlife Management Units','PA State Game Lands','PGC parking and gates'],
    links:smallGameRules('Black bear'),
   },
   turkey:{
    name:'Wild turkey',
-   note:'Use terrain, forest openings and Game Lands boundaries to plan field checks. Verify the current turkey season and WMU rules before hunting.',
+   note:'Use openings and public-land boundaries to pick places to check from legal access. Look for tracks or scratching rather than assuming an opening is in use. Check the specific WMU, dates and hours for your turkey season before heading out.',
    layers:['USGS contours',openings,'PA Wildlife Management Units','PA State Game Lands'],
    links:[['Turkey hunting (PGC)','https://www.pa.gov/agencies/pgc/huntingandtrapping/get-started-hunting/turkey-hunting'],...smallGameRules('Turkey')],
   },
   trout:{
    name:'Trout',
-   note:'Waters on the map are PFBC classifications. For planned stockings by county and date, open the live PFBC schedule. It requires an internet connection, and scheduled events can change.',
+   note:'Turn on the stocked sections layer to find mapped reaches, then use the live PFBC schedule for planned stockings by county and date. The schedule requires internet access, and scheduled events can change. Compare the water’s classification and special rules before fishing.',
    layers:troutLayers,
    links:[['Current adult trout stocking schedule (PFBC)',pfbcStocking],['Trout and special regulations (PFBC)',troutRules],['PFBC trout stocking program and updates',pfbcStockingProgram],
     ['Trout water classifications (PFBC)','https://www.pa.gov/agencies/fishandboat/fishing/all-about-fish/catch-pa-fish/trout/trout-water-classifications']],
   },
   bass:{
    name:'Bass',
-   note:'Use the PFBC Best Fishing Waters layer to check mapped bass opportunities. Verify the rules for the specific water and public access.',
+   note:'Use PFBC Best Fishing Waters to shortlist waters by bass species, then check a nearby access point and the rules for that water. Inland rules include a catch-and-release period. Special water rules can set different limits.',
    layers:['PFBC Best Fishing Waters','Fishing and boating access','Fishing special regulations'],
    links:[['Bass seasons, sizes and creel limits (PFBC)',fishing+'/seasons-sizes-and-creel-limits']],
   },
   walleye:{
    name:'Walleye',
-   note:'Use the PFBC Best Fishing Waters layer to check mapped walleye opportunities. Verify water-specific rules and access.',
+   note:'Use PFBC Best Fishing Waters to shortlist walleye waters and the access layer to plan where to enter. Look up the rules for the exact water and date because a recommended water can have different seasons or limits from the statewide inland table.',
    layers:['PFBC Best Fishing Waters','Fishing and boating access'],
    links:[['Walleye seasons, sizes and creel limits (PFBC)',fishing+'/seasons-sizes-and-creel-limits']],
   },
@@ -242,8 +242,8 @@
    'Pitch a tent or tarp before dark. Keep a dry layer and sleeping pad between you and the ground. Leave ventilation and keep stoves outside.',
   ],[['NPS Ten Essentials',essentials]]],
   ['Fire',[
-   'Check posted restrictions and skip the fire during bans or windy conditions. Use a designated ring where allowed and keep water at hand.',
-   'Keep the fire small and attended. Drown the embers, stir, and repeat until the ashes are cold.',
+   'Use an existing fire ring where it is permitted to keep embers in one place. Read the posted restrictions before gathering fuel. Skip the fire during bans or when wind could carry sparks beyond the ring, and put water within reach before lighting.',
+   'Keep the fire small and stay with it. Before leaving, pour water over the embers and stir down into the ashes. Repeat until the ashes are cold throughout.',
   ],[['Smokey Bear campfire safety','https://smokeybear.com/campfire-safety']]],
   ['Tinder and fire lays',[
    'Where fires are permitted, collect a small handful of dry tinder such as torn paper or fine dry wood shavings. Keep kindling and a few small dry sticks ready before lighting. Use only fuel permitted at the site.',
@@ -254,17 +254,17 @@
   {caption:'Top view of a log-cabin lay. The open center lets air reach tinder and kindling.',
    art:['  ╔════════════╗','  ║            ║','  ║   tinder   ║','  ║            ║','  ╚════════════╝'].join('\n')}],
   ['Water treatment',[
-   'Carry water and a backup treatment method. If possible, let cloudy water settle and strain it through clean cloth before treatment.',
-   'Bring clear water to a rolling boil for 1 minute, or 3 minutes above 6,500 feet. If you cannot boil, filter and then disinfect the water according to the product directions. Most portable filters remove parasites but do not remove viruses or bacteria.',
+   'Carry drinking water and a backup treatment method. If the only usable source is cloudy, let sediment settle and pour the clearer water through a clean cloth before treatment. Straining removes debris and still leaves germs that need treatment.',
+   'Bring clear water to a rolling boil for 1 minute, or 3 minutes above 6,500 feet. If you cannot boil, filter and then disinfect the water according to the product directions. Check the filter label for what it removes. Many portable filters remove parasites, few remove viruses, and some leave bacteria behind.',
    'Choose a different source when you suspect fuel, chemical contamination, or harmful algal blooms. Boiling or disinfecting cannot make toxic contamination safe.',
   ],[['CDC water treatment for hiking and camping','https://www.cdc.gov/drinking-water/prevention/water-treatment-hiking-camping-traveling.html']]],
   ['Food',[
-   'Choose established sites where available. Keep food and scented items in an approved container or storage system for that site. Pack out trash and food scraps.',
-   'Use available toilets and follow local waste rules. Keep food, soap and wash water out of streams and lakes.',
+   'Use established campsites where allowed. Before you pack, check whether the site requires a bear-resistant container, a locker or another approved storage method. Store food, trash and scented items such as toothpaste together as the site requires. Pack out scraps and packaging.',
+   'Use available toilets and follow local waste rules. Carry dishwater away from the stream or lake and use the site’s approved disposal method. Keep food scraps, soap and wash water out of waterways.',
   ],[['NPS Leave No Trace principles','https://www.nps.gov/articles/leave-no-trace-seven-principles.htm']]],
   ['First Aid',[
-   'Carry a first aid kit and know how to use it. Check for scene hazards before helping. For a serious injury, contact emergency services and follow dispatcher instructions.',
-   'Leave a trip plan and return time with someone before departure. If disoriented, stop, assess hazards, and locate yourself before moving.',
+   'Carry a first aid kit you know how to use. Before approaching an injured person, check for hazards such as traffic, falling limbs or fast water. For a serious injury, contact emergency services and follow the dispatcher’s instructions.',
+   'Give someone your route and expected return time before departure. If you lose your bearings, stop and check your map and surroundings before moving farther. Avoid guessing at a shortcut.',
    'For an emergency, call 911 when you have service. Give your coordinates, group size, injury or hazard, and a callback number. Follow dispatcher instructions. If you cannot call, use a satellite SOS device if available.',
    'Stay put when safe, protect yourself from exposure, and make yourself visible. Move to immediate safety if the site is dangerous.',
   ],[['NPS outdoor emergency plan',emergency]]],
@@ -461,8 +461,8 @@
     information.append(term,detail);
    }
    const note=document.createElement('p');
-   note.textContent=rule.fish?'2026 inland-water snapshot. Special water rules may change these limits. See PFBC for your exact water.':
-    '2026–27 published regular seasons. Verify current exceptions, licenses and methods in the official PGC rules.';
+   note.textContent=rule.fish?'Special water rules can set different limits. Start with the inland table, then look up the season, size and daily limits for the exact water you plan to fish.':
+    'Check your WMU, hunting method and licenses in the current PGC rules before heading out. The dates here cover the listed regular seasons.';
    const sources=document.createElement('ul');
    const links=[['Official '+(rule.fish?'PFBC 2026 summary':'PGC seasons and bag limits'),rule.source]];
    if(rule.fish)links.push(['PFBC water-specific regulations',rule.id==='trout'?troutRules:fishing+'/seasons-sizes-and-creel-limits']);
@@ -562,10 +562,7 @@
   const links=document.getElementById('guideSources');
   const mapButton=document.getElementById('guideMap');
   function renderSpecies(entry){
-   const note=document.documentElement.hasAttribute('data-scout-retired')
-    ?entry.note.replace(' The Scout tools provide terrain and straight-line access estimates.','')
-    :entry.note;
-   document.getElementById('guideNote').textContent=note;
+   document.getElementById('guideNote').textContent=entry.note;
    layers.replaceChildren(...entry.layers.map(name=>new Option(name,name)));
    links.replaceChildren(...entry.links.map(([label,url])=>{
     const li=document.createElement('li');
@@ -662,8 +659,28 @@
   const filterSlot=document.getElementById('guideFilter');
   const exit=document.getElementById('guideExit');
   const searchToggle=document.getElementById('guideSearchToggle');
-  const trail=[];
-  let current={page:home,path:[],query:'',top:0,focus:null,searching:false};
+  const frames=[{page:home,path:[],query:'',top:0,focus:null,searching:false}];
+  let step=0,current=frames[0];
+  function advance(frame){
+   if(!keystoneFieldLayout.pushScreenStep(dialog.id,{keystoneGuideStep:step+1}))return false;
+   current.top=dialog.scrollTop;
+   current.season=mushroomSeason.value;
+   frames.splice(++step,frames.length,frame);
+   current=frame;
+   renderPage();
+   return true;
+  }
+  root.addEventListener('popstate',event=>{
+   if(!dialog.open)return;
+   const next=event.state?.keystoneGuideStep??0;
+   if(next===step||!frames[next])return;
+   current.top=dialog.scrollTop;
+   current.season=mushroomSeason.value;
+   step=next;
+   current=frames[step];
+   renderPage();
+   if(current.searching&&current.focus===null)search.focus({preventScroll:true});
+  });
   function index(entries,path=[],parent=home){
    return entries.flatMap(entry=>entry.children?
     [{entry,path,parent},...index(entry.children,[...path,entry.title],parent)]:[{entry,path,parent}]);
@@ -674,12 +691,9 @@
   ]);
   const normalize=text=>text.toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,' ').trim();
   function open(entry,path,parent,button){
-   current.top=dialog.scrollTop;
    current.focus=[...list.querySelectorAll('button')].indexOf(button);
-   trail.push(current);
-   current={page:entry,path,parent,query:'',top:0,focus:null,searching:false};
-   renderPage();
-   heading.focus({preventScroll:true});
+   if(advance({page:entry,path,parent,query:'',top:0,focus:null,searching:false}))
+    heading.focus({preventScroll:true});
   }
   const compactLabels={
    'Semi-Permanent Bushcraft Shelters':'Semi-permanent shelters',
@@ -721,12 +735,13 @@
    library.append(...reader.children,...filterSlot.children);
    const reading=Boolean(page.show&&!page.children&&!searching);
    heading.textContent=searching?'Search':page.title;
-   exit.hidden=trail.length>0;
-   back.hidden=!trail.length;
+   exit.hidden=step>0;
+   back.hidden=!step;
    search.hidden=!searching;
    searchToggle.hidden=searching;
    searchToggle.setAttribute('aria-expanded',String(searching));
    search.value=query;
+   if(page===mushrooms&&current.season!==undefined)mushroomSeason.value=current.season;
    list.hidden=reading;
    reader.hidden=!reading;
    if(reading){
@@ -740,11 +755,8 @@
    if(current.focus!==null)list.querySelectorAll('button')[current.focus]?.focus({preventScroll:true});
   }
   searchToggle.onclick=()=>{
-   current.top=dialog.scrollTop;
-   trail.push(current);
-   current={page:current.page===mushrooms?mushrooms:home,path:[],query:'',top:0,focus:null,searching:true};
-   renderPage();
-   search.focus({preventScroll:true});
+   if(advance({page:current.page===mushrooms?mushrooms:home,path:[],query:'',top:0,focus:null,searching:true}))
+    search.focus({preventScroll:true});
   };
   search.oninput=()=>{
    current.query=search.value;
@@ -753,13 +765,14 @@
    renderList();
   };
   mushroomSeason.onchange=renderList;
-  back.onclick=()=>{
-   if(!trail.length)return;
-   current=trail.pop();
-   renderPage();
-  };
+  back.onclick=keystoneFieldLayout.backScreen;
   renderPage();
-  document.getElementById('toolsFieldGuide').onclick=()=>keystoneFieldLayout.openScreen(dialog.id);
+  document.getElementById('toolsFieldGuide').onclick=()=>{
+   step=0;
+   current=frames[0];
+   renderPage();
+   keystoneFieldLayout.openScreen(dialog.id);
+  };
  }
  root.keystoneFieldGuide={initialize,officialLink,troutRules,fishing,pheasantInfo,pfbcStocking,regulationEditions,regulationFreshness};
 })(globalThis);

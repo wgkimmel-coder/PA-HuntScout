@@ -78,7 +78,9 @@ const guideBack=page=>page.locator('#guideBack');
 const guideRows=page=>page.locator('#guideBrowse');
 const guideTopic=(page,name)=>guideRows(page).getByRole('button',{name,exact:true}).click();
 async function guidePath(page,...names){
-  while(await guideBack(page).isVisible())await guideBack(page).click();
+  while(await guideBack(page).isVisible()){
+    await Promise.all([page.waitForEvent('framenavigated'),guideBack(page).click()]);
+  }
   for(const name of names)await guideTopic(page,name);
 }
 async function openGuide(page){
@@ -1274,6 +1276,40 @@ test('field guide tiles open topics, search across categories and restore the pr
   expect(geometry.rowHeight).toBeGreaterThanOrEqual(48);
   await page.setViewportSize({width:844,height:390});
   expect(await guide.evaluate(element=>element.scrollWidth===element.clientWidth)).toBe(true);
+});
+
+test('Field Guide browser Back and the arrow traverse one topic or search screen at a time',async({page})=>{
+  await setup(page,route=>route.abort());
+  await page.goto(preview);
+  await openGuide(page);
+  const guide=page.getByRole('dialog',{name:'Field guide'});
+  const title=guide.locator('#guidePageTitle');
+  await guidePath(page,'Shelter','Tarp Shelters','Open A-frame');
+  await page.goBack();
+  await expect(title).toHaveText('Tarp Shelters');
+  await expect(guideRows(page).getByRole('button',{name:'Open A-frame',exact:true})).toBeFocused();
+  await guideBack(page).click();
+  await expect(title).toHaveText('Shelter');
+  await page.goBack();
+  await expect(title).toHaveText('Field guide');
+  await guideTopic(page,'Mushrooms');
+  await guide.getByRole('button',{name:'Search field guide'}).click();
+  await guide.getByLabel('Fruiting season').selectOption('Fall');
+  const search=guide.getByRole('searchbox');
+  await search.fill('maitake');
+  await expect(guideRows(page).getByRole('button')).toHaveCount(1);
+  await guideRows(page).getByRole('button').click();
+  await page.goBack();
+  await expect(title).toHaveText('Search');
+  await expect(search).toHaveValue('maitake');
+  await expect(guide.getByLabel('Fruiting season')).toHaveValue('Fall');
+  await page.goBack();
+  await expect(title).toHaveText('Mushrooms');
+  await expect(search).toBeHidden();
+  await guideBack(page).click();
+  await expect(title).toHaveText('Field guide');
+  await page.goBack();
+  await expect(page.getByRole('dialog',{name:'Field tools'})).toBeVisible();
 });
 
 test('regulations distinguish WMU seasons and water-specific exceptions',async({page})=>{
@@ -2656,6 +2692,8 @@ test('categorized Tools returns to the previous screen with Android-style and in
   const guide=page.getByRole('dialog',{name:'Field guide'});
   await guidePath(page,'Water treatment');
   await page.goBack();
+  await expect(guide.locator('#guidePageTitle')).toHaveText('Field guide');
+  await page.goBack();
   await expect(tools).toBeVisible();
   await tools.getByRole('button',{name:'Settings'}).click();
   const settings=page.getByRole('dialog',{name:'Settings'});
@@ -2665,7 +2703,7 @@ test('categorized Tools returns to the previous screen with Android-style and in
   await expect(tools).toBeVisible();
   await expect(settings).toBeHidden();
   await tools.getByRole('button',{name:'Field guide',exact:true}).click();
-  await expect(guide.locator('#guidePageTitle')).toHaveText('Water treatment');
+  await expect(guide.locator('#guidePageTitle')).toHaveText('Field guide');
   await page.goBack();
   await expect(tools).toBeVisible();
   await page.goBack();
