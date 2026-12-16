@@ -1,5 +1,9 @@
 # Keystone Fieldcraft development report
 
+## Production 1.3.6 · Interface simplification
+
+Deployed as `79208556b2ad286cf597f090f0274247e06f5ea2` from source `7997e6a`. Bottom navigation now has Map, Saved, and Journal. Tools → Settings → Backup, restore and account opens the existing backup, restore, authentication, and sync controls. The active guide and search include only PA Regulations, Wild Edibles, and Mushrooms. Other content remains in source. Moon Phases uses the same locally computed lunar information as the deer forecast. The deployed mobile smoke test verified the Settings handoff, a byte-equivalent seeded JSON export, archived-topic exclusion, WMU 2D antler rules, offline Moon Phases, and unchanged seeded records. The full browser suite passed 84 cases with 20 configured skips. No private account was used for this verification. [Production](https://wgkimmel-coder.github.io/PA-HuntScout/)
+
 ## Production 1.3.5 · Pennsylvania antler restrictions
 
 Published as `99860f97e02b8bd92b041f1e9a407111fd9d1489` from source `788dbb7`. Both Deer entries share the existing WMU selector. The 2026–27 PGC digest identifies WMUs 1A, 1B, 2A, 2B and 2D as three-up units. The guide explains the one-inch projection rule, main beam tip, brow tine, and statewide exemptions. The existing digest monitor retains the verified publication fingerprint and flags changes for review. All 57 unit and loopback tests and both focused browser tests passed. The deployed app displayed the 2D and 2C rules, exemptions, and link on an offline mobile reload. [Official PGC digest, printed page 25](https://www.pa.gov/content/dam/copapwp-pagov/en/pgc/documents/hunttrap/law/pa%20game%20hunttrap%20digest%2026-27.pdf#page=27) · [Production](https://wgkimmel-coder.github.io/PA-HuntScout/)

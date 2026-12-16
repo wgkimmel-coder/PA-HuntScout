@@ -1,5 +1,11 @@
 # Changelog
 
+## Production 1.3.6
+
+- Removed More after moving backup, restore, account, and sync access into Settings.
+- Kept PA Regulations, Wild Edibles, and Mushrooms in the guide and its search. Other guide content remains archived in source.
+- Added an offline Moon Phases shortcut under Map and GPS using the existing forecast astronomy.
+
 ## Production 1.3.5
 
 - Added offline WMU-specific antler point rules, counting instructions, and hunter exemptions to the existing Deer regulations. The official digest fingerprint now explicitly covers antler-rule review.
