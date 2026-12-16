@@ -1,0 +1,382 @@
+:root{
+ color-scheme:dark;
+ --charcoal:#151c18;--sheet:#202c24;--surface:#29382d;
+ --edge:#687d6b;--text:#f4f7ee;--muted:#c5d1c4;--accent:#d8ebaa;
+ --tap:48px;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--charcoal);color:var(--text);font:16px/1.4 system-ui,sans-serif}
+button,select,summary{font:inherit}
+button,select{
+ min-height:var(--tap);min-width:var(--tap);max-width:100%;padding:7px 10px;
+ background:var(--surface);color:var(--text);border:1px solid var(--edge);border-radius:8px;
+}
+button{cursor:pointer;font-weight:650}
+button:disabled,select:disabled{opacity:.65;cursor:default}
+a{color:var(--accent)}
+:focus-visible{outline:3px solid #ffdc70;outline-offset:2px}
+summary{display:list-item;min-height:var(--tap);padding:12px 0;cursor:pointer}
+label{display:inline-block;margin:4px 0}
+canvas{width:100%;height:auto;image-rendering:pixelated}
+pre{white-space:pre-wrap;overflow-wrap:anywhere}
+header{height:44px;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 12px}
+header h1{font-size:17px;margin:0}
+header a{font-size:13px}
+body.embedded header{display:none}
+#workspace{
+ display:grid;grid-template:"map panel" minmax(0,1fr) "nav nav" auto / minmax(0,1fr) minmax(300px,350px);
+ height:calc(100dvh - 44px);
+}
+.embedded #workspace{height:100dvh}
+#mapPane{grid-area:map;position:relative;min-width:0;min-height:0;overflow:hidden;background:#28372f}
+#topo{height:100%;background:#35423a}
+#panel{
+ grid-area:panel;min-width:0;min-height:0;display:flex;flex-direction:column;
+ background:var(--sheet);border:1px solid #506253;
+}
+#primaryActions{display:flex;flex:none;gap:6px;padding:6px}
+#modeToggle{flex:1;min-width:0;background:var(--accent);color:#19251a}
+#toolsOpen{flex:1;min-width:0}
+#panelToggle{display:none;white-space:nowrap}
+#sheetScroll{overflow:auto;overscroll-behavior:contain;scroll-padding:8px;padding:0 12px 8px;min-height:0}
+#panel h2{font-size:17px;margin:8px 0}
+#panelContent{display:flow-root}
+#panel details{border-top:1px solid #506253}
+#scoutControls label{display:block}
+#scoutControls button{margin:3px 0}
+#run{width:100%;background:var(--accent);color:#19251a}
+#resultsList button{background:#324438;color:var(--text);overflow-wrap:anywhere}
+#resultsList button:focus-visible{position:relative;z-index:1}
+#layerStatus,#accessStatus,#propertyStatus{font-size:13px;color:var(--muted);overflow-wrap:anywhere}
+.exploring #scoutControls> :not(#propertySlot):not(#propertyStatus),
+.exploring #panelContent> :not(#layerStatus):not(#scoutControls){display:none!important}
+#fieldNav{
+ grid-area:nav;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px;
+ background:#17231c;border-top:1px solid #627462;padding:3px 5px max(4px,env(safe-area-inset-bottom));
+}
+#fieldNav button{border-color:transparent;border-radius:6px;background:transparent;font-size:14px}
+#fieldNav [aria-current="page"]{border-color:#9aae81;background:#344732;color:#edffd7}
+#mapStatusRack{
+ position:absolute;top:8px;left:62px;right:84px;z-index:500;
+ display:flex;flex-direction:column;align-items:flex-start;gap:4px;pointer-events:none;
+}
+#selected,#currentWMU,#guideBox,#gpsPanel{
+ color:var(--text);background:#17241dee;border:1px solid #647764;border-radius:7px;padding:5px 8px;
+}
+#selected,#currentWMU,#gpsStatus{margin:0;font-size:12px;overflow-wrap:anywhere}
+#currentWMU{color:#ffdf76}
+#guideBox{pointer-events:auto;width:100%;font-size:12px;max-height:108px;overflow:auto}
+#guideStop{float:right;margin-left:4px}
+#selectedActions{display:flex;gap:4px;pointer-events:auto}
+.fieldMobile #markSelected{display:none}
+#gpsRail{position:absolute;bottom:27px;left:8px;z-index:550;display:flex;align-items:flex-end;gap:5px}
+#gpsTool{font-size:13px}
+#gpsPanel{max-width:min(290px,calc(100vw - 170px));font-size:12px}
+#gpsPanel label{display:inline-flex;align-items:center;gap:4px;min-height:48px;margin:0}
+#gpsPanel button{font-size:12px}
+#mapSizeToggle{position:absolute;right:8px;bottom:27px;z-index:500;font-size:12px;width:60px;padding:4px}
+#northIndicator{
+ position:absolute;top:115px;left:8px;z-index:500;background:#17241dee;color:var(--text);
+ min-width:48px;min-height:48px;text-align:center;font-weight:700;font-size:11px;border:1px solid #647764;
+ border-radius:8px;padding:4px 7px;
+}
+#orientationNeedle{display:block;font-size:18px;line-height:1.1}
+#scanProgress{
+ position:absolute;z-index:900;left:14px;right:14px;top:45%;padding:10px;
+ background:#17241dee;color:var(--text);border:1px solid var(--edge);border-radius:8px;text-align:center;
+}
+#topo .leaflet-control-zoom{margin:8px}
+#topo .leaflet-control-zoom a{
+ width:48px;height:48px;line-height:48px;background:#24352a;color:var(--text);border-color:#687d6b;
+}
+#topo .leaflet-control-layers{margin:8px;background:#203127;color:var(--text);border:1px solid var(--edge);padding:0}
+#topo .mapLayersButton{font-size:13px}
+#topo .leaflet-control-layers-list{
+ max-width:min(280px,calc(100vw - 30px));max-height:min(43dvh, 290px);
+ overflow:auto;overscroll-behavior:contain;padding:5px 8px;
+}
+.leaflet-control-layers-list label{
+ display:flex;align-items:center;gap:5px;min-height:48px;margin:0;
+}
+.leaflet-control-layers-list label input{flex:none;min-width:17px;min-height:17px;margin:0 4px}
+.layerGroup h3{margin:6px 0 0;font-size:14px;color:var(--accent)}
+.layerGroup+.layerGroup{border-top:1px solid var(--edge)}
+.boundaryLabel{pointer-events:none;font-weight:bold;font-size:16px;color:#ffe36b;background:#202020;border:2px solid #ffcf33;padding:4px 8px}
+.boundaryLabel.sglLabel,.boundaryLabel.forestLabel{
+ color:#173d24;background:#f1f5e8;border-color:#66866a;font-weight:800;
+ -webkit-text-stroke:1px #fff;paint-order:stroke fill;
+}
+.rank-label{background:transparent;border:0;box-shadow:none;color:#111;font-weight:bold;padding:0}
+#fieldGuide,#toolsDialog{
+ background:var(--sheet);color:var(--text);border:1px solid var(--edge);border-radius:12px;
+ width:min(30rem,calc(100% - 28px));max-height:86dvh;overflow:auto;padding:14px;
+}
+dialog::backdrop{background:#111a16b8}
+dialog h2{margin:4px 0 12px;font-size:18px}
+dialog form{float:right;margin-left:5px}
+#fieldGuide select{width:100%}
+#fieldGuide ul{padding-left:20px}
+#fieldGuide li{margin:8px 0}
+#mapTools{clear:both;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.mapExpanded #panel{display:none}
+.mapExpanded #workspace{grid-template:"map" minmax(0,1fr) "nav" auto / minmax(0,1fr)}
+@media(max-width:760px),(max-height:520px) and (pointer:coarse){
+ #workspace{grid-template:"map" minmax(0,1fr) "panel" auto "nav" auto / minmax(0,1fr)}
+ #panel{border-radius:12px 12px 0 0}
+ #panelToggle{display:block;font-size:12px;padding-inline:6px}
+ #primaryActions button{font-size:13px}
+ #panel[data-sheet="collapsed"] #sheetScroll{display:none}
+ #panel[data-sheet="partial"] #sheetScroll{height:clamp(80px,28dvh,230px)}
+ #panel[data-sheet="expanded"] #sheetScroll{height:clamp(94px,48dvh,430px)}
+}
+@media(max-height:520px) and (pointer:coarse){
+ #panel[data-sheet="partial"] #sheetScroll{height:20dvh}
+ #northIndicator{top:63px}
+ header{display:none}
+ #workspace{height:100dvh}
+ #gpsRail{left:auto;right:75px}
+ #gpsPanel{max-width:245px;max-height:92px;overflow:auto}
+ #topo .leaflet-control-zoom a{float:left}
+ #mapStatusRack{left:112px;right:min(380px,45vw)}
+ #panel[data-sheet="expanded"] #sheetScroll{height:28dvh}
+}
+#resultsList .scoutResult{display:grid;gap:3px;width:100%;margin:6px 0;text-align:left}
+.scoutResult span{color:var(--muted);font-size:13px}
+
+/* The phone map has no persistent panel. Task screens are separate modal views. */
+.fieldMobile{overflow:hidden;-webkit-tap-highlight-color:transparent}
+.fieldMobile header,.fieldMobile #panel,.fieldMobile #fieldNav,
+.fieldMobile #toolsMark,.fieldMobile #mapSizeToggle,.fieldMobile .leaflet-control-zoom,
+.fieldMobile .leaflet-control-layers,.fieldMobile #gpsRail{display:none!important}
+.fieldMobile #workspace{
+ height:100dvh;grid-template:"map" minmax(0,1fr) "actions" auto / minmax(0,1fr);
+}
+#mobileActions{
+ grid-area:actions;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;
+ padding:4px max(6px,env(safe-area-inset-right)) max(4px,env(safe-area-inset-bottom)) max(6px,env(safe-area-inset-left));
+ background:#17231c;border-top:1px solid var(--edge);
+}
+#mobileScout{background:var(--accent);color:#19251a}
+#mobileFloating{
+ position:absolute;z-index:650;right:max(8px,env(safe-area-inset-right));top:max(8px,env(safe-area-inset-top));
+ display:flex;flex-direction:column;gap:5px;
+}
+.fieldMobile #mapStatusRack{top:max(8px,env(safe-area-inset-top));left:max(8px,env(safe-area-inset-left));right:84px}
+.fieldMobile #northIndicator{display:block;top:auto;bottom:28px;left:max(8px,env(safe-area-inset-left));width:auto}
+#mobileGpsStatus{
+ background:#17241dee;border:1px solid var(--edge);border-radius:7px;padding:3px 6px;
+ max-width:100%;pointer-events:none;
+}
+#mobileGpsStatus #gpsStatus{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#mobileDrawing:not([hidden]){
+ grid-area:actions;display:flex;gap:6px;padding:4px 6px;background:#17231c;z-index:1;
+}
+.fieldMobile #workspace:has(#mobileDrawing:not([hidden])) #mobileActions{visibility:hidden}
+#mobileDrawing button{flex:1;min-width:0;font-size:13px}
+#mobileDrawing #drawArea{background:var(--accent);color:#19251a}
+.fieldMobile .mobileScreen,.fieldMobile #toolsDialog,.fieldMobile #fieldGuide{
+ position:fixed;inset:0;margin:0;width:100%;height:100dvh;max-width:none;max-height:none;
+ border:0;border-radius:0;padding:max(12px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));
+ background:var(--sheet);color:var(--text);overflow:auto;overscroll-behavior:contain;
+}
+.mobileScreen:not([open]){display:none}
+.mobileScreen h2{margin:8px 0 16px}
+#mobileScoutSteps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;clear:both}
+#mobileScoutSteps button[aria-pressed=true]{background:var(--accent);color:#19251a}
+#mobileScoutScreen[data-step=area] #panelContent>:not(#scoutControls),
+#mobileScoutScreen[data-step=area] :is(#start,#clearStart,#run),
+#mobileScoutScreen[data-step=start] #panelContent>:not(#scoutControls),
+#mobileScoutScreen[data-step=start] #scoutControls>:not(#start,#clearStart),
+#mobileScoutScreen[data-step=results] #scoutControls>:not(#run,#cancelScan,#scoutProgress),
+#mobileScoutScreen #propertyStatus{display:none!important}
+#mobileLayersContent{clear:both}
+#mobileLayersContent #mapLayersMenu:not([hidden]){display:block;height:auto!important;overflow:visible}
+#mobileLayersContent label{display:flex;align-items:center;gap:7px;min-height:48px}
+#mobileLayersContent h3{margin:12px 0 0}
+#mobileToolLinks,#mobileMarks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;clear:both;margin-top:8px}
+#mobileMarkName{display:block;min-height:48px;width:min(100%,28rem);font:inherit}
+#mobileGpsSettings #gpsPanel{max-width:none;max-height:none;overflow:visible}
+#mobileSettingsScreen:has(#gpsPanel:not([hidden])) #mobileGpsHint{display:none}
+
+.toolsSection h3{font-size:.9rem;margin:8px 0 4px;grid-column:1/-1}
+.layerCoverage,#layerStatus{white-space:normal;overflow-wrap:anywhere;font-size:.8rem}
+#layerStatus:empty{display:none}
+
+#offlineMaps{width:min(530px,calc(100vw - 20px));max-height:calc(100dvh - 20px)}
+#offlineCoverage{margin:0;background:#17241dee;color:var(--text);border:1px solid var(--edge);border-radius:7px;padding:4px 7px;font-size:12px}
+#offlineList{padding:0;list-style:none}
+#offlineList li{display:flex;align-items:center;flex-wrap:wrap;gap:6px;padding:8px 0;border-top:1px solid var(--edge)}
+#offlineList li span{flex-basis:100%}
+
+#guidePlantBody figure{margin:14px 0}
+#guidePlantBody img{display:block;max-width:100%;max-height:240px;width:auto;height:auto}
+#guidePlantBody figcaption{font-size:.8rem;margin-top:5px}
+#guidePlantBody h3{font-size:.95rem;margin-bottom:0}
+#guidePlantBody h3 + p{margin-top:3px}
+
+.toolsGuides{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:8px}
+
+#guideCampBody figure{margin:12px 0;border-left:2px solid var(--accent);padding-left:12px}
+#guideCampBody pre{font-size:.88rem;overflow:auto;padding:4px 0}
+#guideCampBody figcaption{font-size:.9rem}
+
+#guideRegulations{margin-top:12px}
+#guideRegulations select{min-height:48px;max-width:100%}
+#guideRuleUnit{display:block;margin-top:8px}
+#guideRuleBody dt{font-weight:bold}
+#guideRuleBody dd{margin:2px 0 12px}
+
+#testRecords{width:min(530px,calc(100vw - 20px));max-height:calc(100dvh - 20px)}
+.testRecordActions{display:grid;gap:6px;grid-template-columns:repeat(2,minmax(0,1fr))}
+#testRestoreLabel{display:block;margin:10px 0;overflow-wrap:anywhere}
+#testRestore{display:block;max-width:100%;min-height:48px}
+#locationQuery{display:block;width:min(100%,30rem);min-height:48px;font:inherit}
+#locationResults{display:grid;gap:6px;margin-bottom:12px;clear:both}
+#locationResults button{text-align:left;white-space:normal}
+#locationSearch a{color:inherit}
+
+
+#guideMushrooms{margin-top:12px}
+#mushroomBody figure{margin:14px 0}
+#mushroomBody img{display:block;max-width:100%;max-height:280px;width:auto;height:auto}
+#mushroomBody figcaption{font-size:.8rem;margin-top:5px}
+
+#mapLayersMenu .layerCoverage a{display:inline-flex;align-items:center;min-height:48px;color:var(--accent)}
+#mapLayersMenu details{margin:.4rem 0;white-space:normal;overflow-wrap:anywhere}
+#mapLayersMenu details input[type=file]{max-width:100%}
+
+/* Keep the archived Scout controls available to the storage and test code. */
+[data-scout-retired] :is(#modeToggle,#mobileScout,#mobileScoutScreen,#locationScout,#locationStart,#startSelected,#mobileDrawing,[data-scout-setting]){
+ display:none!important;
+}
+[data-scout-retired] #mobileActions{grid-template-columns:repeat(2,minmax(0,1fr))}
+
+/* High-contrast contour strokes over both bright and dark aerial imagery. */
+.hybrid-contours .leaflet-tile{
+ filter:grayscale(1) invert(1) contrast(1.25) drop-shadow(0 0 0.75px #111);
+}
+
+.wind-marker > span{
+ display:flex;align-items:center;justify-content:center;gap:5px;
+ padding:3px 6px;border:1px solid #b9e9f2;border-radius:6px;background:#14292f;
+ color:#f3fbfd;font:600 12px/20px system-ui,sans-serif;white-space:nowrap;
+}
+.wind-arrow{display:inline-block;color:#8ae8ec;font-size:18px;line-height:18px}
+
+.forecast-marker > span {
+ display: grid;
+ place-content: center;
+ min-height: 34px;
+ padding: 2px 6px;
+ border: 1px solid #f2f5ee;
+ border-radius: 6px;
+ background: #203f34;
+ color: #fff;
+ text-align: center;
+ font-size: 11px;
+ font-weight: 700;
+ line-height: 1.15;
+}
+.forecast-popup details { margin: .65em 0; }
+.forecast-popup ul { padding-inline-start: 1.2em; }
+.forecast-popup li { margin-bottom: .35em; }
+
+/* The guide uses the same tile grid from the index through each subject. */
+#fieldGuide{
+ width:min(100% - 16px,37rem);box-sizing:border-box;
+ max-height:min(100dvh - 16px,52rem);
+ padding:10px clamp(12px,4vw,24px) 20px;
+ overscroll-behavior:contain;overflow:auto;
+}
+.fieldMobile #fieldGuide{
+ padding-left:max(12px,env(safe-area-inset-left),calc((100vw - 40rem)/2));
+ padding-right:max(12px,env(safe-area-inset-right),calc((100vw - 40rem)/2));
+}
+#guideHeader{
+ position:sticky;top:0;z-index:1;display:grid;grid-template-columns:44px minmax(0,1fr) 44px;
+ align-items:center;gap:8px;padding:4px 0 8px;background:var(--sheet);
+}
+#guideHeader form{float:none;margin:0}
+#guideHeader :is(form,#guideBack){grid-column:1;grid-row:1}
+#guidePageTitle{
+ grid-column:2;grid-row:1;margin:0;text-align:center;font-size:1rem;line-height:1.25;
+}
+#guideSearchToggle{grid-column:3;grid-row:1}
+#guideHeader button{
+ width:44px;min-width:44px;height:44px;min-height:44px;padding:0;display:grid;place-items:center;
+ position:relative;background:transparent;border:0;font-size:0;
+}
+#guideHeader button:is(:hover,:focus-visible){background:var(--surface)}
+#guideHeader :is(form button,#guideBack)::after{content:'←';font-size:1.45rem;line-height:1}
+#guideSearchToggle::before{
+ content:'';width:13px;height:13px;border:2px solid currentColor;border-radius:50%;transform:translate(-2px,-2px);
+}
+#guideSearchToggle::after{
+ content:'';position:absolute;top:27px;left:26px;width:8px;height:2px;background:currentColor;transform:rotate(45deg);
+}
+#guideSearch{
+ box-sizing:border-box;width:100%;min-height:44px;margin:0 0 10px;padding:8px 10px;
+ background:var(--surface);color:var(--text);border:1px solid var(--edge);border-radius:6px;font:inherit;
+}
+#guideSearch::placeholder{color:var(--muted);opacity:1}
+#fieldGuide #guideBrowse{
+ display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;list-style:none;padding:0;margin:0;
+}
+#fieldGuide #guideBrowse li{min-width:0;margin:0}
+#guideBrowse button{
+ display:grid;grid-template-rows:37px 2.45em;align-content:center;justify-items:center;align-items:center;
+ width:100%;height:88px;min-height:88px;padding:4px 5px;border:1px solid var(--edge);border-radius:6px;
+ background:#2b3c30;color:var(--text);text-align:center;font:inherit;font-size:.86rem;line-height:1.15;
+ white-space:normal;overflow-wrap:anywhere;
+}
+#guideBrowse button[data-tone=water]{background:#293b3a}
+#guideBrowse button[data-tone=bark]{background:#3c382d}
+#guideBrowse button[data-tone=stone]{background:#343a34}
+#guideBrowse button:is(:hover,:focus-visible){border-color:var(--accent)}
+.guideSymbol{font-size:1.75rem;line-height:1;filter:saturate(.55)}
+.guideThumbnail{
+ max-width:100%;white-space:pre;overflow:hidden;text-align:left;
+ font:700 clamp(4px,1.45vw,6px)/1.02 monospace;color:var(--accent);
+}
+.guideTileLabel{max-width:100%}
+#guideReader :is(button,select),#guideMushroomFilter select{min-height:48px;max-width:100%}
+#guideReader{line-height:1.55;overflow-wrap:anywhere}
+#guideReader :is(h3,h4){font-size:1rem;margin:18px 0 4px}
+#guideReader :is(p,dl,ul,figure){margin:0 0 14px}
+#guideReader dt{font-weight:700}
+#guideReader dd{margin:0 0 10px}
+#guideReader a{color:var(--accent)}
+#guideReader pre{margin:0 0 4px}
+#guideReader #guideCampBody figure{border:0;padding:0}
+#guideMushroomFilter{margin-bottom:8px}
+
+#guideCampBody svg{display:block;width:100%;height:auto;max-width:32rem}
+#guideCampBody ol{padding-inline-start:1.4rem}
+#guideCampBody ol svg{margin:6px 0 14px}
+.guideThumbnail svg{display:block;width:82px;height:37px}
+
+.slope-angle-raster{image-rendering:pixelated}
+.slope-angle-legend{
+ background:#17241dee;color:var(--text);border:1px solid var(--edge);border-radius:6px;
+ padding:4px 6px;font:11px/1.35 system-ui,sans-serif;max-width:calc(100vw - 44px);
+ pointer-events:none;
+}
+.slope-angle-legend div{display:flex;gap:5px;flex-wrap:wrap}
+.slope-angle-legend span{display:inline-flex;align-items:center;gap:2px;white-space:nowrap}
+.slope-angle-legend i{width:8px;height:8px;display:inline-block}
+.slope-angle-legend small{font-size:10px}
+
+.wildlife-habitat-settings:not([hidden]){display:grid;gap:6px;margin:8px 0}
+.wildlife-habitat-settings label{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.wildlife-habitat-legend{max-width:min(255px,calc(100vw - 80px))}
+.wildlife-habitat-legend small{display:block}
+
+#deerForecastDays{display:flex;overflow-x:auto;gap:4px;padding:4px 0}
+#deerForecastDays button{flex:0 0 auto}
+#deerForecastDays button[aria-pressed=true]{outline:2px solid #b4cd84;outline-offset:-2px}
+#deerForecastDetails p{margin:.5rem 0}
+.deer-activity{display:flex;align-items:end;gap:2px;height:44px;margin-top:8px}
+.deer-activity span{flex:1;height:28%;background:#52654e;border-radius:2px 2px 0 0}
+.deer-activity [data-window=true]{height:95%;background:#b4cd84}
+.deer-chart-labels{display:flex;justify-content:space-between}
