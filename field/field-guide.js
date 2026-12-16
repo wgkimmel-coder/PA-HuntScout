@@ -338,14 +338,29 @@
    : seasonEnds[ruleId];
   return {edition,warning:end&&date>end?'Expired season. The last date listed in this selection has passed. Check the current official rules for other seasons or exceptions.':''};
  }
+ const antlerDigest='https://www.pa.gov/content/dam/copapwp-pagov/en/pgc/documents/hunttrap/law/pa%20game%20hunttrap%20digest%2026-27.pdf';
+ const threeUpUnits=['1A','1B','2A','2B','2D'];
+ function antlerRows(unit){
+  const threshold=unit?(threeUpUnits.includes(unit)
+    ?'Three points on one antler, excluding the brow tine. The main beam tip counts.'
+    :'Three points on one antler. A qualifying brow tine counts.')
+   :'Choose your WMU. Three points on one antler are required for most hunters. WMUs 1A, 1B, 2A, 2B and 2D exclude the brow tine.';
+  return [
+   [unit?'WMU '+unit+' antler point restriction':'Antler point restrictions',threshold],
+   ['Counting points','A projection counts at one inch or more from base to tip. The main beam tip counts regardless of length. The brow tine is directly above the antler burr. Count on one antler at a time.'],
+   ['Statewide hunter exemptions','Junior license holders, mentored youth, hunters with a permit to use a vehicle as a blind, and Pennsylvania residents on active duty in the U.S. Armed Services may take an antlered deer with two or more points on one antler or a spike at least three inches long. Senior license holders follow the standard WMU rule.'],
+  ];
+ }
  const extendedArchery=['2B','5C','5D'];
  const rules=[
   {id:'deer-archery',title:'Deer · archery',source:seasons,unit:true,rows:unit=>[
    ['Statewide regular dates','Oct. 3–Nov. 20, 2026 and Dec. 26, 2026–Jan. 24, 2027'],
    ...(extendedArchery.includes(unit)?[['WMU '+unit,'Sept. 19–Nov. 27, 2026 and Dec. 26, 2026–Jan. 24, 2027']]:[]),
+   ...antlerRows(unit),
    ['Limit','One antlered deer per hunting license year. One antlerless deer with each required antlerless license.'],
   ]},
-  {id:'deer-firearms',title:'Deer · regular firearms',source:seasons,rows:()=>[
+  {id:'deer-firearms',title:'Deer · regular firearms',source:seasons,unit:true,rows:unit=>[
+   ...antlerRows(unit),
    ['Statewide dates','Nov. 28–Dec. 13, 2026'],['Limit','One antlered deer per hunting license year. One antlerless deer with each required antlerless license.'],
   ]},
   {id:'fall-turkey',title:'Fall wild turkey',source:seasons,unit:true,rows:unit=>[
@@ -459,6 +474,7 @@
     'Check your WMU, hunting method and licenses in the current PGC rules before heading out. The dates here cover the listed regular seasons.';
    const sources=document.createElement('ul');
    const links=[['Official '+(rule.fish?'PFBC 2026 summary':'PGC seasons and bag limits'),rule.source]];
+   if(rule.id.startsWith('deer-'))links.push(['PGC Hunting & Trapping Digest, antler restrictions (page 25)',antlerDigest+'#page=27']);
    if(rule.fish)links.push(['PFBC water-specific regulations',rule.id==='trout'?troutRules:fishing+'/seasons-sizes-and-creel-limits']);
    if(rule.id==='trout')links.push(['Current PFBC trout stocking calendar',pfbcStocking],
     ['PFBC trout stocking program and updates',pfbcStockingProgram]);
