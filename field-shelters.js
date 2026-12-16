@@ -33,7 +33,7 @@
    correction:'If a wing pools or flaps, reorient its stake to pull out and down. Move the peak back toward center if the forward pullout is strained.',
    anchor:'Low rear and separate wings',support:'Forward peak and guy',roof:'Folded wings leave a lee entry',
    ground:'36,103 65,76 175,76 203,103',frame:'M136 99V35 M65 76H175',panels:['36,103 136,35 65,76','65,76 136,35 175,76','175,76 136,35 203,103'],
-   guys:'M136 35l85 71',
+   guys:'M136 35L150 108',
   },
   'Plow point':{
    kit:'One 9 × 9 or 10 × 10 ft square tarp, 3 corner stakes, 1 capped adjustable pole or approved high support, 1 front guy with its own stake when using a pole, plus 2 spare stakes.',
@@ -44,8 +44,8 @@
    rig:'Tie the high corner with a bowline and adjust the front guy at the stake using a taut-line hitch. Aim the guy opposite the low rear corner.',
    correction:'A side corner pulling inward creates slack. Reset it outward. If rain blows straight through the opening, turn the pitch or switch to a protected shelter.',
    anchor:'Three low corners',support:'High front corner',roof:'Long diagonal drains to rear',
-   ground:'118,62 44,89 118,110 195,89',frame:'M118 110V27 M118 27L118 62',panels:['44,89 118,62 118,27','118,62 195,89 118,27'],
-   guys:'M118 27L218 111',
+   ground:'83,68 48,99 151,105 184,77',frame:'M151 105V27 M151 27L83 68',panels:['48,99 83,68 151,27','83,68 184,77 151,27'],
+   guys:'M151 27L174 117',
   },
   'Adirondack':{
    kit:'One 10 × 10 ft square tarp with reinforced intermediate edge loops, 2 adjustable poles or a supported front line, 2 front guys, 2 rear stakes, 2 wing stakes and 2 spares.',
@@ -81,7 +81,7 @@
    correction:'If the front corners are spread too wide, the peak may flatten or a fold may catch rain. Move them inward in small increments. This is a square-tarp adaptation, rather than a claim about Holden’s original dimensions.',
    anchor:'Back corners first',support:'Front edge midpoint rises',roof:'Low front corners flank entry',
    ground:'58,75 174,75 189,107 80,107',frame:'M136 106V31 M58 75H174',panels:['58,75 80,107 136,31','58,75 174,75 136,31','174,75 189,107 136,31'],
-   guys:'M136 31L220 110',
+   guys:'M136 31L146 120',
   },
   'Traditional lean-to':{
    kit:'One 8 × 10 ft tarp, one ridgeline and 2 tree straps or 2 adjustable poles and 2 front guys, 2 rear stakes and 2 optional side stakes.',
@@ -129,7 +129,7 @@
    correction:'An over-high front presents more fabric to wind and reduces rear tension. Shorten the pole and reset the front stake before re-tensioning the sides.',
    anchor:'Broad rear edge low',support:'Low front midpoint',roof:'Rising wedge and low entry',
    ground:'30,82 172,82 184,109 65,109',frame:'M145 109V48 M30 82H172',panels:['30,82 65,109 145,48','30,82 172,82 145,48','172,82 184,109 145,48'],
-   guys:'M145 48L219 111',
+   guys:'M145 48L165 121',
   },
   'Storm configurations':{
    kit:'Use a 10 × 12 ft tarp, 2 low poles, 1 releasable end panel, 2 ridge guys and 6–8 stakes for the low A-frame. For the low plow alternative use a 10 × 10 ft square, 1 pole, 1 front guy and at least 4 stakes.',
@@ -254,8 +254,8 @@
  plans['Diamond fly'].lowAnchors=[1,3];
  plans['Storm configurations'].alternative={
   anchor:'Low plow: three ground corners',support:'Guy the short lee support',roof:'Low rear and open lee entry',
-  ground:'118,62 44,89 118,110 195,89',frame:'M118 110V53 M118 53L118 62',
-  panels:['44,89 118,62 118,53','118,62 195,89 118,53'],guys:'M118 53L218 111',lowAnchors:[0,1,3],
+  ground:'83,68 48,99 151,105 184,77',frame:'M151 105V53 M151 53L83 68',
+  panels:['48,99 83,68 151,53','83,68 184,77 151,53'],guys:'M151 53L174 117',lowAnchors:[0,1,3],
  };
  const knots=[
   'Bowline for a fixed loop. Make a small loop in the standing line. Pass the free end up through it, around the standing line and back down through the small loop. Dress and snug the knot, leave a tail and pull-test it.',
