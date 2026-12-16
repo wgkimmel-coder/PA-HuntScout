@@ -1,5 +1,9 @@
 # Changelog
 
+## Development 1.3.3
+
+- Added a Pennsylvania Deer Movement Forecast in the isolated build with seven-day dawn and dusk guidance, local solar and lunar calculations, and NWS weather with cached fallback.
+
 ## Map preview 1.3.2
 
 - Added Wildlife Habitat with a species selector and opacity control. Green shading shows selected, mapped PA DCNR State Forest features. Unshaded areas remain unassessed.

@@ -2825,3 +2825,44 @@ test('Wildlife Habitat switches mapped features, handles unsupported species and
  await expect(legend).toHaveCount(0);
  await expect(shapes).toHaveCount(0);
 });
+
+test('Deer forecast shows seven days, preserves the tools back path, and reopens cached weather',async({page})=>{
+ await setup(page,route=>route.abort());
+ const weather='https://api.weather.gov';
+ const anchor=Math.floor(Date.now()/3600000)*3600000;
+ const periods=Array.from({length:168},(_,i)=>({
+  startTime:new Date(anchor+i*3600000).toISOString(),endTime:new Date(anchor+(i+1)*3600000).toISOString(),
+  temperature:44,temperatureUnit:'F',windDirection:'NW',windSpeed:'8 mph',shortForecast:'Light Rain',
+  probabilityOfPrecipitation:{value:60},
+ }));
+ await page.route(weather+'/points/**',route=>route.fulfill({json:{properties:{
+  forecastHourly:weather+'/gridpoints/CTP/1,1/forecast/hourly',forecastGridData:weather+'/gridpoints/CTP/1,1',
+ }}}));
+ await page.route(weather+'/gridpoints/**',route=>route.fulfill({json:{properties:{
+  periods,windGust:{values:[{validTime:new Date(anchor).toISOString()+'/P7D',value:32.18688}]},updateTime:new Date(anchor).toISOString(),
+ }}}));
+ await page.goto(preview);
+ await tapMap(page,.48,.44);
+ await fieldTool(page,'#deerForecastOpen');
+ const forecast=page.getByRole('dialog',{name:'Deer Movement Forecast'});
+ await expect(forecast.getByText(/Selected map point/)).toBeVisible();
+ await expect(page.locator('#deerForecastStatus')).toContainText('NWS forecast');
+ await expect(forecast.getByText(/44°F/)).toBeVisible();
+ await expect(forecast.getByText(/gusts 20 mph/)).toBeVisible();
+ const days=page.locator('#deerForecastDays button');
+ await expect(days).toHaveCount(7);
+ for(let i=0;i<7;i++){
+  await days.nth(i).click();
+  await expect(days.nth(i)).toHaveAttribute('aria-pressed','true');
+  await expect(forecast.getByText('Moonrise / moonset')).toBeVisible();
+  await expect(forecast.locator('.deer-activity span').first()).toBeVisible();
+ }
+ await forecast.getByRole('button',{name:'Back to Field tools'}).click();
+ await expect(page.locator('#toolsDialog')).toBeVisible();
+ await page.route(weather+'/**',route=>route.fulfill({status:403}));
+ await page.reload();
+ await fieldTool(page,'#deerForecastOpen');
+ await expect(forecast.getByText(/Last forecast location/)).toBeVisible();
+ await expect(page.locator('#deerForecastStatus')).toContainText('Cached NWS forecast');
+ await expect(forecast.getByText('Moonrise / moonset')).toBeVisible();
+});
