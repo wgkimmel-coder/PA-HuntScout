@@ -87,7 +87,13 @@
   });
   return found?Math.round(found.value/1.609344)+' mph':'Unavailable';
  }
- function initialize({getPoint,gps,valid,openMeteo,condition}){
+ function lunarLines(d,line){
+  line(d.icon+' '+d.phase,d.illumination+'% illuminated around local midday');
+  line('Moonrise / moonset',timeLabel(d.moonrise)+' / '+timeLabel(d.moonset));
+  line('Upper / lower transit',timeLabel(d.overhead)+' / '+timeLabel(d.underfoot));
+  line('Upcoming full / new moon',[d.full,d.newMoon].map(event=>event?dateFormat.format(event)+' '+timeLabel(event):'Unavailable').join(' / '));
+ }
+ function initialize({getPoint,getMapCenter,gps,valid,openMeteo,condition}){
   const el=id=>document.getElementById(id);
   const dialog=el('deerForecast'),location=el('deerForecastLocation'),status=el('deerForecastStatus');
   const dates=el('deerForecastDays'),details=el('deerForecastDetails');
@@ -148,10 +154,7 @@
    }
    line('Barometric pressure','Reliable forecast trend unavailable.');
    line('Sunrise / sunset',timeLabel(d.sunrise)+' / '+timeLabel(d.sunset));
-   line(d.icon+' '+d.phase,d.illumination+'% illuminated around local midday');
-   line('Moonrise / moonset',timeLabel(d.moonrise)+' / '+timeLabel(d.moonset));
-   line('Upper / lower transit',timeLabel(d.overhead)+' / '+timeLabel(d.underfoot));
-   line('Upcoming full / new moon',[d.full,d.newMoon].map(event=>event?dateFormat.format(event)+' '+timeLabel(event):'Unavailable').join(' / '));
+   lunarLines(d,line);
   }
   async function load(point,label){
    controller?.abort();weather=null;days=[];selected=0;
@@ -184,6 +187,31 @@
     render();
    }catch{if(!active.signal.aborted){applyCache();render()}}
   }
+  el('moonPhasesOpen').onclick=()=>{
+   root.keystoneFieldLayout.openScreen('moonPhases');
+   const selectedPoint=getPoint(),point=selectedPoint||getMapCenter();
+   const location=el('moonPhasesLocation'),picker=el('moonPhasesDay'),details=el('moonPhasesDetails');
+   picker.replaceChildren();details.replaceChildren();
+   picker.disabled=!point||!valid(point.lat,point.lng);
+   if(picker.disabled){
+    location.textContent='Select a Pennsylvania-area point on the map.';
+    return;
+   }
+   location.textContent=(selectedPoint?'Selected map point':'Map center')+' · '+point.lat.toFixed(4)+', '+point.lng.toFixed(4)+' · Eastern time';
+   const lunarDays=astronomy(root.Astronomy,point,Date.now());
+   lunarDays.forEach((d,i)=>picker.add(new Option(weekday.format(d.start)+' '+d.icon,String(i))));
+   const renderMoon=()=>{
+    details.replaceChildren();
+    lunarLines(lunarDays[Number(picker.value)],(label,value)=>{
+     const row=document.createElement('p'),heading=document.createElement('strong');
+     heading.textContent=label+' ';
+     row.append(heading,document.createTextNode(value));
+     details.append(row);
+    });
+   };
+   picker.onchange=renderMoon;
+   renderMoon();
+  };
   el('deerForecastOpen').onclick=()=>{
    root.keystoneFieldLayout.openScreen(dialog.id);
    locationVersion++;

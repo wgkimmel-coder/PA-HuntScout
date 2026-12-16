@@ -39,11 +39,13 @@
   returning=true;
   history.back();
  }
- function exitScreens(){
-  if(!stack.length||returning)return;
+ function exitScreens(after){
+  if(returning)return;
+  if(!stack.length){after?.();return;}
   const depth=stack.length;
   returning=true;
   show([]);
+  if(after)root.addEventListener('popstate',after,{once:true});
   history.go(-depth);
  }
  root.addEventListener('popstate',event=>{
