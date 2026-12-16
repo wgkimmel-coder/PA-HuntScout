@@ -1,5 +1,13 @@
 # Keystone Fieldcraft development report
 
+## Production release 1.3.4
+
+Released production commit `6dff341e868a3b8c212648bde2b566452633afb8` from stabilization source `011b647`. The original production account, device-link, records, journal, backup, and conflict interfaces remain in the host shell. The current field map runs inside it, including habitat, slope, guides, and the deer forecast. A map mark uses the host's local waypoint save and existing sync path. Linking a nonempty device exports its existing local records before establishing the first link. Supabase, authentication settings, and billing were unchanged. [Production](https://wgkimmel-coder.github.io/PA-HuntScout/)
+
+The deployed HTML, map shell and root worker matched the tested bundle. The deployed app passed a two-browser test with intercepted Auth and synthetic records, covering the existing JSON export, one-time linking, offline waypoint save, reconnect upload and second-device adoption. The legacy installed-worker upgrade was rehearsed locally with a production-format fixture. Waypoints, properties, journal entries and unknown fields survived the update and a disconnected reload without clearing cache. All 56 unit and synthetic tests passed, including conflict preservation and deletion propagation. No signed-in private account was used. Existing private records were neither accessed nor exported from the test environment. The earlier production source archive remains the code rollback reference at `96206d2`.
+
+Production mobile Chromium rendered all seven forecast days with live Open-Meteo weather and local lunar details. Weather attribution is displayed, and unavailable weather is labeled. The existing project and Free plan were reused. No paid infrastructure was added.
+
 ## Finish and deploy order · device-link safeguard tested
 
 The existing production root hosts the legacy authentication, backup, and synchronization controls and embeds the map. The current preview standalone shell does not contain that production account flow. Replacing the production root with the preview would remove access to the existing account workflow. Production stayed on the existing release.

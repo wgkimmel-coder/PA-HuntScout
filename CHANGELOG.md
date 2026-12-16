@@ -1,5 +1,11 @@
 # Changelog
 
+## Production 1.3.4
+
+- Integrated the current field map and deer forecast into the existing production records and authentication shell.
+- Added a one-time device link with a first-link local export, offline waypoint saving, and guarded automatic synchronization.
+- Bundled the existing authentication client and versioned the application shells for cache-safe upgrades.
+
 ## Development 1.3.3
 
 - Added a Pennsylvania Deer Movement Forecast in the isolated build with seven-day dawn and dusk guidance, local solar and lunar calculations, and NWS weather with cached fallback.
