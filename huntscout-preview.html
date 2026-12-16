@@ -242,7 +242,7 @@
 <section id="guideRegulationUpdates" aria-label="Regulation updates"></section>
 </div>
 </dialog>
-<script src="field-layout.js"></script><script src="field-offline.js"></script><script src="field-records.js"></script><script src="field-plants.js"></script><script src="field-mushrooms.js"></script><script src="field-regulation-update.js"></script><script src="field-shelters.js"></script><script src="field-guide.js"></script><script src="field-gps.js"></script><script src="field-location.js"></script><script src="field-orientation.js"></script><script src="scouting-geometry.js"></script><script src="whitetail-scouting.js"></script><script>// USGS experimental adapter. Decoder injected; no storage or production access.
+<script src="field-layout.js"></script><script src="field-slope.js"></script><script src="field-offline.js"></script><script src="field-records.js"></script><script src="field-plants.js"></script><script src="field-mushrooms.js"></script><script src="field-regulation-update.js"></script><script src="field-shelters.js"></script><script src="field-guide.js"></script><script src="field-gps.js"></script><script src="field-location.js"></script><script src="field-orientation.js"></script><script src="scouting-geometry.js"></script><script src="whitetail-scouting.js"></script><script>// USGS experimental adapter. Decoder injected; no storage or production access.
 const scoutRetired=document.documentElement.hasAttribute('data-scout-retired');
 const terrainContextCells=4,terrainProfileMeters=40;
 function elevationRequest({east,north,radius=457.2,spacing=10}){
@@ -1493,6 +1493,7 @@ const overlayChoices={
  'PGC roads and trails (preview)':vectorOverlay([[pasdaPgc,[8,13]]],'#d59d63','Game Lands roads and trails',{minZoom:12}),
  'PA Wildlife Management Units':wmu,
  'USGS hydrography':usHydro,
+ 'Slope Angle':keystoneSlope.createLayer(L,map,reportLayer,GeoTIFF),
  'Terrain shading':L.tileLayer('https://services.arcgisonline.com/ArcGIS/rest/services/World_Shaded_Relief/MapServer/tile/{z}/{y}/{x}',{opacity:.65,maxNativeZoom:13,maxZoom:19,attribution:'Esri shaded relief'}),
  'Trout — stocked waters':fishLayer([1,2,3],'Stocked trout waters',{stocked:true,vintage:'March–August 2026'}),
  'Trout — stocked sections':fishLayer([26],'Stocked trout sections',{stocked:true,color:'#74d8fc',vintage:'2026'}),
@@ -1549,7 +1550,7 @@ showLayers(false);
 layersButton.onclick=()=>showLayers(layersMenu.hidden);
 layersContainer.prepend(layersButton);
 keystoneFieldLayout.groupLayers(map,layersContainer,{
- Terrain:['USGS contours','Terrain shading','USGS hydrography'],
+ Terrain:['USGS contours','Terrain shading','Slope Angle','USGS hydrography'],
  Weather:['Wind','Forecast'],
  Hunting:['PA State Game Lands','PA State Forests','DCNR State Forest trails and access','PA Wildlife Management Units','PGC parking and gates','PGC roads and trails (preview)','PGC pheasant allocation sites'],
  Fishing:['Trout — stocked waters','Trout — stocked sections','PFBC Best Fishing Waters','Trout — Class A wild streams','Trout — natural reproduction','Trout — wilderness streams','Fishing and boating access','Fishing special regulations'],

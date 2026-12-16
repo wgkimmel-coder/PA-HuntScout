@@ -1,5 +1,10 @@
 # Changelog
 
+## Map preview 1.3.1
+
+- Added optional Slope Angle in Terrain using numeric USGS 3DEP slope in degrees. Five bands appear at 45% opacity, and missing cells stay transparent.
+- Bounded requests and in-memory caching keep the overlay scoped to the active view. The legend explains that slope alone does not establish walking safety.
+
 ## Field Guide 3.2
 
 - Added numbered construction sequences and bundled SVG diagrams for all 16 existing shelters. The shelter tiles preview each completed diagram.

@@ -202,7 +202,7 @@ test('phone map fills the screen with five controls and a compass and keeps its 
       finally{run.disabled=false}
     });
     await expect(layers.getByRole('radio')).toHaveCount(4);
-    await expect(layers.getByRole('checkbox')).toHaveCount(28);
+    await expect(layers.getByRole('checkbox')).toHaveCount(29);
     await expect(layers.getByLabel('Forecast',{exact:true})).not.toBeChecked();
     await expect(layers.getByText(/bigfoot/i)).toHaveCount(0);
     await expect(layers.getByLabel('Topographic',{exact:true})).toBeVisible();
@@ -1077,7 +1077,7 @@ test('offline preview cancels, downloads and navigates after a disconnected relo
     await page.getByRole('button',{name:'Layers',exact:true}).click();
     const offlineLayers=page.locator('#mapLayersMenu');
     await expect(offlineLayers.getByRole('radio')).toHaveCount(4);
-    await expect(offlineLayers.getByRole('checkbox')).toHaveCount(28);
+    await expect(offlineLayers.getByRole('checkbox')).toHaveCount(29);
     await expect(offlineLayers.getByText(/bigfoot/i)).toHaveCount(0);
     if(await compact(page))await page.getByRole('button',{name:'Back to map',exact:true}).click();
     else await page.getByRole('button',{name:'Layers',exact:true}).click();
@@ -2725,4 +2725,58 @@ test('categorized Tools returns to the previous screen with Android-style and in
   await expect(search).toBeVisible();
   await page.goBack();
   await expect(tools).toBeVisible();
+});
+
+test('Slope Angle shows discrete degree bands with transparent missing data',async({page})=>{
+ const errors=await setup(page,(route)=>route.fulfill({status:503}));
+ await page.route('**/geotiff@2.1.3/dist-browser/geotiff.js',route=>route.fulfill({
+  contentType:'application/javascript',
+  body:`window.GeoTIFF={async fromArrayBuffer(bytes){
+   const {bbox,width,height}=JSON.parse(new TextDecoder().decode(bytes));
+   return {async getImage(){return {
+    getWidth:()=>width,getHeight:()=>height,getBoundingBox:()=>bbox,
+    getGeoKeys:()=>({ProjectedCSTypeGeoKey:3857,GTRasterTypeGeoKey:1}),
+    getGDALNoData:()=>-9999,getSamplesPerPixel:()=>1,
+    readRasters:async()=>Float32Array.from({length:width*height},(_,i)=>[0,10,20,30,40,-9999][i%6])
+   }}};
+  }};`,
+ }));
+ let requests=0,providerUnavailable=false;
+ await page.route(url=>url.pathname.endsWith('/exportImage')&&url.searchParams.get('renderingRule')?.includes('Slope Degrees'),route=>{
+  requests++;
+  if(providerUnavailable)return route.fulfill({status:503});
+  const query=new URL(route.request().url()).searchParams;
+  const [width,height]=query.get('size').split(',').map(Number);
+  expect(Math.max(width,height)).toBeLessThanOrEqual(384);
+  return route.fulfill({json:{bbox:query.get('bbox').split(',').map(Number),width,height}});
+ });
+ await page.goto(preview);
+ await expect(page.locator('.slope-angle-legend')).toHaveCount(0);
+ expect(requests).toBe(0);
+ await toggleLayer(page,'Slope Angle');
+ await expect(page.locator('.slope-angle-legend')).toContainText('Not a safety rating');
+ const image=page.locator('.slope-angle-raster');
+ await expect(image).toHaveCSS('opacity','0.45');
+ const pixels=await image.evaluate(async raster=>{
+  await raster.decode();
+  const canvas=document.createElement('canvas');
+  canvas.width=6;
+  canvas.height=1;
+  const context=canvas.getContext('2d');
+  context.drawImage(raster,0,0);
+  return Array.from(context.getImageData(0,0,6,1).data);
+ });
+ expect(pixels).toEqual([51,159,80,255,130,140,43,255,247,213,63,255,245,135,45,255,210,49,48,255,0,0,0,0]);
+ await page.getByRole('button',{name:'Layers',exact:true}).click();
+ await page.getByLabel('Slope Angle',{exact:true}).uncheck();
+ await expect(image).toHaveCount(0);
+ await expect(page.locator('.slope-angle-legend')).toHaveCount(0);
+ if(await compact(page))await page.getByRole('button',{name:'Back to map',exact:true}).click();
+ else await page.getByRole('button',{name:'Layers',exact:true}).click();
+ providerUnavailable=true;
+ await page.evaluate(()=>map.setZoom(15,{animate:false}));
+ await toggleLayer(page,'Slope Angle');
+ await expect(page.locator('#layerStatus')).toContainText('USGS slope unavailable for this view');
+ await expect(image).toHaveCount(0);
+ expect(errors).toEqual([]);
 });

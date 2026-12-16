@@ -1,5 +1,13 @@
 # Keystone Fieldcraft development report
 
+## Slope Angle overlay
+
+Terrain now includes an optional Slope Angle layer, off by default. It requests one bounded Float32 raster per settled view at zoom 12 or closer. The USGS **Slope Degrees** rendering rule returns numerical degrees. The separate **Slope Map** rule returns precolored pixels, so it was excluded. The five classes use exact lower bounds of 0°, 10°, 20°, 30° and 40°. Missing values remain transparent. The raster uses 45% opacity and sits beneath the contour and feature panes. [USGS 3DEP service metadata](https://elevation.nationalmap.gov/arcgis/rest/services/3DEPElevation/ImageServer?f=pjson)
+
+Around Tremont, a separate Horn calculation from USGS bare-earth elevation yielded 0.00° on the valley floor and 43.24° on a steep slope in the UTM comparison. The service returned 0.00° and 43.51°. In the Web Mercator comparison used by the overlay, the median absolute difference was 0.17°, the 95th percentile was 0.48°, and the largest observed difference was 0.68°. These comparisons check the numeric units and raster processing against the reference DEM. They provide no field survey or assessment of walking safety.
+
+The overlay keeps four recent rasters in memory during the current session. It needs a connection for new views. The preview's existing downloads are independent of this overlay. Each request is capped at 384 pixels per side, with a nominal minimum requested ground spacing of about 10 m. Effective terrain detail varies with source coverage and zoom.
+
 ## Shelter construction overhaul
 
 Field Guide 3.2 retains the 16 shelter entries and existing tile navigation. Each entry now includes a materials list, siting guidance, numbered setup, rigging, weather limits, a correction for a common mistake, and safety guidance. There are 51 locally bundled SVG drawings across the entries. The sequence shows anchors or footings before supports, then the completed cover. Storm configurations shows both pitches. Existing advantages, disadvantages, and weather summaries were retained.

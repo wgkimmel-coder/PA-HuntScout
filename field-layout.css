@@ -355,3 +355,14 @@ dialog form{float:right;margin-left:5px}
 #guideCampBody ol{padding-inline-start:1.4rem}
 #guideCampBody ol svg{margin:6px 0 14px}
 .guideThumbnail svg{display:block;width:82px;height:37px}
+
+.slope-angle-raster{image-rendering:pixelated}
+.slope-angle-legend{
+ background:#17241dee;color:var(--text);border:1px solid var(--edge);border-radius:6px;
+ padding:4px 6px;font:11px/1.35 system-ui,sans-serif;max-width:calc(100vw - 44px);
+ pointer-events:none;
+}
+.slope-angle-legend div{display:flex;gap:5px;flex-wrap:wrap}
+.slope-angle-legend span{display:inline-flex;align-items:center;gap:2px;white-space:nowrap}
+.slope-angle-legend i{width:8px;height:8px;display:inline-block}
+.slope-angle-legend small{font-size:10px}
