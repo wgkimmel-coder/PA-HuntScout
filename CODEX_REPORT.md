@@ -1,5 +1,32 @@
 # Keystone Fieldcraft development report
 
+## Shelter construction overhaul
+
+Field Guide 3.2 retains the 16 shelter entries and existing tile navigation. Each entry now includes a materials list, siting guidance, numbered setup, rigging, weather limits, a correction for a common mistake, and safety guidance. There are 51 locally bundled SVG drawings across the entries. The sequence shows anchors or footings before supports, then the completed cover. Storm configurations shows both pitches. Existing advantages, disadvantages, and weather summaries were retained.
+
+| Shelter | Construction and diagram checks |
+| --- | --- |
+| Pyramid | Square perimeter, capped center pole, and sheltered movable entry |
+| Modified pyramid | Low rear edge, forward supported peak, and independently staked wings |
+| Plow point | Three low corners and forward guy aligned with the raised corner |
+| Adirondack | High supported front line and folded wings on the open-floor adaptation |
+| Enclosed A-frame | Two ridge supports, opposing eaves, separate end panel, and releasable exit |
+| Holden tent | Raised midpoint and four ground corners in the square-tarp adaptation |
+| Traditional lean-to | High open front and single slope draining beyond the low rear edge |
+| Open A-frame | Long-axis ridge, opposing eave stakes, and open ends |
+| Diamond fly | Two raised opposite corners and two lower side ties |
+| Wedge | Wide low rear, one low front support, and forward guy |
+| Storm configurations | Separate low A-frame and low plow footprints, supports, and completed pitches |
+| Timber-frame lean-to | Anchored post bases, braced front and rear frames, and low rear drip edge |
+| Substantial A-frame shelter | Anchored support lines, paired rafters, bottom ties, and roof |
+| Super shelter | Braced lean-to, raised bed, and separately tied clear panel for fire-free use |
+| Traditional longhunter canvas and oilcloth camp | Two ridge uprights, opposed guys, and open-ended canvas |
+| Small woodland log cabin | Raised sill, courses drawn clear of the door, and overhanging roof |
+
+The guide links to DD Hammocks’ documented configurations and knot references, the American Wood Council timber design standard, and NPS log construction and preservation guidance. The named pitches use the variants described in the guide. They are not universal patterns or historical reproductions. Structural dimensions and loads require approved site-specific design. Physical construction and load testing were outside this review. [DD Hammocks tarp tutorial](https://www.ddhammocks.com/pages/tarp-tutorial) · [DD Hammocks basic tarp pitches](https://www.ddhammocks.com/pages/setting-up-your-dd-tarp) · [American Wood Council NDS](https://awc.org/resources/2024-nds/) · [NPS log building guidance](https://www.nps.gov/orgs/1739/upload/preservation-brief-26-log-buildings.pdf)
+
+All 16 entries passed the final published Pixel 7 Chromium offline check. The check opened each entry and verified its numbered steps, corresponding thumbnail, topic-specific SVGs, and layout without horizontal overflow. The first public worker installation timed out during the rollout. The retry succeeded. The build passed, as did 47 unit and loopback checks and 74 browser regression cases with 20 configured skips. The 16-entry live run covered the final drawing-alignment changes after the full regression run. Source `f8ac63b6b42db1d43ccada546da0262d27fbd82b` and preview `4d2ee7bde1c08942c8c763bcc56582a66fc88d49`. Production main was verified at `96206d2a06ef06f22b481bb8e1236234120f7077`. No additional cost. [Public preview](https://wgkimmel-coder.github.io/Keystone-Fieldcraft-Preview/) · [Pages deployment](https://github.com/wgkimmel-coder/Keystone-Fieldcraft-Preview/actions/runs/49691878768)
+
 ## Field Guide 3.1 back navigation and descriptions
 
 Field Guide steps now use the app’s browser-history stack. Android-style browser Back and the in-app arrow return one step at a time. Returning restores scroll, tile focus, search text and the mushroom season filter. The existing tile layout and shelter construction text and diagrams were preserved. Updated species, water, fire, food, first aid, regulations and identification overviews to explain practical checks, how to use the source information, and where to verify local exceptions. [CDC water treatment](https://www.cdc.gov/drinking-water/prevention/water-treatment-hiking-camping-traveling.html) · [NPS Leave No Trace](https://www.nps.gov/articles/leave-no-trace-seven-principles.htm) · [PGC ruffed grouse](https://www.pa.gov/agencies/pgc/wildlife/discover-pa-wildlife/ruffed-grouse) · [PFBC seasons and limits](https://www.pa.gov/agencies/fishandboat/fishing/regulations/seasons-sizes-and-creel-limits) · [Mushroom identification checklist](https://www.mushroomexpert.com/identifying.html)
