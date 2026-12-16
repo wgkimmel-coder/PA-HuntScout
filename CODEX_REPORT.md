@@ -1,5 +1,11 @@
 # Keystone Fieldcraft development report
 
+## Field Guide 3.1 back navigation and descriptions
+
+Field Guide steps now use the app’s browser-history stack. Android-style browser Back and the in-app arrow return one step at a time. Returning restores scroll, tile focus, search text and the mushroom season filter. The existing tile layout and shelter construction text and diagrams were preserved. Updated species, water, fire, food, first aid, regulations and identification overviews to explain practical checks, how to use the source information, and where to verify local exceptions. [CDC water treatment](https://www.cdc.gov/drinking-water/prevention/water-treatment-hiking-camping-traveling.html) · [NPS Leave No Trace](https://www.nps.gov/articles/leave-no-trace-seven-principles.htm) · [PGC ruffed grouse](https://www.pa.gov/agencies/pgc/wildlife/discover-pa-wildlife/ruffed-grouse) · [PFBC seasons and limits](https://www.pa.gov/agencies/fishandboat/fishing/regulations/seasons-sizes-and-creel-limits) · [Mushroom identification checklist](https://www.mushroomexpert.com/identifying.html)
+
+The build passed. All 47 unit and loopback checks and 74 local browser regression cases passed, with 20 configured skips including opt-in live map-provider cases. Verified an offline shelter topic and one-step browser Back and in-app Back in the published Pixel 7 Chromium profile. Physical Android hardware was unavailable for this check. Source `b77ccc6428e03729ce0ab54e2007e3011e8ecdde` and preview `fa146fef397640472793207e6222ea3ea6e51931`. Production main remained at `96206d2a06ef06f22b481bb8e1236234120f7077`. [Isolated preview](https://wgkimmel-coder.github.io/Keystone-Fieldcraft-Preview/) · [Pages deployment](https://github.com/wgkimmel-coder/Keystone-Fieldcraft-Preview/actions/runs/49689087614)
+
 ## Field Guide 3.0 tiles
 
 The Field Guide now uses the same two-column tile grid for the main index, subject lists, and search results. The main screen gives direct access to Shelter, Fire, Water treatment, First Aid, Wild Edibles, Mushrooms, Camp food, Hunting and fishing, and PA Regulations. The compact header has one back arrow, a title, and a search icon. Back restores the preceding screen, scroll position, and tile focus. Shelter tile thumbnails reuse the existing diagrams. Shelter instructions and full illustrations are preserved.
