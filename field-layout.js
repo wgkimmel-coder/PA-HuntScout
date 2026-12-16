@@ -114,7 +114,7 @@
   if(root.ResizeObserver)new ResizeObserver(()=>map.invalidateSize({animate:false})).observe(document.getElementById('mapPane'));
  }
 
- function groupLayers(map,container,groups){
+ function groupLayers(map,container,groups,settings={}){
   const list=container.querySelector('.leaflet-control-layers-overlays');
   function group(){
    const labels=Array.from(list.querySelectorAll(':scope > label'));
@@ -126,7 +126,12 @@
     section.className='layerGroup';
     const title=document.createElement('h3');
     title.textContent=heading;
-    section.append(title,...matches);
+    section.append(title);
+    for(const label of matches){
+     section.append(label);
+     const controls=settings[label.textContent.trim()];
+     if(controls)section.append(controls);
+    }
     list.append(section);
    }
   }

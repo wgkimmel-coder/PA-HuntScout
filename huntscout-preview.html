@@ -1473,7 +1473,7 @@ function wildlifeHabitatLayer(){
   style:{stroke:false,fillColor:'#2d9b50',fillOpacity:1}});
  const classes={3:'mature oak stands',4:'herbaceous openings',5:'winter thermal cover',6:'young aspen stands'};
  const species=[
-  ['Whitetail deer',[3,4,5],'Mast, forage and winter cover context.'],
+  ['Whitetail Deer',[3,4,5],'Mast, forage and winter cover context.'],
   ['Wild turkey',[3,4],'Mast and opening context. Brood cover and food availability are unverified.'],
   ['Ruffed grouse',[6],'Young aspen is one type of young forest. Other suitable young stands may be missing.'],
   ['Black bear',[3],'Mast-producing stand context. Current mast, den sites and other seasonal foods are unknown.'],
@@ -1486,7 +1486,7 @@ function wildlifeHabitatLayer(){
  controls.hidden=true;
  const speciesLabel=document.createElement('label'),select=document.createElement('select');
  speciesLabel.append('Habitat species ',select);
- species.forEach(([name],i)=>select.add(new Option(name,String(i))));
+ species.forEach(([name,ids],i)=>select.add(new Option(ids.length?name:name+' (unsupported)',String(i))));
  const opacityLabel=document.createElement('label'),opacity=document.createElement('input'),percent=document.createElement('output');
  Object.assign(opacity,{type:'range',min:'10',max:'80',step:'5',value:'40'});
  opacityLabel.append('Habitat opacity ',opacity,percent);
@@ -1519,8 +1519,7 @@ function wildlifeHabitatLayer(){
  }
  let timer,request;
  async function load(){
-  const [name,ids,note]=species[select.selectedIndex];
-  legendText.textContent=' '+name;
+  const [,ids,note]=species[select.selectedIndex];
   if(!ids.length){state('No supported habitat layer. '+note);return}
   if(map.getZoom()<12){state('Zoom in to level 12 for mapped habitat.');return}
   if(!navigator.onLine){state('Offline. Habitat data unavailable.');return}
@@ -1542,11 +1541,13 @@ function wildlifeHabitatLayer(){
    (available.length<ids.length?'Some selected data unavailable. ':'');
   state(status+' '+coverage+(polygons.length?' '+note:''));
  }
- function refresh(){
+ function refresh(immediate=false){
   request?.abort();
   clearTimeout(timer);
   layer.clearLayers();
-  timer=setTimeout(load,300);
+  legendText.textContent=' '+species[select.selectedIndex][0];
+  if(immediate===true)load();
+  else timer=setTimeout(load,300);
  }
  layer.on('add',()=>{
   controls.hidden=false;
@@ -1567,7 +1568,7 @@ function wildlifeHabitatLayer(){
   window.removeEventListener('offline',refresh);
   reportLayer(layer);
  });
- select.addEventListener('change',refresh);
+ select.addEventListener('change',()=>refresh(true));
  return layer;
 }
 const wildlifeHabitat=wildlifeHabitatLayer();
@@ -1648,7 +1649,7 @@ layersMenu.prepend(layerStatus,baseHeading);
 const habitatCoverage=document.createElement('p');
 habitatCoverage.className='layerCoverage';
 habitatCoverage.textContent='State Forest openings are a combined habitat layer. Individual polygons don’t identify confirmed food plots. The dedicated public PGC layer provides no mapped food plots.';
-layersMenu.append(wildlifeHabitat.settings,habitatCoverage);
+layersMenu.append(habitatCoverage);
 layersButton.setAttribute('aria-controls',layersMenu.id);
 function showLayers(open){
  layersMenu.hidden=!open;
@@ -1664,7 +1665,7 @@ keystoneFieldLayout.groupLayers(map,layersContainer,{
  Fishing:['Trout — stocked waters','Trout — stocked sections','PFBC Best Fishing Waters','Trout — Class A wild streams','Trout — natural reproduction','Trout — wilderness streams','Fishing and boating access','Fishing special regulations'],
  Habitat:['Wildlife Habitat','USGS land cover (2021)','State Forest openings','PGC ponds and wetlands (preview)'],
  'Motorized Recreation and Camping':['DCNR deer-season access roads','USFS full-size vehicle roads','USFS designated ATV trails','DCNR designated motorized campsites','DCNR designated primitive sites']
-});
+},{'Wildlife Habitat':wildlifeHabitat.settings});
 // Prevent quick successive menu taps from reaching Leaflet's double-tap zoom handler.
 L.DomEvent.on(layersContainer,'click dblclick',L.DomEvent.stopPropagation);
 map.on('click',()=>{if(!keystoneFieldLayout.isMobile())showLayers(false)});
