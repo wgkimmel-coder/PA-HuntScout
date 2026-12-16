@@ -1,5 +1,15 @@
 # Keystone Fieldcraft development report
 
+## Finish and deploy order · device-link safeguard tested
+
+The existing production root hosts the legacy authentication, backup, and synchronization controls and embeds the map. The current preview standalone shell does not contain that production account flow. Replacing the production root with the preview would remove access to the existing account workflow. Production stayed on the existing release.
+
+The stabilization source now requires a one-time device link before sync and prevents a browser already linked to one account from uploading or restoring a different account's records. Existing snapshot format, sync revision preconditions, conflict choices, and JSON safety exports are retained. A fresh linked device with empty local records can adopt the cloud copy. Failed local storage writes prevent synchronization and leave cloud records intact. Updates remain eligible for automatic synchronization after local edits, on reconnect, and on focus.
+
+Three targeted tests ran the legacy application's actual sync code against controlled storage and cloud fixtures. They covered linking, pre-existing waypoints/properties/journal, offline edits and reconnect, wrong-account blocking, same-account convergence, deletions, a newer remote revision, conflict preservation, and the pre-restore JSON export. The complete unit/synthetic suite passed 56 tests. This verifies candidate behavior against fixtures. It does not verify authenticated writes against the existing live database.
+
+An upgrade rehearsal must verify the integrated production shell and a private export using the existing authenticated account workflow or an isolated authorized test account on the same project. End-to-end account-linked synchronization, private export, automatic PWA update, and the combined production application remain unverified. No private records or production settings were changed. Google OAuth is outside this release. Production automatic sync and deployment remain blocked by the missing live acceptance evidence, not by optional enhancements. [Current production](https://wgkimmel-coder.github.io/PA-HuntScout/)
+
 ## Production resume · connectivity verified, release gated
 
 Production Auth settings returned HTTP 200 and reported Google disabled. A read-only catalog query confirmed RLS on `sync_heads` and `backup_snapshots`. Both tables have authenticated owner-only SELECT and INSERT policies. Sync updates use owner predicates for both row selection and the incoming row. A read-only transaction under a synthetic authenticated identity returned zero visible records in each table. This checks policy metadata and negative visibility. A real two-account sign-in and cross-account write/deletion test remains outstanding. No private rows were read.
