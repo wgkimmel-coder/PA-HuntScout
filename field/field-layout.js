@@ -95,8 +95,10 @@
     if(active)tab.setAttribute('aria-current','page');
     else tab.removeAttribute('aria-current');
    }
-   if(name==='saved')document.getElementById('savedProperties').append(property);
-   else document.querySelector('#scoutControls h2').after(property);
+   if(!document.documentElement.hasAttribute('data-scout-retired')){
+    if(name==='saved')document.getElementById('savedProperties').append(property);
+    else document.querySelector('#scoutControls h2').after(property);
+   }
    if(previous!==name||name!=='map')setSheet(name==='map'?mapSheet:'partial');
    document.getElementById('sheetScroll').scrollTop=0;
   }
@@ -275,6 +277,7 @@
     [find('gpsPanel'),find('mobileGpsSettings')],
    ];
    for(const [element,parent] of placements){
+    if(document.documentElement.hasAttribute('data-scout-retired')&&element.closest('#propertyPicker'))continue;
     if(compact)move(element,parent);
     else restore(element);
    }
