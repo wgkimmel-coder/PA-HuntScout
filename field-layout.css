@@ -380,3 +380,6 @@ dialog form{float:right;margin-left:5px}
 .deer-activity span{flex:1;height:28%;background:#52654e;border-radius:2px 2px 0 0}
 .deer-activity [data-window=true]{height:95%;background:#b4cd84}
 .deer-chart-labels{display:flex;justify-content:space-between}
+
+[data-scout-retired] #selected{display:none}
+#selectPropertyOpen{pointer-events:auto}

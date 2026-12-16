@@ -1,5 +1,6 @@
 <!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Keystone Fieldcraft — Development</title><link rel="stylesheet" href="field-layout.css"><link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"><script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script><script src="vendor/leaflet-rotate.js"></script><script src="https://cdn.jsdelivr.net/npm/proj4@2.12.1/dist/proj4.js"></script><header><h1>Keystone Fieldcraft</h1><a href="index.html">Saved data</a></header><main id="workspace"><div id="mapPane"><div id="topo"></div><div id="scanProgress" role="status" aria-live="polite" hidden><span id="scanStage">Preparing analysis…</span></div>
 <div id="mapStatusRack">
+ <button id="selectPropertyOpen" type="button" aria-haspopup="dialog" aria-controls="selectPropertyScreen" hidden>Select Property</button>
  <p id="selected">Tap map to set parking, then scouting area.</p>
  <p id="currentWMU" role="status">WMU: tap map or GPS</p>
  <div id="mobileGpsStatus" hidden></div>
@@ -21,7 +22,7 @@
 </div>
 <div id="sheetScroll">
 <section id="mapView" aria-label="Map and scouting">
-<div id="panelContent"><div hidden><button id="explore">Explore map</button><button id="scout">Find hunting spots</button></div><section id="scoutControls"><h2>Find hunting spots</h2><div id="propertySlot"><label style="display:block">Property <select id="propertySelect" style="width:100%"><option value="">Choose property / explore anywhere</option></select></label></div><p id="propertyStatus" style="font-size:12px;margin:4px 0"></p><details><summary>Optional search settings</summary><label>Land <select id="landMode"><option value="any" selected>All land (verify permission)</option><option value="sgl">State Game Lands only</option><option value="forest">State Forests (boundaries only)</option><option value="public">Game Lands and State Forests (boundaries only)</option></select></label><p id="scoutLandNotice" role="status" hidden></p><label>Maximum distance from start <select id="maxDistance"><option value="0">Unlimited</option><option value="300">300 yd</option><option value="800">800 yd</option><option value="1500">1,500 yd</option><option value="3000">3,000 yd</option></select></label></details> <label>Radius <select id="radius"><option value="228.6">250 yards</option><option value="457.2" selected>500 yards</option><option value="914.4">1,000 yards</option></select></label> <details><summary>Advanced terrain filter</summary><label>Terrain <select id="filter"><option value="all">All</option><option value="saddle">Saddles</option><option value="bench">Benches</option><option value="ridge">Ridges</option><option value="drainage">Drainages</option></select></label></details> <button id="drawArea">Draw hunt boundary</button><button id="undoCorner" type="button" hidden>Undo corner</button><button id="clearArea" hidden>Clear boundary</button><button id="changeArea">Change scouting point</button><button id="start">Set optional starting point</button><button id="clearStart" type="button" hidden>Remove starting point</button><button id="run">Find hunting spots</button><button id="cancelScan" type="button" hidden>Cancel analysis</button><p id="scoutProgress" role="status" hidden></p></section><details><summary>Filter results and whitetail profile</summary>
+<div id="panelContent"><div hidden><button id="explore">Explore map</button><button id="scout">Find hunting spots</button></div><section id="scoutControls"><h2>Find hunting spots</h2><div id="propertySlot"><label style="display:block" for="propertySelect">Property</label><select id="propertySelect" style="width:100%"><option value="">Choose a property</option></select></div><p id="propertyStatus" style="font-size:12px;margin:4px 0"></p><details><summary>Optional search settings</summary><label>Land <select id="landMode"><option value="any" selected>All land (verify permission)</option><option value="sgl">State Game Lands only</option><option value="forest">State Forests (boundaries only)</option><option value="public">Game Lands and State Forests (boundaries only)</option></select></label><p id="scoutLandNotice" role="status" hidden></p><label>Maximum distance from start <select id="maxDistance"><option value="0">Unlimited</option><option value="300">300 yd</option><option value="800">800 yd</option><option value="1500">1,500 yd</option><option value="3000">3,000 yd</option></select></label></details> <label>Radius <select id="radius"><option value="228.6">250 yards</option><option value="457.2" selected>500 yards</option><option value="914.4">1,000 yards</option></select></label> <details><summary>Advanced terrain filter</summary><label>Terrain <select id="filter"><option value="all">All</option><option value="saddle">Saddles</option><option value="bench">Benches</option><option value="ridge">Ridges</option><option value="drainage">Drainages</option></select></label></details> <button id="drawArea">Draw hunt boundary</button><button id="undoCorner" type="button" hidden>Undo corner</button><button id="clearArea" hidden>Clear boundary</button><button id="changeArea">Change scouting point</button><button id="start">Set optional starting point</button><button id="clearStart" type="button" hidden>Remove starting point</button><button id="run">Find hunting spots</button><button id="cancelScan" type="button" hidden>Cancel analysis</button><p id="scoutProgress" role="status" hidden></p></section><details><summary>Filter results and whitetail profile</summary>
 <label>Scouting season <select id="whitetailSeason">
  <option value="">Terrain only</option><option value="early">Early season</option><option value="preRut">Pre-rut</option>
  <option value="rut">Peak rut</option><option value="postRut">Post-rut</option>
@@ -203,6 +204,13 @@
  <p id="mobileMarkPosition" role="status"></p>
  <label for="mobileMarkName">Name</label><input id="mobileMarkName" maxlength="80" autocomplete="off">
  <p id="mobileMarkStorage">Marks are kept for this session.</p><button id="mobileMarkSave" type="button" disabled>Mark location</button>
+</dialog>
+<dialog id="selectPropertyScreen" class="mobileScreen" aria-labelledby="selectPropertyTitle">
+ <form method="dialog" class="screenReturn"><button>Back to map</button></form>
+ <h2 id="selectPropertyTitle">Select Property</h2>
+ <div id="propertyPicker"></div>
+ <button id="showSelectedProperty" type="button">Show on map</button>
+ <button id="clearSelectedProperty" type="button">Clear Selection</button>
 </dialog>
 <dialog id="mobileSavedScreen" class="mobileScreen" aria-labelledby="mobileSavedTitle">
  <form method="dialog" class="screenReturn"><button>Back to map</button></form><h2 id="mobileSavedTitle">Saved locations</h2>
@@ -1778,29 +1786,109 @@ scoutAccess.disabled=!ranked.length;windLookup.disabled=!ranked.length;ranked.fo
 const propertySelect=document.getElementById('propertySelect'),propertyStatus=document.getElementById('propertyStatus'),propertyLayer=L.layerGroup().addTo(map);
 const productionMap=document.documentElement.hasAttribute('data-production-map');
 const isolatedPreview=document.documentElement.hasAttribute('data-isolated-preview')&&!productionMap;
-let propertyPoints=[],propertyLogs=[],propertyNames=[];
+let propertyPoints=[],propertyLogs=[],propertyNames=[],savedProperties=[],activeProperty='';
+const validPropertyPoint=(lat,lon)=>lat!=null&&lon!=null&&String(lat).trim()!==''&&String(lon).trim()!==''&&
+ Number.isFinite(Number(lat))&&Number.isFinite(Number(lon))&&Math.abs(Number(lat))<=90&&Math.abs(Number(lon))<=180;
 function refreshSavedProperties(){
- const selected=propertySelect.value;
+ const selected=scoutRetired?activeProperty:propertySelect.value;
  let data;try{if(!isolatedPreview)data=JSON.parse(localStorage.getItem('pahuntscout1'))}catch{}
  propertyPoints=Array.isArray(data?.points)?data.points:[];
  propertyLogs=Array.isArray(data?.logs)?data.logs:[];
- propertyNames=[...new Set([...(Array.isArray(data?.properties)?data.properties:[]),...propertyPoints.map(p=>p?.site),...propertyLogs.map(p=>p?.site)].filter(name=>typeof name==='string'&&name.trim()&&name!=='All'))].sort();
+ savedProperties=Array.isArray(data?.properties)?data.properties:[];
+ propertyNames=[...new Set([...savedProperties.map(property=>typeof property==='string'?property:property?.name),
+  ...propertyPoints.map(p=>p?.site),...propertyLogs.map(p=>p?.site)].filter(name=>typeof name==='string'&&name.trim()&&name!=='All'))].sort();
  while(propertySelect.options.length>1)propertySelect.remove(1);
  for(const name of propertyNames)propertySelect.add(new Option(name,name));
  if(propertyNames.includes(selected))propertySelect.value=selected;
- else propertyLayer.clearLayers();
- propertyStatus.textContent=isolatedPreview?'Saved waypoints are disabled in this isolated preview.':
-  propertyNames.length?'Choose a saved property to show its waypoints.':'No saved properties on this device.';
+ else{activeProperty='';propertyLayer.clearLayers()}
+ propertyStatus.textContent=isolatedPreview?'Saved properties are disabled in this isolated preview.':
+  propertyNames.length?'Choose a saved property.':'No saved properties on this device.';
+}
+function propertyBoundary(name){
+ const saved=savedProperties.find(property=>property?.name===name)?.boundary;
+ const geometry=saved?.type==='Feature'?saved.geometry:saved;
+ const polygons=geometry?.type==='Polygon'?[geometry.coordinates]:
+  geometry?.type==='MultiPolygon'?geometry.coordinates:[];
+ if(!Array.isArray(polygons)||!polygons.length||!polygons.every(p=>Array.isArray(p)&&p.length&&p.every(r=>
+  Array.isArray(r)&&r.length>=4&&r.every(c=>Array.isArray(c)&&Number.isFinite(c[0])&&Number.isFinite(c[1])&&validPropertyPoint(c[1],c[0]))&&
+  r[0][0]===r.at(-1)[0]&&r[0][1]===r.at(-1)[1])))return null;
+ return geometry;
+}
+function renderSavedProperty(fit){
+ propertyLayer.clearLayers();
+ const name=propertySelect.value;
+ if(!name){
+  propertyStatus.textContent=propertyNames.length?'No property selected.':'No saved properties on this device.';
+  return false;
+ }
+ const points=propertyPoints.filter(p=>p?.site===name&&validPropertyPoint(p.lat,p.lon??p.lng));
+ const extent=L.latLngBounds();
+ for(const p of points){
+  const position=[Number(p.lat),Number(p.lon??p.lng)];
+  extent.extend(position);
+  L.marker(position,{icon:pinIcon('#327bd1'),bubblingMouseEvents:false,zIndexOffset:500})
+   .bindPopup(guidePopup(String(p.name||'Saved waypoint')+' · '+String(p.category||'Waypoint'),position))
+   .addTo(propertyLayer);
+ }
+ const geometry=propertyBoundary(name);
+ if(geometry){
+  const outline=L.geoJSON(geometry,{interactive:false,style:{color:'#327bd1',weight:3,fillOpacity:.08,className:'saved-property-boundary'}});
+  outline.addTo(propertyLayer);
+  extent.extend(outline.getBounds());
+ }
+ let journalUsed=false;
+ if(!extent.isValid()){
+  for(const entry of propertyLogs){
+   if(entry?.site!==name||!validPropertyPoint(entry.lat,entry.lon??entry.lng))continue;
+   extent.extend([Number(entry.lat),Number(entry.lon??entry.lng)]);
+   journalUsed=true;
+  }
+ }
+ propertyStatus.textContent=name+' · '+points.length+' saved waypoints. '+(geometry?'Saved boundary shown.':
+  journalUsed?'Centered using saved journal locations. No saved boundary.':
+  extent.isValid()?'No saved boundary.':'No saved location or boundary to show on the map.');
+ if(fit&&extent.isValid()){
+  gps.cancelOpening();
+  gps.suspend();
+  map.fitBounds(extent,{padding:[45,45],maxZoom:16,animate:false});
+ }
+ return extent.isValid();
 }
 propertySelect.disabled=isolatedPreview;
 refreshSavedProperties();
 window.addEventListener('storage',event=>{
  if(event.key==='pahuntscout1'&&!isolatedPreview){
   refreshSavedProperties();
-  if(propertySelect.value)propertySelect.onchange();
+  if(propertySelect.value)renderSavedProperty(false);
  }
 });
-propertySelect.onchange=()=>{if(btn.disabled)return;propertyLayer.clearLayers();const name=propertySelect.value;if(!name){propertyStatus.textContent='Explore anywhere.';return}const pts=propertyPoints.filter(p=>p?.site===name&&p.lat!=null&&(p.lon??p.lng)!=null&&Number.isFinite(Number(p.lat))&&Number.isFinite(Number(p.lon??p.lng))&&Math.abs(Number(p.lat))<=90&&Math.abs(Number(p.lon??p.lng))<=180);for(const p of pts){const label=document.createElement('span');label.textContent=String(p.name||p.category||'Saved waypoint')+' · '+String(p.category||'Waypoint');L.marker([Number(p.lat),Number(p.lon??p.lng)],{icon:pinIcon('#327bd1'),bubblingMouseEvents:false,zIndexOffset:500}).bindPopup(guidePopup(label.textContent,[Number(p.lat),Number(p.lon??p.lng)]),{autoPan:true}).on('click',function(e){if(e.originalEvent)L.DomEvent.stopPropagation(e.originalEvent);this.openPopup()}).addTo(propertyLayer)}if(pts.length)map.fitBounds(L.latLngBounds(pts.map(p=>[Number(p.lat),Number(p.lon??p.lng)])),{padding:[45,45],maxZoom:16});propertyStatus.textContent=name+' · '+pts.length+' saved waypoints. Property boundaries are not defined.';cancelDrawing();huntRing=null;huntOutline.setLatLngs([]);document.getElementById('drawArea').textContent='Draw hunt boundary';document.getElementById('clearArea').hidden=true;startPoint=null;document.getElementById('clearStart').hidden=true;if(startMarker){map.removeLayer(startMarker);startMarker=null}if(map.hasLayer(selection))map.removeLayer(selection);areaChosen=false;settingStart=false;locked=false;markers.clearLayers();boundary.clearLayers();resetList();clearProfile();habitatStatus.textContent='';accessStatus.textContent='Set parking for this scouting session.';document.getElementById('selected').textContent='Tap a scouting location. Starting point is optional.'};
+propertySelect.onchange=()=>{
+ if(btn.disabled||scoutRetired)return;
+ const displayed=renderSavedProperty(true);
+ if(scoutRetired||!displayed)return;
+ cancelDrawing();huntRing=null;huntOutline.setLatLngs([]);document.getElementById('drawArea').textContent='Draw hunt boundary';document.getElementById('clearArea').hidden=true;startPoint=null;document.getElementById('clearStart').hidden=true;if(startMarker){map.removeLayer(startMarker);startMarker=null}if(map.hasLayer(selection))map.removeLayer(selection);areaChosen=false;settingStart=false;locked=false;markers.clearLayers();boundary.clearLayers();resetList();clearProfile();habitatStatus.textContent='';accessStatus.textContent='Set parking for this scouting session.';document.getElementById('selected').textContent='Tap a scouting location. Starting point is optional.'};
+if(scoutRetired){
+ const picker=document.getElementById('propertyPicker');
+ const open=document.getElementById('selectPropertyOpen');
+ const screen='selectPropertyScreen';
+ document.getElementById(screen).addEventListener('close',()=>{propertySelect.value=activeProperty});
+ picker.append(document.getElementById('propertySlot'),propertyStatus);
+ open.hidden=false;
+ open.onclick=()=>{
+  refreshSavedProperties();
+  keystoneFieldLayout.openScreen(screen);
+  if(propertySelect.value)renderSavedProperty(false);
+ };
+ document.getElementById('showSelectedProperty').onclick=()=>{
+  activeProperty=propertySelect.value;
+  if(renderSavedProperty(true))keystoneFieldLayout.backScreen();
+ };
+ document.getElementById('clearSelectedProperty').onclick=()=>{
+  propertySelect.value=activeProperty='';
+  renderSavedProperty(false);
+  keystoneFieldLayout.backScreen();
+ };
+}
 
 // Same map instance for exploration and scouting.
 let exploreMode=false,explorePoint=null;const exploreMarker=L.marker(map.getCenter(),{icon:pinIcon('#e88d20'),bubblingMouseEvents:false}).bindTooltip(scoutRetired?'Selected location':'Selected scouting area');
@@ -2059,7 +2147,7 @@ keystoneFieldLayout.initializeMobile({
  getFieldPoint:()=>fieldPoint,
  saveFieldMark:productionMap?(name,point)=>{
   if(window.parent===window||typeof window.parent.saveFieldMark!=='function')throw Error('Open the main app to save a waypoint.');
-  window.parent.saveFieldMark(name,point,propertySelect.value);
+  window.parent.saveFieldMark(name,point,activeProperty);
  }:null,
  openFieldRecords:productionMap?screen=>window.parent.openFieldRecords?.(screen):null,
  guidePopup,
