@@ -1,5 +1,15 @@
 # Keystone Fieldcraft development report
 
+## Production resume · connectivity verified, release gated
+
+Production Auth settings returned HTTP 200 and reported Google disabled. A read-only catalog query confirmed RLS on `sync_heads` and `backup_snapshots`. Both tables have authenticated owner-only SELECT and INSERT policies. Sync updates use owner predicates for both row selection and the incoming row. A read-only transaction under a synthetic authenticated identity returned zero visible records in each table. This checks policy metadata and negative visibility. A real two-account sign-in and cross-account write/deletion test remains outstanding. No private rows were read.
+
+The existing private records were left in place. A secure database export and restore rehearsal were not performed. The workspace had no approved private database connection for exporting a backup. The owner needs to configure Google OAuth for the existing project through their Google Cloud and Supabase dashboards and provide a secure backup route, such as a scoped connection delivered through the environment's secret configuration. Credentials belong in those settings, never in chat or Git. Automatic sync, migration, offline reconciliation, conflict/deletion testing against production, and production acceptance were left pending those prerequisites.
+
+The Tremont NWS points request still returned HTTP 403. A live Open-Meteo request returned HTTP 200 with 168 hourly values for the required weather fields. The noncommercial isolated build now shares the existing Open-Meteo request helper for its fallback and credits the provider. Live mobile Chromium rendered weather and lunar information for all seven days. The build, four focused unit checks and two focused browser checks passed. The fallback remains scoped to isolated development while production licensing applicability and the release are reviewed. [Open-Meteo terms](https://open-meteo.com/en/terms)
+
+Production and the public preview were left on their existing deployments. No production settings, data, billing, backup, or release tag changed. Production promotion remains subject to the remaining acceptance checks and explicit owner approval.
+
 ## Production corrective orders · investigation completed, release blocked
 
 The corrective assignment reached read-only investigation and stopped at the owner handoff. Before this report update, repository history still ended at `1b18956` and the report was unchanged. No implementation or deployment followed the corrective checks. This entry records the checks already performed.

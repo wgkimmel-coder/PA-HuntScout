@@ -56,6 +56,27 @@
   if(!Array.isArray(periods)||!periods.some(p=>Date.parse(p.endTime)>Date.now()))throw Error('NWS forecast unavailable or expired');
   return {key,checked:Date.now(),issued:hourly.properties.updateTime,periods,gust:grid?.properties?.windGust?.values||[]};
  }
+ async function fallbackWeather(key,signal,request,condition){
+  const [latitude,longitude]=key.split(',');
+  const hourly='temperature_2m,wind_speed_10m,wind_direction_10m,wind_gusts_10m,precipitation_probability,weather_code';
+  const query=new URLSearchParams({latitude,longitude,hourly,temperature_unit:'fahrenheit',wind_speed_unit:'mph',
+   timezone:'America/New_York',timeformat:'unixtime',forecast_days:'7'});
+  const data=await request(query,signal),samples=data.hourly,units=data.hourly_units;
+  if(!Array.isArray(samples?.time)||units?.temperature_2m!=='°F'||units?.wind_speed_10m!=='mp/h'||
+     units?.wind_gusts_10m!=='mp/h'||units?.wind_direction_10m!=='°'||units?.precipitation_probability!=='%')
+   throw Error('Open-Meteo forecast units unavailable');
+  const periods=samples.time.flatMap((seconds,i)=>{
+   const temperature=samples.temperature_2m?.[i],speed=samples.wind_speed_10m?.[i];
+   if(![seconds,temperature].every(Number.isFinite))return [];
+   const direction=samples.wind_direction_10m?.[i];
+   return [{startTime:new Date(seconds*1000).toISOString(),endTime:new Date(seconds*1000+hour).toISOString(),
+    temperature,temperatureUnit:'F',windSpeed:Number.isFinite(speed)?Math.round(speed)+' mph':'unavailable',
+    windDirection:Number.isFinite(direction)?Math.round(direction)+'°':'',gustMph:samples.wind_gusts_10m?.[i],
+    probabilityOfPrecipitation:{value:samples.precipitation_probability?.[i]},shortForecast:condition(samples.weather_code?.[i])}];
+  });
+  if(!periods.some(p=>Date.parse(p.endTime)>Date.now()))throw Error('Open-Meteo forecast expired');
+  return {key,checked:Date.now(),source:'Open-Meteo',periods};
+ }
  function gustAt(series,time){
   const found=series?.find(({validTime,value})=>{
    if(!Number.isFinite(value))return false;
@@ -66,7 +87,7 @@
   });
   return found?Math.round(found.value/1.609344)+' mph':'Unavailable';
  }
- function initialize({getPoint,gps,valid}){
+ function initialize({getPoint,gps,valid,openMeteo,condition}){
   const el=id=>document.getElementById(id);
   const dialog=el('deerForecast'),location=el('deerForecastLocation'),status=el('deerForecastStatus');
   const dates=el('deerForecastDays'),details=el('deerForecastDetails');
@@ -110,16 +131,21 @@
    const month=Number(dateFormat.format(d.start).slice(5,7));
    const seasonal=month===11?' November breeding can change travel patterns. Rut timing varies by area and individual.':' Seasonal food, breeding and hunting pressure can change travel patterns.';
    line('Estimated movement','Dawn and dusk are general activity windows.'+seasonal+' The chart shows relative timing only.');
+   const provider=weather?.source||'NWS';
    const reference=at(d.start+12*hour)||d.hours.map(h=>at(h.time)).find(Boolean);
    const previous=reference&&at(Date.parse(reference.startTime)-hour);
    if(reference){
     const time=Date.parse(reference.startTime);
     const change=previous&&previous.temperatureUnit===reference.temperatureUnit?reference.temperature-previous.temperature:null;
-    line((Date.parse(reference.endTime)<=Date.now()?'Expired NWS interval at ':'NWS at ')+timeLabel(time),reference.temperature+'°'+reference.temperatureUnit+(change===null?'':', '+(change>=0?'+':'')+change+'° from previous hour')+' · '+reference.shortForecast);
-    line('Wind',reference.windDirection+' '+reference.windSpeed+' · gusts '+gustAt(weather.gust,time));
+    line((Date.parse(reference.endTime)<=Date.now()?'Expired ':'')+provider+' at '+timeLabel(time),reference.temperature+'°'+reference.temperatureUnit+(change===null?'':', '+(change>=0?'+':'')+change+'° from previous hour')+' · '+reference.shortForecast);
+    line('Wind',reference.windDirection+' '+reference.windSpeed+' · gusts '+(Number.isFinite(reference.gustMph)?Math.round(reference.gustMph)+' mph':gustAt(weather.gust,time)));
     const chance=reference.probabilityOfPrecipitation?.value;
     line('Precipitation',Number.isFinite(chance)?chance+'% · '+reference.shortForecast:'Probability unavailable');
    }else line('NWS weather','No forecast available for this date.');
+   if(provider==='Open-Meteo'){
+    const credit=document.createElement('a');credit.href='https://open-meteo.com/';credit.textContent='Weather data by Open-Meteo';
+    details.append(credit);
+   }
    line('Barometric pressure','Reliable forecast trend unavailable.');
    line('Sunrise / sunset',timeLabel(d.sunrise)+' / '+timeLabel(d.sunset));
    line(d.icon+' '+d.phase,d.illumination+'% illuminated around local midday');
@@ -140,18 +166,21 @@
    function applyCache(){
     const validPeriods=cached?.periods.some(p=>Date.parse(p.endTime)>Date.now());
     if(validPeriods)weather=cached;
-    status.textContent=validPeriods?'Cached NWS forecast · retrieved '+new Date(cached.checked).toLocaleString():
-     cached?'Cached NWS forecast expired.':'NWS weather unavailable.';
+    status.textContent=validPeriods?'Cached '+(cached.source||'NWS')+' forecast · retrieved '+new Date(cached.checked).toLocaleString():
+     cached?'Cached forecast expired.':'NWS weather unavailable.';
    }
    applyCache();render();
    if(!navigator.onLine)return;
    const active=controller=new AbortController();
    try{
-    const live=await getWeather(key,AbortSignal.any([active.signal,AbortSignal.timeout(14000)]));
+    const live=await getWeather(key,AbortSignal.any([active.signal,AbortSignal.timeout(9000)])).catch(error=>{
+     if(!openMeteo||active.signal.aborted)throw error;
+     return fallbackWeather(key,AbortSignal.any([active.signal,AbortSignal.timeout(10000)]),openMeteo,condition);
+    });
     if(active.signal.aborted)return;
     weather=live;
     try{localStorage.setItem(cacheKey,JSON.stringify(live))}catch{}
-    status.textContent='NWS forecast · '+(Number.isFinite(Date.parse(live.issued))?'issued '+new Date(live.issued).toLocaleString():'issue time unavailable')+' · retrieved '+new Date(live.checked).toLocaleString();
+    status.textContent=(live.source||'NWS')+' forecast · '+(Number.isFinite(Date.parse(live.issued))?'issued '+new Date(live.issued).toLocaleString():'issue time unavailable')+' · retrieved '+new Date(live.checked).toLocaleString();
     render();
    }catch{if(!active.signal.aborted){applyCache();render()}}
   }
@@ -174,7 +203,7 @@
    }catch(error){if(version===locationVersion&&dialog.open)status.textContent=error.message}
   };
  }
- const api={initialize,astronomy,midnight,getWeather,gustAt};
+ const api={initialize,astronomy,midnight,getWeather,gustAt,fallbackWeather};
  if(typeof module==='object'&&module.exports)module.exports=api;
  else root.keystoneDeerForecast=api;
 })(globalThis);

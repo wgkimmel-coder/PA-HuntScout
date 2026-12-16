@@ -1326,12 +1326,11 @@ function forecastWindLayer(){
  });
  return layer;
 }
-function weatherForecastLayer(){
- const layer=L.layerGroup();
- const cache=new Map();
- const refreshInterval=15*60*1000,maxAge=6*60*60*1000;
- const fields='temperature_2m,apparent_temperature,wind_speed_10m,wind_direction_10m,wind_gusts_10m,precipitation_probability,weather_code,relative_humidity_2m,pressure_msl';
- const days='weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,sunrise,sunset';
+async function readOpenMeteo(query,signal){
+ const response=await fetch('https://api.open-meteo.com/v1/forecast?'+query,{signal});
+ if(!response.ok)throw Object.assign(Error('Open-Meteo forecast unavailable'),{status:response.status});
+ return response.json();
+}
  const conditions={
   0:'Clear',1:'Mostly clear',2:'Partly cloudy',3:'Overcast',45:'Fog',48:'Freezing fog',
   51:'Light drizzle',53:'Drizzle',55:'Heavy drizzle',56:'Light freezing drizzle',57:'Freezing drizzle',
@@ -1340,8 +1339,14 @@ function weatherForecastLayer(){
   81:'Rain showers',82:'Heavy rain showers',85:'Snow showers',86:'Heavy snow showers',
   95:'Thunderstorms',96:'Thunderstorms with hail',99:'Severe thunderstorms with hail',
  };
- let timer,controller,rateLimitedUntil=0;
  const condition=code=>conditions[code]||'Conditions unavailable';
+function weatherForecastLayer(){
+ const layer=L.layerGroup();
+ const cache=new Map();
+ const refreshInterval=15*60*1000,maxAge=6*60*60*1000;
+ const fields='temperature_2m,apparent_temperature,wind_speed_10m,wind_direction_10m,wind_gusts_10m,precipitation_probability,weather_code,relative_humidity_2m,pressure_msl';
+ const days='weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,sunrise,sunset';
+ let timer,controller,rateLimitedUntil=0;
  const number=(value,unit,digits=0)=>Number.isFinite(value)?value.toFixed(digits)+unit:'Unavailable';
  const windFrom=value=>Number.isFinite(value)?nwsDirections[Math.round(value/22.5)%16]:'direction unavailable';
  const key=point=>point.lat.toFixed(2)+','+point.lng.toFixed(2);
@@ -1419,10 +1424,10 @@ function weatherForecastLayer(){
      current:fields,hourly:fields,daily:days,temperature_unit:'fahrenheit',wind_speed_unit:'mph',
      timezone:'auto',timeformat:'unixtime',forecast_days:'7',
     });
-    const response=await fetch('https://api.open-meteo.com/v1/forecast?'+query,{signal});
-    if(response.status===429)rateLimitedUntil=now+refreshInterval;
-    if(!response.ok)throw Error('Forecast unavailable');
-    const data=await response.json();
+    const data=await readOpenMeteo(query,signal).catch(error=>{
+     if(error.status===429)rateLimitedUntil=now+refreshInterval;
+     throw error;
+    });
     signal.throwIfAborted();
     const results=Array.isArray(data)?data:[data];
     if(results.length!==missing.length)throw Error('Forecast locations disagree');
@@ -2011,7 +2016,8 @@ landModePicker.onchange=()=>{
 document.getElementById('savedSummary').textContent=propertyStatus.textContent;
 initializeSettings();
 keystoneFieldLayout.initialize(map);
-keystoneDeerForecast.initialize({getPoint:()=>fieldPoint,gps,valid:inScoutingRegion});
+keystoneDeerForecast.initialize({getPoint:()=>fieldPoint,gps,valid:inScoutingRegion,
+ openMeteo:document.documentElement.hasAttribute('data-isolated-preview')?readOpenMeteo:null,condition});
 keystoneFieldLayout.initializeMobile({
  map,L,gps,layersMenu,
  isExploring:()=>exploreMode,

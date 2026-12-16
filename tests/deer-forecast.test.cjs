@@ -33,3 +33,22 @@ test('NWS wind gusts honor grid validity and convert km/h to mph',()=>{
  assert.equal(forecast.gustAt(series,Date.parse('2026-01-15T13:00Z')),'20 mph');
  assert.equal(forecast.gustAt(series,Date.parse('2026-01-15T14:00Z')),'Unavailable');
 });
+
+test('Open-Meteo fallback preserves provider, hourly values and validated units',async()=>{
+ const time=Math.floor(Date.now()/1000);
+ const data={hourly_units:{temperature_2m:'°F',wind_speed_10m:'mp/h',wind_gusts_10m:'mp/h',
+  wind_direction_10m:'°',precipitation_probability:'%'},
+ hourly:{time:[time],temperature_2m:[42],wind_speed_10m:[8],wind_direction_10m:[270],
+  wind_gusts_10m:[15],precipitation_probability:[30],weather_code:[61]}};
+ const result=await forecast.fallbackWeather('40.6280,-76.3880',undefined,async query=>{
+  assert.equal(query.get('forecast_days'),'7');
+  assert.equal(query.get('timeformat'),'unixtime');
+  return data;
+ },()=> 'Light rain');
+ assert.equal(result.source,'Open-Meteo');
+ assert.equal(result.periods[0].gustMph,15);
+ assert.equal(result.periods[0].probabilityOfPrecipitation.value,30);
+ await assert.rejects(forecast.fallbackWeather('40.6280,-76.3880',undefined,async()=>({
+  ...data,hourly_units:{...data.hourly_units,wind_speed_10m:'km/h'},
+ }),()=> 'Light rain'),/units unavailable/);
+});
