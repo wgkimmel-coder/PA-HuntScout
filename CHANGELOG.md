@@ -1,5 +1,9 @@
 # Changelog
 
+## Production 1.3.5
+
+- Added offline WMU-specific antler point rules, counting instructions, and hunter exemptions to the existing Deer regulations. The official digest fingerprint now explicitly covers antler-rule review.
+
 ## Production 1.3.4
 
 - Integrated the current field map and deer forecast into the existing production records and authentication shell.

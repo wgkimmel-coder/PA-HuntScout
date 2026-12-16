@@ -1,5 +1,9 @@
 # Keystone Fieldcraft development report
 
+## Production 1.3.5 · Pennsylvania antler restrictions
+
+Published as `99860f97e02b8bd92b041f1e9a407111fd9d1489` from source `788dbb7`. Both Deer entries share the existing WMU selector. The 2026–27 PGC digest identifies WMUs 1A, 1B, 2A, 2B and 2D as three-up units. The guide explains the one-inch projection rule, main beam tip, brow tine, and statewide exemptions. The existing digest monitor retains the verified publication fingerprint and flags changes for review. All 57 unit and loopback tests and both focused browser tests passed. The deployed app displayed the 2D and 2C rules, exemptions, and link on an offline mobile reload. [Official PGC digest, printed page 25](https://www.pa.gov/content/dam/copapwp-pagov/en/pgc/documents/hunttrap/law/pa%20game%20hunttrap%20digest%2026-27.pdf#page=27) · [Production](https://wgkimmel-coder.github.io/PA-HuntScout/)
+
 ## Production release 1.3.4
 
 Released production commit `6dff341e868a3b8c212648bde2b566452633afb8` from stabilization source `011b647`. The original production account, device-link, records, journal, backup, and conflict interfaces remain in the host shell. The current field map runs inside it, including habitat, slope, guides, and the deer forecast. A map mark uses the host's local waypoint save and existing sync path. Linking a nonempty device exports its existing local records before establishing the first link. Supabase, authentication settings, and billing were unchanged. [Production](https://wgkimmel-coder.github.io/PA-HuntScout/)
