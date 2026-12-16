@@ -89,3 +89,13 @@ test('PFBC inland limits validate within the statewide table and a new edition i
  assert.equal(state.agencies.PFBC.edition,'2026');
  assert.equal(state.agencies.PFBC.checked,'2026-12-16');
 });
+
+test('changes to the official antler restriction digest require review',()=>{
+ const {checkMonitor}=require('../scripts/monthly-regulations.cjs');
+ const state={};
+ const digest=Buffer.from('%PDF-1.7\nverified antler restrictions');
+ assert.equal(checkMonitor(state,'digestPdf',digest,'2026-12-16',true),true);
+ assert.equal(checkMonitor(state,'digestPdf',Buffer.from('%PDF-1.7\nchanged restrictions'),'2026-12-17'),false);
+ assert.match(state.monitors.digestPdf.status,/Review required/);
+ assert.equal(state.monitors.digestPdf.checked,'2026-12-16');
+});

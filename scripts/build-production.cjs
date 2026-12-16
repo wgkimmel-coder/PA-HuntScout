@@ -20,7 +20,7 @@ const html=original.replace(/huntscout-preview\.html\?embedded=1&v=\d+&mode=Map/
  .replace(/https:\/\/cdn\.jsdelivr\.net\/npm\/@supabase\/supabase-js@2\.49\.4\/dist\/umd\/supabase\.js/g,'supabase-2.49.4.js?v='+release)
  .replaceAll('https://unpkg.com/leaflet@1.9.4/dist/leaflet.css','leaflet.css?v='+release)
  .replaceAll('https://unpkg.com/leaflet@1.9.4/dist/leaflet.js','leaflet.js?v='+release)
- .replace('<title>PA HuntScout</title>','<title>Keystone Fieldcraft 1.3.4</title>')
+ .replace('<title>PA HuntScout</title>','<title>Keystone Fieldcraft 1.3.5</title>')
  .replace("'./sw.js'","'./sw.js?v="+release+"'");
 if(!html.includes('field/?embedded=1&v='+mapVersion)||!html.includes('supabase-2.49.4.js?v='+release))
  throw Error('Production shell aliases no longer match');

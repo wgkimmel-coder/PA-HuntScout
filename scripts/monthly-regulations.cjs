@@ -11,7 +11,7 @@ const sources={
 };
 const monitors={
  digest:{agency:'PGC',label:'Hunting and Trapping Digest',url:new URL('../hunting-trapping-digest',sources.PGC+'/').href},
- digestPdf:{agency:'PGC',label:'Published Hunting and Trapping Digest PDF',pdf:true,url:'https://www.pa.gov/content/dam/copapwp-pagov/en/pgc/documents/hunttrap/law/pa%20game%20hunttrap%20digest%2026-27.pdf'},
+ digestPdf:{agency:'PGC',label:'Published Hunting and Trapping Digest PDF (includes antler restrictions)',pdf:true,url:'https://www.pa.gov/content/dam/copapwp-pagov/en/pgc/documents/hunttrap/law/pa%20game%20hunttrap%20digest%2026-27.pdf'},
  huntingNotices:{agency:'PGC',label:'PGC rule and season announcements',url:'https://www.pa.gov/agencies/pgc/newsroom',news:true},
  trout:{agency:'PFBC',label:'Water-specific trout regulations',url:'https://www.pa.gov/agencies/fishandboat/fishing/regulations/trout-fishing-regulations'},
  creel:{agency:'PFBC',label:'Seasons, sizes and creel limits',url:'https://www.pa.gov/agencies/fishandboat/fishing/regulations/seasons-sizes-and-creel-limits'},

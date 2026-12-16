@@ -2866,3 +2866,23 @@ test('Deer forecast shows seven days, preserves the tools back path, and reopens
  await expect(page.locator('#deerForecastStatus')).toContainText('Cached NWS forecast');
  await expect(forecast.getByText('Moonrise / moonset')).toBeVisible();
 });
+
+test('deer antler rules follow the existing WMU selector',async({page})=>{
+ await setup(page,route=>route.abort());
+ await page.goto(preview);
+ await openGuide(page);
+ await guidePath(page,'PA Regulations','Deer · archery');
+ const unit=page.locator('#guideWMU'),rules=page.locator('#guideRuleBody');
+ await expect(rules).toContainText('Choose your WMU');
+ await unit.selectOption('2D');
+ await expect(rules).toContainText('excluding the brow tine');
+ await unit.selectOption('2C');
+ await expect(rules).toContainText('A qualifying brow tine counts');
+ await expect(rules).toContainText('main beam tip counts regardless of length');
+ await expect(rules).toContainText('Senior license holders follow the standard WMU rule');
+ await expect(rules.getByRole('link',{name:/antler restrictions/})).toHaveAttribute('href',/digest%2026-27\.pdf/);
+ await guidePath(page,'PA Regulations','Deer · regular firearms');
+ await unit.selectOption('1A');
+ await expect(rules).toContainText('excluding the brow tine');
+ await expect(rules).toContainText('mentored youth');
+});
