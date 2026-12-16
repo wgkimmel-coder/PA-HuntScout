@@ -1,5 +1,19 @@
 # Keystone Fieldcraft development report
 
+## Production corrective orders · investigation completed, release blocked
+
+The corrective assignment reached read-only investigation and stopped at the owner handoff. Before this report update, repository history still ended at `1b18956` and the report was unchanged. No implementation or deployment followed the corrective checks. This entry records the checks already performed.
+
+| Requirement | Actual result |
+| --- | --- |
+| Recover Supabase connectivity | Management metadata for the existing PA-HuntScout project returned `ACTIVE_HEALTHY`. The security advisor reported hibernation and a read-only policy query timed out. An unauthenticated Auth health request returned HTTP 401 for a missing API key, which only established that the gateway responded. Auth health and provider settings requests using the existing publishable key returned HTTP 526. Database and Auth connectivity remain unverified. No restore or configuration change was performed. |
+| Verify Google sign-in and permissions | Blocked by the Auth and SQL failures. Google authentication, redirects, sessions, production row-level security, and account isolation remain unverified. |
+| Protect and synchronize actual records | No private records were read, exported, or migrated. A recoverable database backup and restore check, migration, automatic saving, cross-device reconciliation, offline saving, deletion propagation, and conflict handling remain unfinished. The earlier source archive is a code rollback point only. Production retains legacy opt-in sync. |
+| Correct forecast weather | Reviewed Open-Meteo's published terms. Free API use is restricted to non-commercial use. The earlier NWS HTTP 403 remained unresolved. No fallback was implemented and no live forecast response was verified during the corrective assignment. [Open-Meteo terms](https://open-meteo.com/en/terms) |
+| Production release | Production acceptance checks, update verification, and a verified candidate for owner approval remain outstanding. No corrective deployment, production version, stable tag, database change, or billing change was made. Production remains at `96206d2`. Development 1.3.3 remains on the isolated preview. [Production](https://wgkimmel-coder.github.io/PA-HuntScout/) · [Isolated preview](https://wgkimmel-coder.github.io/Keystone-Fieldcraft-Preview/) |
+
+**Owner intervention.** Open the existing PA-HuntScout project dashboard. If it offers **Restore project** or **Resume project**, use that action on the existing Free plan. If the dashboard shows the project as active, run `SELECT 1;` in SQL Editor. If the query times out, contact Supabase Support with the active-versus-hibernated status discrepancy, the query timeout, and HTTP 526 on `/auth/v1/health` and `/auth/v1/settings`. Keep keys and passwords private. A successful `SELECT 1;` clears the immediate database connectivity check. Auth, backups, sync, and acceptance checks still need independent verification before the owner is asked to approve production promotion. [Project dashboard](https://supabase.com/dashboard/project/fowzbykfviwdfblbzppu) · [Supabase Support](https://supabase.com/support)
+
 ## Development 1.3.3 · Deer forecast and production readiness
 
 The isolated Field Tools build adds a Pennsylvania Deer Movement Forecast. Its seven days use Eastern local dates and GPS or the selected map point. The hourly chart marks approximate dawn and dusk windows. It uses no lunar or weather activity weights, individual animal locations, or probability claims. The one-hour windows are a display convention based on broadly crepuscular activity, with separate seasonal context. [Webb et al.](https://doi.org/10.1155/2010/459610) · [PGC whitetail account](https://www.pa.gov/agencies/pgc/wildlife/discover-pa-wildlife/white-tailed-deer)
