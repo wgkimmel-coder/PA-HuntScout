@@ -66,7 +66,7 @@ test('a newer cloud revision and local edits produce a conflict with both copies
  assert.deepEqual(d.cloud.get('A'),{revision:2,payload:remote});
  assert.equal(JSON.parse(d.store.get('pahuntscout1')).logs[1].note,'Local edit');
  c.$('syncCloud').onclick();await flush();
- assert.equal(JSON.parse(d.downloads[0].payload).logs[1].note,'Local edit');
+ assert.equal(JSON.parse(d.downloads.at(-1).payload).logs[1].note,'Local edit');
  assert.deepEqual(c.data,remote);
 });
 

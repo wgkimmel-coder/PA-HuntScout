@@ -193,7 +193,7 @@
  <form method="dialog" class="screenReturn"><button>Back to map</button></form><h2 id="mobileMarkTitle">Mark a location</h2>
  <p id="mobileMarkPosition" role="status"></p>
  <label for="mobileMarkName">Name</label><input id="mobileMarkName" maxlength="80" autocomplete="off">
- <p>Marks are kept for this session.</p><button id="mobileMarkSave" type="button" disabled>Mark location</button>
+ <p id="mobileMarkStorage">Marks are kept for this session.</p><button id="mobileMarkSave" type="button" disabled>Mark location</button>
 </dialog>
 <dialog id="mobileSavedScreen" class="mobileScreen" aria-labelledby="mobileSavedTitle">
  <form method="dialog" class="screenReturn"><button>Back to map</button></form><h2 id="mobileSavedTitle">Saved locations</h2>
@@ -1766,12 +1766,30 @@ scoutAccess.disabled=!ranked.length;windLookup.disabled=!ranked.length;ranked.fo
  (result.offline&&publicLandContains?' Filtered using downloaded boundaries. Check current hunting restrictions.':'');status.textContent=(result.offline?'Decoded downloaded USGS elevation · '+(result.coverageAreas>1?result.coverageAreas+' areas · ':''):'Decoded ')+result.n+' × '+result.n+' cells; elevation '+min.toFixed(1)+'–'+max.toFixed(1)+' m. Candidates: '+groups.length+' (not validated).'}catch(e){const message=abort.signal.aborted&&abort.signal.reason?.name==='AbortError'?'Analysis cancelled.':'Analysis failed: '+(abort.signal.aborted?abort.signal.reason:e).message;status.textContent=message;habitatStatus.textContent=message;}finally{clearTimeout(timer);scanAbort=null;cancelScan.hidden=true;scoutProgress.hidden=true;scanProgress.hidden=true;btn.textContent='Find hunting spots';btn.disabled=false}};
 // Read-only view of existing app data. Never write or sync from this preview.
 const propertySelect=document.getElementById('propertySelect'),propertyStatus=document.getElementById('propertyStatus'),propertyLayer=L.layerGroup().addTo(map);
-const isolatedPreview=document.documentElement.hasAttribute('data-isolated-preview');
-let propertyData=null;try{const raw=isolatedPreview?null:localStorage.getItem('pahuntscout1');if(raw)propertyData=JSON.parse(raw)}catch{}
-const propertyPoints=Array.isArray(propertyData?.points)?propertyData.points:[],propertyLogs=Array.isArray(propertyData?.logs)?propertyData.logs:[],propertyNames=[...new Set([...(Array.isArray(propertyData?.properties)?propertyData.properties:[]),...propertyPoints.map(p=>p?.site),...propertyLogs.map(p=>p?.site)].filter(x=>typeof x==='string'&&x.trim()&&x!=='All'))].sort((a,b)=>a.localeCompare(b));
-for(const name of propertyNames)propertySelect.add(new Option(name,name));
+const productionMap=document.documentElement.hasAttribute('data-production-map');
+const isolatedPreview=document.documentElement.hasAttribute('data-isolated-preview')&&!productionMap;
+let propertyPoints=[],propertyLogs=[],propertyNames=[];
+function refreshSavedProperties(){
+ const selected=propertySelect.value;
+ let data;try{if(!isolatedPreview)data=JSON.parse(localStorage.getItem('pahuntscout1'))}catch{}
+ propertyPoints=Array.isArray(data?.points)?data.points:[];
+ propertyLogs=Array.isArray(data?.logs)?data.logs:[];
+ propertyNames=[...new Set([...(Array.isArray(data?.properties)?data.properties:[]),...propertyPoints.map(p=>p?.site),...propertyLogs.map(p=>p?.site)].filter(name=>typeof name==='string'&&name.trim()&&name!=='All'))].sort();
+ while(propertySelect.options.length>1)propertySelect.remove(1);
+ for(const name of propertyNames)propertySelect.add(new Option(name,name));
+ if(propertyNames.includes(selected))propertySelect.value=selected;
+ else propertyLayer.clearLayers();
+ propertyStatus.textContent=isolatedPreview?'Saved waypoints are disabled in this isolated preview.':
+  propertyNames.length?'Choose a saved property to show its waypoints.':'No saved properties on this device.';
+}
 propertySelect.disabled=isolatedPreview;
-propertyStatus.textContent=isolatedPreview?'Saved waypoints are disabled in this isolated preview.':propertyNames.length?'Choose a saved property to show its waypoints.':'No saved properties on this device. Open Saved data to restore or create properties.';
+refreshSavedProperties();
+window.addEventListener('storage',event=>{
+ if(event.key==='pahuntscout1'&&!isolatedPreview){
+  refreshSavedProperties();
+  if(propertySelect.value)propertySelect.onchange();
+ }
+});
 propertySelect.onchange=()=>{if(btn.disabled)return;propertyLayer.clearLayers();const name=propertySelect.value;if(!name){propertyStatus.textContent='Explore anywhere.';return}const pts=propertyPoints.filter(p=>p?.site===name&&p.lat!=null&&(p.lon??p.lng)!=null&&Number.isFinite(Number(p.lat))&&Number.isFinite(Number(p.lon??p.lng))&&Math.abs(Number(p.lat))<=90&&Math.abs(Number(p.lon??p.lng))<=180);for(const p of pts){const label=document.createElement('span');label.textContent=String(p.name||p.category||'Saved waypoint')+' · '+String(p.category||'Waypoint');L.marker([Number(p.lat),Number(p.lon??p.lng)],{icon:pinIcon('#327bd1'),bubblingMouseEvents:false,zIndexOffset:500}).bindPopup(guidePopup(label.textContent,[Number(p.lat),Number(p.lon??p.lng)]),{autoPan:true}).on('click',function(e){if(e.originalEvent)L.DomEvent.stopPropagation(e.originalEvent);this.openPopup()}).addTo(propertyLayer)}if(pts.length)map.fitBounds(L.latLngBounds(pts.map(p=>[Number(p.lat),Number(p.lon??p.lng)])),{padding:[45,45],maxZoom:16});propertyStatus.textContent=name+' · '+pts.length+' saved waypoints. Property boundaries are not defined.';cancelDrawing();huntRing=null;huntOutline.setLatLngs([]);document.getElementById('drawArea').textContent='Draw hunt boundary';document.getElementById('clearArea').hidden=true;startPoint=null;document.getElementById('clearStart').hidden=true;if(startMarker){map.removeLayer(startMarker);startMarker=null}if(map.hasLayer(selection))map.removeLayer(selection);areaChosen=false;settingStart=false;locked=false;markers.clearLayers();boundary.clearLayers();resetList();clearProfile();habitatStatus.textContent='';accessStatus.textContent='Set parking for this scouting session.';document.getElementById('selected').textContent='Tap a scouting location. Starting point is optional.'};
 
 // Same map instance for exploration and scouting.
@@ -1910,7 +1928,8 @@ offline=keystoneOffline.initialize({map,L,gps,refreshLayerControls:()=>{layersCo
   return {bbox,spacing,n,samples:Float32Array.from(grid.flat())};
  },
 });
-keystoneTestRecords.initialize();
+if(!productionMap)keystoneTestRecords.initialize();
+else if('serviceWorker' in navigator)navigator.serviceWorker.register('preview-offline-worker.js').catch(()=>{});
 function initializeSettings(){
  const get=id=>document.getElementById(id);
  const key='keystone-field-settings:'+new URL('./',location.href).pathname;
@@ -2023,6 +2042,11 @@ keystoneFieldLayout.initializeMobile({
  isExploring:()=>exploreMode,
  getDrawing:()=>drawing,
  getFieldPoint:()=>fieldPoint,
+ saveFieldMark:productionMap?(name,point)=>{
+  if(window.parent===window||typeof window.parent.saveFieldMark!=='function')throw Error('Open the main app to save a waypoint.');
+  window.parent.saveFieldMark(name,point,propertySelect.value);
+ }:null,
+ openFieldRecords:productionMap?screen=>window.parent.openFieldRecords?.(screen):null,
  guidePopup,
  getScoutStatus:()=>({hasArea:areaChosen,hasStart:Boolean(startPoint),hasResults:Boolean(activeScan)}),
 });

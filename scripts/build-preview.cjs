@@ -5,8 +5,9 @@ const {join,resolve}=require('node:path');
 
 const source=resolve(__dirname,'..');
 // The historical Scout browser tests use a local fixture, never a public build.
+const productionMap=process.argv[3]==='--production-map';
 const scoutFixture=process.argv[3]==='--scout-test-fixture';
-if(process.argv[3]&&!scoutFixture)throw Error('Unknown preview build option');
+if(process.argv[3]&&!scoutFixture&&!productionMap)throw Error('Unknown preview build option');
 const output=process.argv[2]?resolve(process.argv[2]):mkdtempSync(join(tmpdir(),'keystone-preview-'));
 if(process.argv[2])mkdirSync(output);
 const assets=join(output,'assets');
@@ -49,6 +50,11 @@ cpSync(join(source,'vendor'),join(output,'vendor'),{recursive:true});
 const hash=createHash('sha256');
 const shellVersionFiles=['index.html','field-deer-forecast.js','vendor/astronomy-engine-2.1.19.js','field-slope.js','field-offline.js','field-records.js','field-layout.js','field-layout.css',
   'field-regulation-update.js','field-shelters.js','field-guide.js','field-plants.js','field-mushrooms.js','field-gps.js','field-location.js','field-orientation.js','vendor/leaflet-rotate.js','scouting-geometry.js','whitetail-scouting.js',...photoPaths,...dependencies.map(([, ,name])=>'assets/'+name)];
+if(productionMap){
+ html=html.replace('data-scout-retired','data-scout-retired data-production-map')
+  .replace('<title>Keystone Fieldcraft — Development</title>','<title>Keystone Fieldcraft</title>');
+ writeFileSync(join(output,'index.html'),html);
+}
 const versionedFiles=shellVersionFiles.filter(name=>/\.(css|js)$/.test(name));
 const worker=readFileSync(join(source,'preview-offline-worker.js'),'utf8');
 hash.update(worker);
