@@ -1,5 +1,10 @@
 # Changelog
 
+## Field Guide 3.2
+
+- Added numbered construction sequences and bundled SVG diagrams for all 16 existing shelters. The shelter tiles preview each completed diagram.
+- Added shelter-specific materials, rigging, site selection, troubleshooting and source links. Semi-permanent entries explain assembly, maintenance and site-specific structural limits.
+
 ## Field Guide 3.1
 
 - The guide arrow and browser Back now move one screen at a time. Returning restores the previous scroll position, search text and mushroom season filter.

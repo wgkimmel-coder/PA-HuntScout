@@ -80,161 +80,155 @@
  const essentials='https://www.nps.gov/articles/10essentials.htm';
  const emergency='https://www.nps.gov/articles/gtgemergencyplan.htm';
  const stateCode='https://www.pacodeandbulletin.gov/Display/pacode?file=/secure/pacode/data/017/';
- const forestStructures=stateCode+'chapter21/s21.122.html';
- const forestResources=stateCode+'chapter21/s21.115.html';
- const gameLandsRules='https://www.pacodeandbulletin.gov/Display/pacode?file=/secure/pacode/data/058/chapter135/s135.41.html';
- const federalStructures='https://www.ecfr.gov/current/title-36/chapter-II/part-261/subpart-A/section-261.10';
- const timberDesign='https://awc.org/resources/2024-nds/';
- const carbonMonoxide='https://www.cdc.gov/carbon-monoxide/about/index.html';
- const logPreservation='https://www.nps.gov/orgs/1739/upload/preservation-brief-26-log-buildings.pdf';
- const semiPermanentShelters=[
-  ['Site, permissions and safety',[
-   'Use an authorized site for extended stays. On private land, get the landowner’s written permission for construction, occupancy, tree work, fires and eventual removal. Confirm permits, setbacks and occupied-building requirements with the local code office before buying or cutting material.',
-   'Pennsylvania State Forests generally require written DCNR permission to build, alter or remove structures, excavate or harvest timber. A camping permit covers camping only. State parks limit camping to permitted sites and facilities. The State Game Lands rule prohibits placing or using structures, with narrow exceptions for eligible portable hunting blinds or stands. On National Forest System land, verify special-use authorization and current district orders before placing a structure.',
-   'Check the site for hazard trees, floodwater, slope failure and wind exposure. Design footings, uplift anchors, joints and bracing for the actual soil, span, occupancy, wind and snow loads. These diagrams show construction concepts without specifying structural sizes or capacities. Have a qualified designer review load-bearing timber and connections. Keep people clear of suspended timbers and brace each frame during erection.',
-   'Keep a clear exit and vent paths. Keep campfires, charcoal, portable stoves and fuel-burning heaters outdoors, away from shelter openings and combustible fabric. For an approved fixed heating installation, follow local code and manufacturer clearances and install smoke and carbon monoxide alarms. Check fire bans and extinguish permitted fires completely.',
-   'Keep sleepers dry with a stable raised bed or freestanding cot, an insulated pad and ventilated bedding. Inspect anchors, braces, roof seams, drainage and rot after storms and before each extended stay. Leave if a frame moves, a connection opens or the roof sags.',
-  ],[['State Forest structures · 17 Pa. Code § 21.122',forestStructures],
-     ['State Forest timber and resources · 17 Pa. Code § 21.115',forestResources],
-     ['State parks · 17 Pa. Code § 11.218',stateCode+'chapter11/s11.218.html'],
-     ['State Game Lands · 58 Pa. Code § 135.41',gameLandsRules],
-     ['National Forest improvements · 36 CFR § 261.10',federalStructures],
-     ['American Wood Council timber design reference',timberDesign],['CDC carbon monoxide safety',carbonMonoxide]]],
-  ['Timber-frame lean-to',[
-   'Use high front and low rear framed posts on approved footings with uplift anchors. Raise the bents with temporary bracing, fit rated connectors or designer-specified pegged mortise-and-tenon joints, then install permanent knee braces and longitudinal bracing. Bearings carry downward loads. Specified fasteners and anchors resist uplift and racking.',
-   'Seat the rafters on both beams and secure them before installing purlins or roof decking. Use the roof maker’s minimum pitch, laps and flashing. Carry the low drip edge beyond the rear wall and keep runoff away from footings. Face the opening away from prevailing wind while retaining an open exit. Keep a raised bed within the dry footprint.',
-   'Check open joints, uplift hardware, post bases and both ends of each brace. Keep end grain clear of standing water and replace damaged roof or hardware before reuse.',
-  ],[['American Wood Council timber design reference',timberDesign]],
-   {caption:'Section through two braced posts. Rafters bear on high and low beams. The low eave sheds water beyond the rear footing. Bracing along the length is out of view.',
-    art:[' front beam','   ●╲╲╲╲╲╲ roof','   │╲      ╲╲╲╲●╲→ runoff','   │           ╱│ rear post','   │  raised bed│','  ▔▔▔          ▔▔▔ footings'].join('\n')}],
-  ['Substantial A-frame shelter',[
-   'Set two anchored bases on approved supports. Assemble matching rafter pairs with designed apex joints and bottom ties to control spreading. Brace the first frame temporarily, erect successive frames, then brace or sheath them along the length. Lay out the entry before choosing tie and floor details so a tie is never cut to clear a doorway.',
-   'Install roof panels with sealed ridge flashing and drip edges. Provide protected intake and high exhaust vents, a clear exit and an independent raised sleeping deck inside the dry footprint. Direct runoff away from both sides and avoid placing beds under condensation drips.',
-   'Inspect tie-to-rafter connections, ridge flashing, anchor bolts and ground clearance after storms. Recheck snow load before occupancy and leave if rafters or ties deform.',
-  ],[['American Wood Council timber design reference',timberDesign]],
-   {caption:'End section. The bottom tie connects the rafter feet. Both feet bear on anchored supports. Longitudinal bracing runs between successive frames.',
-    art:['          ● ridge joint','         ╱ ╲','        ╱ ↑ ╲ high vent','       ╱ bed ╲','      ●═══════● bottom tie','     ▔▔▔     ▔▔▔ anchors'].join('\n')}],
-  ['Super shelter',[
-   'For an extended-stay version, frame an anchored lean-to with a weatherproof outer roof, reflective lining facing the interior, and a separately supported, removable clear front panel. Keep an air gap behind the liner where the assembly calls for it, and leave a clear exit plus protected high and low vents. The clear panel admits daylight and can reduce wind exposure.',
-   'Traditional fire-heated versions place a fire in front of the transparent face. Use this passive version without a fire in front of the panel. Clear sheeting and liners can melt or burn, and exhaust can enter through vents. Use layers, an insulated pad and a raised bed for warmth. Reduce solar heat gain by opening or shading the panel.',
-   'Lap the roof over the face, keep the lower edge clear of ground runoff and dry the liner between stays. Inspect for torn tie-outs, pooling, blocked vents and condensation. Remove the clear panel or use a safer shelter when high wind or snow exceeds the assembly’s design.',
-  ],[['CDC carbon monoxide safety',carbonMonoxide]],
-   {caption:'Side section of a passively warmed super shelter. The clear front admits daylight. Upper and lower vents stay open and the panel leaves a separate unobstructed exit.',
-    art:['      high vent ↑','      ╱────────╲ roof','     ╱  liner   ╲','    │   raised   ║ clear panel','    │    bed     ║','    └────────────   ← low vent'].join('\n')}],
-  ['Traditional longhunter canvas and oilcloth camp',[
-   'Use the historic ridge-and-pole camp as a layout reference. Pitch rated canvas or compatible oilcloth on a sound ridge support and two anchored uprights. Lay out the guy lines before lifting the ridge, tension opposing lines in pairs and stake the side hems clear of the sleeping footprint.',
-   'Lap any separate rain fly over the ridge, leave a ventilating gap and keep seams pitched to shed rain. Position a cot and insulated pad away from wet walls and leave an open doorway. Keep oilcloth and canvas well clear of flame and sparks. Choose a commercial weatherproof fabric and follow its care instructions.',
-   'After heavy rain, re-tension loose lines, check pole feet and replace frayed lashings. Dry the fabric completely before storage and repair worn stitching with compatible materials.',
-  ],[['NPS Leave No Trace','https://www.nps.gov/articles/leave-no-trace-seven-principles.htm'],['CDC carbon monoxide safety',carbonMonoxide]],
-   {caption:'End view. Canvas slopes away from the ridge support. Opposing guy lines stabilize the poles. Leave a clear opening at the end and keep the cot inside the drip line.',
-    art:['           ● ridge','        ╱╱ │ ╲╲',' guy ╱╱    │    ╲╲ guy','   ●       │ cot   ●','  stake  pole foot  stake'].join('\n')}],
-  ['Small woodland log cabin',[
-   'Start with approved plans and a drained, anchored foundation that separates the sill logs from soil and splashback. Stack sound logs with designed interlocking corner notches, such as saddle notches for a round-log system. Fit each course to bear evenly and secure the wall as specified. Plan door and window openings with engineered support and allowances for log settlement.',
-   'Install ties and a weatherproof roof with flashing and generous eaves. Use compatible chinking and sealants. Keep exterior grade sloping away from the foundation and include protected ventilation, a clear exit and a raised bed inside the dry envelope. If a chimney is approved, detail its joints and clearances for differential settlement.',
-   'Inspect sill logs, corners, roof edges, chinking and flashing each season. Address recurring leaks, insect damage and settlement before repairing finishes. Stop occupancy when you find structural movement, active decay or a compromised exit.',
-  ],[['NPS preservation guidance for log buildings',logPreservation],['American Wood Council timber design reference',timberDesign]],
-   {caption:'Wall and roof section. The eave keeps runoff away from the stacked wall. Interlocking notches connect courses at the corners. The sill bears above the drained foundation.',
-    art:['          ╱╲ ridge','   eave ╱╱  ╲╲ eave','      ═══╪══╪═══ corner courses','      ═══╪══╪═══','        sill log','     ▔▔▔▔▔▔▔▔▔ raised base','   runoff ↙       ↘ runoff'].join('\n')}],
+ const shelterSafety=[
+  "Site, permissions and safety",
+  [
+   "Use an authorized site for extended stays. On private land, get the landowner’s written permission for construction, occupancy, tree work, fires and eventual removal. Confirm permits, setbacks and occupied-building requirements with the local code office before buying or cutting material.",
+   "Pennsylvania State Forests generally require written DCNR permission to build, alter or remove structures, excavate or harvest timber. A camping permit covers camping only. State parks limit camping to permitted sites and facilities. The State Game Lands rule prohibits placing or using structures, with narrow exceptions for eligible portable hunting blinds or stands. On National Forest System land, verify special-use authorization and current district orders before placing a structure.",
+   "Check the site for hazard trees, floodwater, slope failure and wind exposure. Design footings, uplift anchors, joints and bracing for the actual soil, span, occupancy, wind and snow loads. These diagrams show construction concepts without specifying structural sizes or capacities. Have a qualified designer review load-bearing timber and connections. Keep people clear of suspended timbers and brace each frame during erection.",
+   "Keep a clear exit and vent paths. Keep campfires, charcoal, portable stoves and fuel-burning heaters outdoors, away from shelter openings and combustible fabric. For an approved fixed heating installation, follow local code and manufacturer clearances and install smoke and carbon monoxide alarms. Check fire bans and extinguish permitted fires completely.",
+   "Keep sleepers dry with a stable raised bed or freestanding cot, an insulated pad and ventilated bedding. Inspect anchors, braces, roof seams, drainage and rot after storms and before each extended stay. Leave if a frame moves, a connection opens or the roof sags."
+  ],
+  [
+   [
+    "State Forest structures · 17 Pa. Code § 21.122",
+    "https://www.pacodeandbulletin.gov/Display/pacode?file=/secure/pacode/data/017/chapter21/s21.122.html"
+   ],
+   [
+    "State Forest timber and resources · 17 Pa. Code § 21.115",
+    "https://www.pacodeandbulletin.gov/Display/pacode?file=/secure/pacode/data/017/chapter21/s21.115.html"
+   ],
+   [
+    "State parks · 17 Pa. Code § 11.218",
+    "https://www.pacodeandbulletin.gov/Display/pacode?file=/secure/pacode/data/017/chapter11/s11.218.html"
+   ],
+   [
+    "State Game Lands · 58 Pa. Code § 135.41",
+    "https://www.pacodeandbulletin.gov/Display/pacode?file=/secure/pacode/data/058/chapter135/s135.41.html"
+   ],
+   [
+    "National Forest improvements · 36 CFR § 261.10",
+    "https://www.ecfr.gov/current/title-36/chapter-II/part-261/subpart-A/section-261.10"
+   ],
+   [
+    "American Wood Council timber design reference",
+    "https://awc.org/resources/2024-nds/"
+   ],
+   [
+    "CDC carbon monoxide safety",
+    "https://www.cdc.gov/carbon-monoxide/about/index.html"
+   ]
+  ]
  ];
  const tarpShelterGroups=[
-  ['Tarp Tents',[
-   ['Pyramid','10 × 10 ft square','Square tarp with reinforced center support, one pole, perimeter stakes and optional side guys.',
-    'Lay out a square footprint and loosely stake the corners. Lift the reinforced center with a capped pole. Stake the side centers, leaving the entrance panel movable.',
-    'Balance tension from opposite corners. Secure the door independently, and leave a protected ventilation gap.',
-    'Protection on four sides with one pole.','The pole takes floor space. Low edges reduce airflow.',
-    'Useful in cool rain and shifting moderate winds on a sheltered site. Use a rated shelter for snow or severe wind.',
-    ['        ● peak','       ╱│╲','      ╱ │ ╲','     ●──┼──● near corners','    ╱   │   ╲','   ●─────────● far corners'],
-    'Schematic view. Four corners surround the center pole. The nearest edge includes a movable entry panel.'],
-   ['Modified pyramid','10 × 10 ft square','Square tarp with rated pullouts, one padded pole or overhead suspension, stakes and guylines.',
-    'Stake the rear edge close to the ground. Place the peak forward of center at a reinforced pullout, then fold or tuck the spare edge into wing panels. Stake the wings leaving a front entry.',
-    'Guy the high front pullout forward and stake the two wings outward. Adjust the opening or overlap the wings if the tarp layout allows.',
-    'More clear sleeping space toward the rear.','Asymmetric load requires strong pullouts. The entry is less protected.',
-    'Best for a steady wind blowing against the low rear edge. Close the wings or choose a more enclosed shelter if wind shifts.',
-    [' FRONT:  guy ← ● peak','              ╱│╲','       wing ● │ ● wing','             ╲│╱','          ●───────● low rear'],
-    'Plan concept. The peak sits toward the entry. Two angled wings flank the opening, and a low rear edge provides wind protection.'],
-   ['Plow point','9 × 9 or 10 × 10 ft square','Square tarp, three corner stakes, a high corner anchor or capped pole and guy, plus spare stakes.',
-    'Rotate the tarp to a diamond. Stake the rear corner and both side corners low, then raise the opposite front corner for entry.',
-    'Tension the front corner along the long diagonal. Stake intermediate side loops where available, keeping a safe walking path.',
-    'Fast one-high-point pitch with no center obstruction.','Wide opening can admit wind-driven rain. It offers less usable headroom toward the rear.',
-    'Good for rain with a consistent wind from the rear. Avoid exposed sites or winds blowing into the opening.',
-    ['        ● raised front','       ╱│╲',' side ● │ ● side','       ╲│╱','        ● staked rear'],
-    'Plan view. The upwind rear and side corners are staked low. The raised front corner is the opening.'],
-   ['Adirondack','10 × 10 ft square','Square tarp with reinforced edge loops, two poles or a front support line, stakes and guys.',
-    'Pitch a high front line set one panel back from the front edge. Stake the rear edge low. Fold the loose front corners down and back to form two side wings, leaving an entrance between them.',
-    'Guy each end of the front line outward. Stake each wing separately so runoff falls outside the sleeping area.',
-    'Side wings add coverage to a lean-to while leaving a roomy entrance.','Needs more anchor points and precise folding. The open front remains exposed.',
-    'Good for rain from the back or side. Face the front toward the lee and avoid severe crosswinds.',
-    ['       ●─────● high front line',' wing ╱ open  ╲ wing','     ●         ● wing stakes','      ╲       ╱','       ●─────● low rear edge'],
-    'Plan view. The high line spans the entrance. Folded wings run down toward separate stakes, and the rear edge meets the ground.'],
-   ['Enclosed A-frame','10 × 12 ft rectangle with door panels, or a flat tarp plus compatible end panels','Rectangular tarp, ridgeline or two poles, stakes and end panels with their own tie-outs.',
-    'Center the ridge along the tarp’s length. Stake both eaves low in opposing pairs. Close each end with its purpose-made flap or separate panel, leaving an exit you can open from inside.',
-    'Guy end poles along the ridge and tension each end panel separately. Keep protected ventilation gaps and an inward floor edge.',
-    'End panels reduce drafts and blown rain.','More fabric and tension points than an open A-frame. Closing both ends increases condensation.',
-    'Suitable for cool rain and moderate shifting wind at a sheltered site. Use suitable rated gear for snow or severe weather.',
-    ['         ● ridge','        ╱│╲','       ╱ door╲','      ╱  │    ╲','     ●───┴─────● eave stakes'],
-    'End view. Both eaves are staked. The independent end panel covers the opening and leaves a protected vent and releasable door.'],
-   ['Holden tent','10 × 10 ft square for a solo practice pitch','Square tarp with reinforced front-edge midpoint, one capped pole or overhead line, and stakes.',
-    'This is a modern square-tarp interpretation. Lay the square flat. Stake the two back corners. Raise the center of the opposite edge at the entry. Bring the front corners down and adjust their positions inward until the sloping panels are taut.',
-    'Guy the entry point forward. Stake the lower sides and pull out the back when supported by the tie-outs. Keep the doorway clear.',
-    'One raised point leaves a long low shelter behind the entrance.','Front coverage and floor width depend on the fold. Rear headroom is limited.',
-    'Use in light to moderate rain with the low rear to wind. Carry an enclosed shelter for strong or shifting winds.',
-    ['        ● raised front midpoint','       ╱ ╲',' front ●   ● front','       │   │',' back  ●───● back'],
-    'Front and footprint schematic. The center of the front edge rises while its two corners and both back corners remain low.'],
-  ]],
-  ['Tarp Shelters',[
-   ['Traditional lean-to','8 × 10 ft rectangle','Rectangular tarp, ridgeline or two poles, rear stakes and front guys.',
-    'Set the long front edge high and stake the opposite edge low. Face the open side away from wind and put a groundsheet wholly under the drip line.',
-    'Guy the front supports outward and align rear stakes with tarp tension. Tighten the back uniformly.',
-    'Open working space and quick setup.','Open front and ends offer little protection when wind shifts.',
-    'Useful for steady rain in one wind direction. Lower the front or switch pitch if spray enters.',
-    ['           ● high front','          ╱│','         ╱ │ open side',' rear ●╱   │',' stake    bed'],
-    'Side view. The high edge is supported and the low rear edge drains outside the bed.'],
-   ['Open A-frame','8 × 10 or 10 × 12 ft rectangle','Rectangular tarp, ridgeline, two permitted supports, four corner stakes and optional side stakes.',
-    'Align the ridge with the long dimension. Drape the tarp evenly, then stake the two eaves in opposing pairs. Place the floor entirely inside the drip line.',
-    'Use broad straps where tree attachment is allowed, or guy poles along the ridge. Lower the ridge and eaves to reduce exposure.',
-    'Two-sided coverage with good cross ventilation.','Rain and drafts can enter either end.',
-    'Good for steady rain when the ends are sheltered. Close the ends or change the pitch in driving rain.',
-    ['        ● ridge','       ╱ ╲','      ╱   ╲','     ●     ● eave stakes','       bed'],
-    'End view. The roof slopes to both staked eaves. Both ridge ends remain open.'],
-   ['Diamond fly','9 × 9 or 10 × 10 ft square','Square tarp, ridgeline or two poles, two side guys and stakes.',
-    'Raise opposite corners along a diagonal ridge. Pull the other corners out to each side, lowering them to add rain protection.',
-    'Run the two side guys away from the ridge. Balance their tension so the roof does not twist.',
-    'Long ridge and two primary side stakes.','The covered area narrows toward each end. High sides expose the bed to spray.',
-    'Useful for ventilation and light to moderate rain. Choose a broader, lower pitch for wind-driven rain.',
-    ['         ● high ridge end','        ╱│╲','  low ●──│──● low','        ╲│╱','         ● high ridge end'],
-    'Plan view. Opposite corners form the elevated ridge. The other pair of corners are guyed lower.'],
-   ['Wedge','8 × 10 ft rectangle','Rectangular tarp, low front pole or short line, ground stakes and a front guy.',
-    'Stake the broad rear edge and the rear portion of each side. Lift the front edge on a short support line or a pole at its reinforced midpoint. Keep the front low and the rear taut.',
-    'Guy the front axis downwind so it opposes the loaded rear edge. Stake remaining side loops with gradual, even tension.',
-    'Low profile and good protection from a steady rear wind.','Little sitting room and an exposed entrance.',
-    'Useful in moderate wind and slanting rain with the rear to weather. Repitch if the wind reverses.',
-    ['         ● low raised front','        ╱│╲ ← entry',' side ●  │  ● side','      │     │',' rear ●─────● ground edge'],
-    'Plan view. The rear edge is wide and fully staked. The front support is low and the sides narrow toward the opening.'],
-   ['Storm configurations','10 × 12 ft rectangle, or a 10 × 10 ft square for the low plow variation','Tarp with rated tie-outs, extra stakes and guys, lower poles or ridgeline and compatible end panels.',
-    'For shifting rain, lower an A-frame, stake both eaves close to the ground and add a releasable windward end panel. For a stable wind, pitch a low plow point with the rear corner into the wind.',
-    'Use all reinforced storm tie-outs, place stakes in firm ground and tension opposing sides evenly. Keep a lee exit and protected ventilation gaps.',
-    'Low profile reduces exposed fabric and splash.','Less usable space and ventilation. Additional anchors take time.',
-    'Use for worsening rain only at a sheltered site within the gear’s rating. Leave exposed ground and use an appropriate shelter during lightning, severe wind, flooding or accumulating snow.',
-    [' A-frame end     plow plan','     ● ridge       ● lee entry','    ╱║╲           ╱ ╲','   ●─║─● eaves   ●   ●',' end panel        ╲ ╱','                   ● windward'],
-    'Two low pitches. The A-frame uses a windward end panel. The plow pitch puts its low rear corner toward the wind.'],
-  ]],
+  [
+   "Tarp Tents",
+   [
+    [
+     "Pyramid",
+     "Protection on four sides with one pole.",
+     "The pole takes floor space. Low edges reduce airflow.",
+     "Useful in cool rain and shifting moderate winds on a sheltered site. Use a rated shelter for snow or severe wind."
+    ],
+    [
+     "Modified pyramid",
+     "More clear sleeping space toward the rear.",
+     "Asymmetric load requires strong pullouts. The entry is less protected.",
+     "Best for a steady wind blowing against the low rear edge. Close the wings or choose a more enclosed shelter if wind shifts."
+    ],
+    [
+     "Plow point",
+     "Fast one-high-point pitch with no center obstruction.",
+     "Wide opening can admit wind-driven rain. It offers less usable headroom toward the rear.",
+     "Good for rain with a consistent wind from the rear. Avoid exposed sites or winds blowing into the opening."
+    ],
+    [
+     "Adirondack",
+     "Side wings add coverage to a lean-to while leaving a roomy entrance.",
+     "Needs more anchor points and precise folding. The open front remains exposed.",
+     "Good for rain from the back or side. Face the front toward the lee and avoid severe crosswinds."
+    ],
+    [
+     "Enclosed A-frame",
+     "End panels reduce drafts and blown rain.",
+     "More fabric and tension points than an open A-frame. Closing both ends increases condensation.",
+     "Suitable for cool rain and moderate shifting wind at a sheltered site. Use suitable rated gear for snow or severe weather."
+    ],
+    [
+     "Holden tent",
+     "One raised point leaves a long low shelter behind the entrance.",
+     "Front coverage and floor width depend on the fold. Rear headroom is limited.",
+     "Use in light to moderate rain with the low rear to wind. Carry an enclosed shelter for strong or shifting winds."
+    ]
+   ]
+  ],
+  [
+   "Tarp Shelters",
+   [
+    [
+     "Traditional lean-to",
+     "Open working space and quick setup.",
+     "Open front and ends offer little protection when wind shifts.",
+     "Useful for steady rain in one wind direction. Lower the front or switch pitch if spray enters."
+    ],
+    [
+     "Open A-frame",
+     "Two-sided coverage with good cross ventilation.",
+     "Rain and drafts can enter either end.",
+     "Good for steady rain when the ends are sheltered. Close the ends or change the pitch in driving rain."
+    ],
+    [
+     "Diamond fly",
+     "Long ridge and two primary side stakes.",
+     "The covered area narrows toward each end. High sides expose the bed to spray.",
+     "Useful for ventilation and light to moderate rain. Choose a broader, lower pitch for wind-driven rain."
+    ],
+    [
+     "Wedge",
+     "Low profile and good protection from a steady rear wind.",
+     "Little sitting room and an exposed entrance.",
+     "Useful in moderate wind and slanting rain with the rear to weather. Repitch if the wind reverses."
+    ],
+    [
+     "Storm configurations",
+     "Low profile reduces exposed fabric and splash.",
+     "Less usable space and ventilation. Additional anchors take time.",
+     "Use for worsening rain only at a sheltered site within the gear’s rating. Leave exposed ground and use an appropriate shelter during lightning, severe wind, flooding or accumulating snow."
+    ]
+   ]
+  ]
  ];
- const structuralShelterFields=[
-  ['Sound posts and beams, approved footings, uplift anchors, braces, roof decking or purlins, and rated roofing.',
-   'Open access, simple drainage and a generous work area.','Wind and rain can reach through the open face.',
-   'Sheltered sites with a dependable lee. Have the roof and frame designed for local wind and snow loads.'],
-  ['Structural rafters, ties, braces, anchored footings, roof panels, ridge flashing, vent screens and a raised bed.',
-   'Steep sides shed rain and reduce exposure at the eaves.','Sloping walls reduce usable floor-side height. Connections must resist spreading.',
-   'Cool rain and more exposed sites when the design meets local load conditions.'],
-  ['Anchored frame, weatherproof roofing, reflective liner, vented removable clear panel, cot and insulated pad.',
-   'Clear front admits daylight, and the panel limits drafts.','Condensation, overheating and panel damage become concerns without ventilation and inspection.',
-   'Cool sunny or breezy weather. Remove the panel or move when conditions exceed the frame rating.'],
-  ['Weatherproof canvas or oilcloth, two uprights, ridge support, stakes, guys and a cot. An example solo cover is 10 × 12 ft before allowance for laps.',
-   'Serviceable fabric and a ventilated, roomy footprint.','Wet canvas is heavy and needs complete drying. Open ends and fabric seams can admit spray.',
-   'Moderate rain at sheltered sites. Use design-rated fabric, poles and anchorage for exposed conditions.'],
-  ['Sound structural logs, an approved anchored foundation, designed connections, chinking, flashing and finished roofing.',
-   'Durable occupancy and broad enclosure when designed and maintained correctly.','Heavy material, substantial labor and ongoing inspection for decay and settlement.',
-   'Extended occupancy in a range of conditions within the locally approved building design.'],
+ const semiPermanentShelters=[
+  [
+   "Timber-frame lean-to",
+   "Open access, simple drainage and a generous work area.",
+   "Wind and rain can reach through the open face.",
+   "Sheltered sites with a dependable lee. Have the roof and frame designed for local wind and snow loads."
+  ],
+  [
+   "Substantial A-frame shelter",
+   "Steep sides shed rain and reduce exposure at the eaves.",
+   "Sloping walls reduce usable floor-side height. Connections must resist spreading.",
+   "Cool rain and more exposed sites when the design meets local load conditions."
+  ],
+  [
+   "Super shelter",
+   "Clear front admits daylight, and the panel limits drafts.",
+   "Condensation, overheating and panel damage become concerns without ventilation and inspection.",
+   "Cool sunny or breezy weather. Remove the panel or move when conditions exceed the frame rating."
+  ],
+  [
+   "Traditional longhunter canvas and oilcloth camp",
+   "Serviceable fabric and a ventilated, roomy footprint.",
+   "Wet canvas is heavy and needs complete drying. Open ends and fabric seams can admit spray.",
+   "Moderate rain at sheltered sites. Use design-rated fabric, poles and anchorage for exposed conditions."
+  ],
+  [
+   "Small woodland log cabin",
+   "Durable occupancy and broad enclosure when designed and maintained correctly.",
+   "Heavy material, substantial labor and ongoing inspection for decay and settlement.",
+   "Extended occupancy in a range of conditions within the locally approved building design."
+  ]
  ];
  const campcraft=[
   ['Shelter',[
@@ -594,30 +588,54 @@
     return instructions;
    });
   }
-  const shelterGroups=tarpShelterGroups.map(([title,pitches])=>({title,children:pitches.map(
-   ([name,size,materials,construction,rigging,advantages,disadvantages,weather,lines,caption])=>article(name,title,()=>{
-    const sizing=document.createElement('p');
-    sizing.textContent='Sizes are examples for a solo practice pitch. Usable space depends on pitch height, cut and tie-outs. Use reinforced anchor points and practice in fair weather.';
-    instructions.replaceChildren(sizing,...renderTopic([name,[],[],{caption,art:lines.join('\n')}]).slice(1),fieldList([
-     ['Materials',materials],['Example tarp dimensions',size],['Construction',construction],['Rigging',rigging],
-     ['Advantages',advantages],['Disadvantages',disadvantages],['Weather suitability',weather],
-    ]));
+  function shelterArticle([name,advantages,disadvantages,weather],group){
+   const {plans,diagram,sources,knots}=keystoneShelters;
+   const plan=plans[name];
+   const entry=article(name,group,()=>{
+    const heading=document.createElement('h3');
+    heading.textContent='Construction and rigging';
+    const steps=document.createElement('ol');
+    plan.steps.forEach((text,index)=>{
+     const step=document.createElement('li');
+     const paragraph=document.createElement('p');
+     paragraph.textContent=text;
+     step.append(paragraph);
+     if(index<2){
+      step.append(diagram(plan,index));
+      if(plan.alternative)step.append(diagram(plan.alternative,index));
+     }
+     steps.append(step);
+    });
+    const drawing=document.createElement('figure');
+    drawing.className='guideShelterDrawing';
+    const key=document.createElement('figcaption');
+    key.textContent='Completed shelter. Dashed ground outline, pale anchors, ochre supports, green fabric or roofing, and dashed blue guy lines. Drawings are schematic.';
+    drawing.append(diagram(plan,2));
+    if(plan.alternative)drawing.append(diagram(plan.alternative,2));
+    drawing.append(key);
+    const references=[sources.site,sources.fire];
+    if(plan.timber)references.push(sources.wood);
+    if(name==='Small woodland log cabin')references.push(sources.logs);
+    if(!plan.timber||name==='Traditional longhunter canvas and oilcloth camp')
+     references.push(sources.tarp,sources.basic,sources.bowline,sources.tautline);
+    instructions.replaceChildren(drawing,fieldList([
+     ['Materials',plan.kit],['Site selection',plan.site],['Advantages',advantages],['Disadvantages',disadvantages],['Weather suitability',weather],
+    ]),heading,steps,fieldList([
+     ['Rigging',plan.rig],...(!plan.timber||name==='Traditional longhunter canvas and oilcloth camp'?knots.map(knot=>['Knot technique',knot]):[]),
+     ['Common mistake and correction',plan.correction],
+     ['Drainage and safety','Stay out of channels and low ground, away from dead limbs, loose rock and unstable trees. Recheck every anchor after wind or rain. Keep a ventilated exit clear and keep flames, cooking and fuel-burning heaters outside and away from openings. Leave if supports shift or the roof sags.'],
+     ...(plan.timber?[['Permission and limits','Get written landowner or land-manager authorization before cutting or building. Use legally sourced materials and check local permits and the Shelter permissions topic. Structural member sizes and connections depend on site loads. The diagrams give assembly order only.']]:[]),
+    ]),...renderTopic(['References',[],references]).slice(1));
     return instructions;
-   },lines.join('\n')),
-  )}));
-  shelterGroups.push({title:'Semi-Permanent Bushcraft Shelters',children:semiPermanentShelters.map((entry,index)=>{
-   if(index===0)return campArticle(entry);
-   return article(entry[0],'Semi-Permanent Bushcraft Shelters',()=>{
-    const [,diagram,...guidance]=renderTopic(entry);
-    const [materials,advantages,disadvantages,weather]=structuralShelterFields[index-1];
-    const construction=document.createElement('h3');
-    construction.textContent='Construction and rigging';
-    instructions.replaceChildren(diagram,fieldList([
-     ['Materials',materials],['Advantages',advantages],['Disadvantages',disadvantages],['Weather suitability',weather],
-    ]),construction,...guidance);
-    return instructions;
-   },entry[3].art);
-  })});
+   });
+   entry.thumbnail=()=>diagram(plan,2);
+   return entry;
+  }
+  const shelterGroups=tarpShelterGroups.map(([title,pitches])=>({title,children:pitches.map(pitch=>shelterArticle(pitch,title))}));
+  const semiPermanent='Semi-Permanent Bushcraft Shelters';
+  shelterGroups.push({title:semiPermanent,children:[
+   campArticle(shelterSafety),...semiPermanentShelters.map(shelter=>shelterArticle(shelter,semiPermanent)),
+  ]});
   const mushroomSeason=document.getElementById('mushroomSeason');
   const mushrooms={title:'Mushrooms',icon:'🍄',tone:'moss',filter:document.getElementById('guideMushroomFilter'),children:
    mushroomEntries.map(profile=>({
@@ -715,7 +733,8 @@
     button.type='button';
     button.dataset.tone=entry.tone||parent.tone||current.parent?.tone||'moss';
     symbol.className=entry.thumbnail?'guideThumbnail':'guideSymbol';
-    symbol.textContent=entry.thumbnail||entry.icon||parent.icon||current.parent?.icon||'📖';
+    if(entry.thumbnail)symbol.append(entry.thumbnail());
+    else symbol.textContent=entry.icon||parent.icon||current.parent?.icon||'📖';
     symbol.setAttribute('aria-hidden','true');
     label.className='guideTileLabel';
     const ambiguous=terms.length&&matches.some(result=>result.entry!==entry&&result.entry.title===entry.title);

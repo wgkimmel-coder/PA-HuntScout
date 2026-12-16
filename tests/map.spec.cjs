@@ -1135,14 +1135,17 @@ test('offline preview cancels, downloads and navigates after a disconnected relo
           await expect(entry.getByRole('link',{name:/State Forest structures/})).toHaveAttribute('href',/s21\.122\.html/);
           await expect(entry.getByRole('link',{name:/State Game Lands/})).toHaveAttribute('href',/s135\.41\.html/);
         }else{
-          await expect(entry.locator('figure pre')).toBeVisible();
+          const drawings=entry.locator('svg[role="img"]');
+          await expect(drawings).toHaveCount(title==='Storm configurations'?6:3);
+          await expect(entry.locator('figure svg').first()).toBeVisible();
+          expect(await drawings.evaluateAll(items=>items.every(svg=>svg.getBoundingClientRect().width>=200&&
+            svg.querySelector('title')?.textContent===svg.getAttribute('aria-label')))).toBe(true);
           await expect(entry.locator('figcaption')).toHaveText(/.{40,}/);
-          for(const field of ['Materials','Advantages','Disadvantages','Weather suitability'])
+          expect(await entry.locator('ol > li').count()).toBeGreaterThanOrEqual(3);
+          for(const field of ['Materials','Site selection','Advantages','Disadvantages','Weather suitability','Rigging','Drainage and safety','Common mistake and correction'])
             await expect(entry.getByText(field,{exact:true})).toBeVisible();
-          if(group.startsWith('Tarp')){
-            for(const field of ['Example tarp dimensions','Construction','Rigging'])
-              await expect(entry.getByText(field,{exact:true})).toBeVisible();
-          }else await expect(entry.getByRole('heading',{name:'Construction and rigging'})).toBeVisible();
+          await expect(entry.getByRole('heading',{name:'Construction and rigging'})).toBeVisible();
+          await expect(entry.getByRole('link',{name:/NPS site selection/})).toHaveAttribute('href',/^https:/);
         }
         await guideBack(page).click();
       }
@@ -1261,7 +1264,7 @@ test('field guide tiles open topics, search across categories and restore the pr
   await expect(guideRows(page).getByRole('button')).toHaveCount(1);
   await guideRows(page).getByRole('button').click();
   await expect(guide.locator('#guidePageTitle')).toHaveText('Open A-frame');
-  await expect(guide.locator('figure pre:visible')).toHaveCount(1);
+  await expect(guide.locator('figure svg:visible')).toHaveCount(1);
   await guideBack(page).click();
   await expect(search).toHaveValue('open a-frame');
   await search.fill('nothing matches this');

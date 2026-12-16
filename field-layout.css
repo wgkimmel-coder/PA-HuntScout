@@ -350,3 +350,8 @@ dialog form{float:right;margin-left:5px}
 #guideReader pre{margin:0 0 4px}
 #guideReader #guideCampBody figure{border:0;padding:0}
 #guideMushroomFilter{margin-bottom:8px}
+
+#guideCampBody svg{display:block;width:100%;height:auto;max-width:32rem}
+#guideCampBody ol{padding-inline-start:1.4rem}
+#guideCampBody ol svg{margin:6px 0 14px}
+.guideThumbnail svg{display:block;width:82px;height:37px}
