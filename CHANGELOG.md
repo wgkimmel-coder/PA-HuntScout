@@ -1,5 +1,8 @@
 # Changelog
 
+## Map preview 1.3.2
+
+- Added Wildlife Habitat with a species selector and opacity control. Green shading shows selected, mapped PA DCNR State Forest features. Unshaded areas remain unassessed.
 ## Map preview 1.3.1
 
 - Added optional Slope Angle in Terrain using numeric USGS 3DEP slope in degrees. Five bands appear at 45% opacity, and missing cells stay transparent.

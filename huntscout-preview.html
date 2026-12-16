@@ -1464,7 +1464,115 @@ function weatherForecastLayer(){
  });
  return layer;
 }
+const habitatSource='https://maps.dcnr.pa.gov/agsprod/rest/services/BOF/HuntStateForest/MapServer';
+function wildlifeHabitatLayer(){
+ const pane=map.createPane('wildlifeHabitat',map.getPane('tilePane').parentNode);
+ pane.style.zIndex='215';
+ pane.style.pointerEvents='none';
+ const layer=L.geoJSON(null,{pane:'wildlifeHabitat',interactive:false,
+  style:{stroke:false,fillColor:'#2d9b50',fillOpacity:1}});
+ const classes={3:'mature oak stands',4:'herbaceous openings',5:'winter thermal cover',6:'young aspen stands'};
+ const species=[
+  ['Whitetail deer',[3,4,5],'Mast, forage and winter cover context.'],
+  ['Wild turkey',[3,4],'Mast and opening context. Brood cover and food availability are unverified.'],
+  ['Ruffed grouse',[6],'Young aspen is one type of young forest. Other suitable young stands may be missing.'],
+  ['Black bear',[3],'Mast-producing stand context. Current mast, den sites and other seasonal foods are unknown.'],
+  ['Squirrel',[3],'Mast-producing hardwood context for gray and fox squirrels. This layer does not assess red squirrel habitat.'],
+  ['Eastern cottontail rabbit',[],'Opening polygons do not establish dense escape cover or adjacent brush.'],
+  ['Ring-necked pheasant',[],'Available polygons do not establish connected nesting and winter cover.'],
+  ['American woodcock',[],'Available polygons do not establish moist soil beneath dense young cover.'],
+ ];
+ const controls=L.DomUtil.create('section','wildlife-habitat-settings');
+ controls.hidden=true;
+ const speciesLabel=document.createElement('label'),select=document.createElement('select');
+ speciesLabel.append('Habitat species ',select);
+ species.forEach(([name],i)=>select.add(new Option(name,String(i))));
+ const opacityLabel=document.createElement('label'),opacity=document.createElement('input'),percent=document.createElement('output');
+ Object.assign(opacity,{type:'range',min:'10',max:'80',step:'5',value:'40'});
+ opacityLabel.append('Habitat opacity ',opacity,percent);
+ function setOpacity(){
+  pane.style.opacity=String(Number(opacity.value)/100);
+  percent.textContent=opacity.value+'%';
+ }
+ opacity.addEventListener('input',setOpacity);
+ setOpacity();
+ const source=document.createElement('a');
+ source.href=habitatSource;
+ source.textContent='PA DCNR source';
+ source.target='_blank';
+ source.rel='noopener noreferrer';
+ controls.append(speciesLabel,opacityLabel,source);
+ layer.settings=controls;
+ const legend=L.control({position:'bottomright'});
+ let legendText,info;
+ legend.onAdd=()=>{
+  const box=L.DomUtil.create('div','slope-angle-legend wildlife-habitat-legend');
+  const swatch=L.DomUtil.create('i','',box);
+  swatch.style.background='#2d9b50';
+  legendText=L.DomUtil.create('strong','',box);
+  info=L.DomUtil.create('small','',box);
+  return box;
+ };
+ function state(message){
+  info.textContent=message;
+  reportLayer(layer,'Wildlife Habitat: '+message);
+ }
+ let timer,request;
+ async function load(){
+  const [name,ids,note]=species[select.selectedIndex];
+  legendText.textContent=' '+name;
+  if(!ids.length){state('No supported habitat layer. '+note);return}
+  if(map.getZoom()<12){state('Zoom in to level 12 for mapped habitat.');return}
+  if(!navigator.onLine){state('Offline. Habitat data unavailable.');return}
+  const bounds=map.getBounds();
+  const query=arcQuery([bounds.getWest(),bounds.getSouth(),bounds.getEast(),bounds.getNorth()]);
+  query.set('outFields','OBJECTID');
+  query.set('maxAllowableOffset','0.00004');
+  query.set('resultRecordCount','1000');
+  const controller=request=new AbortController();
+  state('Loading mapped State Forest features…');
+  const results=await Promise.allSettled(ids.map(id=>queryLayers([[habitatSource,[id]]],query,controller.signal,isBoundary,2_000_000)));
+  if(controller.signal.aborted)return;
+  const available=results.flatMap((result,i)=>result.status==='fulfilled'?[classes[ids[i]]]:[]);
+  const polygons=results.flatMap(result=>result.status==='fulfilled'?result.value:[]);
+  layer.addData(polygons);
+  const coverage='DCNR State Forest inventory, survey dates unpublished. Unshaded areas are unassessed.';
+  const status=!available.length?'Habitat data unavailable.':
+   (polygons.length?'Green: mapped '+available.join(', ')+'. ':'No mapped features returned for this view. ')+
+   (available.length<ids.length?'Some selected data unavailable. ':'');
+  state(status+' '+coverage+(polygons.length?' '+note:''));
+ }
+ function refresh(){
+  request?.abort();
+  clearTimeout(timer);
+  layer.clearLayers();
+  timer=setTimeout(load,300);
+ }
+ layer.on('add',()=>{
+  controls.hidden=false;
+  legend.addTo(map);
+  map.on('moveend resize',refresh);
+  window.addEventListener('online',refresh);
+  window.addEventListener('offline',refresh);
+  refresh();
+ });
+ layer.on('remove',()=>{
+  request?.abort();
+  clearTimeout(timer);
+  layer.clearLayers();
+  controls.hidden=true;
+  legend.remove();
+  map.off('moveend resize',refresh);
+  window.removeEventListener('online',refresh);
+  window.removeEventListener('offline',refresh);
+  reportLayer(layer);
+ });
+ select.addEventListener('change',refresh);
+ return layer;
+}
+const wildlifeHabitat=wildlifeHabitatLayer();
 const overlayChoices={
+ 'Wildlife Habitat':wildlifeHabitat,
  'Wind':forecastWindLayer(),
  'Forecast':weatherForecastLayer(),
  'DCNR deer-season access roads':seasonalRoadLayer(),
@@ -1540,7 +1648,7 @@ layersMenu.prepend(layerStatus,baseHeading);
 const habitatCoverage=document.createElement('p');
 habitatCoverage.className='layerCoverage';
 habitatCoverage.textContent='State Forest openings are a combined habitat layer. Individual polygons don’t identify confirmed food plots. The dedicated public PGC layer provides no mapped food plots.';
-layersMenu.append(habitatCoverage);
+layersMenu.append(wildlifeHabitat.settings,habitatCoverage);
 layersButton.setAttribute('aria-controls',layersMenu.id);
 function showLayers(open){
  layersMenu.hidden=!open;
@@ -1554,7 +1662,7 @@ keystoneFieldLayout.groupLayers(map,layersContainer,{
  Weather:['Wind','Forecast'],
  Hunting:['PA State Game Lands','PA State Forests','DCNR State Forest trails and access','PA Wildlife Management Units','PGC parking and gates','PGC roads and trails (preview)','PGC pheasant allocation sites'],
  Fishing:['Trout — stocked waters','Trout — stocked sections','PFBC Best Fishing Waters','Trout — Class A wild streams','Trout — natural reproduction','Trout — wilderness streams','Fishing and boating access','Fishing special regulations'],
- Habitat:['USGS land cover (2021)','State Forest openings','PGC ponds and wetlands (preview)'],
+ Habitat:['Wildlife Habitat','USGS land cover (2021)','State Forest openings','PGC ponds and wetlands (preview)'],
  'Motorized Recreation and Camping':['DCNR deer-season access roads','USFS full-size vehicle roads','USFS designated ATV trails','DCNR designated motorized campsites','DCNR designated primitive sites']
 });
 // Prevent quick successive menu taps from reaching Leaflet's double-tap zoom handler.

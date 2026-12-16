@@ -366,3 +366,8 @@ dialog form{float:right;margin-left:5px}
 .slope-angle-legend span{display:inline-flex;align-items:center;gap:2px;white-space:nowrap}
 .slope-angle-legend i{width:8px;height:8px;display:inline-block}
 .slope-angle-legend small{font-size:10px}
+
+.wildlife-habitat-settings:not([hidden]){display:grid;gap:6px;margin:8px 0}
+.wildlife-habitat-settings label{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.wildlife-habitat-legend{max-width:min(255px,calc(100vw - 80px))}
+.wildlife-habitat-legend small{display:block}

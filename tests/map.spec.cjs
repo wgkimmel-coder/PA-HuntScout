@@ -202,7 +202,7 @@ test('phone map fills the screen with five controls and a compass and keeps its 
       finally{run.disabled=false}
     });
     await expect(layers.getByRole('radio')).toHaveCount(4);
-    await expect(layers.getByRole('checkbox')).toHaveCount(29);
+    await expect(layers.getByRole('checkbox')).toHaveCount(30);
     await expect(layers.getByLabel('Forecast',{exact:true})).not.toBeChecked();
     await expect(layers.getByText(/bigfoot/i)).toHaveCount(0);
     await expect(layers.getByLabel('Topographic',{exact:true})).toBeVisible();
@@ -1077,7 +1077,7 @@ test('offline preview cancels, downloads and navigates after a disconnected relo
     await page.getByRole('button',{name:'Layers',exact:true}).click();
     const offlineLayers=page.locator('#mapLayersMenu');
     await expect(offlineLayers.getByRole('radio')).toHaveCount(4);
-    await expect(offlineLayers.getByRole('checkbox')).toHaveCount(29);
+    await expect(offlineLayers.getByRole('checkbox')).toHaveCount(30);
     await expect(offlineLayers.getByText(/bigfoot/i)).toHaveCount(0);
     if(await compact(page))await page.getByRole('button',{name:'Back to map',exact:true}).click();
     else await page.getByRole('button',{name:'Layers',exact:true}).click();
@@ -2779,4 +2779,42 @@ test('Slope Angle shows discrete degree bands with transparent missing data',asy
  await expect(page.locator('#layerStatus')).toContainText('USGS slope unavailable for this view');
  await expect(image).toHaveCount(0);
  expect(errors).toEqual([]);
+});
+
+test('Wildlife Habitat switches mapped features, handles unsupported species and clears on disable',async({page})=>{
+ const requested=[];
+ await setup(page,(route,url)=>{
+  if(/HuntStateForest\/MapServer\/[3456]\/query$/.test(url.pathname)){
+   requested.push(Number(url.pathname.split('/').at(-2)));
+   expect(url.searchParams.get('geometryType')).toBe('esriGeometryEnvelope');
+   expect(url.searchParams.get('outFields')).toBe('OBJECTID');
+   return route.fulfill({json:collection([boundary({OBJECTID:1})])});
+  }
+  return route.fulfill({status:503});
+ });
+ await page.goto(preview);
+ await page.evaluate(()=>map.setView([40.628,-76.388],14,{animate:false}));
+ await expect(page.locator('.wildlife-habitat-legend')).toHaveCount(0);
+ expect(requested).toEqual([]);
+ await toggleLayer(page,'Wildlife Habitat');
+ const legend=page.locator('.wildlife-habitat-legend');
+ const shapes=page.locator('.leaflet-wildlifeHabitat-pane path');
+ await expect(shapes).toHaveCount(3);
+ await expect(legend).toContainText('mature oak stands');
+ expect(requested.sort()).toEqual([3,4,5]);
+ const layers=page.getByRole('button',{name:'Layers',exact:true});
+ await layers.click();
+ await page.getByLabel('Habitat species').selectOption({label:'Ruffed grouse'});
+ await expect(shapes).toHaveCount(1);
+ await expect(legend).toContainText('young aspen stands');
+ await page.getByRole('slider',{name:/Habitat opacity/}).press('ArrowRight');
+ await expect(page.locator('.leaflet-wildlifeHabitat-pane')).toHaveCSS('opacity','0.45');
+ expect(requested.at(-1)).toBe(6);
+ await page.getByLabel('Habitat species').selectOption({label:'American woodcock'});
+ await expect(shapes).toHaveCount(0);
+ await expect(legend).toContainText('No supported habitat layer');
+ expect(requested).toHaveLength(4);
+ await page.getByLabel('Wildlife Habitat',{exact:true}).uncheck();
+ await expect(legend).toHaveCount(0);
+ await expect(shapes).toHaveCount(0);
 });
