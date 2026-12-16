@@ -1,5 +1,9 @@
 # Changelog
 
+## Production 1.3.7
+
+- Replaced the map prompt with Select Property, using existing saved records and optional stored boundaries.
+
 ## Production 1.3.6
 
 - Removed More after moving backup, restore, account, and sync access into Settings.

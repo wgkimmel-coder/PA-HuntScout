@@ -1,5 +1,9 @@
 # Keystone Fieldcraft development report
 
+## Production 1.3.7 · Map property selection
+
+Production commit `8daf4a41bfe262f40f3e33d959b9c02c416586d7` from source `616aa61`. The map now opens the existing saved-property selector directly. It fits saved boundaries and waypoints, or uses geotagged journal entries when neither is available. Existing name-only properties without coordinates show a message and leave the view alone. Clear Selection removes the property overlay without changing map layers or stored records. The public mobile build passed selection, clearing, tapping, GPS navigation and waypoint saving with isolated fixtures. All 57 unit and loopback checks passed. The app did not modify the storage schema or cloud sync code. [Production](https://wgkimmel-coder.github.io/PA-HuntScout/)
+
 ## Production 1.3.6 · Interface simplification
 
 Deployed as `79208556b2ad286cf597f090f0274247e06f5ea2` from source `7997e6a`. Bottom navigation now has Map, Saved, and Journal. Tools → Settings → Backup, restore and account opens the existing backup, restore, authentication, and sync controls. The active guide and search include only PA Regulations, Wild Edibles, and Mushrooms. Other content remains in source. Moon Phases uses the same locally computed lunar information as the deer forecast. The deployed mobile smoke test verified the Settings handoff, a byte-equivalent seeded JSON export, archived-topic exclusion, WMU 2D antler rules, offline Moon Phases, and unchanged seeded records. The full browser suite passed 84 cases with 20 configured skips. No private account was used for this verification. [Production](https://wgkimmel-coder.github.io/PA-HuntScout/)
