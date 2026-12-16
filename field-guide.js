@@ -662,7 +662,8 @@
    })),
   };
   const campEntry=name=>campArticle(campcraft.find(entry=>entry[0]===name));
-  const home={title:'Field guide',children:[
+  // Retain archived topics in source; only active topics enter the guide and search index.
+  const guideTopics=[
    {title:'Hunting and fishing',icon:'🎣',tone:'water',children:Object.entries(species).map(([id,entry])=>article(entry.name,id,()=>{
     renderSpecies(entry);
     return hunting;
@@ -682,7 +683,9 @@
     }))},
    mushrooms,
    {...campEntry('Food'),title:'Camp food',icon:'🥣',tone:'bark'},
-  ]};
+  ];
+  const activeTopics=new Set(['PA Regulations','Wild Edibles','Mushrooms']);
+  const home={title:'Field guide',children:guideTopics.filter(topic=>activeTopics.has(topic.title))};
 
   const list=document.getElementById('guideBrowse');
   const reader=document.getElementById('guideReader');
