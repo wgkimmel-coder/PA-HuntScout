@@ -12,6 +12,8 @@ PGC NEW_PUBLIC statewide queries returned zero features for herbaceous openings,
 
 The build passed. The full local regression passed 78 browser cases with 20 configured skips, and 49 unit and loopback tests passed. Live Pixel 7 Chromium rendered 39 DCNR polygons near Tremont at zoom 13 on Topographic and two young-aspen polygons near Forbes State Forest at zoom 14 on Hybrid. It verified visible bounds, paths, contours, 40% default opacity, adjustment to 45%, and removal. This was browser emulation.
 
+Release staged as preview commit `10043d6f4e115bd30d2e5d54e72cf802419bc3c9` from stabilization source `d9df371`. The first hosted attempt passed 35 of 44 provider contracts and logged nine connection timeouts. Hosted browser regression passed 86 cases with two skips and failed ten existing live-provider cases. Habitat cases passed. The provider-health job failed again on retry, so the staged build was held and public deployment was not verified. [Hosted release checks](https://github.com/wgkimmel-coder/PA-HuntScout/actions/runs/49700650091)
+
 ## Slope Angle overlay
 
 Terrain now includes an optional Slope Angle layer, off by default. It requests one bounded Float32 raster per settled view at zoom 12 or closer. The USGS **Slope Degrees** rendering rule returns numerical degrees. The separate **Slope Map** rule returns precolored pixels, so it was excluded. The five classes use exact lower bounds of 0°, 10°, 20°, 30° and 40°. Missing values remain transparent. The raster uses 45% opacity and sits beneath the contour and feature panes. [USGS 3DEP service metadata](https://elevation.nationalmap.gov/arcgis/rest/services/3DEPElevation/ImageServer?f=pjson)
