@@ -383,3 +383,18 @@ dialog form{float:right;margin-left:5px}
 
 [data-scout-retired] #selected{display:none}
 #selectPropertyOpen{pointer-events:auto}
+
+/* Compact map controls. The separate bottom navigation keeps its own sizing. */
+#mapStatusRack{gap:3px;right:75px}
+.fieldMobile #mapStatusRack{right:75px}
+#mobileFloating{gap:4px}
+:is(#selectPropertyOpen,#mobileLayers,#mobileGps,#northIndicator,#mobileMark,#mobileTools,
+    #gpsTool,#mapSizeToggle,#navigateSelected,#markSelected,#guideStop,#toolsOpen),
+#topo .mapLayersButton{
+ min-height:40px;min-width:40px;padding:5px 8px;font-size:14px;
+}
+#northIndicator{font-size:11px;padding:3px 6px}
+#orientationNeedle{font-size:15px}
+#mapSizeToggle{width:50px;font-size:12px}
+#topo .leaflet-control-zoom a{width:40px;height:40px;line-height:40px}
+#mobileActions{gap:5px;padding-top:3px;padding-bottom:max(3px,env(safe-area-inset-bottom))}

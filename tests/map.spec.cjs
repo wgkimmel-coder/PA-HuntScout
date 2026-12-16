@@ -278,7 +278,8 @@ test('parking, scouting point, boundary, tab persistence, GPS and measurement',a
   await expect(selected).toContainText('new circle center');
   if(mobile)await page.getByRole('button',{name:'Back to map',exact:true}).click();
   await gpsOn(page);
-  await expect(page.locator('#gpsStatus')).toContainText('GPS accuracy ±8 m');
+  await expect(page.locator('#gpsStatus')).toContainText('GPS · Following');
+  expect(await page.evaluate(()=>{let radius;map.eachLayer(layer=>{if(layer.options?.className==='gps-accuracy')radius=layer.getRadius()});return radius})).toBe(8);
   await gpsOption(page,'#gpsLookup');
   await expect(page.locator('#currentWMU')).toHaveText('GPS location: WMU 4C');
   await gpsOff(page);
@@ -459,7 +460,8 @@ test('GPS handles permission denial, weak and stale fixes, recovery and watch cl
   await expect(status).toContainText('GPS signal unavailable');
   await expect(page.locator('#gpsLookup')).toBeDisabled();
   await deliver(7);
-  await expect(status).toContainText('GPS accuracy ±7 m');
+  await expect(status).toContainText('GPS · Following');
+  expect(await page.evaluate(()=>{let radius;map.eachLayer(layer=>{if(layer.options?.className==='gps-accuracy')radius=layer.getRadius()});return radius})).toBe(7);
   await page.evaluate(()=>startGuide([40.63,-76.39],'Synthetic target'));
   await expect(page.locator('#guideText')).toContainText('straight-line');
   expect(await page.evaluate(()=>testGps.watches)).toBe(2);

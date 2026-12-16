@@ -91,8 +91,8 @@
    clearTimeout(timer);
    fix={point:L.latLng(latitude,longitude),accuracy,heading,speed,timestamp:position.timestamp,sourceTimestamp:position.timestamp};
    quality=accuracy>accuracyLimit?'poor':'good';
-   message=quality==='poor'?'Low GPS accuracy ±'+Math.round(accuracy)+' m. Waiting for a better fix.':
-    'GPS accuracy ±'+Math.round(accuracy)+' m · '+(following?'Following':'Follow paused');
+   message=quality==='poor'?'Low GPS accuracy. Waiting for a better fix.':
+    'GPS · '+(following?'Following':'Follow paused');
    marker.setLatLng(fix.point).setStyle({opacity:1,fillOpacity:quality==='poor'?.55:1}).addTo(map);
    circle.setLatLng(fix.point).setRadius(accuracy).setStyle({opacity:1,fillOpacity:.12}).addTo(map);
    if(quality==='good'){
@@ -200,7 +200,7 @@
   function suspend(){
    if(movingInternally||!active||!following)return;
    following=false;
-   if(quality==='good')message='GPS accuracy ±'+Math.round(fix.accuracy)+' m · Follow paused';
+   if(quality==='good')message='GPS · Follow paused';
    render();
   }
 
@@ -209,7 +209,7 @@
    if(quality!=='good')return;
    following=followPreference=true;
    recenter();
-   message='GPS accuracy ±'+Math.round(fix.accuracy)+' m · Following';
+   message='GPS · Following';
    render();
   }
   followButton.onclick=()=>{
