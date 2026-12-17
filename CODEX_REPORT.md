@@ -1,5 +1,11 @@
 # Keystone Fieldcraft development report
 
+## 3D Terrain Relief · isolated preview
+
+Added a Terrain Relief selector with 1×, 2×, 3×, and 4× options. The viewer starts at 2× and uses MapLibre’s native terrain exaggeration. The setting is labeled visual only. The underlying DEM, 2D elevations, and slope measurements are unchanged.
+
+Live Tremont testing on the staged build and public preview in Pixel 7 emulation verified all four factors, unchanged center, zoom, pitch, bearing and selected basemap, switching between topo and satellite, and return to the original 2D view. Source commit `9570915`. Isolated preview commit `0b33bb1`. Production main remains at `fe791d1`. [Public preview](https://wgkimmel-coder.github.io/Keystone-Fieldcraft-Preview/)
+
 ## 3D Topographic View · isolated preview
 
 The owner confirmed the earlier 3D Terrain viewer worked on his phone. The viewer now opens on the existing USGS National Map topographic tiles, with Mapterhorn satellite imagery available in a Basemap selector. Switching changes raster layer visibility in the existing 3D scene and retains the elevation surface, center, zoom, pitch, and bearing. The 2D map and saved data are unchanged.
