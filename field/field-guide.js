@@ -661,6 +661,49 @@
     }),seasons:profile.seasons,
    })),
   };
+  const treePanel=document.createElement('section');
+  const trees={
+   title:'Tree Identification',icon:'🌳',tone:'moss',
+   children:[...keystoneTrees].sort((a,b)=>a.name.localeCompare(b.name)).map(tree=>
+    article(tree.name,[tree.scientific,tree.features,tree.winter,tree.similar].join(' '),()=>{
+     treePanel.replaceChildren();
+     const scientific=document.createElement('p');
+     const italic=document.createElement('i');
+     italic.textContent=tree.scientific;
+     scientific.append(italic);
+     treePanel.append(scientific,fieldList([
+      ['Field marks',tree.features],['Winter identification',tree.winter],
+      ['Typical habitat',tree.habitat],['Bushcraft uses',tree.uses],
+      ['Look-alikes',tree.similar],
+     ]));
+     const permission=document.createElement('p');
+     permission.textContent='Collect only where permitted and get permission before cutting or removing wood. Use several field marks to confirm an identification.';
+     const source=document.createElement('a');
+     source.href=tree.source;
+     source.textContent='Species reference and photograph gallery · NC State Extension';
+     treePanel.append(permission,source);
+     for(const photo of tree.photos){
+      const figure=document.createElement('figure');
+      figure.className='guide-tree-photo';
+      const image=document.createElement('img');
+      image.src=photo.src;
+      image.alt=tree.name+' · '+photo.role;
+      image.loading='lazy';
+      const caption=document.createElement('figcaption');
+      const license=document.createElement('a');
+      license.href=photo.license;
+      const [,kind,version]=new URL(photo.license).pathname.split('/');
+      license.textContent=kind==='zero'?'CC0 '+version:'CC '+kind.toUpperCase()+' '+version;
+      const photoSource=document.createElement('a');
+      photoSource.href=photo.source||tree.source;
+      photoSource.textContent='Photo source';
+      caption.append(photo.role+' · '+photo.credit+' · ',license,' · ',photoSource,' · resized for offline use');
+      figure.append(image,caption);
+      treePanel.append(figure);
+     }
+     return treePanel;
+    })),
+  };
   const campEntry=name=>campArticle(campcraft.find(entry=>entry[0]===name));
   // Retain archived topics in source; only active topics enter the guide and search index.
   const guideTopics=[
@@ -682,9 +725,10 @@
      return ediblePanel;
     }))},
    mushrooms,
+   trees,
    {...campEntry('Food'),title:'Camp food',icon:'🥣',tone:'bark'},
   ];
-  const activeTopics=new Set(['PA Regulations','Wild Edibles','Mushrooms']);
+  const activeTopics=new Set(['PA Regulations','Wild Edibles','Mushrooms','Tree Identification']);
   const home={title:'Field guide',children:guideTopics.filter(topic=>activeTopics.has(topic.title))};
 
   const list=document.getElementById('guideBrowse');
