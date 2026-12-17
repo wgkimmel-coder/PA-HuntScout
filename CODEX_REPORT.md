@@ -1,5 +1,11 @@
 # Keystone Fieldcraft development report
 
+## Production 1.3.12 · Tree thumbnail size
+
+Tree thumbnails now measure 80 × 46 CSS px, up from 64 × 37. The same sizing applies to search results. Tree buttons retain the 88 px height, two-column layout, common names and original bundled photographs.
+
+The build and six focused mobile and desktop browser tests passed. Pixel 7 emulation verified the staged build and the public production site after a disconnected reload, including all 30 thumbnails, 90 profile photos and scientific-name search. The first public offline run timed out waiting for the service worker. A fresh session passed. Public HTML, CSS and workers matched the build. Source commit `4a29ab1`. Production commit `d824982`. [Production](https://wgkimmel-coder.github.io/PA-HuntScout/)
+
 ## Production 1.3.11 · Tree Identification buttons
 
 All 30 species buttons and their Field Guide search results reuse the foliage photograph from the corresponding tree profile. Reviewed the 30 images against the species names and source metadata. The existing two-column grid, common-name labels and 88 px button height are preserved. The release adds no image files and makes no changes to the species profiles or saved data.
