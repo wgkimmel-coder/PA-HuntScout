@@ -8,9 +8,9 @@
 html,body,#terrain{height:100%;margin:0;background:#203127}
 #terrainStatus{position:absolute;inset:auto 0 32px;z-index:2;margin:0;padding:.75rem;background:#203127;color:white;font:14px system-ui;pointer-events:none}
 #terrain[data-loading] canvas{visibility:hidden}
-#terrainControls{position:absolute;top:10px;left:10px;z-index:2;display:grid;grid-template-columns:auto auto;align-items:center;gap:4px 8px;padding:4px 8px;border-radius:5px;background:#203127;color:white;font:14px system-ui}
-#terrainControls select{min-height:36px;font:inherit}
-#terrainReliefNote{grid-column:1/-1;font-size:12px}
+#terrainControls{position:absolute;top:6px;left:6px;z-index:2;display:grid;grid-template-columns:auto auto;align-items:center;gap:2px 6px;padding:3px 6px;border-radius:5px;background:#203127;color:white;font:13px system-ui}
+#terrainControls select{min-height:32px;padding:1px 2px;font:inherit}
+#terrainReliefNote{grid-column:1/-1;font-size:11px}
 </style>
 <div id="terrain" aria-label="3D terrain map" data-loading></div>
 <div id="terrainControls">
@@ -26,7 +26,7 @@ html,body,#terrain{height:100%;margin:0;background:#203127}
   <option value="3">3×</option>
   <option value="4">4×</option>
  </select>
- <small id="terrainReliefNote">Visual only · Elevation and slope data unchanged</small>
+ <small id="terrainReliefNote">Visual only · Measurements unchanged</small>
 </div>
 <p id="terrainStatus" role="status">Loading 3D terrain…</p>
 <script src="vendor/maplibre-5.16.0.js"></script>
