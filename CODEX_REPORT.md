@@ -1,5 +1,11 @@
 # Keystone Fieldcraft development report
 
+## Production 1.3.17 · Approved 3D Terrain viewer
+
+Promoted the owner-approved isolated preview viewer into the existing production shell. Layers → Terrain → 3D Terrain opens with USGS Topographic and 2× relief. Satellite, 1× through 4× visual relief, tilt, rotation, zoom, the compact selector panel, and Back to 2D are included. The viewer HTML is byte-identical to the approved preview. Existing 2D map, records, and sync logic were preserved. The bundled Supabase client is byte-identical to 1.3.16. The existing offline PDFs differ only in creation timestamps.
+
+Staged upgrade verification used one Pixel 7 emulated Chromium profile, starting with cached 1.3.16 and synthetic waypoints, properties, journal entries, map settings, device-link owner, and sync revision metadata. The field worker installed in the background. A normal reopen loaded 1.3.17, with the seeded storage intact byte for byte. The upgraded shell reopened offline and downloaded the cached Wild Edibles PDF. No actual accounts or user records were used. On public production, mobile Chromium rendered topo and satellite near Tremont, applied all four relief settings, and returned to the previous 2D view. The held-open 1.3.16 browser reached the 1.3.17 shell on a normal reload, but timed out waiting for its new field worker and cache. Full same-profile production offline upgrade verification remains open. A fresh production browser profile successfully reopened offline and downloaded all three existing Field Guide PDFs. Live authenticated cloud sync was not exercised. Candidate source `dd4d140`. Approved preview `a684064`. Production commit `ec78e1c`. Previous production commit `fe791d1` remains the rollback point. [Production](https://wgkimmel-coder.github.io/PA-HuntScout/)
+
 ## 3D Control Size · isolated preview
 
 Reduced the 3D selector panel’s inset, padding, row spacing, and control height. In Pixel 7 emulation the panel measured 215 × 89 CSS px, with 32 px-high native selectors. The visual-only note is shorter. Basemap and relief options, defaults, camera behavior, and Back to 2D are preserved.
