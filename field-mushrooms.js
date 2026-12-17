@@ -467,6 +467,7 @@
  ];
 
 
+ function photoSource(slug){return 'field-guide-photos/'+photos[slug].file}
  function initialize(link){
   const body=document.getElementById('mushroomBody');
   function render(profile){
@@ -476,7 +477,7 @@
     const photo=photos[slug];
     const figure=document.createElement('figure'),img=document.createElement('img');
     const caption=document.createElement('figcaption');
-    img.src='field-guide-photos/'+photo.file;
+    img.src=photoSource(slug);
     img.alt=alt;
     caption.append(link(photo.credit+' · photograph',photo.source),' · ',link(photo.license,photo.licenseUrl),' · Resized and encoded as WebP');
     figure.append(img,caption);
@@ -492,7 +493,7 @@
    }
    body.append(link('Species description · MushroomExpert',expert+profile.reference+'.html'));
   }
-  return {entries:profiles,render};
+  return {entries:profiles,render,thumbnail:profile=>photoSource(profile.photos[0][0])};
  }
  root.keystoneMushrooms={initialize};
 })(globalThis);

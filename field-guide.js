@@ -537,7 +537,7 @@
    return [heading,...visual,...paragraphs,...citations];
   }
   const mushroomPanel=document.getElementById('guideMushrooms');
-  const {entries:mushroomEntries,render:renderMushroom}=keystoneMushrooms.initialize(officialLink);
+  const {entries:mushroomEntries,render:renderMushroom,thumbnail:mushroomThumbnail}=keystoneMushrooms.initialize(officialLink);
   const ediblePanel=document.getElementById('guideEdibles');
   const plantBody=document.getElementById('guidePlantBody');
   function renderPlant(plant){
@@ -666,7 +666,7 @@
     ...article(profile.name,profile.aliases+' '+profile.taxon,()=>{
      renderMushroom(profile);
      return mushroomPanel;
-    }),seasons:profile.seasons,
+    },()=>photoThumbnail(mushroomThumbnail(profile))),seasons:profile.seasons,
    })),
   };
   const treePanel=document.createElement('section');
