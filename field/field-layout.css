@@ -339,7 +339,8 @@ dialog form{float:right;margin-left:5px}
  max-width:100%;white-space:pre;overflow:hidden;text-align:left;
  font:700 clamp(4px,1.45vw,6px)/1.02 monospace;color:var(--accent);
 }
-.guideTreeThumbnail{display:block;width:64px;height:37px;object-fit:contain;border-radius:3px}
+#guideBrowse button:has(.guideTreeThumbnail){grid-template-rows:46px 2.45em;padding-block:3px}
+.guideTreeThumbnail{display:block;width:80px;height:46px;object-fit:contain;border-radius:3px}
 .guideTileLabel{max-width:100%}
 #guideReader :is(button,select),#guideMushroomFilter select{min-height:48px;max-width:100%}
 #guideReader{line-height:1.55;overflow-wrap:anywhere}
