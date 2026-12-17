@@ -1,5 +1,11 @@
 # Keystone Fieldcraft development report
 
+## Production 1.3.15 · Mushroom photo tiles
+
+All 30 mushroom species and their search results now use the same two-column, 145 px tiles as Tree Identification and Wild Edibles. The full-width thumbnail uses the first existing profile photo, with the species name below it. Profile content, safety warnings and seasonal filtering are preserved.
+
+The build and eight focused mobile and desktop browser tests passed. The staged and deployed builds passed a disconnected reload in Pixel 7 emulation. Two initial public sessions timed out waiting for the field service worker. All public cache URLs responded successfully and the next fresh session passed. The check verified all 30 tile photos against their profiles, the Poison Control link, and seasonal search for destroying angel. Source commit `f223ca8`. Production commit `b6ba12e`. [Production](https://wgkimmel-coder.github.io/PA-HuntScout/)
+
 ## Production 1.3.14 · Wild Edibles expansion
 
 Added garlic mustard, common blue violet, common lamb’s quarters, and blackhaw, bringing Wild Edibles to 34 profiles. Each addition follows the existing profile format and includes identification, harvest timing, preparation, hazardous look-alikes, and a credited offline photo. NC State Extension supplied the botanical and photographic references. BONAP county maps confirmed Pennsylvania occurrence. The blackhaw photo is explicitly labeled as immature fruit. [NC State Extension Plant Toolbox](https://plants.ces.ncsu.edu/) · [BONAP North American Plant Atlas](https://bonap.net/Napa/TaxonMaps/Genus/State)
