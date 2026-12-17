@@ -8,22 +8,33 @@
 html,body,#terrain{height:100%;margin:0;background:#203127}
 #terrainStatus{position:absolute;inset:auto 0 32px;z-index:2;margin:0;padding:.75rem;background:#203127;color:white;font:14px system-ui;pointer-events:none}
 #terrain[data-loading] canvas{visibility:hidden}
-#terrainBasemap{position:absolute;top:10px;left:10px;z-index:2;display:flex;align-items:center;gap:8px;padding:4px 8px;border-radius:5px;background:#203127;color:white;font:14px system-ui}
-#terrainBasemap select{min-height:36px;font:inherit}
+#terrainControls{position:absolute;top:10px;left:10px;z-index:2;display:grid;grid-template-columns:auto auto;align-items:center;gap:4px 8px;padding:4px 8px;border-radius:5px;background:#203127;color:white;font:14px system-ui}
+#terrainControls select{min-height:36px;font:inherit}
+#terrainReliefNote{grid-column:1/-1;font-size:12px}
 </style>
 <div id="terrain" aria-label="3D terrain map" data-loading></div>
-<label id="terrainBasemap">Basemap
+<div id="terrainControls">
+ <label for="terrainBasemapChoice">Basemap</label>
  <select id="terrainBasemapChoice" disabled>
   <option value="topographic" selected>Topographic</option>
   <option value="satellite">Satellite</option>
  </select>
-</label>
+ <label for="terrainReliefChoice">Terrain Relief</label>
+ <select id="terrainReliefChoice" aria-describedby="terrainReliefNote" disabled>
+  <option value="1">1×</option>
+  <option value="2" selected>2×</option>
+  <option value="3">3×</option>
+  <option value="4">4×</option>
+ </select>
+ <small id="terrainReliefNote">Visual only · Elevation and slope data unchanged</small>
+</div>
 <p id="terrainStatus" role="status">Loading 3D terrain…</p>
 <script src="vendor/maplibre-5.16.0.js"></script>
 <script>
 'use strict';
 const terrain=document.getElementById('terrain'),status=document.getElementById('terrainStatus');
 const basemapChoice=document.getElementById('terrainBasemapChoice');
+const reliefChoice=document.getElementById('terrainReliefChoice');
 const parameters=new URLSearchParams(location.search);
 const [lng,lat,zoom]=['lng','lat','zoom'].map(key=>Number(parameters.get(key)));
 const attribution='<a href="https://mapterhorn.com/attribution" target="_blank" rel="noopener">Mapterhorn and data sources</a>';
@@ -73,13 +84,17 @@ try{
     {id:'topographic',type:'raster',source:'topographic'},
     {id:'satellite',type:'raster',source:'satellite',layout:{visibility:'none'}},
    ],
-   terrain:{source:'elevation',exaggeration:1},
+   terrain:{source:'elevation',exaggeration:Number(reliefChoice.value)},
   },
  });
  map.addControl(new maplibregl.NavigationControl({visualizePitch:true}),'top-right');
  map.touchPitch.enable();
  map.on('sourcedata',checkTerrain);
- map.once('load',()=>{basemapChoice.disabled=false});
+ map.once('load',()=>{
+  basemapChoice.disabled=false;
+  reliefChoice.disabled=false;
+ });
+ reliefChoice.onchange=()=>map.setTerrain({source:'elevation',exaggeration:Number(reliefChoice.value)});
  basemapChoice.onchange=()=>{
   const active=basemapChoice.value;
   for(const id of ['topographic','satellite'])
