@@ -56,11 +56,16 @@ self.addEventListener('fetch', event => {
   const entry=navigation?shell[0]:url.href;
   if (!shell.includes(entry)) return;
   event.respondWith((async () => {
+    const cache=await caches.open(cacheName);
+    if(url.pathname.endsWith('.pdf')){
+      const cached=await cache.match(entry);
+      if(cached)return cached;
+    }
     try {
       const live=await fetch(event.request,{cache:'no-store'});
       if(live.ok&&(!navigation||(await live.clone().text()).includes(marker)))return live;
     }catch{}
-    const cached=await (await caches.open(cacheName)).match(entry);
+    const cached=await cache.match(entry);
     return cached||Response.error();
   })());
 });

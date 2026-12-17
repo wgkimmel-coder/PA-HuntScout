@@ -408,3 +408,5 @@ dialog form{float:right;margin-left:5px}
 #guideReader .guide-tree-photo{margin:14px 0}
 #guideReader .guide-tree-photo img{display:block;width:auto;max-width:100%;height:auto;max-height:380px;border-radius:6px}
 #guideReader .guide-tree-photo figcaption{font-size:.85rem;margin-top:4px}
+
+#guideDownload{min-height:44px;margin-bottom:8px}

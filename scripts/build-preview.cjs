@@ -1,4 +1,5 @@
 const {copyFileSync,cpSync,mkdirSync,mkdtempSync,readFileSync,readdirSync,writeFileSync}=require('node:fs');
+const {execFileSync}=require('node:child_process');
 const {createHash}=require('node:crypto');
 const {tmpdir}=require('node:os');
 const {join,resolve}=require('node:path');
@@ -54,8 +55,13 @@ if(productionMap){
  html=html.replace('data-scout-retired','data-scout-retired data-production-map')
   .replace('<title>Keystone Fieldcraft — Development</title>','<title>Keystone Fieldcraft</title>');
  writeFileSync(join(output,'index.html'),html);
+ execFileSync(process.execPath,[join(source,'scripts','build-guide-pdfs.cjs'),output],{stdio:'inherit'});
+ for(const file of readdirSync(join(output,'guide-pdfs')).sort()){
+  photoPaths.push('guide-pdfs/'+file);
+  shellVersionFiles.push('guide-pdfs/'+file);
+ }
 }
-const versionedFiles=shellVersionFiles.filter(name=>/\.(css|js)$/.test(name));
+const versionedFiles=shellVersionFiles.filter(name=>/\.(css|js|pdf)$/.test(name));
 const worker=readFileSync(join(source,'preview-offline-worker.js'),'utf8');
 hash.update(worker);
 for(const name of shellVersionFiles)hash.update(readFileSync(join(output,name)));
