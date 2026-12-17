@@ -1,4 +1,4 @@
-<!doctype html><html lang="en" data-isolated-preview data-shell-version="487dbc4a875d8dfb90ed" data-scout-retired data-production-map><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Keystone Fieldcraft</title><link rel="stylesheet" href="field-layout.css?v=487dbc4a875d8dfb90ed"><link rel="stylesheet" href="assets/leaflet.css?v=487dbc4a875d8dfb90ed"><script src="assets/leaflet.js?v=487dbc4a875d8dfb90ed"></script><script src="vendor/leaflet-rotate.js?v=487dbc4a875d8dfb90ed"></script><script src="assets/proj4.js?v=487dbc4a875d8dfb90ed"></script><header><h1>Keystone Fieldcraft</h1></header><main id="workspace"><div id="mapPane"><div id="topo"></div><div id="scanProgress" role="status" aria-live="polite" hidden><span id="scanStage">Preparing analysis…</span></div>
+<!doctype html><html lang="en" data-isolated-preview data-shell-version="d841c1e08467d4ca630b" data-scout-retired data-production-map><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Keystone Fieldcraft</title><link rel="stylesheet" href="field-layout.css?v=d841c1e08467d4ca630b"><link rel="stylesheet" href="assets/leaflet.css?v=d841c1e08467d4ca630b"><script src="assets/leaflet.js?v=d841c1e08467d4ca630b"></script><script src="vendor/leaflet-rotate.js?v=d841c1e08467d4ca630b"></script><script src="assets/proj4.js?v=d841c1e08467d4ca630b"></script><header><h1>Keystone Fieldcraft</h1></header><main id="workspace"><div id="mapPane"><div id="topo"></div><div id="scanProgress" role="status" aria-live="polite" hidden><span id="scanStage">Preparing analysis…</span></div>
 <div id="mapStatusRack">
  <button id="selectPropertyOpen" type="button" aria-haspopup="dialog" aria-controls="selectPropertyScreen" hidden>Select Property</button>
  <p id="selected">Tap map to set parking, then scouting area.</p>
@@ -199,6 +199,10 @@
  <form method="dialog" class="screenReturn"><button>Back to map</button></form><h2 id="mobileLayersTitle">Layers</h2>
  <div id="mobileLayersContent"></div>
 </dialog>
+<dialog id="terrainViewer" aria-labelledby="terrainViewerTitle">
+ <div class="terrainViewerBar"><form method="dialog"><button type="submit" autofocus>Back to 2D</button></form><h2 id="terrainViewerTitle">3D Terrain</h2></div>
+ <p id="terrainViewerOffline" role="status" hidden>3D Terrain requires an internet connection.</p>
+</dialog>
 <dialog id="mobileMarkScreen" class="mobileScreen" aria-labelledby="mobileMarkTitle">
  <form method="dialog" class="screenReturn"><button>Back to map</button></form><h2 id="mobileMarkTitle">Mark a location</h2>
  <p id="mobileMarkPosition" role="status"></p>
@@ -233,7 +237,7 @@
  <button id="accountSettingsOpen" type="button" hidden>Backup, restore and account</button>
  <p id="mobileGpsHint">Start GPS from the map to change tracking options.</p><div id="mobileGpsSettings"></div>
 </dialog>
-<script src="assets/geotiff.js?v=487dbc4a875d8dfb90ed"></script><dialog id="fieldGuide" data-guide-version="3.2" aria-label="Field guide">
+<script src="assets/geotiff.js?v=d841c1e08467d4ca630b"></script><dialog id="fieldGuide" data-guide-version="3.2" aria-label="Field guide">
 <div id="guideHeader">
  <form id="guideExit" method="dialog"><button type="submit" aria-label="Back to field tools">Back to field tools</button></form>
  <button type="button" id="guideBack" aria-label="Back" hidden></button>
@@ -276,7 +280,7 @@
 <section id="guideRegulationUpdates" aria-label="Regulation updates"></section>
 </div>
 </dialog>
-<script src="field-layout.js?v=487dbc4a875d8dfb90ed"></script><script src="vendor/astronomy-engine-2.1.19.js?v=487dbc4a875d8dfb90ed"></script><script src="field-deer-forecast.js?v=487dbc4a875d8dfb90ed"></script><script src="field-slope.js?v=487dbc4a875d8dfb90ed"></script><script src="field-offline.js?v=487dbc4a875d8dfb90ed"></script><script src="field-records.js?v=487dbc4a875d8dfb90ed"></script><script src="field-plants.js?v=487dbc4a875d8dfb90ed"></script><script src="field-mushrooms.js?v=487dbc4a875d8dfb90ed"></script><script src="field-regulation-update.js?v=487dbc4a875d8dfb90ed"></script><script src="field-shelters.js?v=487dbc4a875d8dfb90ed"></script><script src="field-trees.js?v=487dbc4a875d8dfb90ed"></script><script src="field-guide.js?v=487dbc4a875d8dfb90ed"></script><script src="field-gps.js?v=487dbc4a875d8dfb90ed"></script><script src="field-location.js?v=487dbc4a875d8dfb90ed"></script><script src="field-orientation.js?v=487dbc4a875d8dfb90ed"></script><script src="scouting-geometry.js?v=487dbc4a875d8dfb90ed"></script><script src="whitetail-scouting.js?v=487dbc4a875d8dfb90ed"></script><script>// USGS experimental adapter. Decoder injected; no storage or production access.
+<script src="field-layout.js?v=d841c1e08467d4ca630b"></script><script src="vendor/astronomy-engine-2.1.19.js?v=d841c1e08467d4ca630b"></script><script src="field-deer-forecast.js?v=d841c1e08467d4ca630b"></script><script src="field-slope.js?v=d841c1e08467d4ca630b"></script><script src="field-offline.js?v=d841c1e08467d4ca630b"></script><script src="field-records.js?v=d841c1e08467d4ca630b"></script><script src="field-plants.js?v=d841c1e08467d4ca630b"></script><script src="field-mushrooms.js?v=d841c1e08467d4ca630b"></script><script src="field-regulation-update.js?v=d841c1e08467d4ca630b"></script><script src="field-shelters.js?v=d841c1e08467d4ca630b"></script><script src="field-trees.js?v=d841c1e08467d4ca630b"></script><script src="field-guide.js?v=d841c1e08467d4ca630b"></script><script src="field-gps.js?v=d841c1e08467d4ca630b"></script><script src="field-location.js?v=d841c1e08467d4ca630b"></script><script src="field-orientation.js?v=d841c1e08467d4ca630b"></script><script src="scouting-geometry.js?v=d841c1e08467d4ca630b"></script><script src="whitetail-scouting.js?v=d841c1e08467d4ca630b"></script><script>// USGS experimental adapter. Decoder injected; no storage or production access.
 const scoutRetired=document.documentElement.hasAttribute('data-scout-retired');
 const terrainContextCells=4,terrainProfileMeters=40;
 function elevationRequest({east,north,radius=457.2,spacing=10}){
@@ -1697,6 +1701,36 @@ function showLayers(open){
 showLayers(false);
 layersButton.onclick=()=>showLayers(layersMenu.hidden);
 layersContainer.prepend(layersButton);
+const terrainOption=document.createElement('button');
+terrainOption.type='button';
+terrainOption.textContent='3D Terrain';
+terrainOption.setAttribute('aria-haspopup','dialog');
+const terrainViewer=document.getElementById('terrainViewer');
+const terrainOffline=document.getElementById('terrainViewerOffline');
+let terrainFrame;
+terrainOption.onclick=()=>{
+ const position=map.getCenter();
+ document.getElementById('mobileLayersScreen').close();
+ showLayers(false);
+ terrainOffline.hidden=navigator.onLine;
+ terrainViewer.showModal();
+ if(!navigator.onLine)return;
+ const params=new URLSearchParams({lat:position.lat,lng:position.lng,zoom:map.getZoom(),
+  v:document.documentElement.dataset.shellVersion||'dev'});
+ terrainFrame=document.createElement('iframe');
+ terrainFrame.title='Interactive 3D terrain';
+ terrainFrame.src='terrain-viewer.html?'+params;
+ terrainViewer.append(terrainFrame);
+};
+terrainViewer.onclose=()=>{
+ terrainFrame?.remove();
+ terrainFrame=undefined;
+ (keystoneFieldLayout.isMobile()?document.getElementById('mobileLayers'):layersButton).focus();
+};
+window.addEventListener('message',event=>{
+ if(event.origin===location.origin&&event.source===terrainFrame?.contentWindow&&event.data==='close-terrain-viewer')
+  terrainViewer.close();
+});
 keystoneFieldLayout.groupLayers(map,layersContainer,{
  Terrain:['USGS contours','Terrain shading','Slope Angle','USGS hydrography'],
  Weather:['Wind','Forecast'],
@@ -1704,7 +1738,7 @@ keystoneFieldLayout.groupLayers(map,layersContainer,{
  Fishing:['Trout — stocked waters','Trout — stocked sections','PFBC Best Fishing Waters','Trout — Class A wild streams','Trout — natural reproduction','Trout — wilderness streams','Fishing and boating access','Fishing special regulations'],
  Habitat:['Wildlife Habitat','USGS land cover (2021)','State Forest openings','PGC ponds and wetlands (preview)'],
  'Motorized Recreation and Camping':['DCNR deer-season access roads','USFS full-size vehicle roads','USFS designated ATV trails','DCNR designated motorized campsites','DCNR designated primitive sites']
-},{'Wildlife Habitat':wildlifeHabitat.settings});
+},{'Wildlife Habitat':wildlifeHabitat.settings,'Slope Angle':terrainOption});
 // Prevent quick successive menu taps from reaching Leaflet's double-tap zoom handler.
 L.DomEvent.on(layersContainer,'click dblclick',L.DomEvent.stopPropagation);
 map.on('click',()=>{if(!keystoneFieldLayout.isMobile())showLayers(false)});

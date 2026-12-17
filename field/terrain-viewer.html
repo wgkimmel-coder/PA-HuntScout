@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>3D Terrain</title>
+<link rel="stylesheet" href="vendor/maplibre-5.16.0.css">
+<style>
+html,body,#terrain{height:100%;margin:0;background:#203127}
+#terrainStatus{position:absolute;inset:auto 0 32px;z-index:2;margin:0;padding:.75rem;background:#203127;color:white;font:14px system-ui;pointer-events:none}
+#terrain[data-loading] canvas{visibility:hidden}
+#terrainControls{position:absolute;top:6px;left:6px;z-index:2;display:grid;grid-template-columns:auto auto;align-items:center;gap:2px 6px;padding:3px 6px;border-radius:5px;background:#203127;color:white;font:13px system-ui}
+#terrainControls select{min-height:32px;padding:1px 2px;font:inherit}
+#terrainReliefNote{grid-column:1/-1;font-size:11px}
+</style>
+<div id="terrain" aria-label="3D terrain map" data-loading></div>
+<div id="terrainControls">
+ <label for="terrainBasemapChoice">Basemap</label>
+ <select id="terrainBasemapChoice" disabled>
+  <option value="topographic" selected>Topographic</option>
+  <option value="satellite">Satellite</option>
+ </select>
+ <label for="terrainReliefChoice">Terrain Relief</label>
+ <select id="terrainReliefChoice" aria-describedby="terrainReliefNote" disabled>
+  <option value="1">1×</option>
+  <option value="2" selected>2×</option>
+  <option value="3">3×</option>
+  <option value="4">4×</option>
+ </select>
+ <small id="terrainReliefNote">Visual only · Measurements unchanged</small>
+</div>
+<p id="terrainStatus" role="status">Loading 3D terrain…</p>
+<script src="vendor/maplibre-5.16.0.js"></script>
+<script>
+'use strict';
+const terrain=document.getElementById('terrain'),status=document.getElementById('terrainStatus');
+const basemapChoice=document.getElementById('terrainBasemapChoice');
+const reliefChoice=document.getElementById('terrainReliefChoice');
+const parameters=new URLSearchParams(location.search);
+const [lng,lat,zoom]=['lng','lat','zoom'].map(key=>Number(parameters.get(key)));
+const attribution='<a href="https://mapterhorn.com/attribution" target="_blank" rel="noopener">Mapterhorn and data sources</a>';
+let map,loaded=false,demReady=false;
+const readyBasemaps=new Set();
+function show(message){
+ if(status.textContent!==message)status.textContent=message;
+ status.hidden=!message;
+}
+function checkTerrain(event){
+ // A terrain object can return a zero-height fallback before any DEM tile decodes.
+ if(event.sourceId==='elevation'&&event.tile?.dem)demReady=true;
+ if(event.tile?.state==='loaded'&&['topographic','satellite'].includes(event.sourceId)){
+  readyBasemaps.add(event.sourceId);
+  if(loaded&&event.sourceId===basemapChoice.value&&navigator.onLine)show('');
+ }
+ if(demReady&&readyBasemaps.has(basemapChoice.value)&&!loaded){
+  loaded=true;
+  delete terrain.dataset.loading;
+  show('');
+ }
+}
+try{
+ if(!navigator.onLine)throw Error('3D terrain requires an internet connection.');
+ if(!window.maplibregl)throw Error('The 3D viewer could not load.');
+ map=new maplibregl.Map({
+  container:terrain,center:[lng,lat],zoom:zoom-1,pitch:55,maxPitch:75,maxZoom:18,
+  pixelRatio:Math.min(window.devicePixelRatio,1.25),
+  maxTileCacheSize:24,renderWorldCopies:false,fadeDuration:0,
+  style:{
+   version:8,
+   sources:{
+    topographic:{
+     type:'raster',tiles:['https://basemap.nationalmap.gov/arcgis/rest/services/USGSTopo/MapServer/tile/{z}/{y}/{x}'],
+     tileSize:256,maxzoom:16,attribution:'USGS National Map',
+    },
+    satellite:{
+     type:'raster',tiles:['https://tiles.mapterhorn.com/imagery/{z}/{x}/{y}.webp'],
+     tileSize:512,maxzoom:13,attribution,
+    },
+    elevation:{
+     type:'raster-dem',tiles:['https://tiles.mapterhorn.com/{z}/{x}/{y}.webp'],
+     tileSize:512,maxzoom:14,encoding:'terrarium',attribution,
+    },
+   },
+   layers:[
+    {id:'topographic',type:'raster',source:'topographic'},
+    {id:'satellite',type:'raster',source:'satellite',layout:{visibility:'none'}},
+   ],
+   terrain:{source:'elevation',exaggeration:Number(reliefChoice.value)},
+  },
+ });
+ map.addControl(new maplibregl.NavigationControl({visualizePitch:true}),'top-right');
+ map.touchPitch.enable();
+ map.on('sourcedata',checkTerrain);
+ map.once('load',()=>{
+  basemapChoice.disabled=false;
+  reliefChoice.disabled=false;
+ });
+ reliefChoice.onchange=()=>map.setTerrain({source:'elevation',exaggeration:Number(reliefChoice.value)});
+ basemapChoice.onchange=()=>{
+  const active=basemapChoice.value;
+  for(const id of ['topographic','satellite'])
+   map.setLayoutProperty(id,'visibility',id===active?'visible':'none');
+  if(navigator.onLine)show(readyBasemaps.has(active)?'':'Loading basemap…');
+ };
+ map.on('error',event=>{
+  if(!loaded)show('Unable to load 3D terrain. Use Back to 2D and try again.');
+  else if(event.sourceId===basemapChoice.value)show('Some basemap tiles are unavailable.');
+ });
+ map.getCanvas().addEventListener('webglcontextlost',()=>{
+  terrain.dataset.loading='';
+  show('3D graphics stopped. Use Back to 2D.');
+ });
+ setTimeout(()=>{
+  if(!loaded)show('3D terrain is unavailable or the connection is too slow. Use Back to 2D.');
+ },15000);
+ addEventListener('offline',()=>show('Offline. New terrain tiles are unavailable.'));
+ addEventListener('pagehide',()=>map.remove(),{once:true});
+}catch(error){
+ show(window.maplibregl&&navigator.onLine?'3D graphics could not start on this device. Use Back to 2D.':error.message);
+}
+addEventListener('keydown',event=>{
+ if(event.key==='Escape')parent.postMessage('close-terrain-viewer',location.origin);
+});
+</script>
+</html>
