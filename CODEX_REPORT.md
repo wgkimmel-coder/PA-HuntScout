@@ -1,5 +1,13 @@
 # Keystone Fieldcraft development report
 
+## Production 1.3.11 · Tree Identification buttons
+
+All 30 species buttons and their Field Guide search results reuse the foliage photograph from the corresponding tree profile. Reviewed the 30 images against the species names and source metadata. The existing two-column grid, common-name labels and 88 px button height are preserved. The release adds no image files and makes no changes to the species profiles or saved data.
+
+The production build succeeded. All 57 unit tests and six focused mobile and desktop browser tests passed. Disconnected reloads of both the staged build and the deployed production site in Pixel 7 emulation decoded all 30 thumbnails and all 90 profile photographs and verified scientific-name search. The public HTML, guide, styles and service workers matched the staged production build. A physical handset was not used.
+
+Source commit `847618c`. Production commit `8e2d5e7`. [Production](https://wgkimmel-coder.github.io/PA-HuntScout/) · [GitHub Pages deployment](https://github.com/wgkimmel-coder/PA-HuntScout/actions/runs/50147258932)
+
 ## Production 1.3.10 · Tree Identification
 
 Field Guide now has 30 searchable Pennsylvania tree profiles, including deciduous trees and evergreens. Each profile includes summer and winter identification, habitat, practical wood uses, look-alikes and three local photographs. The reproductive views show fruits, nuts, cones or catkins as labeled. Winter twig and bud cues are written. The 90 WebP photographs add 5.23 MB to the offline field bundle. Individual credits, source pages and licenses appear beside each image. Some photographs are licensed for noncommercial reuse only. [NC State Extension Plant Toolbox](https://plants.ces.ncsu.edu/) · [Wikimedia Commons](https://commons.wikimedia.org/)
