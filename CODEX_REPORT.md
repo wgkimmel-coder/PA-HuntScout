@@ -1,5 +1,11 @@
 # Keystone Fieldcraft development report
 
+## Production 1.3.16 · Downloadable Field Guides
+
+Added Download PDF inside Wild Edibles, Mushrooms, and Tree Identification. The production build renders the existing profiles into print-ready PDFs with one profile per page, a linked table of contents, and numbered pages. The export retains photos, identification traits, safety text, and source and license links. The files are versioned and cached with the Field Guide so they can download after the first online cache install. Together they add about 9.2 MB to the offline cache.
+
+Verified Wild Edibles at 34 profiles and 34 photos, Mushrooms at 30 profiles and 33 photos, and Tree Identification at 30 profiles and 90 photos. Eight focused mobile and desktop browser tests passed. All three downloaded files matched the staged build byte for byte online and after a disconnected reload of production in Pixel 7 emulation. Two production checks timed out waiting for the already-open frame to become controlled. A fresh test waited for the field worker registration to activate before disconnecting and reloading, then passed all three downloads. Source commit `f59e180`. Production commit `fe791d1`. [Production](https://wgkimmel-coder.github.io/PA-HuntScout/)
+
 ## Production 1.3.15 · Mushroom photo tiles
 
 All 30 mushroom species and their search results now use the same two-column, 145 px tiles as Tree Identification and Wild Edibles. The full-width thumbnail uses the first existing profile photo, with the species name below it. Profile content, safety warnings and seasonal filtering are preserved.
