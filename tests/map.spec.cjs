@@ -1185,6 +1185,32 @@ test('preview install recovers from a temporary shell asset outage',async({page,
   }
 });
 
+test('tree guide displays 30 searchable profiles and renders credited local photographs',async({page})=>{
+  await setup(page,route=>route.abort());
+  await page.goto(preview);
+  await openGuide(page);
+  const guide=page.locator('#fieldGuide');
+  await guideRows(page).getByRole('button',{name:'Tree Identification'}).click();
+  await expect(guideRows(page).locator('.guideTileLabel')).toHaveCount(30);
+  await guideRows(page).getByRole('button',{name:'Eastern hemlock'}).click();
+  const reader=guide.locator('#guideReader');
+  await expect(reader).toContainText('Tsuga canadensis');
+  await expect(reader).toContainText('Winter identification');
+  await expect(reader).toContainText('Look-alikes');
+  const photos=reader.locator('figure img');
+  await expect(photos).toHaveCount(3);
+  for(const photo of await photos.all()){
+    await photo.scrollIntoViewIfNeeded();
+    await expect.poll(()=>photo.evaluate(img=>img.naturalWidth)).toBeGreaterThan(0);
+  }
+  await expect(reader.locator('a[href^="https://creativecommons.org/licenses/"]')).toHaveCount(3);
+  await guideBack(page).click();
+  await guide.locator('#guideSearchToggle').click();
+  await guide.getByRole('searchbox',{name:'Search field guide'}).fill('Acer saccharum');
+  await guideRows(page).getByRole('button',{name:'Sugar maple · Tree Identification',exact:true}).click();
+  await expect(reader).toContainText('Acer saccharum');
+});
+
 test('field guide tiles open topics, search across categories and restore the previous position',async({page})=>{
   await setup(page,route=>route.abort());
   await page.goto(preview);
@@ -1192,7 +1218,7 @@ test('field guide tiles open topics, search across categories and restore the pr
   const guide=page.locator('#fieldGuide');
   const search=guide.getByRole('searchbox',{name:'Search field guide'});
   await expect(guideRows(page).locator('.guideTileLabel')).toHaveText([
-    'PA Regulations','Wild Edibles','Mushrooms',
+    'PA Regulations','Wild Edibles','Mushrooms','Tree Identification',
   ]);
   await expect(guide.locator('#guideHeader button:visible')).toHaveCount(2);
   await expect(search).toBeHidden();

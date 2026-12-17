@@ -1,5 +1,9 @@
 # Changelog
 
+## Production 1.3.10
+
+- Added 30 searchable Pennsylvania tree profiles with winter identification, look-alike comparisons and locally bundled reference photographs.
+
 ## Production 1.3.7
 
 - Replaced the map prompt with Select Property, using existing saved records and optional stored boundaries.
