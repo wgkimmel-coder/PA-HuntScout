@@ -1,5 +1,11 @@
 # Keystone Fieldcraft development report
 
+## Production 1.3.14 · Wild Edibles expansion
+
+Added garlic mustard, common blue violet, common lamb’s quarters, and blackhaw, bringing Wild Edibles to 34 profiles. Each addition follows the existing profile format and includes identification, harvest timing, preparation, hazardous look-alikes, and a credited offline photo. NC State Extension supplied the botanical and photographic references. BONAP county maps confirmed Pennsylvania occurrence. The blackhaw photo is explicitly labeled as immature fruit. [NC State Extension Plant Toolbox](https://plants.ces.ncsu.edu/) · [BONAP North American Plant Atlas](https://bonap.net/Napa/TaxonMaps/Genus/State)
+
+Wild Edibles and its search results now use the existing two-column, 145 px photo tile layout from Tree Identification. The production build and six focused mobile and desktop tests passed. Disconnected reloads of the staged and deployed builds in Pixel 7 emulation verified all 34 thumbnails and profile photos, the safety warning, and scientific-name search. The first public offline run timed out waiting for the field worker. A fresh session passed. Source commit `ff6f6b6`. Production commit `96272f4`. [Production](https://wgkimmel-coder.github.io/PA-HuntScout/)
+
 ## Production 1.3.13 · Tree photo visibility
 
 Tree Identification and tree search results use 145 px tiles in the existing two-column grid. Photos fill the available tile width and retain their aspect ratio through a centered crop. Names appear beneath the photos. The original bundled photographs and profile images are unchanged.
