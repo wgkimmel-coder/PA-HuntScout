@@ -6,19 +6,29 @@
 <link rel="stylesheet" href="vendor/maplibre-5.16.0.css">
 <style>
 html,body,#terrain{height:100%;margin:0;background:#203127}
-#terrainStatus{position:absolute;inset:0 0 auto;z-index:2;margin:0;padding:.75rem;background:#203127;color:white;font:14px system-ui;pointer-events:none}
+#terrainStatus{position:absolute;inset:auto 0 32px;z-index:2;margin:0;padding:.75rem;background:#203127;color:white;font:14px system-ui;pointer-events:none}
 #terrain[data-loading] canvas{visibility:hidden}
+#terrainBasemap{position:absolute;top:10px;left:10px;z-index:2;display:flex;align-items:center;gap:8px;padding:4px 8px;border-radius:5px;background:#203127;color:white;font:14px system-ui}
+#terrainBasemap select{min-height:36px;font:inherit}
 </style>
 <div id="terrain" aria-label="3D terrain map" data-loading></div>
+<label id="terrainBasemap">Basemap
+ <select id="terrainBasemapChoice" disabled>
+  <option value="topographic" selected>Topographic</option>
+  <option value="satellite">Satellite</option>
+ </select>
+</label>
 <p id="terrainStatus" role="status">Loading 3D terrain…</p>
 <script src="vendor/maplibre-5.16.0.js"></script>
 <script>
 'use strict';
 const terrain=document.getElementById('terrain'),status=document.getElementById('terrainStatus');
+const basemapChoice=document.getElementById('terrainBasemapChoice');
 const parameters=new URLSearchParams(location.search);
 const [lng,lat,zoom]=['lng','lat','zoom'].map(key=>Number(parameters.get(key)));
 const attribution='<a href="https://mapterhorn.com/attribution" target="_blank" rel="noopener">Mapterhorn and data sources</a>';
-let map,loaded=false,demReady=false,imageryReady=false;
+let map,loaded=false,demReady=false;
+const readyBasemaps=new Set();
 function show(message){
  if(status.textContent!==message)status.textContent=message;
  status.hidden=!message;
@@ -26,8 +36,11 @@ function show(message){
 function checkTerrain(event){
  // A terrain object can return a zero-height fallback before any DEM tile decodes.
  if(event.sourceId==='elevation'&&event.tile?.dem)demReady=true;
- if(event.sourceId==='imagery'&&event.tile?.state==='loaded')imageryReady=true;
- if(demReady&&imageryReady&&!loaded){
+ if(event.tile?.state==='loaded'&&['topographic','satellite'].includes(event.sourceId)){
+  readyBasemaps.add(event.sourceId);
+  if(loaded&&event.sourceId===basemapChoice.value&&navigator.onLine)show('');
+ }
+ if(demReady&&readyBasemaps.has(basemapChoice.value)&&!loaded){
   loaded=true;
   delete terrain.dataset.loading;
   show('');
@@ -43,7 +56,11 @@ try{
   style:{
    version:8,
    sources:{
-    imagery:{
+    topographic:{
+     type:'raster',tiles:['https://basemap.nationalmap.gov/arcgis/rest/services/USGSTopo/MapServer/tile/{z}/{y}/{x}'],
+     tileSize:256,maxzoom:16,attribution:'USGS National Map',
+    },
+    satellite:{
      type:'raster',tiles:['https://tiles.mapterhorn.com/imagery/{z}/{x}/{y}.webp'],
      tileSize:512,maxzoom:13,attribution,
     },
@@ -52,16 +69,26 @@ try{
      tileSize:512,maxzoom:14,encoding:'terrarium',attribution,
     },
    },
-   layers:[{id:'imagery',type:'raster',source:'imagery'}],
+   layers:[
+    {id:'topographic',type:'raster',source:'topographic'},
+    {id:'satellite',type:'raster',source:'satellite',layout:{visibility:'none'}},
+   ],
    terrain:{source:'elevation',exaggeration:1},
   },
  });
  map.addControl(new maplibregl.NavigationControl({visualizePitch:true}),'top-right');
  map.touchPitch.enable();
  map.on('sourcedata',checkTerrain);
+ map.once('load',()=>{basemapChoice.disabled=false});
+ basemapChoice.onchange=()=>{
+  const active=basemapChoice.value;
+  for(const id of ['topographic','satellite'])
+   map.setLayoutProperty(id,'visibility',id===active?'visible':'none');
+  if(navigator.onLine)show(readyBasemaps.has(active)?'':'Loading basemap…');
+ };
  map.on('error',event=>{
   if(!loaded)show('Unable to load 3D terrain. Use Back to 2D and try again.');
-  else if(event.sourceId==='imagery')show('Some satellite imagery is unavailable.');
+  else if(event.sourceId===basemapChoice.value)show('Some basemap tiles are unavailable.');
  });
  map.getCanvas().addEventListener('webglcontextlost',()=>{
   terrain.dataset.loading='';
