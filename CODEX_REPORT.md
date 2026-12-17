@@ -1,5 +1,21 @@
 # Keystone Fieldcraft development report
 
+## Camera identification · evaluated, release criteria unmet
+
+Reviewed BioCLIP and published ONNX exports for a shared, on-device plant and fungus identifier. The official model packages contain weights of about 599 MB for BioCLIP and 1.71 GB for BioCLIP 2. The smallest reviewed quantized ONNX image encoder was 87,384,964 bytes, before runtime and candidate embeddings. The workspace had about 25 MB free during evaluation. Model metadata was checked, but mobile inference and identification performance were not measured. [BioCLIP](https://huggingface.co/imageomics/bioclip) · [BioCLIP 2](https://huggingface.co/imageomics/bioclip-2) · [Quantized ONNX export](https://huggingface.co/Virien/naturdex-bioclip-onnx)
+
+A ranked match list alone does not establish when to return **Unable to Identify**. Release still requires independent testing on mobile devices with locally relevant edible species, poisonous look-alikes, poor-quality photos, and unrelated images, plus verification that uncertain inputs are rejected. A photo match cannot establish whether a specimen is safe to eat. Independent expert confirmation is required before consumption. The evaluation added no camera UI, model assets, uploads, or production changes.
+
+## Production 1.3.9 · Map space and GPS status
+
+Production commit `055a8dd` reduced the six main mobile map controls from 48 px to 40 px and sized the map frame so Mark and Tools sit fully above the unchanged navigation bar. It removed the numeric accuracy readout. Six focused browser tests passed. The deployed mobile check measured the six controls at 40 px, the navigation buttons at 54 px, and verified that an 8 m test fix was still tracked internally.
+
+Follow-up production commit `cc0e81b` hid the map GPS status badge with a CSS-only change and kept the 1.3.9 version. The deployed mobile page still displayed the location marker after GPS was started. GPS logic, control sizing, saved data, and sync code were unchanged. The owner confirmed the map looked good. [Production](https://wgkimmel-coder.github.io/PA-HuntScout/)
+
+## Production 1.3.8 · Bottom navigation
+
+Production commit `1d777df` set the bottom navigation explicitly to three equal-width columns for Map, Saved, and Journal. Live mobile emulation verified centered icons and labels at 320, 393, and 851 px, with three 119 px columns at 393 px. Map and Select Property assets were unchanged. [Production](https://wgkimmel-coder.github.io/PA-HuntScout/)
+
 ## Production 1.3.7 · Map property selection
 
 Production commit `8daf4a41bfe262f40f3e33d959b9c02c416586d7` from source `616aa61`. The map now opens the existing saved-property selector directly. It fits saved boundaries and waypoints, or uses geotagged journal entries when neither is available. Existing name-only properties without coordinates show a message and leave the view alone. Clear Selection removes the property overlay without changing map layers or stored records. The public mobile build passed selection, clearing, tapping, GPS navigation and waypoint saving with isolated fixtures. All 57 unit and loopback checks passed. The app did not modify the storage schema or cloud sync code. [Production](https://wgkimmel-coder.github.io/PA-HuntScout/)
