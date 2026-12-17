@@ -598,6 +598,14 @@
   function article(title,keywords,show,thumbnail){
    return {title,keywords,show,thumbnail};
   }
+  function photoThumbnail(src){
+   const image=document.createElement('img');
+   image.className='guidePhotoThumbnail';
+   image.src=src;
+   image.alt='';
+   image.loading='lazy';
+   return image;
+  }
   function campArticle(entry){
    return article(entry[0],'',()=>{
     instructions.replaceChildren(...renderTopic(entry).slice(1));
@@ -702,14 +710,7 @@
       treePanel.append(figure);
      }
      return treePanel;
-    },()=>{
-     const image=document.createElement('img');
-     image.className='guideTreeThumbnail';
-     image.src=tree.photos[0].src;
-     image.alt='';
-     image.loading='lazy';
-     return image;
-    })),
+    },()=>photoThumbnail(tree.photos[0].src))),
   };
   const campEntry=name=>campArticle(campcraft.find(entry=>entry[0]===name));
   // Retain archived topics in source; only active topics enter the guide and search index.
@@ -730,7 +731,7 @@
     article(plant.name,plant.scientific,()=>{
      renderPlant(plant);
      return ediblePanel;
-    }))},
+    },()=>photoThumbnail('field-guide-photos/'+plant.photo)))},
    mushrooms,
    trees,
    {...campEntry('Food'),title:'Camp food',icon:'🥣',tone:'bark'},
