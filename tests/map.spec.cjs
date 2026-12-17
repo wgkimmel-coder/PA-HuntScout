@@ -1114,8 +1114,8 @@ test('offline preview cancels, downloads and navigates after a disconnected relo
     await guidePath(page,'Wild Edibles');
     const plants=guideRows(page).getByRole('button');
     const plantBody=guide.locator('#guidePlantBody');
-    await expect(plants).toHaveCount(30);
-    for(let index=0;index<30;index++){
+    await expect(plants).toHaveCount(34);
+    for(let index=0;index<34;index++){
       await plants.nth(index).click();
       await expect(guide.getByRole('heading',{name:'Identification'})).toBeVisible();
       await expect(guide.getByRole('heading',{name:'Lookalikes and hazards'})).toBeVisible();
@@ -1192,7 +1192,7 @@ test('tree guide displays 30 searchable profiles and renders credited local phot
   const guide=page.locator('#fieldGuide');
   await guideRows(page).getByRole('button',{name:'Tree Identification'}).click();
   const trees=await page.evaluate(()=>keystoneTrees.map(({name,photos})=>({name,photo:photos[0].src})));
-  await expect(guideRows(page).locator('.guideTreeThumbnail')).toHaveCount(30);
+  await expect(guideRows(page).locator('.guidePhotoThumbnail')).toHaveCount(30);
   for(const {name,photo} of trees){
     const thumbnail=guideRows(page).getByRole('button',{name,exact:true}).locator('img');
     await expect(thumbnail).toHaveAttribute('src',photo);
@@ -1242,6 +1242,8 @@ test('field guide tiles open topics, search across categories and restore the pr
   await expect(guide.locator('#guideReader')).toBeHidden();
   await guidePath(page,'Wild Edibles');
   const plant=guideRows(page).getByRole('button',{name:'Wild strawberry',exact:true});
+  await expect(guideRows(page).locator('.guidePhotoThumbnail')).toHaveCount(34);
+  await expect(plant).toHaveCSS('height','145px');
   await plant.scrollIntoViewIfNeeded();
   const y=await guide.evaluate(element=>element.scrollTop);
   expect(y).toBeGreaterThan(0);
@@ -1255,6 +1257,8 @@ test('field guide tiles open topics, search across categories and restore the pr
   await expect(guide.locator('#guideNoResults')).toBeVisible();
   await search.fill('wild strawberry');
   await expect(guideRows(page).getByRole('button')).toHaveCount(1);
+  await expect(guideRows(page).getByRole('button')).toHaveCSS('height','145px');
+  await expect(guideRows(page).locator('.guidePhotoThumbnail')).toHaveAttribute('src','field-guide-photos/wild-strawberry.jpg');
   await guideRows(page).getByRole('button').click();
   await expect(guide.locator('#guideReader')).toContainText('Fragaria virginiana');
   await guideBack(page).click();

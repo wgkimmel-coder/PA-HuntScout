@@ -561,5 +561,93 @@ globalThis.keystonePlantProfiles=[
   license: "CC BY 4.0",
   licenseUrl: "https://creativecommons.org/licenses/by/4.0/",
   modified: true
+ },
+ {
+  "slug": "alliaria-petiolata",
+  "name": "Garlic mustard",
+  "scientific": "Alliaria petiolata",
+  "traits": "First-year plants form a low rosette of rounded, scalloped leaves. Flowering plants have alternate, pointed, toothed leaves, four-petaled white flowers and long narrow seed pods. Crushed leaves often smell of garlic. Use smell alongside the other traits.",
+  "season": "Common on shaded edges, stream banks and disturbed woodland. Look for flowering plants in spring. Gather tender leaves in spring before they toughen.",
+  "use": "Use only correctly identified young leaves. Wash them with drinking-quality water and use a small amount as a seasoning. Avoid scattering seed pods when gathering this invasive plant.",
+  "lookalike": "The rosettes can resemble ground ivy or lesser celandine. Ground ivy creeps on square stems with opposite leaves and has violet flowers. Fresh lesser celandine is toxic and has glossy leaves and yellow flowers. Skip leaf-only plants unless a qualified local expert confirms them.",
+  "lookalikeLinks": [
+   [
+    "Ground ivy",
+    "glechoma-hederacea"
+   ],
+   [
+    "Lesser celandine",
+    "ficaria-verna"
+   ]
+  ],
+  "photo": "alliaria-petiolata.webp",
+  "alt": "Flowering garlic mustard with white flowers and toothed leaves",
+  "credit": "hspauldi",
+  "license": "CC BY-SA 2.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+  "modified": true
+ },
+ {
+  "slug": "viola-sororia",
+  "name": "Common blue violet",
+  "scientific": "Viola sororia",
+  "traits": "Heart-shaped, finely toothed leaves rise on separate stalks directly from the base. Violet-blue five-petaled flowers sit on leafless stalks, with a short spur behind the lowest petal.",
+  "season": "Common in lawns, moist woods and shaded edges. Gather identifiable young leaves and open flowers in spring.",
+  "use": "Rinse confirmed young leaves and flowers with drinking-quality water. Cook leaves as greens or use the flowers as a garnish. Leave roots in place and avoid treated lawns.",
+  "lookalike": "Toxic lesser celandine can have similar heart-shaped leaves. It has glossy foliage and shiny yellow flowers with more petals. Confirm the violet flower and leaf together before gathering.",
+  "lookalikeLinks": [
+   [
+    "Lesser celandine",
+    "ficaria-verna"
+   ]
+  ],
+  "photo": "viola-sororia.webp",
+  "alt": "Common blue violet with heart-shaped leaves and violet flowers",
+  "credit": "Jack Pearce",
+  "license": "CC BY-SA 2.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+  "modified": true
+ },
+ {
+  "slug": "chenopodium-album",
+  "name": "Common lamb’s quarters",
+  "scientific": "Chenopodium album",
+  "traits": "Upright annual with alternate, often triangular or diamond-shaped leaves. The youngest leaves typically have a pale, mealy coating. Mature plants carry tight clusters of tiny green flowers at stem tips and leaf joints.",
+  "season": "Common in disturbed soil, fields and gardens. Gather tender leaves on identifiable plants from late spring into summer.",
+  "use": "Use confirmed young leaves only. Rinse, boil in fresh water and discard the cooking water. Eat modest portions. The leaves contain oxalates. Avoid plants from heavily fertilized or contaminated ground.",
+  "lookalike": "Poisonous jimsonweed can grow on the same sites. Its leaves lack the typical mealy coating and it produces large trumpet flowers and spiny capsules. Never gather unfamiliar seedlings based on leaf shape alone.",
+  "lookalikeLinks": [
+   [
+    "Jimsonweed",
+    "datura-stramonium"
+   ]
+  ],
+  "photo": "chenopodium-album.webp",
+  "alt": "Common lamb’s quarters growing in disturbed ground",
+  "credit": "Harry Rose",
+  "license": "CC BY 2.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+  "modified": true
+ },
+ {
+  "slug": "viburnum-prunifolium",
+  "name": "Blackhaw",
+  "scientific": "Viburnum prunifolium",
+  "traits": "Woody shrub or small tree with opposite, finely toothed oval leaves and flat-topped clusters of small white flowers in spring. The oval fruits mature from green or pink to blue-black. Each has one flattened stone.",
+  "season": "Woodland edges, thickets and open woods, particularly in southern Pennsylvania. Gather fully ripe blue-black fruits in late summer or fall.",
+  "use": "Use the ripe flesh only. Rinse it with drinking-quality water and remove the stones. Use fresh or cook into a fruit sauce. The green fruits pictured are immature.",
+  "lookalike": "Poisonous pokeweed bears dark fruit too, but it is an herb with alternate leaves and long hanging berry clusters on red or purple stalks. Confirm the woody stems, opposite leaves, fruit shape and stone together.",
+  "lookalikeLinks": [
+   [
+    "American pokeweed",
+    "phytolacca-americana"
+   ]
+  ],
+  "photo": "viburnum-prunifolium.webp",
+  "alt": "Blackhaw leaves and immature green fruits",
+  "credit": "Vojtech Zavadil",
+  "license": "CC BY-SA 3.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+  "modified": true
  }
 ];
