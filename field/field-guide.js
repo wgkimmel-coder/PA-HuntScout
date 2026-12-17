@@ -702,6 +702,13 @@
       treePanel.append(figure);
      }
      return treePanel;
+    },()=>{
+     const image=document.createElement('img');
+     image.className='guideTreeThumbnail';
+     image.src=tree.photos[0].src;
+     image.alt='';
+     image.loading='lazy';
+     return image;
     })),
   };
   const campEntry=name=>campArticle(campcraft.find(entry=>entry[0]===name));
