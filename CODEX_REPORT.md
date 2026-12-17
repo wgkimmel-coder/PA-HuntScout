@@ -1,5 +1,11 @@
 # Keystone Fieldcraft development report
 
+## Production 1.3.13 · Tree photo visibility
+
+Tree Identification and tree search results use 145 px tiles in the existing two-column grid. Photos fill the available tile width and retain their aspect ratio through a centered crop. Names appear beneath the photos. The original bundled photographs and profile images are unchanged.
+
+The production build and six focused mobile and desktop browser tests passed. A disconnected reload in Pixel 7 emulation verified all 30 tiles, 90 profile photos, and scientific-name search on the staged and deployed builds. The first public offline run timed out waiting for the service worker. A fresh session passed. Public release files matched the build. Source commit `ae9041e`. Production commit `831a344`. [Production](https://wgkimmel-coder.github.io/PA-HuntScout/)
+
 ## Production 1.3.12 · Tree thumbnail size
 
 Tree thumbnails now measure 80 × 46 CSS px, up from 64 × 37. The same sizing applies to search results. Tree buttons retain the 88 px height, two-column layout, common names and original bundled photographs.
