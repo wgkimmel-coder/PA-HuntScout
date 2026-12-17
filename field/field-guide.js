@@ -745,6 +745,34 @@
   const search=document.getElementById('guideSearch');
   const back=document.getElementById('guideBack');
   const heading=document.getElementById('guidePageTitle');
+  const download=document.getElementById('guideDownload');
+  const downloadStatus=document.getElementById('guideDownloadStatus');
+  const pdfNames={'Wild Edibles':'wild-edibles','Mushrooms':'mushrooms','Tree Identification':'tree-identification'};
+  download.onclick=async()=>{
+   const name=pdfNames[current.page.title];
+   const filename='keystone-'+name+'.pdf';
+   download.disabled=true;
+   downloadStatus.hidden=false;
+   downloadStatus.textContent='Preparing PDF…';
+   try{
+    const response=await fetch('guide-pdfs/'+filename+'?v='+document.documentElement.dataset.shellVersion);
+    if(!response.ok||!response.headers.get('Content-Type')?.includes('application/pdf'))
+     throw new Error('PDF unavailable');
+    const url=URL.createObjectURL(await response.blob());
+    const link=document.createElement('a');
+    link.href=url;
+    link.download=filename;
+    document.body.append(link);
+    link.click();
+    link.remove();
+    setTimeout(()=>URL.revokeObjectURL(url),60000);
+    downloadStatus.hidden=true;
+   }catch{
+    downloadStatus.textContent='PDF unavailable. Open the guide online to finish downloading its offline files.';
+   }finally{
+    download.disabled=false;
+   }
+  };
   const filterSlot=document.getElementById('guideFilter');
   const exit=document.getElementById('guideExit');
   const searchToggle=document.getElementById('guideSearchToggle');
@@ -828,6 +856,8 @@
    exit.hidden=step>0;
    back.hidden=!step;
    search.hidden=!searching;
+   download.hidden=searching||!pdfNames[page.title]||!document.documentElement.hasAttribute('data-production-map');
+   downloadStatus.hidden=true;
    searchToggle.hidden=searching;
    searchToggle.setAttribute('aria-expanded',String(searching));
    search.value=query;
