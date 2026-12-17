@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>3D Terrain</title>
+<link rel="stylesheet" href="vendor/maplibre-5.16.0.css">
+<style>
+html,body,#terrain{height:100%;margin:0;background:#203127}
+#terrainStatus{position:absolute;inset:0 0 auto;z-index:2;margin:0;padding:.75rem;background:#203127;color:white;font:14px system-ui;pointer-events:none}
+#terrain[data-loading] canvas{visibility:hidden}
+</style>
+<div id="terrain" aria-label="3D terrain map" data-loading></div>
+<p id="terrainStatus" role="status">Loading 3D terrain…</p>
+<script src="vendor/maplibre-5.16.0.js"></script>
+<script>
+'use strict';
+const terrain=document.getElementById('terrain'),status=document.getElementById('terrainStatus');
+const parameters=new URLSearchParams(location.search);
+const [lng,lat,zoom]=['lng','lat','zoom'].map(key=>Number(parameters.get(key)));
+const attribution='<a href="https://mapterhorn.com/attribution" target="_blank" rel="noopener">Mapterhorn and data sources</a>';
+let map,loaded=false,demReady=false,imageryReady=false;
+function show(message){
+ if(status.textContent!==message)status.textContent=message;
+ status.hidden=!message;
+}
+function checkTerrain(event){
+ // A terrain object can return a zero-height fallback before any DEM tile decodes.
+ if(event.sourceId==='elevation'&&event.tile?.dem)demReady=true;
+ if(event.sourceId==='imagery'&&event.tile?.state==='loaded')imageryReady=true;
+ if(demReady&&imageryReady&&!loaded){
+  loaded=true;
+  delete terrain.dataset.loading;
+  show('');
+ }
+}
+try{
+ if(!navigator.onLine)throw Error('3D terrain requires an internet connection.');
+ if(!window.maplibregl)throw Error('The 3D viewer could not load.');
+ map=new maplibregl.Map({
+  container:terrain,center:[lng,lat],zoom:zoom-1,pitch:55,maxPitch:75,maxZoom:18,
+  pixelRatio:Math.min(window.devicePixelRatio,1.25),
+  maxTileCacheSize:24,renderWorldCopies:false,fadeDuration:0,
+  style:{
+   version:8,
+   sources:{
+    imagery:{
+     type:'raster',tiles:['https://tiles.mapterhorn.com/imagery/{z}/{x}/{y}.webp'],
+     tileSize:512,maxzoom:13,attribution,
+    },
+    elevation:{
+     type:'raster-dem',tiles:['https://tiles.mapterhorn.com/{z}/{x}/{y}.webp'],
+     tileSize:512,maxzoom:14,encoding:'terrarium',attribution,
+    },
+   },
+   layers:[{id:'imagery',type:'raster',source:'imagery'}],
+   terrain:{source:'elevation',exaggeration:1},
+  },
+ });
+ map.addControl(new maplibregl.NavigationControl({visualizePitch:true}),'top-right');
+ map.touchPitch.enable();
+ map.on('sourcedata',checkTerrain);
+ map.on('error',event=>{
+  if(!loaded)show('Unable to load 3D terrain. Use Back to 2D and try again.');
+  else if(event.sourceId==='imagery')show('Some satellite imagery is unavailable.');
+ });
+ map.getCanvas().addEventListener('webglcontextlost',()=>{
+  terrain.dataset.loading='';
+  show('3D graphics stopped. Use Back to 2D.');
+ });
+ setTimeout(()=>{
+  if(!loaded)show('3D terrain is unavailable or the connection is too slow. Use Back to 2D.');
+ },15000);
+ addEventListener('offline',()=>show('Offline. New terrain tiles are unavailable.'));
+ addEventListener('pagehide',()=>map.remove(),{once:true});
+}catch(error){
+ show(window.maplibregl&&navigator.onLine?'3D graphics could not start on this device. Use Back to 2D.':error.message);
+}
+addEventListener('keydown',event=>{
+ if(event.key==='Escape')parent.postMessage('close-terrain-viewer',location.origin);
+});
+</script>
+</html>

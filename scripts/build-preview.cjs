@@ -44,12 +44,13 @@ for(const [pkg,license] of [['leaflet','LICENSE'],['proj4','LICENSE.md'],['geoti
 }
 for(const name of ['field-deer-forecast.js','scouting-geometry.js','whitetail-scouting.js','field-regulation-update.js','field-shelters.js','field-trees.js','field-guide.js','field-plants.js','field-mushrooms.js','field-gps.js','field-location.js','field-orientation.js','field-layout.js','field-layout.css','field-slope.js','field-offline.js','field-records.js'])copyFileSync(join(source,name),join(output,name));
 writeFileSync(join(output,'index.html'),html);
+copyFileSync(join(source,'terrain-viewer.html'),join(output,'terrain-viewer.html'));
 const photos='field-guide-photos';
 cpSync(join(source,photos),join(output,photos),{recursive:true});
 const photoPaths=readdirSync(join(source,photos)).sort().map(name=>photos+'/'+name);
 cpSync(join(source,'vendor'),join(output,'vendor'),{recursive:true});
 const hash=createHash('sha256');
-const shellVersionFiles=['index.html','field-deer-forecast.js','vendor/astronomy-engine-2.1.19.js','field-slope.js','field-offline.js','field-records.js','field-layout.js','field-layout.css',
+const shellVersionFiles=['index.html','terrain-viewer.html','field-deer-forecast.js','vendor/astronomy-engine-2.1.19.js','field-slope.js','field-offline.js','field-records.js','field-layout.js','field-layout.css',
   'field-regulation-update.js','field-shelters.js','field-trees.js','field-guide.js','field-plants.js','field-mushrooms.js','field-gps.js','field-location.js','field-orientation.js','vendor/leaflet-rotate.js','scouting-geometry.js','whitetail-scouting.js',...photoPaths,...dependencies.map(([, ,name])=>'assets/'+name)];
 if(productionMap){
  html=html.replace('data-scout-retired','data-scout-retired data-production-map')

@@ -122,6 +122,27 @@ async function gpsOption(page,id,method='click'){
   }
 }
 
+test('3D Terrain loads on demand and closes safely if the renderer fails',async({page})=>{
+  await setup(page,route=>route.abort());
+  let rendererRequests=0;
+  await page.route('**/vendor/maplibre-5.16.0.js',route=>{
+    rendererRequests++;
+    return route.abort();
+  });
+  await page.goto(preview);
+  const dialog=page.getByRole('dialog',{name:'3D Terrain'});
+  const frame=dialog.locator('iframe');
+  await expect(dialog).toBeHidden();
+  expect(rendererRequests).toBe(0);
+  await page.getByRole('button',{name:'Layers',exact:true}).click();
+  await page.getByRole('button',{name:'3D Terrain',exact:true}).click();
+  await expect(frame.contentFrame().getByRole('status')).toHaveText('The 3D viewer could not load.');
+  expect(rendererRequests).toBe(1);
+  await dialog.getByRole('button',{name:'Back to 2D'}).click();
+  await expect(frame).toHaveCount(0);
+  await expect(page.locator('#topo')).toBeVisible();
+});
+
 test('desktop field navigation retains the map and accessible controls',async({page},testInfo)=>{
   test.skip(testInfo.project.name==='mobile','Desktop navigation is retained at desktop sizes');
   const errors=await setup(page,route=>route.fulfill({json:collection([])}));

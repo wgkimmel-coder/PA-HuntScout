@@ -199,6 +199,10 @@
  <form method="dialog" class="screenReturn"><button>Back to map</button></form><h2 id="mobileLayersTitle">Layers</h2>
  <div id="mobileLayersContent"></div>
 </dialog>
+<dialog id="terrainViewer" aria-labelledby="terrainViewerTitle">
+ <div class="terrainViewerBar"><form method="dialog"><button type="submit" autofocus>Back to 2D</button></form><h2 id="terrainViewerTitle">3D Terrain</h2></div>
+ <p id="terrainViewerOffline" role="status" hidden>3D Terrain requires an internet connection.</p>
+</dialog>
 <dialog id="mobileMarkScreen" class="mobileScreen" aria-labelledby="mobileMarkTitle">
  <form method="dialog" class="screenReturn"><button>Back to map</button></form><h2 id="mobileMarkTitle">Mark a location</h2>
  <p id="mobileMarkPosition" role="status"></p>
@@ -1697,6 +1701,36 @@ function showLayers(open){
 showLayers(false);
 layersButton.onclick=()=>showLayers(layersMenu.hidden);
 layersContainer.prepend(layersButton);
+const terrainOption=document.createElement('button');
+terrainOption.type='button';
+terrainOption.textContent='3D Terrain';
+terrainOption.setAttribute('aria-haspopup','dialog');
+const terrainViewer=document.getElementById('terrainViewer');
+const terrainOffline=document.getElementById('terrainViewerOffline');
+let terrainFrame;
+terrainOption.onclick=()=>{
+ const position=map.getCenter();
+ document.getElementById('mobileLayersScreen').close();
+ showLayers(false);
+ terrainOffline.hidden=navigator.onLine;
+ terrainViewer.showModal();
+ if(!navigator.onLine)return;
+ const params=new URLSearchParams({lat:position.lat,lng:position.lng,zoom:map.getZoom(),
+  v:document.documentElement.dataset.shellVersion||'dev'});
+ terrainFrame=document.createElement('iframe');
+ terrainFrame.title='Interactive 3D terrain';
+ terrainFrame.src='terrain-viewer.html?'+params;
+ terrainViewer.append(terrainFrame);
+};
+terrainViewer.onclose=()=>{
+ terrainFrame?.remove();
+ terrainFrame=undefined;
+ (keystoneFieldLayout.isMobile()?document.getElementById('mobileLayers'):layersButton).focus();
+};
+window.addEventListener('message',event=>{
+ if(event.origin===location.origin&&event.source===terrainFrame?.contentWindow&&event.data==='close-terrain-viewer')
+  terrainViewer.close();
+});
 keystoneFieldLayout.groupLayers(map,layersContainer,{
  Terrain:['USGS contours','Terrain shading','Slope Angle','USGS hydrography'],
  Weather:['Wind','Forecast'],
@@ -1704,7 +1738,7 @@ keystoneFieldLayout.groupLayers(map,layersContainer,{
  Fishing:['Trout — stocked waters','Trout — stocked sections','PFBC Best Fishing Waters','Trout — Class A wild streams','Trout — natural reproduction','Trout — wilderness streams','Fishing and boating access','Fishing special regulations'],
  Habitat:['Wildlife Habitat','USGS land cover (2021)','State Forest openings','PGC ponds and wetlands (preview)'],
  'Motorized Recreation and Camping':['DCNR deer-season access roads','USFS full-size vehicle roads','USFS designated ATV trails','DCNR designated motorized campsites','DCNR designated primitive sites']
-},{'Wildlife Habitat':wildlifeHabitat.settings});
+},{'Wildlife Habitat':wildlifeHabitat.settings,'Slope Angle':terrainOption});
 // Prevent quick successive menu taps from reaching Leaflet's double-tap zoom handler.
 L.DomEvent.on(layersContainer,'click dblclick',L.DomEvent.stopPropagation);
 map.on('click',()=>{if(!keystoneFieldLayout.isMobile())showLayers(false)});
