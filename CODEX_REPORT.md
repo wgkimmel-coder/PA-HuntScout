@@ -1,5 +1,11 @@
 # Keystone Fieldcraft development report
 
+## 3D Topographic View · isolated preview
+
+The owner confirmed the earlier 3D Terrain viewer worked on his phone. The viewer now opens on the existing USGS National Map topographic tiles, with Mapterhorn satellite imagery available in a Basemap selector. Switching changes raster layer visibility in the existing 3D scene and retains the elevation surface, center, zoom, pitch, and bearing. The 2D map and saved data are unchanged.
+
+Six focused mobile and desktop browser tests passed. Pixel 7 emulation checks on the staged and public preview builds rendered both live basemaps near Tremont, verified their visual difference, and returned to the same 2D center and zoom. The owner’s physical handset confirmation applies to the earlier viewer. Source commit `7e19acd`. Isolated preview commit `4f76077`. Production remains on 1.3.16 at `fe791d1`. [Public preview](https://wgkimmel-coder.github.io/Keystone-Fieldcraft-Preview/)
+
 ## 3D Terrain Phase 1 · development candidate, production held
 
 Implemented an online-only MapLibre GL JS 5.16.0 viewer under Layers → Terrain. It starts at the Leaflet center and equivalent ground scale. MapLibre zoom is one number lower than Leaflet zoom because its world scale starts at 512 px. The renderer only loads after opening the viewer and its iframe is removed on close. The viewer uses Mapterhorn imagery because permission for reuse of the existing Esri layer in a separate renderer was unverified. The 2D map and its Esri layer retain their existing behavior.
