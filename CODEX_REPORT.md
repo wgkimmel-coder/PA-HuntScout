@@ -1,5 +1,11 @@
 # Keystone Fieldcraft development report
 
+## 3D Control Size · isolated preview
+
+Reduced the 3D selector panel’s inset, padding, row spacing, and control height. In Pixel 7 emulation the panel measured 215 × 89 CSS px, with 32 px-high native selectors. The visual-only note is shorter. Basemap and relief options, defaults, camera behavior, and Back to 2D are preserved.
+
+The staged and public preview mobile checks verified both live basemaps, all four relief factors, and a return to the same 2D view near Tremont. Source commit `35f0877`. Isolated preview commit `a684064`. Production main remains at `fe791d1`. [Public preview](https://wgkimmel-coder.github.io/Keystone-Fieldcraft-Preview/)
+
 ## 3D Terrain Relief · isolated preview
 
 Added a Terrain Relief selector with 1×, 2×, 3×, and 4× options. The viewer starts at 2× and uses MapLibre’s native terrain exaggeration. The setting is labeled visual only. The underlying DEM, 2D elevations, and slope measurements are unchanged.
