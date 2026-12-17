@@ -1,5 +1,9 @@
 # Changelog
 
+## Production 1.3.11
+
+- Added a bundled foliage photograph to each of the 30 Tree Identification buttons and corresponding search results.
+
 ## Production 1.3.10
 
 - Added 30 searchable Pennsylvania tree profiles with winter identification, look-alike comparisons and locally bundled reference photographs.

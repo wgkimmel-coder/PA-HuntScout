@@ -1191,7 +1191,14 @@ test('tree guide displays 30 searchable profiles and renders credited local phot
   await openGuide(page);
   const guide=page.locator('#fieldGuide');
   await guideRows(page).getByRole('button',{name:'Tree Identification'}).click();
-  await expect(guideRows(page).locator('.guideTileLabel')).toHaveCount(30);
+  const trees=await page.evaluate(()=>keystoneTrees.map(({name,photos})=>({name,photo:photos[0].src})));
+  await expect(guideRows(page).locator('.guideTreeThumbnail')).toHaveCount(30);
+  for(const {name,photo} of trees){
+    const thumbnail=guideRows(page).getByRole('button',{name,exact:true}).locator('img');
+    await expect(thumbnail).toHaveAttribute('src',photo);
+    await thumbnail.scrollIntoViewIfNeeded();
+    await expect.poll(()=>thumbnail.evaluate(img=>img.naturalWidth)).toBeGreaterThan(0);
+  }
   await guideRows(page).getByRole('button',{name:'Eastern hemlock'}).click();
   const reader=guide.locator('#guideReader');
   await expect(reader).toContainText('Tsuga canadensis');
@@ -1207,7 +1214,9 @@ test('tree guide displays 30 searchable profiles and renders credited local phot
   await guideBack(page).click();
   await guide.locator('#guideSearchToggle').click();
   await guide.getByRole('searchbox',{name:'Search field guide'}).fill('Acer saccharum');
-  await guideRows(page).getByRole('button',{name:'Sugar maple · Tree Identification',exact:true}).click();
+  const treeResult=guideRows(page).getByRole('button',{name:'Sugar maple · Tree Identification',exact:true});
+  await expect(treeResult.locator('img')).toHaveAttribute('src',trees.find(tree=>tree.name==='Sugar maple').photo);
+  await treeResult.click();
   await expect(reader).toContainText('Acer saccharum');
 });
 
