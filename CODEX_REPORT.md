@@ -1,5 +1,17 @@
 # Keystone Fieldcraft development report
 
+## Production 1.3.26 · GPS track recording
+
+Map Tools → Record Track starts and stops capture using the existing geolocation watch. The map shows the route, accumulated distance, elapsed recording time, and recording or interruption status. Stop opens the naming and save controls. Saved → Recorded tracks offers View on map, Hide and confirmed Delete. Tracks stay in separate local browser storage. The existing waypoint, journal, property, backup and synchronization formats are unchanged.
+
+The recorder rejects fixes older than 10 seconds or with reported horizontal accuracy worse than 25 m, suppresses stationary jitter and rejects implausibly large jumps. It writes each accepted point to the recoverable draft. It stops capture on document hiding, freezing, page closure or loss of the GPS watch. Resume starts a fresh segment, and gaps do not add distance. A draft holds up to 5,000 accepted points. Keeping the app visible and the screen awake is required. The browser Geolocation specification conditions delivery on document visibility. Simulated freeze and page closure were verified. Locking a physical phone and its particular OS power-management behavior were not tested. [W3C Geolocation](https://www.w3.org/TR/geolocation/)
+
+The production build passed. Twelve focused mobile and desktop Playwright tests passed. A staged Chromium session activated both service workers, disconnected, reloaded, and recorded a synthetic GPS route without network access. The test verified weak-fix rejection, distance and time display, recovery of the preserved draft, discontinuity across resume, and Saved controls. Existing synthetic waypoint records survived. Offline GPS still requires a device to supply a usable fix.
+
+The public production HTML, recorder, stylesheet and service workers matched the release. The same synthetic route passed against the live URL in mobile Chromium, including visible route segments, interruption recovery and named track management. A physical walk and authenticated cloud operations were not part of these checks.
+
+Source commit `4d42430`. Production commit `d553a1f`. Rollback tag `rollback-1.3.25` points to `fd5a302`. [Production](https://wgkimmel-coder.github.io/PA-HuntScout/) · [Rollback tag](https://github.com/wgkimmel-coder/PA-HuntScout/tree/rollback-1.3.25)
+
 ## Production 1.3.25 · Tracks & Signs
 
 Added 18 Pennsylvania wildlife profiles under the existing Field Guide, including separate red and gray fox entries. Each profile covers track measurements in inches, foot shape, gait, droppings, nearby signs and common look-alikes. The guide uses the same two-column, 145 px illustrated tiles as Tree Identification and supports searches by common or scientific name. The original track drawings are schematic, with front and hind diagrams where applicable. They are bundled with the profiles in the field shell. The new guide has no external asset dependency for its illustrations or text.
