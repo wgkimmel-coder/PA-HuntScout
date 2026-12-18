@@ -4,6 +4,7 @@ const cacheName = cachePrefix + '__SHELL_VERSION__';
 const version = '__SHELL_VERSION__';
 const versioned = new Set([/* VERSIONED_FILES */]);
 const marker='data-shell-version="'+version+'"';
+const versionEntry=scope.pathname+'map-'+version+'.html';
 const shell = [
   'index.html', 'field-deer-forecast.js','vendor/astronomy-engine-2.1.19.js','field-layout.css', 'field-layout.js', 'field-gps.js','field-tracks-recording.js','field-location.js', 'field-orientation.js', 'vendor/leaflet-rotate.js', 'field-regulation-update.js','field-shelters.js','field-trees.js','field-tracks.js','field-guide.js',  'field-plants.js','field-mushrooms.js',
   'field-slope.js','field-offline.js', 'field-records.js','field-drive.js','field-attractions.js','outdoor-waterfalls.json','field-kml.js', 'scouting-geometry.js', 'whitetail-scouting.js', 'assets/leaflet.css', 'assets/leaflet.js',
@@ -52,7 +53,7 @@ self.addEventListener('fetch', event => {
   const url = new URL(event.request.url);
   if (event.request.method !== 'GET' || url.origin !== scope.origin) return;
   const navigation=event.request.mode==='navigate'&&
-    [scope.pathname,scope.pathname+'index.html'].includes(url.pathname);
+    [scope.pathname,scope.pathname+'index.html',versionEntry].includes(url.pathname);
   const entry=navigation?shell[0]:url.href;
   if (!shell.includes(entry)) return;
   event.respondWith((async () => {

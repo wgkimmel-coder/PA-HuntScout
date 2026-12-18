@@ -4,7 +4,7 @@ const {createHash}=require('node:crypto');
 const {resolve,join}=require('node:path');
 
 const source=resolve(__dirname,'..');
-const appName='Keystone Fieldcraft',appVersion='1.3.26';
+const appName='Keystone Fieldcraft',appVersion='1.3.27';
 if(!process.argv[2])throw Error('Specify an empty production staging directory');
 const output=resolve(process.argv[2]);
 mkdirSync(output);
@@ -21,8 +21,11 @@ const manifestBody=JSON.stringify(manifest);
 writeFileSync(join(output,'manifest.webmanifest'),manifestBody);
 const original=readFileSync(join(source,'index.html'),'utf8');
 const mapVersion=readFileSync(join(field,'index.html'),'utf8').match(/data-shell-version="([^"]+)"/)[1];
+// A previously installed field worker only handles known shell navigation paths.
+const mapEntry='map-'+mapVersion+'.html';
+copyFileSync(join(field,'index.html'),join(field,mapEntry));
 const release=createHash('sha256').update(original).update(mapVersion).update(appName).update(appVersion).update(manifestBody).digest('hex').slice(0,16);
-const html=original.replace(/huntscout-preview\.html\?embedded=1&v=\d+&mode=Map/g,'field/?embedded=1&v='+mapVersion+'&mode=Map')
+const html=original.replace(/huntscout-preview\.html\?embedded=1&v=\d+&mode=Map/g,'field/'+mapEntry+'?embedded=1&v='+mapVersion+'&mode=Map')
  .replace(/https:\/\/cdn\.jsdelivr\.net\/npm\/@supabase\/supabase-js@2\.49\.4\/dist\/umd\/supabase\.js/g,'supabase-2.49.4.js?v='+release)
  .replaceAll('https://unpkg.com/leaflet@1.9.4/dist/leaflet.css','leaflet.css?v='+release)
  .replaceAll('https://unpkg.com/leaflet@1.9.4/dist/leaflet.js','leaflet.js?v='+release)
@@ -31,7 +34,7 @@ const html=original.replace(/huntscout-preview\.html\?embedded=1&v=\d+&mode=Map/
  .replace('Install HuntScout','Install '+appName)
  .replace('href="./manifest.webmanifest"','href="./manifest.webmanifest?v='+release+'"')
  .replace("'./sw.js'","'./sw.js?v="+release+"'");
-if(!html.includes('field/?embedded=1&v='+mapVersion)||!html.includes('supabase-2.49.4.js?v='+release)||!html.includes('<h1>'+appName+'</h1><div>Version '+appVersion+'</div>'))
+if(!html.includes('field/'+mapEntry+'?embedded=1&v='+mapVersion)||!html.includes('supabase-2.49.4.js?v='+release)||!html.includes('<h1>'+appName+'</h1><div>Version '+appVersion+'</div>'))
  throw Error('Production shell aliases no longer match');
 writeFileSync(join(output,'index.html'),html);
 const rootWorker=readFileSync(join(source,'sw.js'),'utf8')
