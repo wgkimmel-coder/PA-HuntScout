@@ -678,6 +678,69 @@ test('heading-up follows trusted GPS course and keeps rotated taps and pinch ali
   expect(errors).toEqual([]);
 });
 
+test('recorded track rejects weak fixes, recovers a draft, and manages saved tracks',async({page})=>{
+  await page.addInitScript(()=>{
+    window.trackGps={watch:null,stops:0};
+    Object.defineProperties(navigator.geolocation,{
+      watchPosition:{value:success=>{window.trackGps.watch=success;return 1}},
+      clearWatch:{value:()=>{window.trackGps.stops++}},
+    });
+  });
+  await setup(page,route=>route.abort());
+  await page.goto('/');
+  const frame=page.frameLocator('#sharedMap');
+  const field=()=>page.frame({url:/huntscout-preview/});
+  const badge=frame.locator('#trackBadge'),dialog=frame.locator('#trackRecording');
+  const open=async()=>{
+    await frame.locator((await field().evaluate(()=>keystoneFieldLayout.isMobile()))?'#mobileTools':'#toolsOpen').click();
+    await frame.getByRole('button',{name:'Record Track',exact:true}).click();
+  };
+  const read=()=>page.evaluate(()=>JSON.parse(localStorage.getItem('keystone-recorded-tracks-v1:/')));
+  const fix=(lat,accuracy,offset=0)=>field().evaluate(({lat,accuracy,offset})=>trackGps.watch({
+    coords:{latitude:lat,longitude:-76.388,accuracy},timestamp:Date.now()+offset,
+  }),{lat,accuracy,offset});
+
+  await open();
+  await dialog.getByRole('button',{name:'Start recording'}).click();
+  await expect(badge).toContainText('● Recording');
+  await fix(40.628,8);
+  await fix(40.629,35,500);
+  await fix(40.628,8,1000); // Stationary fix should not add distance.
+  await fix(40.62810,8,1600);
+  await expect.poll(async()=> (await read()).draft.segments[0].length).toBe(2);
+  expect((await read()).draft.distance).toBeCloseTo(11.12,1);
+  await expect(badge).toContainText('12 yd');
+  await expect(badge).toHaveText(/12 yd · \d{2}:\d{2}:\d{2}$/);
+  await field().evaluate(()=>window.dispatchEvent(new PageTransitionEvent('pagehide')));
+  await expect(badge).toHaveText('Track interrupted');
+  await page.reload();
+  await expect(badge).toHaveText('Track interrupted');
+  await badge.click();
+  await dialog.getByRole('button',{name:'Resume recording'}).click();
+  await expect(badge).toContainText('● Recording');
+  await fix(40.63,8);
+  await expect.poll(async()=> (await read()).draft.segments.map(segment=>segment.length)).toEqual([2,1]);
+  expect((await read()).draft.distance).toBeCloseTo(11.12,1);
+  await badge.click();
+  await dialog.getByRole('button',{name:'Stop recording'}).click();
+  await dialog.getByLabel('Track name').fill('Fixture loop');
+  await dialog.getByRole('button',{name:'Save track'}).click();
+  expect((await read()).draft).toBeNull();
+  await page.locator('#nav').getByRole('button',{name:'Saved',exact:true}).click();
+  const saved=page.locator('#savedRecordedTracks');
+  await expect(saved).toContainText('Fixture loop');
+  await saved.getByRole('button',{name:'Hide',exact:true}).click();
+  expect((await read()).tracks[0].visible).toBe(false);
+  await saved.getByRole('button',{name:'View on map'}).click();
+  await expect(frame.locator('#topo')).toBeVisible();
+  expect((await read()).tracks[0].visible).toBe(true);
+  await page.locator('#nav').getByRole('button',{name:'Saved',exact:true}).click();
+  page.once('dialog',decision=>decision.accept());
+  await saved.getByRole('button',{name:'Delete',exact:true}).click();
+  await expect(saved).toContainText('Recorded tracks (0)');
+  expect((await read()).tracks).toEqual([]);
+});
+
 test('GPS handles permission denial, weak and stale fixes, recovery and watch cleanup',async({page})=>{
   await page.addInitScript(()=>{
     const geo=navigator.geolocation;

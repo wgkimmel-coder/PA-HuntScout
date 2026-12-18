@@ -4,6 +4,7 @@
  <p id="selected">Tap map to set parking, then scouting area.</p>
  <p id="currentWMU" role="status">WMU: tap map or GPS</p>
  <div id="mobileGpsStatus" hidden></div>
+ <button type="button" id="trackBadge" hidden></button>
  <p id="offlineCoverage" role="status" hidden></p>
  <div id="selectedActions" hidden><button type="button" id="navigateSelected">Navigate</button><button type="button" id="markSelected">Mark</button></div>
  <div id="guideBox" hidden><strong id="guideText">Waiting for GPS…</strong> <button id="guideStop" type="button">Stop guidance</button></div>
@@ -72,6 +73,7 @@
   <button id="locationOpen" type="button">Find location</button><button id="toolsMark" type="button">Mark Location</button>
   <button type="button" id="deerForecastOpen">Deer Movement Forecast</button>
   <button type="button" id="moonPhasesOpen">Moon Phases</button>
+  <button type="button" id="trackOpen">Record Track</button>
   <button id="measureTool" data-map-action>Measure</button><button id="clearMeasure" data-map-action hidden>Clear measure</button>
   <button type="button" id="startSelected" hidden>Start at selected point</button><button id="copyPoint" data-map-action hidden>Copy point</button>
  </div></section>
@@ -85,6 +87,18 @@
   <button id="offlineOpen" hidden>Offline maps</button><button id="settingsOpen" type="button">Settings</button>
   <button id="testRecordsOpen" hidden>Test records</button>
  </section>
+</dialog>
+<dialog id="trackRecording" class="mobileScreen" aria-labelledby="trackTitle">
+ <form method="dialog" class="screenReturn"><button>Back to Field tools</button></form>
+ <h2 id="trackTitle">Record Track</h2>
+ <p id="trackStatus" role="status"></p>
+ <p id="trackSummary"></p>
+ <p>Keep Keystone Fieldcraft visible and the screen awake. Recording pauses when the app is hidden. GPS can record without internet if your device supplies a fix.</p>
+ <button id="trackStart" type="button">Start recording</button>
+ <button id="trackStop" type="button" hidden>Stop recording</button>
+ <label hidden>Track name <input id="trackName" maxlength="80"></label>
+ <button id="trackSave" type="button" hidden>Save track</button>
+ <button id="trackDiscard" type="button" hidden>Discard track</button>
 </dialog>
 <dialog id="deerForecast" class="mobileScreen" aria-labelledby="deerForecastTitle">
  <form method="dialog" class="screenReturn"><button>Back to Field tools</button></form>
@@ -280,7 +294,7 @@
 <section id="guideRegulationUpdates" aria-label="Regulation updates"></section>
 </div>
 </dialog>
-<script src="field-layout.js"></script><script src="vendor/astronomy-engine-2.1.19.js"></script><script src="field-deer-forecast.js"></script><script src="field-slope.js"></script><script src="field-offline.js"></script><script src="field-records.js"></script><script src="field-kml.js"></script><script src="field-drive.js"></script><script src="field-attractions.js"></script><script src="field-plants.js"></script><script src="field-mushrooms.js"></script><script src="field-regulation-update.js"></script><script src="field-shelters.js"></script><script src="field-trees.js"></script><script src="field-tracks.js"></script><script src="field-guide.js"></script><script src="field-gps.js"></script><script src="field-location.js"></script><script src="field-orientation.js"></script><script src="scouting-geometry.js"></script><script src="whitetail-scouting.js"></script><script>// USGS experimental adapter. Decoder injected; no storage or production access.
+<script src="field-layout.js"></script><script src="vendor/astronomy-engine-2.1.19.js"></script><script src="field-deer-forecast.js"></script><script src="field-slope.js"></script><script src="field-offline.js"></script><script src="field-records.js"></script><script src="field-kml.js"></script><script src="field-drive.js"></script><script src="field-attractions.js"></script><script src="field-plants.js"></script><script src="field-mushrooms.js"></script><script src="field-regulation-update.js"></script><script src="field-shelters.js"></script><script src="field-trees.js"></script><script src="field-tracks.js"></script><script src="field-guide.js"></script><script src="field-gps.js"></script><script src="field-tracks-recording.js"></script><script src="field-location.js"></script><script src="field-orientation.js"></script><script src="scouting-geometry.js"></script><script src="whitetail-scouting.js"></script><script>// USGS experimental adapter. Decoder injected; no storage or production access.
 const scoutRetired=document.documentElement.hasAttribute('data-scout-retired');
 const terrainContextCells=4,terrainProfileMeters=40;
 function elevationRequest({east,north,radius=457.2,spacing=10}){
@@ -2112,7 +2126,11 @@ function updateGuide(state){
  guideText.textContent=guideName+' · '+Math.round(distance/.9144)+' yd straight-line · '+Math.round(bearing)%360+'° '+direction+' true · GPS ±'+Math.round(accuracy)+' m'+(distance<=Math.max(10,accuracy)?' · Near target (check accuracy)':'');
 }
 const orientation=keystoneFieldOrientation.initialize({map,bearingTo});
-const gps=keystoneFieldGps.initialize({map,L,onChange:state=>{orientation.update(state);updateGuide(state)},onLookup:ll=>identifyWMU(ll,'GPS location')});
+let trackRecorder;
+const gps=keystoneFieldGps.initialize({map,L,onChange:state=>{orientation.update(state);updateGuide(state);trackRecorder?.onGps(state)},onLookup:ll=>identifyWMU(ll,'GPS location')});
+trackRecorder=keystoneTrackRecording.initialize({map,L,gps,canStopGps:()=>!guideTarget,
+ openScreen:keystoneFieldLayout.openScreen,exitScreens:keystoneFieldLayout.exitScreens});
+window.mountSavedTracks=trackRecorder.mountSaved;
 document.getElementById('guideStop').onclick=stopGuide;
 offline=keystoneOffline.initialize({map,L,gps,refreshLayerControls:()=>{layersControl._update();map.fire('fieldlayerselection')},navigate:(name,point)=>startGuide(point,name),
  captureBoundaries:readPublicBoundaries,
