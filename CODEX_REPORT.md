@@ -1,5 +1,15 @@
 # Keystone Fieldcraft development report
 
+## Production 1.3.21 · Delete Waypoint
+
+Saved waypoint popups on the 2D map now offer Delete Waypoint. Cancel leaves the record and marker in place. Confirm uses the same deletion and persistence path as the Saved list, including the existing cloud sync scheduling for linked devices. The marker is removed immediately after local persistence succeeds. The shared action checks that the clicked record still matches and that the saved records have not changed in another tab before writing. KML/KMZ and other map popups retain their existing actions.
+
+Six focused Playwright checks passed across mobile and desktop, covering cancellation, immediate marker removal, persistence after reload, preservation of other records and KML/KMZ isolation. Four synthetic synchronization and device-link checks passed, including propagation of deletions between linked devices. No real user records were used.
+
+The deployed HTML and service workers matched the release. Live mobile and desktop Chromium checks confirmed the actual popup, cancellation, marker removal and saved-record preservation after reload. Physical handset behavior and authenticated production sync were not exercised.
+
+Source commit `7f1e881`. Production commit `22b9f90`. The `rollback-1.3.20` tag points to the preceding production commit `6495dec`. [Production](https://wgkimmel-coder.github.io/PA-HuntScout/) · [Rollback tag](https://github.com/wgkimmel-coder/PA-HuntScout/tree/rollback-1.3.20)
+
 ## Production 1.3.20 · Mark and Tools toolbar
 
 Reproduced the disappearance in 1.3.19. The outer page could scroll, while the map frame height was calculated from the fixed navigation bar and the scrolled header. Resizing at a 120 px scroll offset made the frame 120 px too tall. Returning to the top left the toolbar below the navigation bar until another resize. The active 2D map now uses a viewport-height layout that reserves space for the header and navigation and fills the remaining space with the map frame. The 40 px production buttons and their actions were preserved.
