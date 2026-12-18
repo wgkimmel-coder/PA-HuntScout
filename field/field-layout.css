@@ -429,3 +429,8 @@ dialog form{float:right;margin-left:5px}
 .kmlImportRow label{display:flex;align-items:center;gap:4px;min-width:0;overflow-wrap:anywhere}
 .kmlImportPopup{overflow-wrap:anywhere}
 .kmlImportPopup p{white-space:pre-wrap;max-height:12em;overflow:auto}
+
+.leaflet-popup-content > .driveHere{
+ display:inline-flex;align-items:center;min-height:44px;padding:0 10px;border-radius:6px;
+ background:#293b2c;color:#fff;font-weight:600;text-decoration:none;white-space:nowrap;
+}
