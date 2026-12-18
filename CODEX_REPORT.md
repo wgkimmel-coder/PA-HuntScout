@@ -1,5 +1,13 @@
 # Keystone Fieldcraft development report
 
+## Production 1.3.19 · Drive Here
+
+Promoted the approved preview change into the existing 2D map. Location popups offer Drive Here alongside existing actions. Long-press on a phone or right-click on desktop opens driving directions for the chosen point. The Google Maps URL uses full coordinate precision and leaves the origin to Google Maps. The link opens separately so the map remains in place. The sync client, 3D viewer, and KML importer are byte-identical to 1.3.18.
+
+The staged same-profile upgrade from 1.3.18 installed both new shell caches. A normal reopen loaded 1.3.19 without clearing storage. Synthetic records, preferences, and device-link metadata remained byte-identical, and offline reload and cached PDF download passed. Staged and live production mobile and desktop browser checks verified the gestures, coordinates and return to the unchanged map. The checks verify the Google Maps handoff URL with a simulated destination page. In-car guidance and authenticated cloud sync were not exercised.
+
+Source commit `2f215e6`. Approved preview `59f64a0`. Production commit `e88762f`. The previous production build is retained at `rollback-1.3.18`. [Production](https://wgkimmel-coder.github.io/PA-HuntScout/) · [Rollback tag](https://github.com/wgkimmel-coder/PA-HuntScout/tree/rollback-1.3.18)
+
 ## Drive Here · isolated preview
 
 Added a Google Maps driving link to existing location popups, including saved waypoints, fishing access, parking and gates, and imported KML/KMZ features. Selected and searched location markers also expose the action. Imported lines and polygons pass the selected coordinates rather than a centroid. The link retains coordinate precision, requests driving mode, and leaves the origin to Google Maps so it can use current location. Google Maps opens separately, preserving the original map and walking navigation.
