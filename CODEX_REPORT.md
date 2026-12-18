@@ -1,5 +1,13 @@
 # Keystone Fieldcraft development report
 
+## Production 1.3.18 · KML/KMZ import
+
+Promoted the preview-approved local map importer into the production shell. Layers → Import KML/KMZ fits the map to uploaded points, lines, and polygons. Names and plain-text descriptions appear in feature popups. Each file is a separate layer with independent visibility and deletion. Import records use a separate local storage key. The sync client and 3D viewer are unchanged. The offline guide PDFs were regenerated with creation timestamp differences only.
+
+A staged 1.3.17 → 1.3.18 upgrade replaced both versioned service-worker caches. A normal reopen after field worker activation loaded the update without clearing storage. Synthetic waypoints, properties, journal data, preferences, and device-link metadata remained byte-identical. Offline reload and a cached PDF download passed. Mixed KML and compressed KMZ imports passed in staged mobile and desktop Chromium. No authenticated cloud session or real records were used.
+
+Public production HTML, importer, and both workers matched the staged build. Live online import checks passed on mobile and desktop, including toggle, delete, and return after reload. A separate live mobile session imported a KML while disconnected and restored its geometry after another offline reload. An initial combined run timed out waiting for the field worker, and one desktop run hit a reload timing failure before the separate online checks passed. The held-open public 1.3.17 sessions timed out installing the old field cache before rollout. Same-profile upgrade preservation was verified in staging. Source commit `31de4fd`. Production commit `73d5ed8`. Production 1.3.17 is retained at `ec78e1c` and tagged `rollback-1.3.17`. [Production](https://wgkimmel-coder.github.io/PA-HuntScout/) · [Rollback tag](https://github.com/wgkimmel-coder/PA-HuntScout/tree/rollback-1.3.17)
+
 ## Local KML/KMZ map layers · isolated preview
 
 Layers → Import KML/KMZ accepts point, line, and polygon placemarks, including supported shapes inside MultiGeometry. Imports zoom the map to the new layer. Selecting a feature opens its name and plain-text description. Each file is a separate layer with its own persisted visibility and Delete button. Imports are stored under a separate browser-local key. The importer has no account, cloud sync, or existing saved-record writes.
