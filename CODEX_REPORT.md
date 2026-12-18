@@ -1,5 +1,15 @@
 # Keystone Fieldcraft development report
 
+## Production 1.3.27 · Record Track visibility
+
+The live 1.3.26 Tools menu showed Record Track in a fresh emulated Android session. An in-place staged upgrade reproduced the reported failure with a 1.3.25 field worker still active. The 1.3.26 parent shell loaded, but the older field worker supplied its cached 1.3.25 map HTML, which has no recorder control. The shared map now opens a release-specific HTML path. The installed field worker caches its own release entry for offline navigation and leaves other release paths to the network. Record Track is first under Map and GPS. The production recorder script and storage keys are unchanged.
+
+The staged upgrade loaded the correct map while the older field worker was held active. A synthetic waypoint and an existing interrupted draft survived. After the new worker installed, a disconnected reload still exposed the control. The staged mobile recording test verified Start, Stop, Save and track management using synthetic GPS. Three service-worker tests and five focused browser tests passed, with one expected desktop skip for the mobile toolbar. Physical Android hardware was not used.
+
+The published app HTML, release-specific map HTML, worker and recording script matched the release. The live 360 × 640 mobile layout showed Record Track and Start without scrolling. A separate live mobile interaction test passed Start, Stop, Save, interruption recovery, and preservation of synthetic saved data.
+
+Source commit `4afd7bc`. Production commit `c7a97cd`. Rollback tag `rollback-1.3.26` points to `d553a1f`. [Production](https://wgkimmel-coder.github.io/PA-HuntScout/) · [Rollback tag](https://github.com/wgkimmel-coder/PA-HuntScout/tree/rollback-1.3.26)
+
 ## Production 1.3.26 · GPS track recording
 
 Map Tools → Record Track starts and stops capture using the existing geolocation watch. The map shows the route, accumulated distance, elapsed recording time, and recording or interruption status. Stop opens the naming and save controls. Saved → Recorded tracks offers View on map, Hide and confirmed Delete. Tracks stay in separate local browser storage. The existing waypoint, journal, property, backup and synchronization formats are unchanged.
