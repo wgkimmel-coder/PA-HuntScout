@@ -280,7 +280,7 @@
 <section id="guideRegulationUpdates" aria-label="Regulation updates"></section>
 </div>
 </dialog>
-<script src="field-layout.js"></script><script src="vendor/astronomy-engine-2.1.19.js"></script><script src="field-deer-forecast.js"></script><script src="field-slope.js"></script><script src="field-offline.js"></script><script src="field-records.js"></script><script src="field-kml.js"></script><script src="field-drive.js"></script><script src="field-plants.js"></script><script src="field-mushrooms.js"></script><script src="field-regulation-update.js"></script><script src="field-shelters.js"></script><script src="field-trees.js"></script><script src="field-guide.js"></script><script src="field-gps.js"></script><script src="field-location.js"></script><script src="field-orientation.js"></script><script src="scouting-geometry.js"></script><script src="whitetail-scouting.js"></script><script>// USGS experimental adapter. Decoder injected; no storage or production access.
+<script src="field-layout.js"></script><script src="vendor/astronomy-engine-2.1.19.js"></script><script src="field-deer-forecast.js"></script><script src="field-slope.js"></script><script src="field-offline.js"></script><script src="field-records.js"></script><script src="field-kml.js"></script><script src="field-drive.js"></script><script src="field-attractions.js"></script><script src="field-plants.js"></script><script src="field-mushrooms.js"></script><script src="field-regulation-update.js"></script><script src="field-shelters.js"></script><script src="field-trees.js"></script><script src="field-guide.js"></script><script src="field-gps.js"></script><script src="field-location.js"></script><script src="field-orientation.js"></script><script src="scouting-geometry.js"></script><script src="whitetail-scouting.js"></script><script>// USGS experimental adapter. Decoder injected; no storage or production access.
 const scoutRetired=document.documentElement.hasAttribute('data-scout-retired');
 const terrainContextCells=4,terrainProfileMeters=40;
 function elevationRequest({east,north,radius=457.2,spacing=10}){
@@ -1034,20 +1034,22 @@ function fishLayer(ids,label,{color='#38baff',trout=true,stocked=false,best=fals
  }});
 }
 
-function vectorOverlay(sources,color,label,{minZoom=0,kind,details,where,fields,retryTransient=false}={}){
+function vectorOverlay(sources,color,label,{minZoom=0,kind,details,where,fields,retryTransient=false,pointIcon,verifiedDriveOnly=false,maxBytes,maxFeatures}={}){
  const layer=L.geoJSON(null,{
   interactive:Boolean(details),bubblingMouseEvents:false,
   style:feature=>['Point','MultiPoint'].includes(feature.geometry.type)
    ? {color:'#fff',weight:1.5,fillColor:color,fillOpacity:1}
    : {color,weight:kind==='wmu'?5:3,fillOpacity:kind ? .055 : .22},
-  pointToLayer:(f,ll)=>L.circleMarker(ll,{radius:6,interactive:Boolean(details),bubblingMouseEvents:false}),
+  pointToLayer:(f,ll)=>pointIcon?L.marker(ll,{icon:pointIcon,alt:f.properties?.Name||f.properties?.NAME01||f.properties?.PARK_NAME||'Outdoor attraction',bubblingMouseEvents:false}):
+   L.circleMarker(ll,{radius:6,interactive:Boolean(details),bubblingMouseEvents:false}),
   onEachFeature:(feature,shape)=>{
    if(details)shape.on('click',event=>{
     if(!exploreMode||drawing||measuring||settingStart){
      map.fire('click',{latlng:event.latlng});
      return;
     }
-    const content=details(feature.properties);
+    const position=verifiedDriveOnly?(shape.getLatLng?.()||event.latlng):event.latlng;
+    const content=details(feature.properties,position,feature);
     const select=document.createElement('button');
     select.type='button';
     select.textContent='Select this point';
@@ -1058,7 +1060,8 @@ function vectorOverlay(sources,color,label,{minZoom=0,kind,details,where,fields,
     const actions=document.createElement('p');
     actions.append(select);
     content.append(actions);
-    L.popup().setLatLng(event.latlng).setContent(content).openOn(map);
+    const options=verifiedDriveOnly?attractionPopupOptions:undefined;
+    L.popup(options).setLatLng(position).setContent(content).openOn(map);
    });
    const name=kind&&featureLabel(feature.properties,kind);
    if(!name)return;
@@ -1100,6 +1103,10 @@ function vectorOverlay(sources,color,label,{minZoom=0,kind,details,where,fields,
   const query=arcQuery(extent);
   if(where)query.set('where',where);
   if(fields)query.set('outFields',fields.join(','));
+  if(maxFeatures){
+   query.set('resultRecordCount',String(maxFeatures));
+   query.set('maxAllowableOffset','.00004');
+  }
   if(!layer.getLayers().length&&lastFeatures.length)showFeatures(lastFeatures);
   positionLabels(extent);
   if(kind)query.set('maxAllowableOffset',kind==='wmu'?'.00015':'.00002');
@@ -1108,12 +1115,15 @@ function vectorOverlay(sources,color,label,{minZoom=0,kind,details,where,fields,
    return;
   }
   try{
-   const features=await queryLayers(sources,query,controller.signal,kind?isBoundary:f=>f?.type==='Feature'&&Array.isArray(f.geometry?.coordinates),undefined,retryTransient);
+   const features=await queryLayers(sources,query,controller.signal,kind?isBoundary:f=>f?.type==='Feature'&&Array.isArray(f.geometry?.coordinates),maxBytes,retryTransient);
    if(controller.signal.aborted)return;
-   showFeatures(features);
-   lastFeatures=features;
+   const unique=pointIcon?Array.from(new Map(features.map(f=>[
+    JSON.stringify([f.geometry,f.properties?.Name||f.properties?.PARK_NAME||null]),f,
+   ])).values()):features;
+   showFeatures(unique);
+   lastFeatures=unique;
    positionLabels(extent);
-   reportLayer(layer,label+': '+features.length+' features in view.');
+   reportLayer(layer,label+': '+unique.length+' features in view.');
   }catch{
    if(!controller.signal.aborted)reportLayer(layer,label+': unavailable or incomplete'+(layer.getLayers().length?'; showing previous results.':'.'));
   }
@@ -1615,7 +1625,14 @@ function wildlifeHabitatLayer(){
  return layer;
 }
 const wildlifeHabitat=wildlifeHabitatLayer();
+const attractionPopupOptions={driveHere:false,maxHeight:175,autoPanPaddingTopLeft:[12,24],autoPanPaddingBottomRight:[12,42]};
+const attractions=keystoneAttractions.create({L,map,vectorOverlay,reportLayer,existingTrailAccess:stateForestTrails,driveLink:keystoneDrive.driveLink,
+ openPopup:(point,content)=>{
+  if(!exploreMode||drawing||measuring||settingStart){map.fire('click',{latlng:point});return}
+  L.popup(attractionPopupOptions).setLatLng(point).setContent(content()).openOn(map);
+ }});
 const overlayChoices={
+ ...attractions,
  'Wildlife Habitat':wildlifeHabitat,
  'Wind':forecastWindLayer(),
  'Forecast':weatherForecastLayer(),
@@ -1742,6 +1759,7 @@ keystoneFieldLayout.groupLayers(map,layersContainer,{
  Weather:['Wind','Forecast'],
  Hunting:['PA State Game Lands','PA State Forests','DCNR State Forest trails and access','PA Wildlife Management Units','PGC parking and gates','PGC roads and trails (preview)','PGC pheasant allocation sites'],
  Fishing:['Trout — stocked waters','Trout — stocked sections','PFBC Best Fishing Waters','Trout — Class A wild streams','Trout — natural reproduction','Trout — wilderness streams','Fishing and boating access','Fishing special regulations'],
+ 'Outdoor Attractions':Object.keys(attractions),
  Habitat:['Wildlife Habitat','USGS land cover (2021)','State Forest openings','PGC ponds and wetlands (preview)'],
  'Motorized Recreation and Camping':['DCNR deer-season access roads','USFS full-size vehicle roads','USFS designated ATV trails','DCNR designated motorized campsites','DCNR designated primitive sites']
 },{'Wildlife Habitat':wildlifeHabitat.settings,'Slope Angle':terrainOption});

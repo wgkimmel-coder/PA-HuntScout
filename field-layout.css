@@ -444,3 +444,10 @@ dialog form{float:right;margin-left:5px}
 .leaflet-popup-content .deleteWaypointAction{
  display:block;margin:6px 0;min-height:44px;
 }
+
+.attractionPin span{
+ display:grid;place-items:center;width:32px;height:32px;border-radius:50%;
+ color:#fff;border:2px solid #fff;box-shadow:0 1px 4px #222;font-size:17px;
+}
+.attractionPopup a{display:block;margin-top:6px}
+.attractionPopup p{margin:5px 0}

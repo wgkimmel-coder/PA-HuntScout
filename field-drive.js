@@ -29,7 +29,7 @@
   map.on('popupopen',({popup})=>{
    const content=popup.getElement()?.querySelector('.leaflet-popup-content');
    const point=popup.getLatLng();
-   if(isBusy()||!content||!point||!Number.isFinite(point.lat)||!Number.isFinite(point.lng))return;
+   if(popup.options.driveHere===false||isBusy()||!content||!point||!Number.isFinite(point.lat)||!Number.isFinite(point.lng))return;
    content.querySelector(':scope > .driveHere')?.remove();
    content.append(driveLink(point));
   });
@@ -70,5 +70,5 @@
    if(!touch?.opened)cancelHold();
   });
  }
- root.keystoneDrive={initialize};
+ root.keystoneDrive={initialize,driveLink};
 })(globalThis);

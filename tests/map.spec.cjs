@@ -292,6 +292,60 @@ test('Measure shows cumulative geographic distance and clears its map label',asy
   expect(await page.evaluate(()=>measureLine.getLatLngs())).toEqual([]);
 });
 
+test('Outdoor Attractions loads park boundaries and uses verified driving coordinates',async({page})=>{
+  const requests=[];
+  await setup(page,(route,url)=>{
+    const id=Number(url.pathname.split('/').at(-2));
+    if(!url.pathname.includes('/Parks/State_Parks/'))return route.abort();
+    requests.push({id,geometry:url.searchParams.get('geometry'),fields:url.searchParams.get('outFields')});
+    if(id===3){
+      const park=feature('Point',[-76.379,40.629],{
+        PARK_NAME:'Example State Park',PARK_WEB_LINK:'https://www.pa.gov/',
+        NAVIGATION_LATITUDE:40.625,NAVIGATION_LONGITUDE:-76.385,
+        HIKING:'Yes',ADA_HIKING:'Yes',
+      });
+      return route.fulfill({json:collection([park,park])});
+    }
+    if(id===9)return route.fulfill({json:collection([boundary({PARK_NAME:'Example State Park'})])});
+    return route.abort();
+  });
+  await page.goto(preview);
+  await page.evaluate(()=>map.setView([40.63,-76.38],14));
+  const layers=page.getByRole('button',{name:'Layers',exact:true});
+  await layers.click();
+  await expect(page.getByRole('heading',{name:'Outdoor Attractions'})).toBeVisible();
+  await expect(page.getByLabel('State Parks',{exact:true})).not.toBeChecked();
+  expect(requests).toHaveLength(0);
+  await page.getByLabel('State Parks',{exact:true}).check();
+  const close=async()=>{
+    if(await compact(page))await page.getByRole('button',{name:'Back to map',exact:true}).click();
+    else await layers.click();
+  };
+  await close();
+  const park=page.locator('.attractionPin');
+  await expect(park).toHaveCount(1);
+  await expect.poll(()=>page.evaluate(()=>attractions['State Parks'].getLayers()[1].getLayers().length)).toBe(1);
+  expect(requests.every(r=>r.geometry&&r.fields!=='*')).toBe(true);
+  await park.click();
+  const popup=page.locator('.attractionPopup');
+  await expect(popup).toContainText('Accessibility: Hiking');
+  await expect(popup.getByRole('link',{name:'Drive Here'})).toHaveAttribute('href',
+    'https://www.google.com/maps/dir/?api=1&destination=40.625%2C-76.385&travelmode=driving');
+  await page.getByRole('button',{name:'Close popup'}).click();
+  await layers.click();
+  await page.getByLabel('State Parks',{exact:true}).uncheck();
+  await close();
+  await expect(park).toHaveCount(0);
+  await page.evaluate(()=>map.setView([41.23,-74.892],13));
+  await layers.click();
+  await page.getByLabel('Waterfalls',{exact:true}).check();
+  await close();
+  await expect(page.locator('.attractionPin')).not.toHaveCount(0);
+  await page.locator('.attractionPin').first().click();
+  await expect(popup).toContainText('USGS named waterfall');
+  await expect(popup.getByRole('link',{name:'Drive Here'})).toHaveCount(0);
+});
+
 test('compact map toolbar stays above the app navigation after scrolling and resizing',async({page},testInfo)=>{
   test.skip(testInfo.project.name!=='mobile','The Mark and Tools toolbar is a compact-map control');
   await setup(page,route=>route.abort());
