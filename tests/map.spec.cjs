@@ -172,7 +172,18 @@ test('local KML and KMZ imports render, persist, toggle and delete independently
   await point.click();
   await expect(page.locator('.kmlImportPopup')).toContainText('Water stop');
   await expect(page.locator('.kmlImportPopup')).toContainText('Bring a filter');
-  await expect(page.locator('.kmlImportPopup')).not.toContainText('window.kmlExecuted');
+  const drive=page.getByRole('link',{name:'Drive Here',exact:true});
+  await expect(drive).toHaveAttribute('href','https://www.google.com/maps/dir/?api=1&destination=40.629%2C-76.389&travelmode=driving');
+  await page.evaluate(()=>map.closePopup());
+  const selected=[40.621234567891,-76.401234567891];
+  await page.evaluate(point=>{
+    map.eachLayer(layer=>{
+      if(layer instanceof L.Polyline&&!(layer instanceof L.Polygon)&&layer.options.color==='#45d1ed')
+       layer.fire('click',{latlng:L.latLng(point)});
+    });
+  },selected);
+  await expect(page.locator('.leaflet-popup-content').filter({hasText:'Footpath'}).getByRole('link',{name:'Drive Here'})).toHaveAttribute('href','https://www.google.com/maps/dir/?api=1&destination=40.621234567891%2C-76.401234567891&travelmode=driving');
+  await expect(page.locator('.kmlImportPopup').filter({hasText:'Water stop'})).not.toContainText('window.kmlExecuted');
   expect(await page.evaluate(()=>window.kmlExecuted)).toBeUndefined();
   await openLayers();
   await upload.setInputFiles({name:'Camp.kmz',mimeType:'application/vnd.google-earth.kmz',buffer:Buffer.from('UEsDBBQAAAAIAK4Kkl3MSRH/lQAAANYAAAAHAAAAZG9jLmttbE2OUQrCMBBEr1L6rdlSQwVZA4IHKN4gpFsbmmxCEq3H14pgf+fNDA9n76qXd5zP9VRKPAEsyyJCJL7bLJgKfBrQirZWeA3m4YmLwt5pQ16nWSFrT+qSzGSfVBntI8I3woGySTYWG1jdSA9VGEdnmRC2BPtg10cTQhos60JZ7Y+dkM1hJxvRSYmwZQi/AWwc4G+26qo3UEsBAhQDFAAAAAgArgqSXcxJEf+VAAAA1gAAAAcAAAAAAAAAAAAAAIABAAAAAGRvYy5rbWxQSwUGAAAAAAEAAQA1AAAAugAAAAAA','base64')});
@@ -199,6 +210,52 @@ test('local KML and KMZ imports render, persist, toggle and delete independently
   await page.reload();
   await expect(point).toHaveCount(1);
   expect(await page.evaluate(()=>localStorage.getItem('pahuntscout1'))).toBe(records);
+});
+
+test('2D map hold or right-click opens driving directions and leaves state intact',async({page,context})=>{
+  await setup(page,route=>route.abort());
+  await context.route('https://www.google.com/maps/dir/**',route=>route.fulfill({body:'Directions test destination'}));
+  await page.goto(preview);
+  const box=await page.locator('#topo').boundingBox();
+  const x=Math.round(box.x+box.width*.38),y=Math.round(box.y+box.height*.46);
+  const mobile=await compact(page);
+  const drive=page.getByRole('link',{name:'Drive Here',exact:true});
+  const snapshot=()=>page.evaluate(()=>({center:map.getCenter(),zoom:map.getZoom(),point:fieldPoint}));
+  const before=await snapshot();
+  const expected=await page.evaluate(([clientX,clientY])=>{
+    const point=map.mouseEventToLatLng({clientX,clientY});
+    return point.lat+','+point.lng;
+  },[x,y]);
+  const touch=mobile?await context.newCDPSession(page):null;
+  async function gesture({pan=false}={}){
+    if(touch){
+      await touch.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x,y}]});
+      if(pan)await touch.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:x+32,y:y+20}]});
+      await page.waitForTimeout(700);
+      await touch.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+    }else await page.mouse.click(x,y,{button:'right'});
+  }
+  await expect(drive).toHaveCount(0);
+  await gesture();
+  await expect(drive).toBeVisible();
+  const href=new URL(await drive.getAttribute('href'));
+  expect(href.searchParams.get('destination')).toBe(expected);
+  expect(href.searchParams.get('travelmode')).toBe('driving');
+  expect(href.searchParams.has('origin')).toBe(false);
+  const [directions]=await Promise.all([context.waitForEvent('page'),drive.click()]);
+  await directions.waitForLoadState();
+  expect(directions.url()).toBe(href.href);
+  await directions.close();
+  expect(await snapshot()).toEqual(before);
+  await page.evaluate(()=>{map.closePopup();document.getElementById('measureTool').click()});
+  await gesture();
+  await expect(drive).toHaveCount(0);
+  expect(await page.evaluate(()=>measurePoints.length)).toBe(mobile?1:0);
+  await page.evaluate(()=>document.getElementById('measureTool').click());
+  if(mobile){
+    await gesture({pan:true});
+    await expect(drive).toHaveCount(0);
+  }
 });
 
 test('desktop field navigation retains the map and accessible controls',async({page},testInfo)=>{
@@ -572,6 +629,12 @@ test('saved waypoints render blue and preview interactions leave their storage i
     await page.getByRole('button',{name:'Back to Field tools',exact:true}).click();
     await page.locator('#toolsDialog').getByRole('button',{name:'Back to map',exact:true}).click();
   }else await page.locator('#modeToggle').click();
+  await page.locator('.hunt-pin').click();
+  const popup=page.locator('.leaflet-popup');
+  await expect(popup.getByRole('button',{name:'Navigate here'})).toBeVisible();
+  await expect(popup.getByRole('link',{name:'Drive Here'}))
+    .toHaveAttribute('href','https://www.google.com/maps/dir/?api=1&destination=40.628%2C-76.388&travelmode=driving');
+  await popup.getByRole('button',{name:'Close popup'}).click();
   await scoutStep(page,'start');
   await page.locator('#start').click();
   await tapMap(page,.35,.35);
@@ -590,6 +653,8 @@ test('renders boundaries, labels, trout and access, retaining a layer after a fa
       return route.fulfill({json:collection([boundary({SF_Name:'Weiser',DistrictName:'Weiser'})])});
     }
     if(id===4)return route.fulfill({json:collection([boundary({SGL:'229'})])});
+    if(url.pathname.includes('/PennsylvaniaGameCommission/MapServer/9/'))
+      return route.fulfill({json:collection([feature('Point',[-76.390123456789,40.632123456789],{SGL:229})])});
     if(id===0)return route.fulfill({json:collection([feature('Point',[-76.388,40.628])])});
     if(id===3){
       if(step===1)return route.abort('internetdisconnected');
@@ -625,6 +690,15 @@ test('renders boundaries, labels, trout and access, retaining a layer after a fa
   await expect(access).toHaveCount(1);
   await expect(fish).toBeInViewport();
   await expect(access).toBeInViewport();
+  await access.click();
+  await expect(page.locator('.leaflet-popup').getByRole('link',{name:'Drive Here'}))
+    .toHaveAttribute('href','https://www.google.com/maps/dir/?api=1&destination=40.628%2C-76.388&travelmode=driving');
+  await page.evaluate(()=>map.closePopup());
+  await toggleLayer(page,'PGC parking and gates');
+  await page.locator('svg path[fill="#65ff65"][stroke="#fff"]').first().click();
+  await expect(page.locator('.leaflet-popup').getByRole('link',{name:'Drive Here'}))
+    .toHaveAttribute('href','https://www.google.com/maps/dir/?api=1&destination=40.632123456789%2C-76.390123456789&travelmode=driving');
+  await page.evaluate(()=>map.closePopup());
   for(step=1;step<=3;step++){
     const refresh=page.waitForResponse(r=>r.url().includes('/PAFishBoat/MapServer/2/query?'));
     await page.evaluate(()=>map.panBy([15,0],{animate:false}));

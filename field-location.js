@@ -9,9 +9,10 @@
   const match=text.match(/^([+-]?(?:\d+(?:\.\d*)?|\.\d+))\s*(?:,\s*|\s+)([+-]?(?:\d+(?:\.\d*)?|\.\d+))$/);
   return match?{point:point(Number(match[1]),Number(match[2]))}:null;
  }
- function initialize({map,L,gps,onScout,onStart,onSelect,onClear,onNavigate}){
+ function initialize({map,L,gps,guidePopup,onScout,onStart,onSelect,onClear,onNavigate}){
   const dialog=get('locationSearch'),query=get('locationQuery'),status=get('locationStatus'),results=get('locationResults');
-  const marker=L.circleMarker([0,0],{className:'search-location-marker',radius:10,color:'#fff',weight:3,fillColor:'#9735aa',fillOpacity:1,interactive:false});
+  const marker=L.circleMarker([0,0],{className:'search-location-marker',radius:10,color:'#fff',weight:3,fillColor:'#9735aa',fillOpacity:1,bubblingMouseEvents:false})
+   .bindPopup(()=>guidePopup('Search result',marker.getLatLng()));
   const cache=new Map();
   let selected,pending,nextRequest=0;
   function stop(){pending?.abort();pending=null}
