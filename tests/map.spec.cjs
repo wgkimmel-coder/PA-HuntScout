@@ -171,6 +171,7 @@ test('local KML and KMZ imports render, persist, toggle and delete independently
   expect(center.lng).toBeCloseTo(-76.397,2);
   await point.click();
   await expect(page.locator('.kmlImportPopup')).toContainText('Water stop');
+  await expect(page.getByRole('button',{name:'Delete Waypoint',exact:true})).toHaveCount(0);
   await expect(page.locator('.kmlImportPopup')).toContainText('Bring a filter');
   const drive=page.getByRole('link',{name:'Drive Here',exact:true});
   await expect(drive).toHaveAttribute('href','https://www.google.com/maps/dir/?api=1&destination=40.629%2C-76.389&travelmode=driving');
@@ -673,6 +674,39 @@ test('saved waypoints render blue and preview interactions leave their storage i
   await expect(page.locator('#selected')).toContainText('Starting point set');
   expect(await page.evaluate(()=>localStorage.getItem('pahuntscout1'))).toBe(saved);
   expect(errors).toEqual([]);
+});
+
+test('saved waypoint popup confirms deletion without changing other records',async({page})=>{
+  const target={name:'Delete fixture',site:'Synthetic property',lat:40.628,lon:-76.388};
+  const keep={...target,name:'Keep fixture',lon:-76.392};
+  const saved={points:[target,keep],properties:['Synthetic property'],logs:[{notes:'Keep journal'}]};
+  await page.addInitScript(value=>{
+    if(!localStorage.getItem('pahuntscout1'))localStorage.setItem('pahuntscout1',JSON.stringify(value));
+  },saved);
+  await setup(page,route=>route.abort());
+  await page.goto('/');
+  const frame=page.frameLocator('#sharedMap');
+  const map=await frame.locator('#topo').elementHandle();
+  const field=await map.ownerFrame();
+  await field.evaluate(()=>{
+    propertySelect.value='Synthetic property';
+    renderSavedProperty(true);
+  });
+  await frame.locator('.hunt-pin').first().click();
+  const remove=frame.getByRole('button',{name:'Delete Waypoint',exact:true});
+  const records=()=>page.evaluate(()=>JSON.parse(localStorage.getItem('pahuntscout1')));
+  page.once('dialog',dialog=>dialog.dismiss());
+  await remove.click();
+  await expect(remove).toBeVisible();
+  expect(await records()).toEqual(saved);
+  page.once('dialog',dialog=>dialog.accept());
+  await remove.click();
+  await expect(frame.locator('.hunt-pin')).toHaveCount(1);
+  await expect(remove).toHaveCount(0);
+  const remaining={...saved,points:[keep]};
+  expect(await records()).toEqual(remaining);
+  await page.reload();
+  expect(await records()).toEqual(remaining);
 });
 
 test('renders boundaries, labels, trout and access, retaining a layer after a failed refresh',async({page})=>{
