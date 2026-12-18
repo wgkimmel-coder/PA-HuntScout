@@ -292,6 +292,57 @@ test('Measure shows cumulative geographic distance and clears its map label',asy
   expect(await page.evaluate(()=>measureLine.getLatLngs())).toEqual([]);
 });
 
+test('Stream Conditions shows actual units, stale readings and same-gauge trends',async({page})=>{
+  await setup(page,route=>route.abort());
+  const now=Date.now(),calls=[];
+  const gauge=(code,value,unit,age)=>feature('Point',[-76.388,40.628],{
+    parameter_code:code,value,unit_of_measure:unit,monitoring_location_id:'USGS-01572025',
+    time_series_id:code,time:new Date(now-age).toISOString(),approval_status:'Provisional',
+  });
+  await page.route('https://api.waterdata.usgs.gov/ogcapi/v1/collections/**',route=>{
+    const url=new URL(route.request().url());
+    calls.push(url);
+    if(url.pathname.includes('/latest-continuous/'))return route.fulfill({json:collection([
+      gauge('00010','10','degC',2000),gauge('00060','120','ft^3/s',2000),gauge('00065','2.3','ft',10800000),
+    ])});
+    if(url.pathname.includes('/monitoring-locations/'))return route.fulfill({json:collection([
+      feature('Point',[-76.388,40.628],{id:'USGS-01572025',monitoring_location_name:'Synthetic Creek'}),
+    ])});
+    return route.fulfill({json:collection([gauge('00060','100','ft^3/s',3602000)])});
+  });
+  await page.goto(preview);
+  await page.evaluate(()=>map.setView([40.628,-76.388],14));
+  const layers=page.getByRole('button',{name:'Layers',exact:true});
+  await layers.click();
+  const toggle=page.getByLabel('Stream Conditions',{exact:true});
+  await expect(toggle).not.toBeChecked();
+  expect(calls).toHaveLength(0);
+  await toggle.check();
+  const close=async()=>{
+    if(await compact(page))await page.getByRole('button',{name:'Back to map',exact:true}).click();
+    else await layers.click();
+  };
+  await close();
+  const marker=page.locator('.streamGaugePin');
+  await expect(marker).toHaveCount(1);
+  expect(calls[0].searchParams.has('bbox')).toBe(true);
+  expect(calls[1].searchParams.get('filter')).toContain("state_code = '42'");
+  await marker.click();
+  const popup=(await compact(page))?page.getByRole('dialog',{name:'Stream Conditions'}):page.locator('.leaflet-popup');
+  await expect(popup).toContainText('Synthetic Creek');
+  await expect(popup).toContainText('Water temperature: 50.0 °F');
+  await expect(popup).toContainText('Streamflow: 120 CFS');
+  await expect(popup).toContainText(/Gauge height: 2.3 ft.*stale/);
+  await expect(popup).toContainText('Trend: Rising · streamflow over 60 min');
+  await expect(popup).toContainText('Last available reading');
+  await expect(popup.getByRole('link',{name:'USGS gauge 01572025'})).toBeVisible();
+  await page.getByRole('button',{name:'Close popup'}).click();
+  await layers.click();
+  await toggle.uncheck();
+  await close();
+  await expect(marker).toHaveCount(0);
+});
+
 test('Outdoor Attractions loads park boundaries and uses verified driving coordinates',async({page})=>{
   const requests=[];
   await setup(page,(route,url)=>{
