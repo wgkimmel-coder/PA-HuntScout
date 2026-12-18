@@ -434,3 +434,9 @@ dialog form{float:right;margin-left:5px}
  display:inline-flex;align-items:center;min-height:44px;padding:0 10px;border-radius:6px;
  background:#293b2c;color:#fff;font-weight:600;text-decoration:none;white-space:nowrap;
 }
+
+.leaflet-tooltip.measureDistance{
+ background:#17241d;color:#fff;border:1px solid #f7d34a;
+ font-size:14px;font-weight:700;white-space:nowrap;pointer-events:none;
+}
+.leaflet-tooltip-top.measureDistance::before{border-top-color:#f7d34a}
