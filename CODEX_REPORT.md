@@ -1,5 +1,15 @@
 # Keystone Fieldcraft development report
 
+## Production 1.3.22 · Measure distance label
+
+The app was calculating distance but sending it to a status panel hidden in production. Measure now displays a high-contrast label beside the latest point on the measurement line. It adds the geographic distances of all segments and switches from yards to miles at one mile. Finish leaves the line and label on the map. Clear measure and starting a new measurement remove both.
+
+The production candidate passed real tap and click checks in mobile and desktop Chromium across Topographic, Satellite and Hybrid. The focused Playwright run passed five tests with one expected desktop skip for the compact toolbar. For a two-leg test near Tremont, Leaflet calculated 2,243.68 m and PROJ's independent WGS 84 ellipsoidal calculation returned 2,247.24 m, a 0.16% difference. Measure represents horizontal map distance between points. The fix does not write saved records.
+
+The public production HTML, map stylesheet and service workers matched the release. The mobile and desktop interaction checks also passed against the live URL. These checks exercised the three basemap selections and the locally rendered line and label with external tile requests blocked. A physical handset was not used.
+
+Source commit `071e313`. Production commit `3d66c1a`. Rollback tag `rollback-1.3.21` points to `22b9f90`. [Production](https://wgkimmel-coder.github.io/PA-HuntScout/) · [Rollback tag](https://github.com/wgkimmel-coder/PA-HuntScout/tree/rollback-1.3.21)
+
 ## Production 1.3.21 · Delete Waypoint
 
 Saved waypoint popups on the 2D map now offer Delete Waypoint. Cancel leaves the record and marker in place. Confirm uses the same deletion and persistence path as the Saved list, including the existing cloud sync scheduling for linked devices. The marker is removed immediately after local persistence succeeds. The shared action checks that the clicked record still matches and that the saved records have not changed in another tab before writing. KML/KMZ and other map popups retain their existing actions.
