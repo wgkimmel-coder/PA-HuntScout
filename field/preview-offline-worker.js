@@ -1,13 +1,13 @@
 const scope = new URL(self.registration.scope);
 const cachePrefix = 'keystone-field-preview-shell:' + scope.pathname + ':';
-const cacheName = cachePrefix + '05ada76e93fa7d0c35df';
-const version = '05ada76e93fa7d0c35df';
-const versioned = new Set(["field-deer-forecast.js", "vendor/astronomy-engine-2.1.19.js", "field-slope.js", "field-offline.js", "field-records.js", "field-drive.js", "field-attractions.js", "field-kml.js", "field-layout.js", "field-layout.css", "field-regulation-update.js", "field-shelters.js", "field-trees.js", "field-tracks.js", "field-guide.js", "field-plants.js", "field-mushrooms.js", "field-gps.js", "field-tracks-recording.js", "field-location.js", "field-orientation.js", "vendor/leaflet-rotate.js", "scouting-geometry.js", "whitetail-scouting.js", "assets/leaflet.css", "assets/leaflet.js", "assets/proj4.js", "assets/geotiff.js", "guide-pdfs/keystone-mushrooms.pdf", "guide-pdfs/keystone-tree-identification.pdf", "guide-pdfs/keystone-wild-edibles.pdf",]);
+const cacheName = cachePrefix + '244ca6de229ca59cb05b';
+const version = '244ca6de229ca59cb05b';
+const versioned = new Set(["field-deer-forecast.js", "vendor/astronomy-engine-2.1.19.js", "field-slope.js", "field-offline.js", "field-records.js", "field-drive.js", "field-attractions.js", "field-stream-conditions.js", "field-kml.js", "field-layout.js", "field-layout.css", "field-regulation-update.js", "field-shelters.js", "field-trees.js", "field-tracks.js", "field-guide.js", "field-plants.js", "field-mushrooms.js", "field-gps.js", "field-tracks-recording.js", "field-location.js", "field-orientation.js", "vendor/leaflet-rotate.js", "scouting-geometry.js", "whitetail-scouting.js", "assets/leaflet.css", "assets/leaflet.js", "assets/proj4.js", "assets/geotiff.js", "guide-pdfs/keystone-mushrooms.pdf", "guide-pdfs/keystone-tree-identification.pdf", "guide-pdfs/keystone-wild-edibles.pdf",]);
 const marker='data-shell-version="'+version+'"';
 const versionEntry=scope.pathname+'map-'+version+'.html';
 const shell = [
   'index.html', 'field-deer-forecast.js','vendor/astronomy-engine-2.1.19.js','field-layout.css', 'field-layout.js', 'field-gps.js','field-tracks-recording.js','field-location.js', 'field-orientation.js', 'vendor/leaflet-rotate.js', 'field-regulation-update.js','field-shelters.js','field-trees.js','field-tracks.js','field-guide.js',  'field-plants.js','field-mushrooms.js',
-  'field-slope.js','field-offline.js', 'field-records.js','field-drive.js','field-attractions.js','outdoor-waterfalls.json','field-kml.js', 'scouting-geometry.js', 'whitetail-scouting.js', 'assets/leaflet.css', 'assets/leaflet.js',
+  'field-slope.js','field-offline.js', 'field-records.js','field-drive.js','field-attractions.js','field-stream-conditions.js','outdoor-waterfalls.json','field-kml.js', 'scouting-geometry.js', 'whitetail-scouting.js', 'assets/leaflet.css', 'assets/leaflet.js',
   'assets/proj4.js', 'assets/geotiff.js', 'assets/images/layers.png',
   'assets/images/layers-2x.png', 'assets/images/marker-icon.png',
   'assets/images/marker-icon-2x.png', 'assets/images/marker-shadow.png',
