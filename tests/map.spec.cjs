@@ -259,6 +259,39 @@ test('2D map hold or right-click opens driving directions and leaves state intac
   }
 });
 
+test('Measure shows cumulative geographic distance and clears its map label',async({page})=>{
+  await setup(page,route=>route.abort());
+  await page.goto(preview);
+  await page.evaluate(()=>map.setView([40.63,-76.378],13));
+  await fieldTool(page,'#measureTool');
+  const add=point=>page.evaluate(point=>map.fire('click',{latlng:L.latLng(point)}),point);
+  const label=page.locator('.leaflet-tooltip.measureDistance');
+  await add([40.628,-76.388]);
+  await expect(label).toHaveCount(0);
+  await add([40.633,-76.388]);
+  // A 0.005° latitude change is about 556 metres at Tremont.
+  await expect(label).toHaveText('608 yd');
+  await expect(label).toBeVisible();
+  await add([40.633,-76.368]);
+  // The eastward leg adds about 1,688 metres. The label includes both legs.
+  await expect(label).toHaveText('1.39 mi');
+  expect(await page.evaluate(()=>measureLine.getTooltip().getLatLng())).toMatchObject({lat:40.633,lng:-76.368});
+  await fieldTool(page,'#measureTool');
+  await expect(label).toBeVisible();
+  for(const name of ['Satellite','Hybrid','Topographic']){
+    await page.getByRole('button',{name:'Layers',exact:true}).click();
+    await page.getByLabel(name,{exact:true}).check();
+    if(await compact(page))await page.getByRole('button',{name:'Back to map',exact:true}).click();
+    else await page.getByRole('button',{name:'Layers',exact:true}).click();
+    await expect(label).toBeVisible();
+    await expect(label).toHaveText('1.39 mi');
+    await expect(label).toHaveCSS('background-color','rgb(23, 36, 29)');
+  }
+  await fieldTool(page,'#clearMeasure');
+  await expect(label).toHaveCount(0);
+  expect(await page.evaluate(()=>measureLine.getLatLngs())).toEqual([]);
+});
+
 test('compact map toolbar stays above the app navigation after scrolling and resizing',async({page},testInfo)=>{
   test.skip(testInfo.project.name!=='mobile','The Mark and Tools toolbar is a compact-map control');
   await setup(page,route=>route.abort());
