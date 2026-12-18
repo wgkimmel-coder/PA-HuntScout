@@ -457,3 +457,6 @@ dialog.attractionDialog{
  padding:14px;border:1px solid #748470;border-radius:9px;background:#26362b;color:#fff;
 }
 dialog.attractionDialog button{margin-top:10px;min-height:44px}
+
+#guideBrowse .trackDiagram{object-fit:contain;background:#e6e0ce}
+#guideReader .trackDiagram{object-fit:contain}

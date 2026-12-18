@@ -1557,6 +1557,33 @@ test('tree guide displays 30 searchable profiles and renders credited local phot
   await expect(reader).toContainText('Acer saccharum');
 });
 
+test('Tracks & Signs opens all 18 illustrated profiles and searches by scientific name',async({page})=>{
+  await setup(page,route=>route.abort());
+  await page.goto(preview);
+  await openGuide(page);
+  await guideTopic(page,'Tracks & Signs');
+  const profiles=await page.evaluate(()=>keystoneTracks.profiles.map(({name,taxon})=>({name,taxon})));
+  await expect(guideRows(page).locator('.trackDiagram')).toHaveCount(18);
+  const guide=page.locator('#fieldGuide'),reader=guide.locator('#guideReader');
+  for(const {name,taxon} of profiles){
+    const tile=guideRows(page).getByRole('button',{name,exact:true});
+    await expect(tile).toHaveCSS('height','145px');
+    await tile.click();
+    await expect(reader).toContainText(taxon);
+    await expect(reader).toContainText('Track size');
+    await expect(reader).toContainText('Walking and running patterns');
+    await expect(reader).toContainText('Common look-alikes');
+    await expect.poll(()=>reader.locator('img.trackDiagram').evaluate(img=>img.naturalWidth)).toBeGreaterThan(0);
+    await guideBack(page).click();
+  }
+  await guide.locator('#guideSearchToggle').click();
+  await guide.getByRole('searchbox',{name:'Search field guide'}).fill('Urocyon cinereoargenteus');
+  const result=guideRows(page).getByRole('button',{name:'Gray fox',exact:false});
+  await expect(result.locator('.trackDiagram')).toBeVisible();
+  await result.click();
+  await expect(reader).toContainText('Urocyon cinereoargenteus');
+});
+
 test('field guide tiles open topics, search across categories and restore the previous position',async({page})=>{
   await setup(page,route=>route.abort());
   await page.goto(preview);
@@ -1564,7 +1591,7 @@ test('field guide tiles open topics, search across categories and restore the pr
   const guide=page.locator('#fieldGuide');
   const search=guide.getByRole('searchbox',{name:'Search field guide'});
   await expect(guideRows(page).locator('.guideTileLabel')).toHaveText([
-    'PA Regulations','Wild Edibles','Mushrooms','Tree Identification',
+    'PA Regulations','Wild Edibles','Mushrooms','Tree Identification','Tracks & Signs',
   ]);
   await expect(guide.locator('#guideHeader button:visible')).toHaveCount(2);
   await expect(search).toBeHidden();
