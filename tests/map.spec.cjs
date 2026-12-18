@@ -258,6 +258,38 @@ test('2D map hold or right-click opens driving directions and leaves state intac
   }
 });
 
+test('compact map toolbar stays above the app navigation after scrolling and resizing',async({page},testInfo)=>{
+  test.skip(testInfo.project.name!=='mobile','The Mark and Tools toolbar is a compact-map control');
+  await setup(page,route=>route.abort());
+  await page.goto('/');
+  const frame=page.frameLocator('#sharedMap');
+  async function checkToolbar(){
+    const mark=frame.locator('#mobileMark'),tools=frame.locator('#mobileTools');
+    await expect(mark).toBeVisible();
+    await expect(tools).toBeVisible();
+    await expect.poll(async()=>{
+      const nav=await page.locator('#nav').boundingBox();
+      const iframe=await page.locator('#sharedMap').boundingBox();
+      const buttons=await Promise.all([mark.boundingBox(),tools.boundingBox()]);
+      return Math.abs(iframe.y+iframe.height-nav.y)<=1&&buttons.every(button=>
+        button.y+button.height<=nav.y+1&&nav.y-button.y-button.height<9);
+    }).toBe(true);
+  }
+  await checkToolbar();
+  await page.evaluate(()=>{
+    window.scrollTo(0,120);
+    window.dispatchEvent(new Event('resize'));
+    window.scrollTo(0,0);
+  });
+  await checkToolbar();
+  await page.setViewportSize({width:844,height:390});
+  await checkToolbar();
+  await page.locator('#nav').getByRole('button',{name:'Journal'}).click();
+  await expect(page.locator('#sharedMap')).toBeHidden();
+  await page.locator('#nav').getByRole('button',{name:'Map'}).click();
+  await checkToolbar();
+});
+
 test('desktop field navigation retains the map and accessible controls',async({page},testInfo)=>{
   test.skip(testInfo.project.name==='mobile','Desktop navigation is retained at desktop sizes');
   const errors=await setup(page,route=>route.fulfill({json:collection([])}));
