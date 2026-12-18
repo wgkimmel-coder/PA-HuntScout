@@ -1,5 +1,13 @@
 # Keystone Fieldcraft development report
 
+## Local KML/KMZ map layers · isolated preview
+
+Layers → Import KML/KMZ accepts point, line, and polygon placemarks, including supported shapes inside MultiGeometry. Imports zoom the map to the new layer. Selecting a feature opens its name and plain-text description. Each file is a separate layer with its own persisted visibility and Delete button. Imports are stored under a separate browser-local key. The importer has no account, cloud sync, or existing saved-record writes.
+
+Reused the previous bounded ZIP reader for single-KML KMZ archives, including deflate compression. It rejects unsafe paths, XML document types and entities, and malformed archives. KML styles, embedded media, and network links are outside this import scope. Limits include 10 MiB input and expanded archive size, 5,000 placemarks, 100,000 coordinates, and one million serialized characters across stored import layers.
+
+Five focused Playwright cases passed in mobile and desktop Chromium with one expected desktop-only skip on mobile. The import cases verified mixed KML rendering, compressed KMZ, initial zoom, popup text and script removal, independent toggling and deletion across reloads, rejection of a document type, and unchanged synthetic saved records. The import cases also passed against the published preview on both browser profiles. Production main remains at `ec78e1c`. Source commit `d0a3957`. Isolated preview commit `ecf73ac`. [Public preview](https://wgkimmel-coder.github.io/Keystone-Fieldcraft-Preview/)
+
 ## Production 1.3.17 · Approved 3D Terrain viewer
 
 Promoted the owner-approved isolated preview viewer into the existing production shell. Layers → Terrain → 3D Terrain opens with USGS Topographic and 2× relief. Satellite, 1× through 4× visual relief, tilt, rotation, zoom, the compact selector panel, and Back to 2D are included. The viewer HTML is byte-identical to the approved preview. Existing 2D map, records, and sync logic were preserved. The bundled Supabase client is byte-identical to 1.3.16. The existing offline PDFs differ only in creation timestamps.
