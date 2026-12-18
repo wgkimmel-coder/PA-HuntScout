@@ -1,5 +1,15 @@
 # Keystone Fieldcraft development report
 
+## Drive Here · isolated preview
+
+Added a Google Maps driving link to existing location popups, including saved waypoints, fishing access, parking and gates, and imported KML/KMZ features. Selected and searched location markers also expose the action. Imported lines and polygons pass the selected coordinates rather than a centroid. The link retains coordinate precision, requests driving mode, and leaves the origin to Google Maps so it can use current location. Google Maps opens separately, preserving the original map and walking navigation.
+
+Long-press and desktop right-click open a location popup on the 2D map. The touch hold cancels on movement, multiple fingers, drag or zoom, and stays out of drawing, measuring, and map controls. No permanent control, API key, or paid service was added.
+
+Fourteen focused browser checks passed across mobile and desktop, including fishing and parking fixtures, waypoint popups, walking navigation, imported geometry, and long-press and right-click behavior. Two broader GPS readout assertions failed identically on the pre-change map shell, which also showed Follow paused instead of the expected ±15 m. The published preview passed the import and gesture checks in both browser profiles. Tests intercepted the Google Maps navigation to verify its exact URL and the return to the unchanged app state. Real-device route guidance was not exercised.
+
+Source commit `53772fd`. Preview commit `59f64a0`. Production remains at `73d5ed8`. [Public preview](https://wgkimmel-coder.github.io/Keystone-Fieldcraft-Preview/)
+
 ## Production 1.3.18 · KML/KMZ import
 
 Promoted the preview-approved local map importer into the production shell. Layers → Import KML/KMZ fits the map to uploaded points, lines, and polygons. Names and plain-text descriptions appear in feature popups. Each file is a separate layer with independent visibility and deletion. Import records use a separate local storage key. The sync client and 3D viewer are unchanged. The offline guide PDFs were regenerated with creation timestamp differences only.
