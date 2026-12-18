@@ -142,7 +142,7 @@
   group();
   map.on('layeradd layerremove fieldlayerselection',()=>requestAnimationFrame(group));
  }
- function initializeMobile({map,L,gps,layersMenu,isExploring,getDrawing,getScoutStatus,getFieldPoint,saveFieldMark,openFieldRecords,guidePopup}){
+ function initializeMobile({map,L,gps,layersMenu,isExploring,getDrawing,getScoutStatus,getFieldPoint,saveFieldMark,openFieldRecords,bindSavedWaypointPopup}){
   const find=id=>document.getElementById(id);
   const scout=find('mobileScoutScreen'),tools=find('toolsDialog'),strip=find('mobileDrawing');
   const summary=find('mobileScoutSummary'),markList=find('mobileMarks');
@@ -225,11 +225,12 @@
    if(!markCenter)return;
    const point=markCenter;
    const name=find('mobileMarkName').value.trim()||'Mark '+(markCount+1);
-   try{saveFieldMark?.(name,point)}catch(error){markStatus.textContent=error.message;return}
+   let record;
+   try{record=saveFieldMark?.(name,point)}catch(error){markStatus.textContent=error.message;return}
    markCount++;
    const label=document.createElement('span');
    label.textContent=name;
-   const marker=L.circleMarker(point,{radius:8,color:'#fff',weight:2,fillColor:'#397cda',fillOpacity:1}).bindTooltip(label).bindPopup(()=>guidePopup(name,point)).addTo(map);
+   const marker=L.circleMarker(point,{radius:8,color:'#fff',weight:2,fillColor:'#397cda',fillOpacity:1}).bindTooltip(label).addTo(map);
    const button=document.createElement('button');
    button.type='button';
    button.textContent=name;
@@ -241,6 +242,21 @@
    };
    find('mobileMarksEmpty').hidden=true;
    markList.append(button);
+   function removeMark(){
+    marker.remove();
+    button.remove();
+    find('mobileMarksEmpty').hidden=markList.childElementCount!==0;
+    if(record)root.removeEventListener('storage',refreshMark);
+   }
+   function refreshMark(event){
+    if(event.key!=='pahuntscout1'&&event.key!==null)return;
+    let points;
+    try{points=JSON.parse(localStorage.getItem('pahuntscout1'))?.points}catch{return}
+    if(!points?.some(point=>JSON.stringify(point)===expected))removeMark();
+   }
+   const expected=record&&JSON.stringify(record.point);
+   if(record)root.addEventListener('storage',refreshMark);
+   bindSavedWaypointPopup(marker,name,point,record,removeMark);
    markCenter=null;
    exitScreens();
    marker.openPopup();
