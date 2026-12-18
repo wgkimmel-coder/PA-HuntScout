@@ -1060,8 +1060,8 @@ function vectorOverlay(sources,color,label,{minZoom=0,kind,details,where,fields,
     const actions=document.createElement('p');
     actions.append(select);
     content.append(actions);
-    const options=verifiedDriveOnly?attractionPopupOptions:undefined;
-    L.popup(options).setLatLng(position).setContent(content).openOn(map);
+    if(verifiedDriveOnly)showAttractionPopup(position,content);
+    else L.popup().setLatLng(position).setContent(content).openOn(map);
    });
    const name=kind&&featureLabel(feature.properties,kind);
    if(!name)return;
@@ -1625,11 +1625,28 @@ function wildlifeHabitatLayer(){
  return layer;
 }
 const wildlifeHabitat=wildlifeHabitatLayer();
-const attractionPopupOptions={driveHere:false,maxHeight:175,autoPanPaddingTopLeft:[12,24],autoPanPaddingBottomRight:[12,42]};
+function showAttractionPopup(point,content){
+ if(!keystoneFieldLayout.isMobile()){
+  L.popup({driveHere:false,maxHeight:175}).setLatLng(point).setContent(content).openOn(map);
+  return;
+ }
+ const popup=document.createElement('dialog');
+ popup.className='attractionDialog';
+ popup.setAttribute('aria-label','Outdoor attraction details');
+ const close=document.createElement('button');
+ close.type='button';
+ close.setAttribute('aria-label','Close popup');
+ close.textContent='Close';
+ close.onclick=()=>popup.close();
+ popup.append(content,close);
+ popup.addEventListener('close',()=>popup.remove(),{once:true});
+ document.body.append(popup);
+ popup.showModal();
+}
 const attractions=keystoneAttractions.create({L,map,vectorOverlay,reportLayer,existingTrailAccess:stateForestTrails,driveLink:keystoneDrive.driveLink,
  openPopup:(point,content)=>{
   if(!exploreMode||drawing||measuring||settingStart){map.fire('click',{latlng:point});return}
-  L.popup(attractionPopupOptions).setLatLng(point).setContent(content()).openOn(map);
+  showAttractionPopup(point,content());
  }});
 const overlayChoices={
  ...attractions,
