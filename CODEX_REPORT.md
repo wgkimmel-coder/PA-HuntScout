@@ -1,5 +1,17 @@
 # Keystone Fieldcraft development report
 
+## Production 1.3.28 · Stream Conditions
+
+Added Stream Conditions under Layers → Fishing, off by default. The overlay queries the USGS Water Data OGC API v1 without an API key or app infrastructure. At zoom 10 or higher, requests are limited to the visible extent and latest temperature, flow and gauge-height series reporting within the past 30 days. Site metadata restricts the markers to Pennsylvania stream gauges. An in-memory cache, debounced viewport requests and a zoom-in message for transfer limits constrain network use. Legacy Water Services returned HTTP 503 in the initial probe and is not used. [USGS Water Data API](https://api.waterdata.usgs.gov/docs/ogcapi/) · [USGS API keys and limits](https://api.waterdata.usgs.gov/docs/ogcapi/keys/)
+
+Gauge details show the source's values, date and time for each measurement, provisional flags, and the latest available timestamp. Temperature is converted from Celsius when applicable. Blank or invalid values display as unavailable. Measurements older than two hours are labeled stale. Trend compares the latest fresh flow or, when unavailable, gauge height against a reading in the same series 30–90 minutes earlier, preferring the one closest to an hour. Changes within 5 percent or 1 CFS, whichever is larger, count as steady for flow. For height the threshold is 0.05 ft. Missing history produces no trend.
+
+The build passed. Five focused Node tests and eight mobile and desktop browser cases passed. The staged mobile production build displayed real readings from Tulpehocken Creek near Bernville, including temperature in Fahrenheit, flow, gauge height and a steady 60-minute trend. The existing track and saved-record modules were untouched. These checks used browser emulation, without a physical handset.
+
+The deployed HTML, release-specific map entry, module and service workers matched the build. Live mobile Chromium displayed provisional readings of 45.1 °F, 127 CFS and 2.13 ft at Tulpehocken Creek near Bernville, with a steady 60-minute flow trend. Swatara Creek near Pine Grove displayed its actual flow and correctly marked temperature unavailable. The production toggle, details and USGS link were verified.
+
+Source commit `2187b67`. Production commit `69a93c9`. Rollback tag `rollback-1.3.27` points to `c7a97cd`. [Production](https://wgkimmel-coder.github.io/PA-HuntScout/) · [Rollback tag](https://github.com/wgkimmel-coder/PA-HuntScout/tree/rollback-1.3.27)
+
 ## Production 1.3.27 · Record Track visibility
 
 The live 1.3.26 Tools menu showed Record Track in a fresh emulated Android session. An in-place staged upgrade reproduced the reported failure with a 1.3.25 field worker still active. The 1.3.26 parent shell loaded, but the older field worker supplied its cached 1.3.25 map HTML, which has no recorder control. The shared map now opens a release-specific HTML path. The installed field worker caches its own release entry for offline navigation and leaves other release paths to the network. Record Track is first under Map and GPS. The production recorder script and storage keys are unchanged.
