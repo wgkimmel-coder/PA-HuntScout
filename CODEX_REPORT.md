@@ -1,5 +1,15 @@
 # Keystone Fieldcraft development report
 
+## Production 1.3.20 · Mark and Tools toolbar
+
+Reproduced the disappearance in 1.3.19. The outer page could scroll, while the map frame height was calculated from the fixed navigation bar and the scrolled header. Resizing at a 120 px scroll offset made the frame 120 px too tall. Returning to the top left the toolbar below the navigation bar until another resize. The active 2D map now uses a viewport-height layout that reserves space for the header and navigation and fills the remaining space with the map frame. The 40 px production buttons and their actions were preserved.
+
+Seven focused browser checks passed, with one expected desktop skip for the compact toolbar. The staged 1.3.19 upgrade installed both updated service workers on normal reopen without clearing storage. Synthetic waypoint, property, journal, preferences and device-link metadata remained byte-identical. Disconnected reload and a cached Field Guide PDF download passed.
+
+The live production HTML and both service workers matched the release. Mobile Chromium verified portrait, landscape, the original failure sequence, Saved and Journal returns, an open KML popup, return from a separate directions tab, closing the 3D viewer, and a simulated resume event. Both buttons remained visible and clickable above navigation. Google Maps navigation was intercepted to test the handoff. Physical handset resume, external directions, and authenticated cloud sync were outside these checks.
+
+Source commit `f7cb17d`. Production commit `6495dec`. Rollback tag `rollback-1.3.19` points to `e88762f`. [Production](https://wgkimmel-coder.github.io/PA-HuntScout/) · [Rollback tag](https://github.com/wgkimmel-coder/PA-HuntScout/tree/rollback-1.3.19)
+
 ## Production 1.3.19 · Drive Here
 
 Promoted the approved preview change into the existing 2D map. Location popups offer Drive Here alongside existing actions. Long-press on a phone or right-click on desktop opens driving directions for the chosen point. The Google Maps URL uses full coordinate precision and leaves the origin to Google Maps. The link opens separately so the map remains in place. The sync client, 3D viewer, and KML importer are byte-identical to 1.3.18.
