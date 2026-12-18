@@ -1,5 +1,15 @@
 # Keystone Fieldcraft development report
 
+## Production 1.3.23 · Missing Delete Waypoint action
+
+Reproduced the missing action on live 1.3.22 in mobile Chromium. The popup shown right after saving through Mark used the generic location popup. The property waypoint renderer already added Delete Waypoint. Both now use the same saved-waypoint popup builder with a separate, full-height Delete Waypoint button. Deletion still uses the existing confirmation, local persistence and linked-device sync scheduling. On success the clicked pin and any corresponding session-list entry are removed. Imported KML/KMZ popups are unchanged.
+
+Nine focused Playwright checks passed, with one expected desktop skip for the mobile Mark workflow. Four synthetic sync and device-link checks passed. The production candidate also passed cancellation, deletion, Measure, and saved-record checks in mobile Chromium.
+
+The public production assets matched the release. Reopened the same mobile Chromium profile used on 1.3.22 without clearing storage. It acquired the new root service worker and loaded the new map shell on normal reload. The waypoint saved on 1.3.22 and newly saved waypoints both showed the button. Cancellation, immediate marker removal, preservation of the other synthetic records, and the Measure regression passed. The nested field worker did not report active during this live check, so offline cache activation is unverified. No physical handset or authenticated production sync was used.
+
+Source commit `66768df`. Production commit `1814875`. Rollback tag `rollback-1.3.22` points to `3d66c1a`. [Production](https://wgkimmel-coder.github.io/PA-HuntScout/) · [Rollback tag](https://github.com/wgkimmel-coder/PA-HuntScout/tree/rollback-1.3.22)
+
 ## Production 1.3.22 · Measure distance label
 
 The app was calculating distance but sending it to a status panel hidden in production. Measure now displays a high-contrast label beside the latest point on the measurement line. It adds the geographic distances of all segments and switches from yards to miles at one mile. Finish leaves the line and label on the map. Clear measure and starting a new measurement remove both.
