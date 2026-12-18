@@ -1,5 +1,17 @@
 # Keystone Fieldcraft development report
 
+## Production 1.3.25 · Tracks & Signs
+
+Added 18 Pennsylvania wildlife profiles under the existing Field Guide, including separate red and gray fox entries. Each profile covers track measurements in inches, foot shape, gait, droppings, nearby signs and common look-alikes. The guide uses the same two-column, 145 px illustrated tiles as Tree Identification and supports searches by common or scientific name. The original track drawings are schematic, with front and hind diagrams where applicable. They are bundled with the profiles in the field shell. The new guide has no external asset dependency for its illustrations or text.
+
+The source review used the Missouri Department of Conservation field guide, Pennsylvania Game Commission species material, MassWildlife, Cornell Lab and species-specific Beartracker references. Several track lengths are approximate field ranges, with substrate, age and whether the full heel registers affecting the apparent print. Seven species-specific scat image galleries are linked with source attribution and need connectivity. No outside photographs were copied into the app. [MDC Field Guide](https://mdc.mo.gov/discover-nature/field-guide/white-tailed-deer) · [Pennsylvania wildlife](https://www.pa.gov/agencies/pgc/wildlife/discover-pa-wildlife) · [Cornell Ruffed Grouse](https://www.allaboutbirds.org/guide/Ruffed_Grouse/lifehistory) · [Beartracker scat galleries](https://www.bear-tracker.com/animalscat.html)
+
+Eight focused browser tests passed in mobile and desktop Chromium, covering all 18 profiles and rendered illustrations, scientific-name search, existing guide navigation, credited tree photography and Outdoor Attractions. The production build passed. The staged production build activated both service workers and passed a disconnected reload, reopened the guide, rendered the images and preserved synthetic saved records. No physical handset was used.
+
+The published production HTML, guide module and service workers matched the release. On the live site, mobile Chromium opened Tracks & Signs, displayed all 18 illustrated tiles, opened Ruffed Grouse details and found Fisher by scientific name.
+
+Source commit `60918de`. Production commit `fd5a302`. Rollback tag `rollback-1.3.24` points to `687b2e4`. [Production](https://wgkimmel-coder.github.io/PA-HuntScout/) · [Rollback tag](https://github.com/wgkimmel-coder/PA-HuntScout/tree/rollback-1.3.24)
+
 ## Production 1.3.24 · Pennsylvania Outdoor Attractions
 
 Added seven default-off categories in Layers → Outdoor Attractions. State Parks draws DCNR park locations and general park boundaries. Hiking Trails and Trailheads draws park hiking routes marked for public use and DCNR State Forest hiking-access points. Campgrounds covers mapped State Park campground entrances. Natural Attractions covers mapped State Forest natural areas. Water Recreation covers mapped State Park boat launches. Waterfalls includes 91 named geographic points from the November 2, 2026 USGS Pennsylvania GNIS extract. Scenic Overlooks starts with Canyon Vista and Hyner View, cross-checked against DCNR visitor information.
