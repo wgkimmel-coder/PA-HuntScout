@@ -1856,6 +1856,21 @@ function propertyBoundary(name){
   r[0][0]===r.at(-1)[0]&&r[0][1]===r.at(-1)[1])))return null;
  return geometry;
 }
+function bindSavedWaypointPopup(marker,name,position,record,onDeleted){
+ const popup=guidePopup(name,position);
+ if(record&&!isolatedPreview&&window.parent!==window&&typeof window.parent.deleteSavedWaypoint==='function'){
+  const remove=document.createElement('button');
+  remove.type='button';
+  remove.className='deleteWaypointAction';
+  remove.textContent='Delete Waypoint';
+  const expected=JSON.stringify(record.point);
+  remove.onclick=()=>{
+   if(window.parent.deleteSavedWaypoint(record.index,expected))onDeleted();
+  };
+  popup.append(remove);
+ }
+ marker.bindPopup(popup);
+}
 function renderSavedProperty(fit){
  propertyLayer.clearLayers();
  const name=propertySelect.value;
@@ -1869,18 +1884,9 @@ function renderSavedProperty(fit){
  for(const {point:p,index} of points){
   const position=[Number(p.lat),Number(p.lon??p.lng)];
   extent.extend(position);
-  const popup=guidePopup(String(p.name||'Saved waypoint')+' · '+String(p.category||'Waypoint'),position);
-  const marker=L.marker(position,{icon:pinIcon('#327bd1'),bubblingMouseEvents:false,zIndexOffset:500})
-   .bindPopup(popup).addTo(propertyLayer);
-  if(!isolatedPreview&&window.parent!==window&&typeof window.parent.deleteSavedWaypoint==='function'){
-   const remove=document.createElement('button');
-   remove.type='button';
-   remove.textContent='Delete Waypoint';
-   remove.onclick=()=>{
-    if(window.parent.deleteSavedWaypoint(index,JSON.stringify(p)))propertyLayer.removeLayer(marker);
-   };
-   popup.append(remove);
-  }
+  const marker=L.marker(position,{icon:pinIcon('#327bd1'),bubblingMouseEvents:false,zIndexOffset:500}).addTo(propertyLayer);
+  bindSavedWaypointPopup(marker,String(p.name||'Saved waypoint')+' · '+String(p.category||'Waypoint'),position,{index,point:p},
+   ()=>propertyLayer.removeLayer(marker));
  }
  const geometry=propertyBoundary(name);
  if(geometry){
@@ -2239,10 +2245,10 @@ keystoneFieldLayout.initializeMobile({
  getFieldPoint:()=>fieldPoint,
  saveFieldMark:productionMap?(name,point)=>{
   if(window.parent===window||typeof window.parent.saveFieldMark!=='function')throw Error('Open the main app to save a waypoint.');
-  window.parent.saveFieldMark(name,point,activeProperty);
+  return window.parent.saveFieldMark(name,point,activeProperty);
  }:null,
  openFieldRecords:productionMap?screen=>window.parent.openFieldRecords?.(screen):null,
- guidePopup,
+ bindSavedWaypointPopup,
  getScoutStatus:()=>({hasArea:areaChosen,hasStart:Boolean(startPoint),hasResults:Boolean(activeScan)}),
 });
 map.invalidateSize({pan:false});

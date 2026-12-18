@@ -742,6 +742,37 @@ test('saved waypoint popup confirms deletion without changing other records',asy
   expect(await records()).toEqual(remaining);
 });
 
+test('a newly saved map mark offers the same confirmed deletion as a property waypoint',async({page},testInfo)=>{
+  test.skip(testInfo.project.name!=='mobile','Exercises the mobile Mark workflow');
+  await setup(page,route=>route.abort());
+  await page.route('**/huntscout-preview.html?**',async route=>{
+    const response=await route.fetch();
+    const html=await response.text();
+    await route.fulfill({response,body:html.replace('<html','<html data-production-map')});
+  });
+  await page.goto('/');
+  const frame=page.frameLocator('#sharedMap');
+  const field=await (await frame.locator('#topo').elementHandle()).ownerFrame();
+  await expect.poll(()=>field.evaluate(()=>typeof map?.fire==='function')).toBe(true);
+  await field.evaluate(()=>{map.setView([40.628,-76.388],14,{animate:false});map.fire('click',{latlng:L.latLng(40.628,-76.388)})});
+  await frame.locator('#mobileMark').tap();
+  await frame.locator('#mobileMarkName').fill('New saved fixture');
+  await frame.locator('#mobileMarkSave').tap();
+  const popup=frame.locator('.leaflet-popup');
+  const remove=popup.getByRole('button',{name:'Delete Waypoint',exact:true});
+  await expect(remove).toBeInViewport();
+  await expect(popup.getByRole('button',{name:'Navigate here'})).toBeVisible();
+  await expect(popup.getByRole('link',{name:'Drive Here'})).toBeVisible();
+  const read=()=>page.evaluate(()=>JSON.parse(localStorage.getItem('pahuntscout1')).points);
+  page.once('dialog',dialog=>dialog.dismiss());
+  await remove.tap();
+  expect(await read()).toMatchObject([{name:'New saved fixture'}]);
+  page.once('dialog',dialog=>dialog.accept());
+  await remove.tap();
+  await expect(popup).toHaveCount(0);
+  expect(await read()).toEqual([]);
+});
+
 test('renders boundaries, labels, trout and access, retaining a layer after a failed refresh',async({page})=>{
   let step=0;
   const errors=await setup(page,(route,url)=>{

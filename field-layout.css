@@ -440,3 +440,7 @@ dialog form{float:right;margin-left:5px}
  font-size:14px;font-weight:700;white-space:nowrap;pointer-events:none;
 }
 .leaflet-tooltip-top.measureDistance::before{border-top-color:#f7d34a}
+
+.leaflet-popup-content .deleteWaypointAction{
+ display:block;margin:6px 0;min-height:44px;
+}
