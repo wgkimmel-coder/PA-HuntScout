@@ -712,6 +712,36 @@
      return treePanel;
     },()=>photoThumbnail(tree.photos[0].src))),
   };
+  const tracks={
+   title:'Tracks & Signs',icon:'🐾',tone:'moss',
+   children:[...keystoneTracks.profiles].sort((a,b)=>a.name.localeCompare(b.name)).map(profile=>
+    article(profile.name,[profile.taxon,profile.name==='Groundhog'?'woodchuck':'',profile.name==='Whitetail deer'?'white-tailed deer':''].join(' '),()=>{
+     const panel=document.createElement('section');
+     const scientific=document.createElement('p');
+     const taxon=document.createElement('i');
+     taxon.textContent=profile.taxon;
+     scientific.append(taxon);
+     const figure=document.createElement('figure');
+     figure.className='guide-tree-photo';
+     const caption=document.createElement('figcaption');
+     caption.textContent='Original field illustration. Tracks face upward. Shapes are schematic and are not to scale.';
+     figure.append(keystoneTracks.svgImage(profile),caption);
+     panel.append(scientific,figure,fieldList([
+      ['Track size',profile.size],['Front and hind identification',profile.marks],
+      ['Walking and running patterns',profile.gait],['Scat',profile.scat],
+      ['Other signs',profile.signs],['Common look-alikes',profile.similar],
+     ]));
+     const caution=document.createElement('p');
+     caution.textContent='Measure length along the track without claw marks unless the reference specifies otherwise. Mud and snow distort prints. Check several signs together and avoid touching droppings or disturbing dens.';
+     panel.append(caution,officialLink('Species and identification reference',profile.source));
+     if(profile.scatReference){
+      const photo=document.createElement('p');
+      photo.append(officialLink('Scat photographs · Beartracker',profile.scatReference));
+      panel.append(photo);
+     }
+     return panel;
+    },()=>keystoneTracks.svgImage(profile))),
+  };
   const campEntry=name=>campArticle(campcraft.find(entry=>entry[0]===name));
   // Retain archived topics in source; only active topics enter the guide and search index.
   const guideTopics=[
@@ -734,9 +764,10 @@
     },()=>photoThumbnail('field-guide-photos/'+plant.photo)))},
    mushrooms,
    trees,
+   tracks,
    {...campEntry('Food'),title:'Camp food',icon:'🥣',tone:'bark'},
   ];
-  const activeTopics=new Set(['PA Regulations','Wild Edibles','Mushrooms','Tree Identification']);
+  const activeTopics=new Set(['PA Regulations','Wild Edibles','Mushrooms','Tree Identification','Tracks & Signs']);
   const home={title:'Field guide',children:guideTopics.filter(topic=>activeTopics.has(topic.title))};
 
   const list=document.getElementById('guideBrowse');
