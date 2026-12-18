@@ -143,6 +143,64 @@ test('3D Terrain loads on demand and closes safely if the renderer fails',async(
   await expect(page.locator('#topo')).toBeVisible();
 });
 
+test('local KML and KMZ imports render, persist, toggle and delete independently',async({page})=>{
+  await setup(page,route=>route.abort());
+  const records='{"points":[{"name":"Untouched waypoint","lat":40.5,"lon":-76.5}],"logs":[{"notes":"Untouched journal"}],"properties":[{"name":"Untouched property"}]}';
+  await page.addInitScript(value=>{
+    if(localStorage.getItem('pahuntscout1')===null)localStorage.setItem('pahuntscout1',value);
+  },records);
+  await page.goto(preview);
+  const openLayers=()=>page.getByRole('button',{name:'Layers',exact:true}).click();
+  const section=page.locator('.kmlImports');
+  const disclosure=section.getByText('Import KML/KMZ',{exact:true});
+  const upload=section.getByLabel('Choose KML or KMZ file');
+  const point=page.locator('#topo path.kmlImportPoint');
+  const paths=page.locator('#topo path[stroke="#45d1ed"]:not(.kmlImportPoint)');
+  const kml=`<kml xmlns="http://www.opengis.net/kml/2.2"><Document>
+    <Placemark><name>Water stop</name><description><![CDATA[<b>Bring a filter</b><script>window.kmlExecuted=true</script>]]></description><Point><coordinates>-76.389,40.629</coordinates></Point></Placemark>
+    <Placemark><name>Footpath</name><MultiGeometry><LineString><coordinates>-76.405,40.62 -76.4,40.622</coordinates></LineString></MultiGeometry></Placemark>
+    <Placemark><name>Area</name><Polygon><outerBoundaryIs><LinearRing><coordinates>-76.403,40.632 -76.4,40.632 -76.4,40.635 -76.403,40.632</coordinates></LinearRing></outerBoundaryIs></Polygon></Placemark>
+  </Document></kml>`;
+  await openLayers();
+  await disclosure.click();
+  await upload.setInputFiles({name:'Tremont.kml',mimeType:'application/vnd.google-earth.kml+xml',buffer:Buffer.from(kml)});
+  await expect(point).toHaveCount(1);
+  await expect(paths).toHaveCount(2);
+  const center=await page.evaluate(()=>map.getCenter());
+  expect(center.lat).toBeCloseTo(40.628,2);
+  expect(center.lng).toBeCloseTo(-76.397,2);
+  await point.click();
+  await expect(page.locator('.kmlImportPopup')).toContainText('Water stop');
+  await expect(page.locator('.kmlImportPopup')).toContainText('Bring a filter');
+  await expect(page.locator('.kmlImportPopup')).not.toContainText('window.kmlExecuted');
+  expect(await page.evaluate(()=>window.kmlExecuted)).toBeUndefined();
+  await openLayers();
+  await upload.setInputFiles({name:'Camp.kmz',mimeType:'application/vnd.google-earth.kmz',buffer:Buffer.from('UEsDBBQAAAAIAK4Kkl3MSRH/lQAAANYAAAAHAAAAZG9jLmttbE2OUQrCMBBEr1L6rdlSQwVZA4IHKN4gpFsbmmxCEq3H14pgf+fNDA9n76qXd5zP9VRKPAEsyyJCJL7bLJgKfBrQirZWeA3m4YmLwt5pQ16nWSFrT+qSzGSfVBntI8I3woGySTYWG1jdSA9VGEdnmRC2BPtg10cTQhos60JZ7Y+dkM1hJxvRSYmwZQi/AWwc4G+26qo3UEsBAhQDFAAAAAgArgqSXcxJEf+VAAAA1gAAAAcAAAAAAAAAAAAAAIABAAAAAGRvYy5rbWxQSwUGAAAAAAEAAQA1AAAAugAAAAAA','base64')});
+  await expect(point).toHaveCount(2);
+  await page.reload();
+  await expect(point).toHaveCount(2);
+  await expect(paths).toHaveCount(2);
+  await openLayers();
+  await disclosure.click();
+  await section.getByRole('checkbox',{name:'Tremont.kml',exact:true}).uncheck();
+  await expect(paths).toHaveCount(0);
+  await expect(point).toHaveCount(1);
+  await page.reload();
+  await expect(point).toHaveCount(1);
+  await expect(paths).toHaveCount(0);
+  await openLayers();
+  await disclosure.click();
+  await section.getByRole('checkbox',{name:'Tremont.kml',exact:true}).check();
+  await section.getByRole('button',{name:'Delete imported layer Camp.kmz',exact:true}).click();
+  await expect(paths).toHaveCount(2);
+  await expect(point).toHaveCount(1);
+  await upload.setInputFiles({name:'invalid.kml',mimeType:'application/vnd.google-earth.kml+xml',buffer:Buffer.from('<!DOCTYPE kml><kml/>')});
+  await expect(section.getByRole('status')).toContainText('document types');
+  await page.reload();
+  await expect(point).toHaveCount(1);
+  expect(await page.evaluate(()=>localStorage.getItem('pahuntscout1'))).toBe(records);
+});
+
 test('desktop field navigation retains the map and accessible controls',async({page},testInfo)=>{
   test.skip(testInfo.project.name==='mobile','Desktop navigation is retained at desktop sizes');
   const errors=await setup(page,route=>route.fulfill({json:collection([])}));

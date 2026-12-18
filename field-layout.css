@@ -421,3 +421,11 @@ dialog form{float:right;margin-left:5px}
 #terrainViewer button{min-height:44px}
 #terrainViewer iframe{display:block;flex:1;width:100%;min-height:0;border:0}
 #terrainViewerOffline{padding:0 10px}
+
+.kmlImports{padding:8px 4px}
+.kmlImports summary{cursor:pointer;font-weight:600}
+.kmlImports input[type=file]{max-width:100%}
+.kmlImportRow{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-top:6px}
+.kmlImportRow label{display:flex;align-items:center;gap:4px;min-width:0;overflow-wrap:anywhere}
+.kmlImportPopup{overflow-wrap:anywhere}
+.kmlImportPopup p{white-space:pre-wrap;max-height:12em;overflow:auto}
