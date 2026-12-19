@@ -327,6 +327,56 @@ test('Elevation Profile draws a route and reports estimated and missing terrain'
   expect(await page.evaluate(()=>measuring)).toBe(false);
 });
 
+test('Historical Imagery switches years and reports missing coverage without changing map state',async({page})=>{
+  await setup(page,route=>route.abort());
+  const requests=[];
+  const full='iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVQI12NgaGD4DwAChAGAAQA5ZwAAAABJRU5ErkJggg==';
+  const empty='iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAAC0lEQVQI12NgAAIAAAUAAeImBZsAAAAASUVORK5CYII=';
+  await page.route('https://imagery.pasda.psu.edu/**',route=>{
+    const url=new URL(route.request().url());
+    requests.push(url);
+    return route.fulfill({contentType:'image/png',body:Buffer.from(url.pathname.includes('2004')?empty:full,'base64')});
+  });
+  await page.goto(preview);
+  const view=await page.evaluate(()=>{
+    map.setView([40.628,-76.388],14,{animate:false});
+    L.marker(map.getCenter(),{title:'Existing marker'}).addTo(map);
+    return [map.getCenter(),map.getZoom()];
+  });
+  await page.getByRole('button',{name:'Layers',exact:true}).click();
+  const toggle=page.getByLabel('Historical Imagery',{exact:true});
+  const year=page.getByLabel('Acquisition year');
+  const opacity=page.getByRole('slider',{name:'Historical imagery opacity'});
+  const image=page.locator('img[alt*="historical aerial imagery"]');
+  const status=page.locator('.historicalStatus');
+  await expect(toggle).not.toBeChecked();
+  await expect(year).toBeHidden();
+  expect(requests).toHaveLength(0);
+  await toggle.check();
+  await expect(year).toHaveValue('2024');
+  await expect(status).toHaveText('USDA NAIP 2024 · PASDA');
+  await expect(image).toHaveCount(1);
+  await opacity.fill('30');
+  await expect(image).toHaveCSS('opacity','0.3');
+  await year.selectOption('2004');
+  await expect(status).toContainText('No coverage');
+  await expect(image).toHaveCount(0);
+  await year.selectOption('2017');
+  await expect(status).toHaveText('USDA NAIP 2017 · PASDA');
+  await expect(image).toHaveCSS('opacity','0.3');
+  expect(requests.map(url=>url.pathname.split('/').at(-3))).toEqual(['NAIP2024','NAIP2004_WEB','NAIP2017WEB']);
+  // Mobile menu resize can round the Leaflet center by a fraction of a pixel.
+  const after=await page.evaluate(([center,zoom])=>({
+    zoom:map.getZoom(),offset:map.project(map.getCenter(),zoom).distanceTo(map.project(center,zoom)),
+  }),view);
+  expect(after.zoom).toBe(view[1]);
+  expect(after.offset).toBeLessThan(1);
+  await expect(page.locator('[title="Existing marker"]')).toHaveCount(1);
+  await toggle.uncheck();
+  await expect(year).toBeHidden();
+  await expect(image).toHaveCount(0);
+});
+
 test('Hunter Access distinguishes tiers and links only mapped parking',async({page})=>{
   await setup(page,route=>route.abort());
   const calls=[];

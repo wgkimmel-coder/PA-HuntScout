@@ -487,3 +487,11 @@ dialog.attractionDialog button{margin-top:10px;min-height:44px}
 #elevationPanel .elevationActions > div{display:flex;gap:6px}
 #elevationPanel button{min-height:44px;padding:4px 10px}
 #elevationPanel [hidden]{display:none}
+
+.historicalSettings:not([hidden]){display:grid;gap:6px;padding:4px 8px;font-size:.85rem}
+.historicalSettings label{display:flex;align-items:center;flex-wrap:wrap;gap:6px}
+.historicalSettings input[type=range]{min-width:100px}
+.historicalStatus{
+ padding:4px 7px;border-radius:4px;background:#26362b;color:#fff;font-weight:600;
+ max-width:calc(100vw - 24px);
+}
