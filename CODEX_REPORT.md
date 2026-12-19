@@ -1,5 +1,17 @@
 # Keystone Fieldcraft development report
 
+## Production 1.3.29 · Hunter Access
+
+Hunter Access is off by default under Layers → Hunting. At zoom 12 or closer, it queries the visible map extent for current PGC agreements covering big and small game, waterfowl, and trapping. Open Access, Reservation Required, and Landowner Permission Required have distinct colors. Identical boundaries are grouped and activity-specific tiers and restrictions are shown individually. The popup uses the active PGC property reference for acreage and designated parking. Drive Here is offered only for confirmed parking coordinates. Official reservation and permission links open PGC's site. Posted rules and current agreements govern entry.
+
+The current PGC public map provides attribution and modification terms. The layer credits PGC and discloses the coordinate rounding and grouping in the display. The separate legacy service expressly restricts reuse and was excluded. Source queries returned agreement, acreage and parking data, with records dated December 19, 2026 UTC. Source record dates describe the data, and do not establish agreement validity. The trapping source did not support querying a reliable date field. Missing acreage, parking or restrictions are labeled. Parking results are limited to the visible map extent. Reservation and permission pages resolved without submitting any information. [Current PGC web map and terms](https://www.arcgis.com/home/item.html?id=8474d534df964cc2a00b2a29eaa0a79e) · [PGC Hunter Access rules](https://www.pa.gov/agencies/pgc/landowner-resources/hunter-access-program/for-hunters.html)
+
+The production build, six focused Node tests and eight focused mobile and desktop Chromium tests passed. The staged mobile build rendered a real agreement near Tremont and verified acreage, designated parking, the Drive Here link, reservation link, and toggle-off cleanup. Browser tests used device emulation.
+
+GitHub Pages run `50528650179` succeeded. Public HTML, the release-specific map entry, Hunter Access module and service workers matched the staged build. The live mobile browser test repeated the Tremont-area interaction with official PGC data, then verified the layer cleared on toggle-off. No reservation was submitted. [GitHub Pages deployment](https://github.com/wgkimmel-coder/PA-HuntScout/actions/runs/50528650179)
+
+Source commit `8e79739`. Production commit `63d7773`. Rollback tag `rollback-1.3.28` points to `69a93c9`. [Production](https://wgkimmel-coder.github.io/PA-HuntScout/) · [Rollback](https://github.com/wgkimmel-coder/PA-HuntScout/tree/rollback-1.3.28)
+
 ## Production 1.3.28 · Stream Conditions
 
 Added Stream Conditions under Layers → Fishing, off by default. The overlay queries the USGS Water Data OGC API v1 without an API key or app infrastructure. At zoom 10 or higher, requests are limited to the visible extent and latest temperature, flow and gauge-height series reporting within the past 30 days. Site metadata restricts the markers to Pennsylvania stream gauges. An in-memory cache, debounced viewport requests and a zoom-in message for transfer limits constrain network use. Legacy Water Services returned HTTP 503 in the initial probe and is not used. [USGS Water Data API](https://api.waterdata.usgs.gov/docs/ogcapi/) · [USGS API keys and limits](https://api.waterdata.usgs.gov/docs/ogcapi/keys/)
