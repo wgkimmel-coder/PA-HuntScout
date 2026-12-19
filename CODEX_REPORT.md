@@ -1,5 +1,17 @@
 # Keystone Fieldcraft development report
 
+## Production 1.3.30 · Elevation Profile
+
+Map Tools → Elevation Profile draws a temporary route using map taps and the existing Measure tool's geographic distance calculation. Finish graphs USGS 3DEP elevations with distance, start and end elevation, high and low, and estimated ascent and descent. Clear resets the route for more input. Close removes it. The tool creates no saved record.
+
+The profile reuses the existing georeferenced 10 m elevation adapter and compatible offline elevation coverage when available. It includes each route vertex and samples at intervals of at most 20 m. Between cell centers it interpolates the elevation. Median smoothing and a 3 m reversal threshold reduce spurious climb and descent totals. Missing samples leave graph gaps and suppress cumulative ascent and descent. The tool limits requests to 24 terrain grids with three concurrent loads. [USGS 3DEP](https://www.usgs.gov/3d-elevation-program)
+
+The production build passed. Three unit tests verified route geometry, raster coordinates, and noise filtering. Eight focused mobile and desktop browser tests passed, covering the new tool and existing Measure, Hunter Access, and Stream Conditions functionality. Tests used device emulation. The staged Tremont route measured 356 yd versus 356.30 yd calculated separately from the three tap coordinates. Its start was 779 ft versus 780.59 ft at the nearby rounded coordinate in the separate USGS point query. The endpoint comparison request timed out. The profile displayed a 779 ft high, 756 ft low, zero filtered ascent, and 21 ft filtered descent. [USGS Elevation Point Query Service](https://epqs.nationalmap.gov/v1/docs/)
+
+GitHub Pages deployment `50530130510` succeeded. Published HTML, the release-specific map entry, module and service workers matched the staged build. On the public URL, the mobile emulator tapped the route, rendered the live 3DEP profile, then verified Clear and Close. No physical handset was used. [GitHub Pages deployment](https://github.com/wgkimmel-coder/PA-HuntScout/actions/runs/50530130510)
+
+Source commit `5765128`. Production commit `d5f8767`. Rollback tag `rollback-1.3.29` points to `63d7773`. [Production](https://wgkimmel-coder.github.io/PA-HuntScout/) · [Rollback](https://github.com/wgkimmel-coder/PA-HuntScout/tree/rollback-1.3.29)
+
 ## Production 1.3.29 · Hunter Access
 
 Hunter Access is off by default under Layers → Hunting. At zoom 12 or closer, it queries the visible map extent for current PGC agreements covering big and small game, waterfowl, and trapping. Open Access, Reservation Required, and Landowner Permission Required have distinct colors. Identical boundaries are grouped and activity-specific tiers and restrictions are shown individually. The popup uses the active PGC property reference for acreage and designated parking. Drive Here is offered only for confirmed parking coordinates. Official reservation and permission links open PGC's site. Posted rules and current agreements govern entry.
