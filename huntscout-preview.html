@@ -294,7 +294,7 @@
 <section id="guideRegulationUpdates" aria-label="Regulation updates"></section>
 </div>
 </dialog>
-<script src="field-layout.js"></script><script src="vendor/astronomy-engine-2.1.19.js"></script><script src="field-deer-forecast.js"></script><script src="field-slope.js"></script><script src="field-offline.js"></script><script src="field-records.js"></script><script src="field-kml.js"></script><script src="field-drive.js"></script><script src="field-attractions.js"></script><script src="field-stream-conditions.js"></script><script src="field-plants.js"></script><script src="field-mushrooms.js"></script><script src="field-regulation-update.js"></script><script src="field-shelters.js"></script><script src="field-trees.js"></script><script src="field-tracks.js"></script><script src="field-guide.js"></script><script src="field-gps.js"></script><script src="field-tracks-recording.js"></script><script src="field-location.js"></script><script src="field-orientation.js"></script><script src="scouting-geometry.js"></script><script src="whitetail-scouting.js"></script><script>// USGS experimental adapter. Decoder injected; no storage or production access.
+<script src="field-layout.js"></script><script src="vendor/astronomy-engine-2.1.19.js"></script><script src="field-deer-forecast.js"></script><script src="field-slope.js"></script><script src="field-offline.js"></script><script src="field-records.js"></script><script src="field-kml.js"></script><script src="field-drive.js"></script><script src="field-attractions.js"></script><script src="field-stream-conditions.js"></script><script src="field-hunter-access.js"></script><script src="field-plants.js"></script><script src="field-mushrooms.js"></script><script src="field-regulation-update.js"></script><script src="field-shelters.js"></script><script src="field-trees.js"></script><script src="field-tracks.js"></script><script src="field-guide.js"></script><script src="field-gps.js"></script><script src="field-tracks-recording.js"></script><script src="field-location.js"></script><script src="field-orientation.js"></script><script src="scouting-geometry.js"></script><script src="whitetail-scouting.js"></script><script>// USGS experimental adapter. Decoder injected; no storage or production access.
 const scoutRetired=document.documentElement.hasAttribute('data-scout-retired');
 const terrainContextCells=4,terrainProfileMeters=40;
 function elevationRequest({east,north,radius=457.2,spacing=10}){
@@ -1662,8 +1662,14 @@ const attractions=keystoneAttractions.create({L,map,vectorOverlay,reportLayer,ex
   if(!exploreMode||drawing||measuring||settingStart){map.fire('click',{latlng:point});return}
   showMapDetails(point,content(),'Outdoor attraction details');
  }});
+const hunterAccess=keystoneHunterAccess.create({L,map,arcQuery,queryLayers,reportLayer,driveLink:keystoneDrive.driveLink,
+ openDetails:(point,content)=>{
+  if(!exploreMode||drawing||measuring||settingStart){map.fire('click',{latlng:point});return}
+  showMapDetails(point,content(),'Hunter Access');
+ }});
 const overlayChoices={
  ...attractions,
+ 'Hunter Access':hunterAccess.layer,
  'Stream Conditions':keystoneStreamConditions.create({L,map,reportLayer,openDetails:(point,content)=>{
   if(!exploreMode||drawing||measuring||settingStart){map.fire('click',{latlng:point});return}
   showMapDetails(point,content(),'Stream Conditions');
@@ -1792,12 +1798,12 @@ window.addEventListener('message',event=>{
 keystoneFieldLayout.groupLayers(map,layersContainer,{
  Terrain:['USGS contours','Terrain shading','Slope Angle','USGS hydrography'],
  Weather:['Wind','Forecast'],
- Hunting:['PA State Game Lands','PA State Forests','DCNR State Forest trails and access','PA Wildlife Management Units','PGC parking and gates','PGC roads and trails (preview)','PGC pheasant allocation sites'],
+ Hunting:['Hunter Access','PA State Game Lands','PA State Forests','DCNR State Forest trails and access','PA Wildlife Management Units','PGC parking and gates','PGC roads and trails (preview)','PGC pheasant allocation sites'],
  Fishing:['Stream Conditions','Trout — stocked waters','Trout — stocked sections','PFBC Best Fishing Waters','Trout — Class A wild streams','Trout — natural reproduction','Trout — wilderness streams','Fishing and boating access','Fishing special regulations'],
  'Outdoor Attractions':Object.keys(attractions),
  Habitat:['Wildlife Habitat','USGS land cover (2021)','State Forest openings','PGC ponds and wetlands (preview)'],
  'Motorized Recreation and Camping':['DCNR deer-season access roads','USFS full-size vehicle roads','USFS designated ATV trails','DCNR designated motorized campsites','DCNR designated primitive sites']
-},{'Wildlife Habitat':wildlifeHabitat.settings,'Slope Angle':terrainOption});
+},{'Hunter Access':hunterAccess.legend,'Wildlife Habitat':wildlifeHabitat.settings,'Slope Angle':terrainOption});
 // Prevent quick successive menu taps from reaching Leaflet's double-tap zoom handler.
 L.DomEvent.on(layersContainer,'click dblclick',L.DomEvent.stopPropagation);
 map.on('click',()=>{if(!keystoneFieldLayout.isMobile())showLayers(false)});

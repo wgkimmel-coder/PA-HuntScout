@@ -292,6 +292,66 @@ test('Measure shows cumulative geographic distance and clears its map label',asy
   expect(await page.evaluate(()=>measureLine.getLatLngs())).toEqual([]);
 });
 
+test('Hunter Access distinguishes tiers and links only mapped parking',async({page})=>{
+  await setup(page,route=>route.abort());
+  const calls=[];
+  await page.route('https://pgcgis.pa.gov/arcgis/rest/services/LRO/**',route=>{
+    const url=new URL(route.request().url()),id=Number(url.pathname.split('/').at(-2));
+    calls.push(url);
+    if(id===900)return route.fulfill({json:collection([boundary({
+      GISUnitID:1002115,TierType:'Tier 2',Restrictions:'Archery only',SundayHunt:'No',
+    })])});
+    if(id===902)return route.fulfill({json:collection([boundary({
+      GISUnitID:1002115,TierType:'Tier 3',Restrictions:'Observe posted areas',
+    })])});
+    if(id===901)return route.fulfill({json:collection([])});
+    if(id===300)return route.fulfill({json:collection([{type:'Feature',geometry:null,properties:{unit_id:1002115,area_ac:90.3}}])});
+    if(id===100)return route.fulfill({json:collection([
+      feature('Point',[-76.385,40.625],{unit_id:1002115,parking_area_name:'Designated parking',
+        latitude:40.625,longitude:-76.385}),
+      feature('Point',[-76.385,40.625],{unit_id:999,parking_area_name:'Unrelated parking',
+        latitude:40.625,longitude:-76.385}),
+    ])});
+    return route.abort();
+  });
+  await page.goto(preview);
+  await page.evaluate(()=>map.setView([40.628,-76.388],14));
+  const layers=page.getByRole('button',{name:'Layers',exact:true});
+  await layers.click();
+  const toggle=page.getByLabel('Hunter Access',{exact:true});
+  await expect(toggle).not.toBeChecked();
+  expect(calls).toHaveLength(0);
+  await toggle.check();
+  const legend=page.locator('.hunterAccessLegend');
+  await expect(legend).toContainText('Open Access');
+  await expect(legend).toContainText('Reservation Required');
+  await expect(legend).toContainText('Landowner Permission Required');
+  const close=async()=>{
+    if(await compact(page))await page.getByRole('button',{name:'Back to map',exact:true}).click();
+    else await layers.click();
+  };
+  await close();
+  const shape=page.locator('#topo path[stroke="#54afe1"]');
+  await expect(shape).toHaveCount(1);
+  await shape.click();
+  const popup=(await compact(page))?page.getByRole('dialog',{name:'Hunter Access'}):page.locator('.leaflet-popup');
+  await expect(popup).toContainText('Big or small game · Reservation Required');
+  await expect(popup).toContainText('Waterfowl · Landowner Permission Required');
+  await expect(popup).toContainText('Restrictions: Archery only');
+  await expect(popup).toContainText('Mapped property acreage: 90.3 ac');
+  await expect(popup).not.toContainText('Unrelated parking');
+  await expect(popup.getByRole('link',{name:'Drive Here'})).toHaveAttribute('href',
+    'https://www.google.com/maps/dir/?api=1&destination=40.625%2C-76.385&travelmode=driving');
+  await expect(popup.getByRole('link',{name:'Open PGC reservations'})).toHaveAttribute('href',
+    'https://pgcdatacollection.pa.gov/HunterAccessProgram/Reservation/Index/1002115GT1');
+  expect(calls.every(url=>url.searchParams.has('geometry'))).toBe(true);
+  await page.getByRole('button',{name:'Close popup'}).click();
+  await layers.click();
+  await toggle.uncheck();
+  await close();
+  await expect(shape).toHaveCount(0);
+});
+
 test('Stream Conditions shows actual units, stale readings and same-gauge trends',async({page})=>{
   await setup(page,route=>route.abort());
   const now=Date.now(),calls=[];
