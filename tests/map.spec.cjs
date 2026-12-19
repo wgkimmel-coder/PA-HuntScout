@@ -292,6 +292,41 @@ test('Measure shows cumulative geographic distance and clears its map label',asy
   expect(await page.evaluate(()=>measureLine.getLatLngs())).toEqual([]);
 });
 
+test('Elevation Profile draws a route and reports estimated and missing terrain',async({page})=>{
+  await setup(page,route=>route.abort());
+  await page.goto(preview);
+  await page.evaluate(()=>{
+    map.setView([40.63,-76.378],13);
+    loadElevation=async({east,north})=>{
+      const grid=Array.from({length:105},(_,row)=>Array(105).fill(300-row));
+      return {bbox:[east-525,north-525,east+525,north+525],spacing:10,grid};
+    };
+  });
+  await fieldTool(page,'#elevationOpen');
+  const panel=page.getByRole('region',{name:'Elevation profile'});
+  const finish=panel.getByRole('button',{name:'Finish'});
+  const add=point=>page.evaluate(point=>map.fire('click',{latlng:L.latLng(point)}),point);
+  await expect(finish).toBeDisabled();
+  await add([40.628,-76.388]);
+  await add([40.629,-76.388]);
+  await add([40.629,-76.387]);
+  await finish.click();
+  await expect(panel).toContainText(/Distance 214 yd.*Start.*End.*High.*Low.*Ascent.*Descent/);
+  await expect(panel.getByRole('img')).toBeVisible();
+  await panel.getByRole('button',{name:'Clear'}).click();
+  await expect(finish).toBeDisabled();
+  await expect(panel.getByRole('img')).toBeHidden();
+  await page.evaluate(()=>{loadElevation=async()=>{throw Error('unavailable')}});
+  await add([40.628,-76.388]);
+  await add([40.629,-76.388]);
+  await finish.click();
+  await expect(panel).toContainText('Ascent and descent unavailable');
+  await expect(panel.getByRole('img')).toBeHidden();
+  await panel.getByRole('button',{name:'Close'}).click();
+  await expect(panel).toBeHidden();
+  expect(await page.evaluate(()=>measuring)).toBe(false);
+});
+
 test('Hunter Access distinguishes tiers and links only mapped parking',async({page})=>{
   await setup(page,route=>route.abort());
   const calls=[];
