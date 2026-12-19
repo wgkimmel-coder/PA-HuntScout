@@ -472,3 +472,5 @@ dialog.attractionDialog button{margin-top:10px;min-height:44px}
  border-radius:50%;background:#1e5875;color:#fff;box-shadow:0 1px 4px #222;
  font-size:21px;font-weight:700;
 }
+
+.hunterAccessLegend span{display:block;border-left:4px solid;padding-left:6px;margin:4px 0;font-size:.85rem}
