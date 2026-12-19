@@ -1,4 +1,4 @@
-<!doctype html><html lang="en" data-isolated-preview data-shell-version="0c57c0d1b8c9fdf7ba25" data-scout-retired data-production-map><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Keystone Fieldcraft</title><link rel="stylesheet" href="field-layout.css?v=0c57c0d1b8c9fdf7ba25"><link rel="stylesheet" href="assets/leaflet.css?v=0c57c0d1b8c9fdf7ba25"><script src="assets/leaflet.js?v=0c57c0d1b8c9fdf7ba25"></script><script src="vendor/leaflet-rotate.js?v=0c57c0d1b8c9fdf7ba25"></script><script src="assets/proj4.js?v=0c57c0d1b8c9fdf7ba25"></script><header><h1>Keystone Fieldcraft</h1></header><main id="workspace"><div id="mapPane"><div id="topo"></div><div id="scanProgress" role="status" aria-live="polite" hidden><span id="scanStage">Preparing analysis…</span></div>
+<!doctype html><html lang="en" data-isolated-preview data-shell-version="a573261934dcbc40bb7c" data-scout-retired data-production-map><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Keystone Fieldcraft</title><link rel="stylesheet" href="field-layout.css?v=a573261934dcbc40bb7c"><link rel="stylesheet" href="assets/leaflet.css?v=a573261934dcbc40bb7c"><script src="assets/leaflet.js?v=a573261934dcbc40bb7c"></script><script src="vendor/leaflet-rotate.js?v=a573261934dcbc40bb7c"></script><script src="assets/proj4.js?v=a573261934dcbc40bb7c"></script><header><h1>Keystone Fieldcraft</h1></header><main id="workspace"><div id="mapPane"><div id="topo"></div><div id="scanProgress" role="status" aria-live="polite" hidden><span id="scanStage">Preparing analysis…</span></div>
 <div id="mapStatusRack">
  <button id="selectPropertyOpen" type="button" aria-haspopup="dialog" aria-controls="selectPropertyScreen" hidden>Select Property</button>
  <p id="selected">Tap map to set parking, then scouting area.</p>
@@ -64,6 +64,14 @@
  <button id="mobileLayers" type="button" aria-haspopup="dialog" aria-controls="mobileLayersScreen">Layers</button>
  <button id="mobileGps" type="button" aria-label="GPS follow or recenter">GPS</button>
 </div>
+<section id="elevationPanel" aria-label="Elevation profile" hidden>
+ <div class="elevationActions"><strong>Elevation Profile</strong>
+  <div><button type="button" id="elevationFinish">Finish</button><button type="button" id="elevationClear">Clear</button><button type="button" id="elevationClose">Close</button></div>
+ </div>
+ <p id="elevationStatus" role="status"></p>
+ <svg id="elevationGraph" viewBox="0 0 320 84" role="img" aria-label="Elevation along route from left to right" hidden><path fill="none" stroke="currentColor" stroke-width="2"/></svg>
+ <p id="elevationSummary" aria-live="polite"></p>
+</section>
 <div id="mobileDrawing" aria-label="Boundary drawing" hidden></div>
 </main>
 <dialog id="toolsDialog" aria-labelledby="toolsTitle">
@@ -74,6 +82,7 @@
   <button id="locationOpen" type="button">Find location</button><button id="toolsMark" type="button">Mark Location</button>
   <button type="button" id="deerForecastOpen">Deer Movement Forecast</button>
   <button type="button" id="moonPhasesOpen">Moon Phases</button>
+  <button type="button" id="elevationOpen" data-map-action>Elevation Profile</button>
   <button id="measureTool" data-map-action>Measure</button><button id="clearMeasure" data-map-action hidden>Clear measure</button>
   <button type="button" id="startSelected" hidden>Start at selected point</button><button id="copyPoint" data-map-action hidden>Copy point</button>
  </div></section>
@@ -251,7 +260,7 @@
  <button id="accountSettingsOpen" type="button" hidden>Backup, restore and account</button>
  <p id="mobileGpsHint">Start GPS from the map to change tracking options.</p><div id="mobileGpsSettings"></div>
 </dialog>
-<script src="assets/geotiff.js?v=0c57c0d1b8c9fdf7ba25"></script><dialog id="fieldGuide" data-guide-version="3.2" aria-label="Field guide">
+<script src="assets/geotiff.js?v=a573261934dcbc40bb7c"></script><dialog id="fieldGuide" data-guide-version="3.2" aria-label="Field guide">
 <div id="guideHeader">
  <form id="guideExit" method="dialog"><button type="submit" aria-label="Back to field tools">Back to field tools</button></form>
  <button type="button" id="guideBack" aria-label="Back" hidden></button>
@@ -294,7 +303,7 @@
 <section id="guideRegulationUpdates" aria-label="Regulation updates"></section>
 </div>
 </dialog>
-<script src="field-layout.js?v=0c57c0d1b8c9fdf7ba25"></script><script src="vendor/astronomy-engine-2.1.19.js?v=0c57c0d1b8c9fdf7ba25"></script><script src="field-deer-forecast.js?v=0c57c0d1b8c9fdf7ba25"></script><script src="field-slope.js?v=0c57c0d1b8c9fdf7ba25"></script><script src="field-offline.js?v=0c57c0d1b8c9fdf7ba25"></script><script src="field-records.js?v=0c57c0d1b8c9fdf7ba25"></script><script src="field-kml.js?v=0c57c0d1b8c9fdf7ba25"></script><script src="field-drive.js?v=0c57c0d1b8c9fdf7ba25"></script><script src="field-attractions.js?v=0c57c0d1b8c9fdf7ba25"></script><script src="field-stream-conditions.js?v=0c57c0d1b8c9fdf7ba25"></script><script src="field-hunter-access.js?v=0c57c0d1b8c9fdf7ba25"></script><script src="field-plants.js?v=0c57c0d1b8c9fdf7ba25"></script><script src="field-mushrooms.js?v=0c57c0d1b8c9fdf7ba25"></script><script src="field-regulation-update.js?v=0c57c0d1b8c9fdf7ba25"></script><script src="field-shelters.js?v=0c57c0d1b8c9fdf7ba25"></script><script src="field-trees.js?v=0c57c0d1b8c9fdf7ba25"></script><script src="field-tracks.js?v=0c57c0d1b8c9fdf7ba25"></script><script src="field-guide.js?v=0c57c0d1b8c9fdf7ba25"></script><script src="field-gps.js?v=0c57c0d1b8c9fdf7ba25"></script><script src="field-tracks-recording.js?v=0c57c0d1b8c9fdf7ba25"></script><script src="field-location.js?v=0c57c0d1b8c9fdf7ba25"></script><script src="field-orientation.js?v=0c57c0d1b8c9fdf7ba25"></script><script src="scouting-geometry.js?v=0c57c0d1b8c9fdf7ba25"></script><script src="whitetail-scouting.js?v=0c57c0d1b8c9fdf7ba25"></script><script>// USGS experimental adapter. Decoder injected; no storage or production access.
+<script src="field-layout.js?v=a573261934dcbc40bb7c"></script><script src="vendor/astronomy-engine-2.1.19.js?v=a573261934dcbc40bb7c"></script><script src="field-deer-forecast.js?v=a573261934dcbc40bb7c"></script><script src="field-slope.js?v=a573261934dcbc40bb7c"></script><script src="field-offline.js?v=a573261934dcbc40bb7c"></script><script src="field-records.js?v=a573261934dcbc40bb7c"></script><script src="field-kml.js?v=a573261934dcbc40bb7c"></script><script src="field-drive.js?v=a573261934dcbc40bb7c"></script><script src="field-attractions.js?v=a573261934dcbc40bb7c"></script><script src="field-stream-conditions.js?v=a573261934dcbc40bb7c"></script><script src="field-hunter-access.js?v=a573261934dcbc40bb7c"></script><script src="field-elevation-profile.js?v=a573261934dcbc40bb7c"></script><script src="field-plants.js?v=a573261934dcbc40bb7c"></script><script src="field-mushrooms.js?v=a573261934dcbc40bb7c"></script><script src="field-regulation-update.js?v=a573261934dcbc40bb7c"></script><script src="field-shelters.js?v=a573261934dcbc40bb7c"></script><script src="field-trees.js?v=a573261934dcbc40bb7c"></script><script src="field-tracks.js?v=a573261934dcbc40bb7c"></script><script src="field-guide.js?v=a573261934dcbc40bb7c"></script><script src="field-gps.js?v=a573261934dcbc40bb7c"></script><script src="field-tracks-recording.js?v=a573261934dcbc40bb7c"></script><script src="field-location.js?v=a573261934dcbc40bb7c"></script><script src="field-orientation.js?v=a573261934dcbc40bb7c"></script><script src="scouting-geometry.js?v=a573261934dcbc40bb7c"></script><script src="whitetail-scouting.js?v=a573261934dcbc40bb7c"></script><script>// USGS experimental adapter. Decoder injected; no storage or production access.
 const scoutRetired=document.documentElement.hasAttribute('data-scout-retired');
 const terrainContextCells=4,terrainProfileMeters=40;
 function elevationRequest({east,north,radius=457.2,spacing=10}){
@@ -2015,7 +2024,38 @@ const mapSizeToggle=document.createElement('button');mapSizeToggle.id='mapSizeTo
 let measuring=false,measurePoints=[],measureMeters=0;
 const measureLine=L.polyline([],{color:'#f7d34a',weight:4,interactive:false}).addTo(map);
 const measureTool=document.getElementById('measureTool'),clearMeasure=document.getElementById('clearMeasure'),copyPoint=document.getElementById('copyPoint');
+let profiling=false;
+const elevationPanel=document.getElementById('elevationPanel');
+const elevationControl=L.control({position:'bottomleft'});
+elevationControl.onAdd=()=>{
+ L.DomEvent.disableClickPropagation(elevationPanel);
+ L.DomEvent.disableScrollPropagation(elevationPanel);
+ return elevationPanel;
+};
+elevationControl.addTo(map);
+const elevationProfile=keystoneElevationProfile.create({map,L,panel:elevationPanel,
+ project:point=>proj4('EPSG:4326',projection,[point.lng,point.lat]),
+ async load(bounds,signal){
+  const saved=await offline?.findElevation(elevationRequest(bounds)).catch(()=>null);
+  if(saved)return saved;
+  return loadElevation(bounds,decodeScoutElevation,AbortSignal.any([signal,AbortSignal.timeout(12000)]));
+ },
+ activate(){
+  gps.suspend();
+  map.closePopup();
+  cancelDrawing();
+  settingStart=false;
+  measuring=profiling=true;
+  measureTool.textContent='Measure';
+ },
+ deactivate(){
+  if(profiling)measuring=false;
+  profiling=false;
+ }
+});
+document.getElementById('elevationOpen').onclick=()=>{if(!btn.disabled)elevationProfile.start()};
 function addMeasurePoint(point){
+ if(profiling){elevationProfile.add(point);return}
  const previous=measurePoints.at(-1);
  measurePoints.push(point);
  measureLine.setLatLngs(measurePoints);
@@ -2037,6 +2077,7 @@ function resetMeasurement(){
 }
 measureTool.onclick=()=>{
  if(btn.disabled)return;
+ elevationProfile.close();
  measuring=!measuring;
  if(measuring){
   gps.suspend();

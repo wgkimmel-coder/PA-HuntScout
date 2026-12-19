@@ -474,3 +474,16 @@ dialog.attractionDialog button{margin-top:10px;min-height:44px}
 }
 
 .hunterAccessLegend span{display:block;border-left:4px solid;padding-left:6px;margin:4px 0;font-size:.85rem}
+
+#elevationPanel{
+ width:min(320px,calc(100vw - 30px));max-height:45vh;overflow:auto;
+ padding:8px 10px;border:1px solid #748470;border-radius:8px;
+ background:#26362b;color:#fff;font:13px/1.35 system-ui,sans-serif;
+}
+#elevationPanel p{margin:4px 0}
+#elevationPanel p:empty{display:none}
+#elevationPanel svg{width:100%;height:62px;color:#ffcf80;background:#19261e}
+#elevationPanel .elevationActions{position:sticky;top:-8px;background:#26362b;padding-bottom:4px}
+#elevationPanel .elevationActions > div{display:flex;gap:6px}
+#elevationPanel button{min-height:44px;padding:4px 10px}
+#elevationPanel [hidden]{display:none}
