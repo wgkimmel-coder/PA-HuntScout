@@ -537,6 +537,9 @@ dialog.attractionDialog button{margin-top:10px;min-height:44px}
  [data-production-map] .embedded #topo .leaflet-control-zoom a{
   width:32px;height:32px;line-height:32px;
  }
+ [data-production-map] .embedded #topo #mapLayersMenu{
+  max-height:calc(100dvh - 60px);
+ }
  [data-production-map] .embedded #toolsDialog{
   position:absolute;inset:50px 8px 64px auto;margin:0;
   width:min(320px,calc(100% - 16px));height:max-content;max-height:calc(100dvh - 114px);
