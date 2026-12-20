@@ -72,6 +72,17 @@
  <svg id="elevationGraph" viewBox="0 0 320 84" role="img" aria-label="Elevation along route from left to right" hidden><path fill="none" stroke="currentColor" stroke-width="2"/></svg>
  <p id="elevationSummary" aria-live="polite"></p>
 </section>
+<section id="scentPanel" aria-label="Wind and Scent" hidden>
+ <strong>Wind &amp; Scent</strong>
+ <div><button type="button" id="scentClear">Clear</button><button type="button" id="scentClose">Close</button></div>
+ <label>Wind from <select id="scentDirection"><option value="weather">Weather</option>
+ <option value="0">N</option><option value="45">NE</option><option value="90">E</option><option value="135">SE</option>
+ <option value="180">S</option><option value="225">SW</option><option value="270">W</option><option value="315">NW</option></select></label>
+ <label>Distance <select id="scentDistance"><option value="100">100 yd</option><option value="200" selected>200 yd</option><option value="300">300 yd</option><option value="500">500 yd</option></select></label>
+ <p id="scentStatus" role="status"></p>
+ <small>Illustrative estimate only. No measured plume or detection distance.</small>
+ <small id="scentCredit" hidden><a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a> · speed rounded to whole mph</small>
+</section>
 <div id="mobileDrawing" aria-label="Boundary drawing" hidden></div>
 </main>
 <dialog id="toolsDialog" aria-labelledby="toolsTitle">
@@ -82,6 +93,7 @@
   <button id="locationOpen" type="button">Find location</button><button id="toolsMark" type="button">Mark Location</button>
   <button type="button" id="deerForecastOpen">Deer Movement Forecast</button>
   <button type="button" id="moonPhasesOpen">Moon Phases</button>
+  <button type="button" id="scentOpen" data-map-action>Wind &amp; Scent</button>
   <button type="button" id="elevationOpen" data-map-action>Elevation Profile</button>
   <button id="measureTool" data-map-action>Measure</button><button id="clearMeasure" data-map-action hidden>Clear measure</button>
   <button type="button" id="startSelected" hidden>Start at selected point</button><button id="copyPoint" data-map-action hidden>Copy point</button>
@@ -303,7 +315,7 @@
 <section id="guideRegulationUpdates" aria-label="Regulation updates"></section>
 </div>
 </dialog>
-<script src="field-layout.js"></script><script src="vendor/astronomy-engine-2.1.19.js"></script><script src="field-deer-forecast.js"></script><script src="field-slope.js"></script><script src="field-slope-aspect.js"></script><script src="field-remoteness.js"></script><script src="field-timber-harvest.js"></script><script src="field-offline.js"></script><script src="field-records.js"></script><script src="field-kml.js"></script><script src="field-drive.js"></script><script src="field-attractions.js"></script><script src="field-stream-conditions.js"></script><script src="field-hunter-access.js"></script><script src="field-elevation-profile.js"></script><script src="field-historical-imagery.js"></script><script src="field-plants.js"></script><script src="field-mushrooms.js"></script><script src="field-regulation-update.js"></script><script src="field-shelters.js"></script><script src="field-trees.js"></script><script src="field-tracks.js"></script><script src="field-guide.js"></script><script src="field-gps.js"></script><script src="field-tracks-recording.js"></script><script src="field-location.js"></script><script src="field-orientation.js"></script><script src="scouting-geometry.js"></script><script src="whitetail-scouting.js"></script><script>// USGS experimental adapter. Decoder injected; no storage or production access.
+<script src="field-layout.js"></script><script src="vendor/astronomy-engine-2.1.19.js"></script><script src="field-deer-forecast.js"></script><script src="field-slope.js"></script><script src="field-slope-aspect.js"></script><script src="field-remoteness.js"></script><script src="field-timber-harvest.js"></script><script src="field-offline.js"></script><script src="field-records.js"></script><script src="field-kml.js"></script><script src="field-drive.js"></script><script src="field-attractions.js"></script><script src="field-stream-conditions.js"></script><script src="field-hunter-access.js"></script><script src="field-elevation-profile.js"></script><script src="field-wind-scent.js"></script><script src="field-historical-imagery.js"></script><script src="field-plants.js"></script><script src="field-mushrooms.js"></script><script src="field-regulation-update.js"></script><script src="field-shelters.js"></script><script src="field-trees.js"></script><script src="field-tracks.js"></script><script src="field-guide.js"></script><script src="field-gps.js"></script><script src="field-tracks-recording.js"></script><script src="field-location.js"></script><script src="field-orientation.js"></script><script src="scouting-geometry.js"></script><script src="whitetail-scouting.js"></script><script>// USGS experimental adapter. Decoder injected; no storage or production access.
 const scoutRetired=document.documentElement.hasAttribute('data-scout-retired');
 const terrainContextCells=4,terrainProfileMeters=40;
 function elevationRequest({east,north,radius=457.2,spacing=10}){
@@ -791,6 +803,14 @@ async function currentOpenMeteoWind(lat,lon,signal){
   windSpeed:Math.round(speed)+' mph',windDirection:nwsDirections[Math.round(from/22.5)%16],
   startTime:new Date(start).toISOString(),endTime:new Date(end).toISOString(),
  }};
+}
+async function currentMapWind({lat,lng},signal,hourlyRequests){
+ try{
+  return await currentNwsWind(lat,lng,AbortSignal.any([signal,AbortSignal.timeout(5000)]),hourlyRequests);
+ }catch{
+  signal.throwIfAborted();
+  return currentOpenMeteoWind(lat,lng,signal);
+ }
 }
 let windRequest;
 windLookup.onclick=async()=>{
@@ -1329,13 +1349,7 @@ function forecastWindLayer(){
    const key=point.lat.toFixed(3)+','+point.lng.toFixed(3);
    let forecast=cache.get(key);
    if(!forecast||Date.now()-forecast.fetched>=ttl||Date.now()>=Date.parse(forecast.period.endTime)){
-    try{
-     const nwsSignal=AbortSignal.any([signal,AbortSignal.timeout(5000)]);
-     forecast=await currentNwsWind(point.lat,point.lng,nwsSignal,hourlyRequests);
-    }catch{
-     signal.throwIfAborted();
-     forecast=await currentOpenMeteoWind(point.lat,point.lng,signal);
-    }
+    forecast=await currentMapWind(point,signal,hourlyRequests);
     signal.throwIfAborted();
     cache.delete(key);
     cache.set(key,forecast);
@@ -2067,7 +2081,7 @@ const mapSizeToggle=document.createElement('button');mapSizeToggle.id='mapSizeTo
 let measuring=false,measurePoints=[],measureMeters=0;
 const measureLine=L.polyline([],{color:'#f7d34a',weight:4,interactive:false}).addTo(map);
 const measureTool=document.getElementById('measureTool'),clearMeasure=document.getElementById('clearMeasure'),copyPoint=document.getElementById('copyPoint');
-let profiling=false;
+let profiling=false,scenting=false;
 const elevationPanel=document.getElementById('elevationPanel');
 const elevationControl=L.control({position:'bottomleft'});
 elevationControl.onAdd=()=>{
@@ -2096,8 +2110,34 @@ const elevationProfile=keystoneElevationProfile.create({map,L,panel:elevationPan
   profiling=false;
  }
 });
-document.getElementById('elevationOpen').onclick=()=>{if(!btn.disabled)elevationProfile.start()};
+const scentPanel=document.getElementById('scentPanel'),scentControl=L.control({position:'bottomleft'});
+scentControl.onAdd=()=>{
+ L.DomEvent.disableClickPropagation(scentPanel);
+ L.DomEvent.disableScrollPropagation(scentPanel);
+ return scentPanel;
+};
+scentControl.addTo(map);
+const windScent=keystoneWindScent.create({L,map,panel:scentPanel,lookup:currentMapWind,
+ activate(){
+  elevationProfile.close();
+  gps.suspend();
+  map.closePopup();
+  cancelDrawing();
+  settingStart=false;
+  measuring=scenting=true;
+  measureTool.textContent='Measure';
+ },
+ deactivate(){
+  if(scenting)measuring=false;
+  scenting=false;
+ }
+});
+document.getElementById('scentOpen').onclick=()=>{if(!btn.disabled)windScent.start()};
+document.getElementById('elevationOpen').onclick=()=>{
+ if(!btn.disabled){windScent.close();elevationProfile.start()}
+};
 function addMeasurePoint(point){
+ if(scenting){windScent.add(point);return}
  if(profiling){elevationProfile.add(point);return}
  const previous=measurePoints.at(-1);
  measurePoints.push(point);
@@ -2121,6 +2161,7 @@ function resetMeasurement(){
 measureTool.onclick=()=>{
  if(btn.disabled)return;
  elevationProfile.close();
+ windScent.close();
  measuring=!measuring;
  if(measuring){
   gps.suspend();

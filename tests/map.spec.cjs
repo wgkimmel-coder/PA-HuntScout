@@ -3664,3 +3664,52 @@ test('Timber Harvest shows reported completion and planned areas separately',asy
  await page.getByLabel('Timber Harvest',{exact:true}).uncheck();
  await expect(completed).toHaveCount(0);
 });
+
+test('Wind and Scent uses current weather and preserves offline manual planning',async({page,context})=>{
+ let unavailable=false;
+ await setup(page,route=>route.abort());
+ await page.route('https://api.weather.gov/**',route=>{
+  if(unavailable)return route.fulfill({status:503});
+  const url=new URL(route.request().url());
+  if(url.pathname.startsWith('/points/'))return route.fulfill({json:{properties:{
+   forecastHourly:'https://api.weather.gov/gridpoints/CTP/1,2/forecast/hourly',
+  }}});
+  return route.fulfill({json:{properties:{periods:[{
+   startTime:new Date(Date.now()-60000).toISOString(),endTime:new Date(Date.now()+1800000).toISOString(),
+   windSpeed:'7 mph',windDirection:'NW',
+  }]}}});
+ });
+ await page.route('https://api.open-meteo.com/**',route=>route.fulfill({status:503}));
+ await page.goto(preview);
+ await page.evaluate(()=>map.setView([40.628,-76.388],15,{animate:false}));
+ await fieldTool(page,'#scentOpen');
+ const panel=page.getByRole('region',{name:'Wind and Scent'});
+ const cone=page.locator('.scent-cone'),stand=page.locator('.scent-stand');
+ const add=point=>page.evaluate(point=>map.fire('click',{latlng:L.latLng(point)}),point);
+ await expect(panel.getByLabel('Distance')).toHaveValue('200');
+ await add([40.628,-76.388]);
+ await expect(panel).toContainText('NW wind → SE downwind · 7 mph');
+ await expect(panel.getByRole('status')).toContainText('ET');
+ await expect(cone).toHaveCount(1);
+ unavailable=true;
+ await add([40.628,-76.386]);
+ await expect(panel).toContainText('Weather unavailable');
+ await expect(cone).toHaveCount(0);
+ await context.setOffline(true);
+ await panel.getByLabel('Wind from').selectOption('90');
+ await expect(panel).toContainText('E wind → W downwind');
+ await expect(cone).toHaveCount(1);
+ const old=await cone.getAttribute('d');
+ await panel.getByLabel('Distance').selectOption('500');
+ await expect(cone).not.toHaveAttribute('d',old);
+ await panel.getByRole('button',{name:'Clear'}).click();
+ await expect(stand).toHaveCount(0);
+ await expect(cone).toHaveCount(0);
+ await add([40.627,-76.387]);
+ await expect(cone).toHaveCount(1);
+ await panel.getByRole('button',{name:'Close'}).click();
+ await expect(panel).toBeHidden();
+ await expect(stand).toHaveCount(0);
+ await expect(cone).toHaveCount(0);
+ expect(await page.evaluate(()=>measuring)).toBe(false);
+});
