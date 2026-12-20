@@ -5,14 +5,16 @@ const version = '__SHELL_VERSION__';
 const versioned = new Set([/* VERSIONED_FILES */]);
 const marker='data-shell-version="'+version+'"';
 const versionEntry=scope.pathname+'map-'+version+'.html';
+const assetUrl=file=>new URL(file+(versioned.has(file)?'?v='+version:''),scope).href;
 const shell = [
   'index.html', 'field-deer-forecast.js','vendor/astronomy-engine-2.1.19.js','field-layout.css', 'field-layout.js', 'field-gps.js','field-tracks-recording.js','field-location.js', 'field-orientation.js', 'vendor/leaflet-rotate.js', 'field-regulation-update.js','field-shelters.js','field-trees.js','field-tracks.js','field-guide.js','field-whitetail-research.js',  'field-plants.js','field-mushrooms.js',
   'field-slope.js','field-slope-aspect.js','field-remoteness.js','field-timber-harvest.js','remoteness-pa-boundary.json','field-offline.js', 'field-records.js','field-drive.js','field-attractions.js','field-stream-conditions.js','field-hunter-access.js','field-elevation-profile.js','field-wind-scent.js','field-terrain-visibility.js','field-historical-imagery.js','outdoor-waterfalls.json','field-kml.js', 'scouting-geometry.js', 'whitetail-scouting.js', 'assets/leaflet.css', 'assets/leaflet.js',
   'assets/proj4.js', 'assets/geotiff.js', 'assets/images/layers.png',
   'assets/images/layers-2x.png', 'assets/images/marker-icon.png',
   'assets/images/marker-icon-2x.png', 'assets/images/marker-shadow.png',
-  /* GUIDE_PHOTOS */
-].map(file => new URL(file+(versioned.has(file)?'?v='+version:''),scope).href);
+].map(assetUrl);
+const media=[/* GUIDE_PHOTOS */].map(assetUrl);
+const assets=new Set([...shell,...media]);
 
 async function retryShell(operation){
   try{return await operation()}
@@ -36,7 +38,8 @@ self.addEventListener('install', event => {
         const urls=shell.slice(start,start+12);
         await retryShell(()=>cache.addAll(urls.map(url=>new Request(url,{cache:'reload',signal:AbortSignal.timeout(7000)}))));
       }
-      await cache.put(shell[0],index);
+      await cache.put(shell[0],index.clone());
+      await cache.put(new URL(versionEntry,scope).href,index);
     }catch(error){
       await caches.delete(cacheName);
       throw error;
@@ -46,25 +49,62 @@ self.addEventListener('install', event => {
 });
 
 self.addEventListener('activate', event => {
-  event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(key=>(key.startsWith(cachePrefix)&&key!==cacheName)||key==='keystone-preview-audio:'+scope.pathname)
-    .map(key=>caches.delete(key)))).then(()=>self.clients.claim()));
+  event.waitUntil((async()=>{
+    // Keep the preceding release available to tabs that have yet to reload.
+    const previous=(await caches.keys()).filter(key=>key.startsWith(cachePrefix)&&key!==cacheName);
+    await Promise.all(previous.slice(0,-1).map(key=>caches.delete(key)));
+    await self.clients.claim();
+    const cache=await caches.open(cacheName);
+    await cache.put(new URL('ready',scope).href,new Response(version));
+  })());
 });
+
+let warming;
+async function warmMedia(){
+  const cache=await caches.open(cacheName);
+  const queue=[...media.filter(url=>url.includes('/guide-pdfs/')),...media.filter(url=>!url.includes('/guide-pdfs/'))];
+  await Promise.all(Array.from({length:4},async()=>{
+    while(queue.length){
+      const url=queue.shift();
+      if(await cache.match(url))continue;
+      try{
+        const response=await fetch(url,{signal:AbortSignal.timeout(15000)});
+        if(response.ok)await cache.put(url,response);
+      }catch{}
+    }
+  }));
+}
+self.addEventListener('message',event=>{
+  if(event.data!=='cache-guide-media')return;
+  if(!warming)warming=warmMedia().finally(()=>{warming=undefined});
+  event.waitUntil(warming);
+});
+
 self.addEventListener('fetch', event => {
   const url = new URL(event.request.url);
   if (event.request.method !== 'GET' || url.origin !== scope.origin) return;
   const navigation=event.request.mode==='navigate'&&
     [scope.pathname,scope.pathname+'index.html',versionEntry].includes(url.pathname);
   const entry=navigation?shell[0]:url.href;
-  if (!shell.includes(entry)) return;
-  event.respondWith((async () => {
+  if(!assets.has(entry)){
+    // An open tab from the preceding release can still fetch its exact cached assets.
+    if(url.pathname.startsWith(scope.pathname)&&url.searchParams.has('v')&&!navigation&&event.request.mode!=='navigate')
+      event.respondWith(caches.match(event.request).then(cached=>cached||fetch(event.request)));
+    return;
+  }
+  event.respondWith((async()=>{
     const cache=await caches.open(cacheName);
-    if(url.pathname.endsWith('.pdf')){
+    // Release-specific HTML and versioned assets are immutable within this cache.
+    if(!navigation||url.pathname===versionEntry){
       const cached=await cache.match(entry);
       if(cached)return cached;
     }
-    try {
-      const live=await fetch(event.request,{cache:'no-store'});
-      if(live.ok&&(!navigation||(await live.clone().text()).includes(marker)))return live;
+    try{
+      const live=await fetch(event.request,navigation?{cache:'no-store'}:{});
+      if(live.ok&&(!navigation||(await live.clone().text()).includes(marker))){
+        if(!navigation)await cache.put(entry,live.clone()).catch(()=>{});
+        return live;
+      }
     }catch{}
     const cached=await cache.match(entry);
     return cached||Response.error();

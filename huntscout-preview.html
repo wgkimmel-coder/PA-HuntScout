@@ -209,11 +209,11 @@
 <dialog id="offlineMaps" aria-labelledby="offlineTitle">
  <form method="dialog"><button>Back to map</button></form>
  <h2 id="offlineTitle">Offline maps</h2>
- <p>Download a USGS topographic image around the map center. Add elevation to a 2 km area for offline Scout. Adjacent aligned downloads can combine their coverage. Download public-land boundaries for offline Scout screening. Optional road downloads show mapped centerlines and their saved coverage.</p>
+ <p>Download a USGS topographic image around the map center. Choose optional elevation or reference layers for offline use.</p>
  <p>Map center <output id="offlineCenter"></output></p>
  <label>Area width <select id="offlineRadius"><option value="1">2 km</option><option value="2">4 km</option><option value="4">8 km</option></select></label>
  <label>Map detail <select id="offlineQuality"><option value="standard">Standard</option><option value="detail">Higher detail</option></select></label>
- <label><input type="checkbox" id="offlineElevation"> Include 10 m scouting elevation (2 km area, about 175 KiB)</label>
+ <label><input type="checkbox" id="offlineElevation"> Include 10 m elevation (2 km area, about 175 KiB)</label>
  <label><input type="checkbox" id="offlineHydrography"> Include USGS mapped waterways (up to 512 KiB)</label>
  <label><input type="checkbox" id="offlineBoundaries"> Include State Game Lands and State Forest boundaries (up to 4 MiB)</label>
  <label><input type="checkbox" id="offlineAccess"> Include PGC parking and gates (up to 512 KiB)</label>
@@ -1119,7 +1119,9 @@ function vectorOverlay(sources,color,label,{minZoom=0,kind,details,where,fields,
     actions.append(select);
     content.append(actions);
     if(verifiedDriveOnly)showMapDetails(position,content,'Outdoor attraction details');
-    else L.popup().setLatLng(position).setContent(content).openOn(map);
+    else L.popup({maxHeight:Math.max(72,Math.min(175,map.getSize().y-100)),
+     autoPanPaddingTopLeft:L.point(8,44),autoPanPaddingBottomRight:L.point(8,12)})
+     .setLatLng(position).setContent(content).openOn(map);
    });
    const name=kind&&featureLabel(feature.properties,kind);
    if(!name)return;
@@ -2398,7 +2400,22 @@ offline=keystoneOffline.initialize({map,L,gps,refreshLayerControls:()=>{layersCo
  },
 });
 if(!productionMap)keystoneTestRecords.initialize();
-else if('serviceWorker' in navigator)navigator.serviceWorker.register('preview-offline-worker.js').catch(()=>{});
+if('serviceWorker' in navigator&&document.documentElement.hasAttribute('data-isolated-preview')){
+ const workerUrl=new URL('preview-offline-worker.js',location.href);
+ const version=document.documentElement.dataset.shellVersion;
+ if(version)workerUrl.searchParams.set('v',version);
+ const prepareGuides=()=>{
+  const controller=navigator.serviceWorker.controller;
+  if(!navigator.onLine||!controller)return;
+  const matches=controller.scriptURL===workerUrl.href||
+   !productionMap&&controller.scriptURL===new URL('preview-offline-worker.js',location.href).href;
+  if(matches)controller.postMessage('cache-guide-media');
+ };
+ if(productionMap)navigator.serviceWorker.register(workerUrl).then(prepareGuides).catch(()=>{});
+ else prepareGuides();
+ navigator.serviceWorker.addEventListener('controllerchange',prepareGuides);
+ window.addEventListener('online',prepareGuides);
+}
 function initializeSettings(){
  const get=id=>document.getElementById(id);
  const key='keystone-field-settings:'+new URL('./',location.href).pathname;

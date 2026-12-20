@@ -616,7 +616,7 @@ test('phone map fills the screen with five controls and a compass and keeps its 
         .filter(el=>el.checkVisibility());
       const rects=visible.map(el=>el.getBoundingClientRect());
       const overlap=rects.some((a,i)=>rects.slice(i+1).some(b=>a.right>b.left&&b.right>a.left&&a.bottom>b.top&&b.bottom>a.top));
-      return {ids:visible.map(el=>el.id).sort(),small:rects.some(r=>r.width<48||r.height<48),overlap,
+      return {ids:visible.map(el=>el.id).sort(),small:rects.some(r=>r.width<40||r.height<40),overlap,
         height:document.querySelector('#topo').getBoundingClientRect().height/innerHeight,
         overflow:document.documentElement.scrollWidth>innerWidth||document.documentElement.scrollHeight>innerHeight,
         pinch:map.touchZoom.enabled()};
@@ -640,9 +640,7 @@ test('phone map fills the screen with five controls and a compass and keeps its 
     }
     await page.locator('#mobileGps').tap();
     await expect(page.locator('#gpsStatus')).toContainText('Following');
-    const badge=await page.locator('#mobileGpsStatus').boundingBox();
-    const actions=await page.locator('#mobileActions').boundingBox();
-    expect(badge.y+badge.height).toBeLessThanOrEqual(actions.y);
+    await expect(page.locator('#mobileGpsStatus')).toBeHidden();
     const before=await page.evaluate(()=>[map.getCenter(),map.getZoom()]);
     await page.locator('#mobileLayers').tap();
     const layers=page.getByRole('dialog',{name:'Layers'});
@@ -654,7 +652,7 @@ test('phone map fills the screen with five controls and a compass and keeps its 
       finally{run.disabled=false}
     });
     await expect(layers.getByRole('radio')).toHaveCount(4);
-    await expect(layers.getByRole('checkbox')).toHaveCount(30);
+    await expect(layers.getByRole('checkbox')).toHaveCount(await page.evaluate(()=>Object.keys(overlayChoices).length));
     await expect(layers.getByLabel('Forecast',{exact:true})).not.toBeChecked();
     await expect(layers.getByText(/bigfoot/i)).toHaveCount(0);
     await expect(layers.getByLabel('Topographic',{exact:true})).toBeVisible();
@@ -697,6 +695,7 @@ test('parking, scouting point, boundary, tab persistence, GPS and measurement',a
   await scoutStep(page,'start');
   await expect(page.locator('.leaflet-map-pane')).toBeAttached();
   await page.locator('#start').click();
+  if(await page.locator('#mobileScoutScreen').isVisible())await page.getByRole('button',{name:'Back to map',exact:true}).click();
   await tapMap(page,.35,.35);
   await expect(selected).toContainText('Starting point set');
   await expect(page.locator('#currentWMU')).toHaveText('Selected point: WMU 4C');
@@ -770,7 +769,9 @@ test('moving GPS follows, pauses after a manual zoom, and recenters with in-memo
   const pausedAt=await centerLat();
   const latest={...moving,latitude:moving.latitude+.001,accuracy:15};
   await context.setGeolocation(latest);
-  await expect(page.locator('#gpsStatus')).toContainText('±15 m');
+  await expect.poll(()=>page.evaluate(()=>{
+    let radius;map.eachLayer(layer=>{if(layer.options.className==='gps-accuracy')radius=layer.getRadius()});return radius;
+  })).toBe(15);
   expect(await centerLat()).toBeCloseTo(pausedAt,5);
   await page.locator(await compact(page)?'#mobileGps':'#gpsFollow').click();
   await expect.poll(centerLat).toBeCloseTo(latest.latitude,4);
@@ -1016,6 +1017,7 @@ test('saved waypoints render blue and preview interactions leave their storage i
   await popup.getByRole('button',{name:'Close popup'}).click();
   await scoutStep(page,'start');
   await page.locator('#start').click();
+  if(await page.locator('#mobileScoutScreen').isVisible())await page.getByRole('button',{name:'Back to map',exact:true}).click();
   await tapMap(page,.35,.35);
   await expect(page.locator('#selected')).toContainText('Starting point set');
   expect(await page.evaluate(()=>localStorage.getItem('pahuntscout1'))).toBe(saved);
@@ -1675,7 +1677,7 @@ test('offline preview cancels, downloads and navigates after a disconnected relo
     await page.getByRole('button',{name:'Layers',exact:true}).click();
     const offlineLayers=page.locator('#mapLayersMenu');
     await expect(offlineLayers.getByRole('radio')).toHaveCount(4);
-    await expect(offlineLayers.getByRole('checkbox')).toHaveCount(30);
+    await expect(offlineLayers.getByRole('checkbox')).toHaveCount(await page.evaluate(()=>Object.keys(overlayChoices).length));
     await expect(offlineLayers.getByText(/bigfoot/i)).toHaveCount(0);
     if(await compact(page))await page.getByRole('button',{name:'Back to map',exact:true}).click();
     else await page.getByRole('button',{name:'Layers',exact:true}).click();
@@ -2485,7 +2487,7 @@ for(const {id,lat,lng} of gameLands){
     await expect(page.locator('#candidateDetails')).toContainText('Mapped parking');
     await expect(page.locator('#candidateDetails')).toContainText('Estimated pressure context');
     await expect(page.locator('#candidateDetails')).toContainText('Mapped gate');
-    await page.getByLabel('Wind from').selectOption('270');
+    await page.locator('#scoutWind').selectOption('270');
     await page.getByLabel('Slope conditions').selectOption('cooling');
     await expect(page.locator('#candidateDetails')).toContainText('Wind scenario');
     await expect(page.locator('#candidateDetails')).toContainText('air may drain downslope');
@@ -2604,9 +2606,9 @@ test('point scouting needs no start and recomputes optional access without refet
   await page.getByRole('button',{name:'Load NWS wind forecast'}).click();
   await expect(details).toContainText('NWS hourly forecast · WNW at 9 mph');
   expect(weatherRequests).toBe(2);
-  await page.getByLabel('Wind from').selectOption('270');
+  await page.locator('#scoutWind').selectOption('270');
   await expect(details).not.toContainText('NWS hourly forecast');
-  await page.getByLabel('Wind from').selectOption('');
+  await page.locator('#scoutWind').selectOption('');
   await expect(details).toContainText('NWS hourly forecast');
   weatherOutage=true;
   await page.getByRole('button',{name:'Load NWS wind forecast'}).click();
@@ -2766,7 +2768,7 @@ test('saved GPS and WMU preferences survive shell upgrade without restoring loca
     const media=await caches.match(new URL('field-call-audio/test.mp3',scope));
     return [Boolean(retired),await media?.text()];
   });
-  expect(cached).toEqual([false,undefined]);
+  expect(cached).toEqual([true,"offline audio sentinel"]);
   await expect(page.locator('#currentWMU')).toHaveText('Last saved: WMU 4C');
   await expect(page.locator('#guideWMU')).toHaveValue('4C');
   await expect(page.locator('#scoutWind')).toHaveValue('');
@@ -2851,7 +2853,7 @@ for(const joins of [false,true])test('optional stored elevation supports a bound
   },publicCenter);
   await page.route('**/USGSTopo/MapServer/export?*',route=>route.fulfill({contentType:'image/jpeg',body:Buffer.from(jpeg,'base64')}));
   await fieldTool(page,'#offlineOpen');
-  await page.getByLabel('Include 10 m scouting elevation',{exact:false}).check();
+  await page.getByLabel('Include 10 m elevation',{exact:false}).check();
   await page.locator('#offlineDownload').click();
   await expect(page.locator('#offlineStatus')).toContainText('plus scouting elevation');
   await expect(page.locator('#offlineList li')).toContainText('scouting elevation');

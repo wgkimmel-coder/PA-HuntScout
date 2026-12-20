@@ -41,3 +41,47 @@ test('the existing field index and directory remain available offline',async()=>
   assert.match(await response.text(),/data-shell-version="newer"/);
  }
 });
+
+test('a failed guide photo cannot prevent core installation or offline map loading',async()=>{
+ const handlers=new Map(),entries=new Map(),network=[];
+ let activated=false;
+ const code=script.replaceAll('__SHELL_VERSION__','release').replace('/* GUIDE_PHOTOS */',"'field-guide-photos/blocked.jpg','guide-pdfs/test.pdf'");
+ runInNewContext(code,{
+  self:{registration:{scope},addEventListener:(name,callback)=>handlers.set(name,callback),
+   skipWaiting:async()=>{activated=true}},
+  URL,Response,Request,AbortSignal,Set,Array,setTimeout,
+  fetch:async url=>{
+   network.push(url);
+   if(url.endsWith('blocked.jpg'))throw Error('Simulated outage');
+   return new Response(url.endsWith('index.html')?'<html data-shell-version="release">':'PDF');
+  },
+  caches:{open:async()=>({
+   addAll:async requests=>{
+    for(const request of requests){
+     assert(!request.url.includes('field-guide-photos'));
+     entries.set(request.url,new Response('module'));
+    }
+   },
+   put:async(key,value)=>entries.set(key,value),
+   match:async key=>entries.get(key),
+  })},
+ });
+ let outcome;
+ const waitUntil=value=>{outcome=value};
+ handlers.get('install')({waitUntil});
+ await outcome;
+ assert(activated);
+ assert(network.every(url=>!url.endsWith('blocked.jpg')));
+ handlers.get('message')({data:'cache-guide-media',waitUntil});
+ await outcome;
+ assert(entries.has(scope+'guide-pdfs/test.pdf'));
+ assert(!entries.has(scope+'field-guide-photos/blocked.jpg'));
+
+ handlers.get('fetch')({request:{method:'GET',mode:'navigate',url:scope+'map-release.html?v=release'},
+  respondWith:waitUntil});
+ assert.match(await (await outcome).text(),/data-shell-version="release"/);
+ const before=network.length;
+ handlers.get('fetch')({request:{method:'GET',mode:'cors',url:scope+'scouting-geometry.js'},respondWith:waitUntil});
+ assert.equal(await (await outcome).text(),'module');
+ assert.equal(network.length,before);
+});
