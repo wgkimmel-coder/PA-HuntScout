@@ -3509,3 +3509,63 @@ test('Moon Phases is a direct map tool and does not need weather',async({page})=
  await moon.getByRole('button',{name:'Back to Field tools'}).click();
  await expect(page.locator('#deerForecastOpen')).toBeVisible();
 });
+
+test('Slope Aspect works over downloaded UTM elevation with independent overlays',async({page,context},testInfo)=>{
+ const {join}=require('node:path');
+ require('node:fs').mkdirSync(testInfo.outputDir,{recursive:true});
+ const folder=testInfo.outputPath('preview');
+ require('node:child_process').execFileSync(process.execPath,[join(__dirname,'../scripts/build-preview.cjs'),folder]);
+ await setup(page,route=>route.fulfill({status:503}));
+ await page.route('**/aspect-preview/**',route=>{
+  const path=new URL(route.request().url()).pathname.slice('/aspect-preview/'.length);
+  return route.fulfill({path:join(folder,path||'index.html')});
+ });
+ await page.goto('/aspect-preview/index.html?embedded=1&mode=Map');
+ await expect(page.getByRole('button',{name:'Layers',exact:true})).toBeVisible();
+ await page.evaluate(async()=>{
+  map.setView([40.628,-76.388],17,{animate:false});
+  const [east,north]=proj4('EPSG:4326',projection,[-76.388,40.628]);
+  const n=201;
+  const db=await new Promise((resolve,reject)=>{
+   const request=indexedDB.open('keystone-field-preview-maps:/aspect-preview/',1);
+   request.onupgradeneeded=()=>request.result.createObjectStore('maps',{keyPath:'id'});
+   request.onerror=()=>reject(request.error);
+   request.onsuccess=()=>resolve(request.result);
+  });
+  await new Promise((resolve,reject)=>{
+   const tx=db.transaction('maps','readwrite');
+   tx.objectStore('maps').put({id:'aspect-fixture',created:1,elevation:{
+    bbox:[east-1005,north-1005,east+1005,north+1005],spacing:10,n,
+    samples:Float32Array.from({length:n*n},(_,i)=>100+Math.floor(i/n)),
+   }});
+   tx.oncomplete=resolve;
+   tx.onerror=()=>reject(tx.error);
+  });
+  db.close();
+ });
+ await context.setOffline(true);
+ await expect(page.locator('.slope-aspect-legend')).toHaveCount(0);
+ await toggleLayer(page,'Slope Aspect');
+ const image=page.locator('.slope-aspect-raster');
+ await expect(image).toHaveCSS('opacity','0.55');
+ const center=await image.evaluate(async raster=>{
+  await raster.decode();
+  const canvas=document.createElement('canvas');
+  canvas.width=raster.naturalWidth;canvas.height=raster.naturalHeight;
+  const ctx=canvas.getContext('2d');
+  ctx.drawImage(raster,0,0);
+  return [...ctx.getImageData(canvas.width>>1,canvas.height>>1,1,1).data];
+ });
+ expect(center).toEqual([91,143,255,255]);
+ await toggleLayer(page,'Slope Angle');
+ await toggleLayer(page,'Wind');
+ await expect(image).toHaveCount(1);
+ await page.getByRole('button',{name:'Layers',exact:true}).click();
+ await expect(page.getByLabel('Wind',{exact:true})).toBeChecked();
+ await expect(page.getByLabel('Slope Angle',{exact:true})).toBeChecked();
+ await page.getByRole('slider',{name:'Slope Aspect opacity'}).fill('30');
+ await expect(image).toHaveCSS('opacity','0.3');
+ await page.getByLabel('Slope Aspect',{exact:true}).uncheck();
+ await expect(image).toHaveCount(0);
+ await expect(page.locator('.slope-aspect-legend')).toHaveCount(0);
+});

@@ -534,6 +534,11 @@
       }
     }).catch(()=>{});
     return {
+      async elevationTiles(){
+        const maps=await store(await db(),'readonly',os=>os.getAll());
+        return maps.sort((a,b)=>b.created-a.created).map(area=>area.elevation).filter(tile=>
+          tile?.spacing===10&&tile.bbox?.length===4&&tile.bbox.every(Number.isFinite)&&tile.samples?.length===tile.n*tile.n);
+      },
       async findElevation(request){
         const maps=await store(await db(),'readonly',os=>os.getAll());
         maps.sort((a,b)=>b.created-a.created);
