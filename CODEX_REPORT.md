@@ -1,5 +1,13 @@
 # Keystone Fieldcraft development report
 
+## Production 1.3.40 · Desktop layout cleanup
+
+The embedded map repeated the production shell’s Map, Saved and Journal navigation and reserved a permanent 300–350 px sidebar. Desktop production now uses the shell navigation alone, a 36 px map header, compact controls and a full-width map. The existing Field Tools open in a collapsible right-side panel that leaves the map interactive. The phone layout keeps its existing controls and modal tools. No dependency, storage schema, synchronization logic or database changes were made.
+
+Staged and public Chromium checks passed at 1440 × 900, 1120 × 635 and 960 × 740, with the map using the full viewport width. They covered opening and closing the panel, entering and returning from Find location, switching to Saved and back, and crossing the desktop/compact breakpoint with the panel open. Touch emulation passed at 390 × 844 and 844 × 390. The public screenshot shows decoded USGS tiles and the open panel. Focused browser regression returned seven passes and three profile-specific skips. All 84 unit and synthetic checks passed. The staged 1.3.39 → 1.3.40 update preserved synthetic records and a pre-existing offline area and passed backup export and restore and disconnected shell reload. Physical handset testing and real-account synchronization were outside these checks.
+
+Source commit `0c2c7b3`. Production commit `b51eb0d`. Rollback tag `rollback-1.3.39` points to `c95a3ae`. [Production](https://wgkimmel-coder.github.io/PA-HuntScout/) · [Deployment](https://github.com/wgkimmel-coder/PA-HuntScout/actions/runs/50688601228) · [Rollback](https://github.com/wgkimmel-coder/PA-HuntScout/tree/rollback-1.3.39)
+
 ## Production 1.3.39 · Final cleanup and stability
 
 A cold map install previously depended on every guide photo and PDF downloading inside the service-worker install event. Core map, GPS, guide text and tool assets now install independently. The activated worker caches PDF and photo files in the background with bounded concurrency and caches them when accessed. Returning loads avoid refetching cached release assets. An unavailable asset can still require reconnection before it is usable offline.
