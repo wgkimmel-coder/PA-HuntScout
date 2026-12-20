@@ -503,14 +503,19 @@ dialog.attractionDialog button{margin-top:10px;min-height:44px}
 .remoteness-raster{image-rendering:pixelated}
 .remoteness-legend small{display:block}
 
-#scentPanel{
+#scentPanel,#visibilityPanel{
  width:min(295px,calc(100vw - 30px));max-height:55vh;overflow:auto;
  padding:8px 10px;border:1px solid #748470;border-radius:8px;
  background:#26362b;color:#fff;font:13px/1.35 system-ui,sans-serif;
 }
-#scentPanel div{display:flex;gap:6px;margin:4px 0}
-#scentPanel label{display:inline-flex;align-items:center;gap:4px;margin:2px 8px 2px 0}
-#scentPanel button,#scentPanel select{min-height:44px;padding:4px 8px}
-#scentPanel p{margin:4px 0}
-#scentPanel small{display:block}
-#scentPanel [hidden]{display:none}
+#scentPanel div,#visibilityPanel div{display:flex;gap:6px;margin:4px 0}
+#scentPanel label,#visibilityPanel label{display:inline-flex;align-items:center;gap:4px;margin:2px 8px 2px 0}
+#scentPanel button,#scentPanel select,#visibilityPanel button,#visibilityPanel select{min-height:44px;padding:4px 8px}
+#scentPanel p,#visibilityPanel p{margin:4px 0}
+#scentPanel small,#visibilityPanel small{display:block}
+#scentPanel [hidden],#visibilityPanel [hidden]{display:none}
+
+.visibilityKey{display:flex;flex-wrap:wrap;gap:6px;font-size:11px}
+.visibilityKey span::before{content:'';display:inline-block;width:9px;height:9px;margin-right:3px;background:#49ce73}
+.visibilityKey span:nth-child(2)::before{background:#916a49}
+.visibilityKey span:nth-child(3)::before{background:#8991a4}
