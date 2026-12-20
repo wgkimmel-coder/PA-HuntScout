@@ -1,5 +1,19 @@
 # Keystone Fieldcraft development report
 
+## Production 1.3.39 · Final cleanup and stability
+
+A cold map install previously depended on every guide photo and PDF downloading inside the service-worker install event. Core map, GPS, guide text and tool assets now install independently. The activated worker caches PDF and photo files in the background with bounded concurrency and caches them when accessed. Returning loads avoid refetching cached release assets. An unavailable asset can still require reconnection before it is usable offline.
+
+The main worker keeps a previous shell, checks for the matching installed map release when offline, and serves exact-version cached iframe assets if the main worker receives the request. The field worker registration and offline download readiness are tied to the map version. No database migration is required. Existing archived Scout code and saved storage are preserved. Map popup content scrolls within the map viewport, obsolete Scout wording was removed from Offline maps, and the install button occupies space only when a native prompt is available. Map layout and bottom navigation retain their approved sizing.
+
+A staged cold install passed with a forced guide-image HTTP 503. The 1.3.38 → 1.3.39 in-place browser test preserved a synthetic waypoint, property, journal entry, unknown legacy field, and an existing IndexedDB area. It verified backup export and restore and a disconnected reload. The staged mobile browser downloaded all four guide PDFs after disconnection. All 84 unit and synthetic checks passed, including the local sync rehearsal. All 44 live provider contracts passed through the configured network proxy. Physical Android installation and production synchronization with real accounts were not exercised.
+
+The complete browser run yielded 120 passes, 22 skips and four failures. Three failures stop at the archived automated Scout starting-point action. The affected waypoint test had already passed its marker and popup checks. The remaining mobile offline-download case timed out under the concurrent suite and passed when run alone. No archived Scout behavior was promoted. GPS follow, breadcrumbs, heading, settings and the other active map and guide fixtures ran in the browser suite. These fixture checks do not establish real-time availability of every service or field coverage.
+
+GitHub Pages run `50674177706` served matching HTML, the versioned map and both workers. On the canonical production URL, a fresh mobile browser verified disconnected map-shell reload and all four PDF downloads after both workers completed installation. The first offline attempt disconnected before the root worker had installed and failed. Live layers still depend on the relevant services and downloaded geography determines offline map coverage. [Deployment](https://github.com/wgkimmel-coder/PA-HuntScout/actions/runs/50674177706)
+
+Source commit `8ed223c`. Production commit `c95a3ae`. Rollback tag `rollback-1.3.38` points to `758eb68`. [Production](https://wgkimmel-coder.github.io/PA-HuntScout/) · [Rollback](https://github.com/wgkimmel-coder/PA-HuntScout/tree/rollback-1.3.38)
+
 ## Production 1.3.38 · Whitetail Research field guide
 
 Field Guide → Whitetail Research adds ten searchable chapters covering seasonal and mature-buck movement, bedding, pressure, terrain, winds, feeding, breeding, weather and lunar evidence, and hunting myths. Each chapter separates findings, Pennsylvania mountain application, field considerations, study limitations, and references. Existing Journal and terrain and weather tools are linked by name as ways to inspect observations and conditions. No scoring, predictions, or scouting execution was added.
