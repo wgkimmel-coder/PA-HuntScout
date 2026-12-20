@@ -3713,3 +3713,59 @@ test('Wind and Scent uses current weather and preserves offline manual planning'
  await expect(cone).toHaveCount(0);
  expect(await page.evaluate(()=>measuring)).toBe(false);
 });
+
+test('Terrain Visibility renders downloaded terrain and supports height, radius and clearing',async({page,context},testInfo)=>{
+ const {join}=require('node:path');
+ require('node:fs').mkdirSync(testInfo.outputDir,{recursive:true});
+ const folder=testInfo.outputPath('preview');
+ require('node:child_process').execFileSync(process.execPath,[join(__dirname,'../scripts/build-preview.cjs'),folder]);
+ await setup(page,route=>route.abort());
+ await page.route('**/visibility-preview/**',route=>{
+  const path=new URL(route.request().url()).pathname.slice('/visibility-preview/'.length);
+  return route.fulfill({path:join(folder,path||'index.html')});
+ });
+ await page.goto('/visibility-preview/index.html?embedded=1&mode=Map');
+ await expect(page.getByRole('button',{name:'Layers',exact:true})).toBeVisible();
+ await page.evaluate(async()=>{
+  map.setView([40.628,-76.388],16,{animate:false});
+  const [east,north]=slopeAspectProjection.forward([-76.388,40.628]);
+  const n=201;
+  const db=await new Promise((resolve,reject)=>{
+   const request=indexedDB.open('keystone-field-preview-maps:/visibility-preview/',1);
+   request.onupgradeneeded=()=>request.result.createObjectStore('maps',{keyPath:'id'});
+   request.onerror=()=>reject(request.error);
+   request.onsuccess=()=>resolve(request.result);
+  });
+  await new Promise((resolve,reject)=>{
+   const tx=db.transaction('maps','readwrite');
+   tx.objectStore('maps').put({id:'visibility-fixture',created:1,elevation:{
+    bbox:[east-1005,north-1005,east+1005,north+1005],spacing:10,n,
+    samples:Float32Array.from({length:n*n},(_,i)=>[105,106].includes(i%n)?120:100),
+   }});
+   tx.oncomplete=resolve;
+   tx.onerror=()=>reject(tx.error);
+  });
+  db.close();
+ });
+ await context.setOffline(true);
+ await fieldTool(page,'#visibilityOpen');
+ const panel=page.getByRole('region',{name:'Terrain Visibility'}),image=page.locator('.visibility-raster');
+ const add=point=>page.evaluate(point=>map.fire('click',{latlng:L.latLng(point)}),point);
+ await expect(panel.getByLabel('Eye height')).toHaveValue('6');
+ await add([40.628,-76.388]);
+ await expect(panel).toContainText('Downloaded USGS 3DEP');
+ await expect(image).toBeVisible();
+ const old=await image.getAttribute('src');
+ await panel.getByLabel('Eye height').selectOption('20');
+ await panel.getByLabel('Radius').selectOption('500');
+ await expect(image).not.toHaveAttribute('src',old);
+ await expect(panel).toContainText('Missing elevation');
+ await add([40.629,-76.385]);
+ await expect(page.locator('.visibility-point')).toHaveCount(1);
+ await panel.getByRole('button',{name:'Clear'}).click();
+ await expect(image).toHaveCount(0);
+ await expect(page.locator('.visibility-point')).toHaveCount(0);
+ await panel.getByRole('button',{name:'Close'}).click();
+ await expect(panel).toBeHidden();
+ expect(await page.evaluate(()=>measuring)).toBe(false);
+});

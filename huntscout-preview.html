@@ -83,6 +83,15 @@
  <small>Illustrative estimate only. No measured plume or detection distance.</small>
  <small id="scentCredit" hidden><a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a> · speed rounded to whole mph</small>
 </section>
+<section id="visibilityPanel" aria-label="Terrain Visibility" hidden>
+ <strong>Terrain Visibility</strong>
+ <div><button type="button" id="visibilityClear">Clear</button><button type="button" id="visibilityClose">Close</button></div>
+ <label>Eye height <select id="visibilityHeight"><option value="6">6 ft</option><option value="10">10 ft</option><option value="15">15 ft</option><option value="20">20 ft</option></select></label>
+ <label>Radius <select id="visibilityRadius"><option value="100">100 yd</option><option value="200" selected>200 yd</option><option value="300">300 yd</option><option value="500">500 yd</option></select></label>
+ <p id="visibilityStatus" role="status"></p>
+ <div class="visibilityKey"><span>Visible</span><span>Obstructed</span><span>Missing elevation</span></div>
+ <small>Trees, vegetation, buildings and small terrain features can block sight. Never use this map to determine a safe shooting zone.</small>
+</section>
 <div id="mobileDrawing" aria-label="Boundary drawing" hidden></div>
 </main>
 <dialog id="toolsDialog" aria-labelledby="toolsTitle">
@@ -93,6 +102,7 @@
   <button id="locationOpen" type="button">Find location</button><button id="toolsMark" type="button">Mark Location</button>
   <button type="button" id="deerForecastOpen">Deer Movement Forecast</button>
   <button type="button" id="moonPhasesOpen">Moon Phases</button>
+  <button type="button" id="visibilityOpen" data-map-action>Terrain Visibility</button>
   <button type="button" id="scentOpen" data-map-action>Wind &amp; Scent</button>
   <button type="button" id="elevationOpen" data-map-action>Elevation Profile</button>
   <button id="measureTool" data-map-action>Measure</button><button id="clearMeasure" data-map-action hidden>Clear measure</button>
@@ -315,7 +325,7 @@
 <section id="guideRegulationUpdates" aria-label="Regulation updates"></section>
 </div>
 </dialog>
-<script src="field-layout.js"></script><script src="vendor/astronomy-engine-2.1.19.js"></script><script src="field-deer-forecast.js"></script><script src="field-slope.js"></script><script src="field-slope-aspect.js"></script><script src="field-remoteness.js"></script><script src="field-timber-harvest.js"></script><script src="field-offline.js"></script><script src="field-records.js"></script><script src="field-kml.js"></script><script src="field-drive.js"></script><script src="field-attractions.js"></script><script src="field-stream-conditions.js"></script><script src="field-hunter-access.js"></script><script src="field-elevation-profile.js"></script><script src="field-wind-scent.js"></script><script src="field-historical-imagery.js"></script><script src="field-plants.js"></script><script src="field-mushrooms.js"></script><script src="field-regulation-update.js"></script><script src="field-shelters.js"></script><script src="field-trees.js"></script><script src="field-tracks.js"></script><script src="field-guide.js"></script><script src="field-gps.js"></script><script src="field-tracks-recording.js"></script><script src="field-location.js"></script><script src="field-orientation.js"></script><script src="scouting-geometry.js"></script><script src="whitetail-scouting.js"></script><script>// USGS experimental adapter. Decoder injected; no storage or production access.
+<script src="field-layout.js"></script><script src="vendor/astronomy-engine-2.1.19.js"></script><script src="field-deer-forecast.js"></script><script src="field-slope.js"></script><script src="field-slope-aspect.js"></script><script src="field-remoteness.js"></script><script src="field-timber-harvest.js"></script><script src="field-offline.js"></script><script src="field-records.js"></script><script src="field-kml.js"></script><script src="field-drive.js"></script><script src="field-attractions.js"></script><script src="field-stream-conditions.js"></script><script src="field-hunter-access.js"></script><script src="field-elevation-profile.js"></script><script src="field-wind-scent.js"></script><script src="field-terrain-visibility.js"></script><script src="field-historical-imagery.js"></script><script src="field-plants.js"></script><script src="field-mushrooms.js"></script><script src="field-regulation-update.js"></script><script src="field-shelters.js"></script><script src="field-trees.js"></script><script src="field-tracks.js"></script><script src="field-guide.js"></script><script src="field-gps.js"></script><script src="field-tracks-recording.js"></script><script src="field-location.js"></script><script src="field-orientation.js"></script><script src="scouting-geometry.js"></script><script src="whitetail-scouting.js"></script><script>// USGS experimental adapter. Decoder injected; no storage or production access.
 const scoutRetired=document.documentElement.hasAttribute('data-scout-retired');
 const terrainContextCells=4,terrainProfileMeters=40;
 function elevationRequest({east,north,radius=457.2,spacing=10}){
@@ -346,12 +356,16 @@ async function decodeScoutElevation(bytes,request){
  return {width:image.getWidth(),height:image.getHeight(),
   values:await image.readRasters({samples:[0],interleave:true}),noData:image.getGDALNoData()};
 }
-async function loadElevation(bounds,decode,signal){
+async function loadElevation(bounds,decode,signal,allowGaps=false){
  const req=elevationRequest(bounds),response=await fetch(req.url,{signal});
  if(!response.ok)throw Error('Elevation service unavailable');
  const raster=await decode(await response.arrayBuffer(),req);
  if(raster.width!==req.n||raster.height!==req.n)throw Error('Unexpected raster dimensions');
- return {...req,grid:validateElevation(raster.values,req.n,raster.noData)};
+ if(!allowGaps)return {...req,grid:validateElevation(raster.values,req.n,raster.noData)};
+ if(raster.values.length!==req.n*req.n)throw Error('Unexpected raster dimensions');
+ const grid=Array.from({length:req.n},(_,row)=>Array.from(raster.values.slice(row*req.n,(row+1)*req.n),
+  value=>Number.isFinite(value)&&value!==raster.noData&&value>=-500&&value<=9000?value:null));
+ return {...req,grid};
 }
 function detectFeatures(grid,spacing=10,trace){
  const features=[], radius=terrainProfileMeters/spacing;
@@ -2081,7 +2095,7 @@ const mapSizeToggle=document.createElement('button');mapSizeToggle.id='mapSizeTo
 let measuring=false,measurePoints=[],measureMeters=0;
 const measureLine=L.polyline([],{color:'#f7d34a',weight:4,interactive:false}).addTo(map);
 const measureTool=document.getElementById('measureTool'),clearMeasure=document.getElementById('clearMeasure'),copyPoint=document.getElementById('copyPoint');
-let profiling=false,scenting=false;
+let profiling=false,scenting=false,viewingTerrain=false;
 const elevationPanel=document.getElementById('elevationPanel');
 const elevationControl=L.control({position:'bottomleft'});
 elevationControl.onAdd=()=>{
@@ -2132,11 +2146,55 @@ const windScent=keystoneWindScent.create({L,map,panel:scentPanel,lookup:currentM
   scenting=false;
  }
 });
-document.getElementById('scentOpen').onclick=()=>{if(!btn.disabled)windScent.start()};
+const visibilityPanel=document.getElementById('visibilityPanel'),visibilityControl=L.control({position:'bottomleft'});
+visibilityControl.onAdd=()=>{
+ L.DomEvent.disableClickPropagation(visibilityPanel);
+ L.DomEvent.disableScrollPropagation(visibilityPanel);
+ return visibilityPanel;
+};
+visibilityControl.addTo(map);
+const terrainVisibility=keystoneTerrainVisibility.create({map,L,panel:visibilityPanel,
+ project:point=>slopeAspectProjection.forward([point.lng,point.lat]),toLL,
+ sample:(raster,east,north)=>keystoneElevationProfile.interpolate(raster,{east,north}),
+ async read(bounds,signal){
+  const request=elevationRequest(bounds);
+  const saved=await offline?.findElevation(request).catch(()=>null);
+  signal.throwIfAborted();
+  if(saved)return saved;
+  if(navigator.onLine){
+   try{return await loadElevation(bounds,decodeScoutElevation,
+    AbortSignal.any([signal,AbortSignal.timeout(25000)]),true)}catch{signal.throwIfAborted()}
+  }
+  const tiles=await offline?.elevationTiles().catch(()=>[])||[];
+  signal.throwIfAborted();
+  const {n,bbox,spacing}=request;
+  return {...request,offline:true,grid:Array.from({length:n},(_,y)=>Array.from({length:n},(_,x)=>
+   keystoneSlopeAspect.sample(tiles,bbox[0]+(x+.5)*spacing,bbox[3]-(y+.5)*spacing)))};
+ },
+ activate(){
+  elevationProfile.close();
+  windScent.close();
+  gps.suspend();
+  map.closePopup();
+  cancelDrawing();
+  settingStart=false;
+  measuring=viewingTerrain=true;
+  measureTool.textContent='Measure';
+ },
+ deactivate(){
+  if(viewingTerrain)measuring=false;
+  viewingTerrain=false;
+ }
+});
+document.getElementById('visibilityOpen').onclick=()=>{if(!btn.disabled)terrainVisibility.start()};
+document.getElementById('scentOpen').onclick=()=>{
+ if(!btn.disabled){terrainVisibility.close();windScent.start()}
+};
 document.getElementById('elevationOpen').onclick=()=>{
- if(!btn.disabled){windScent.close();elevationProfile.start()}
+ if(!btn.disabled){terrainVisibility.close();windScent.close();elevationProfile.start()}
 };
 function addMeasurePoint(point){
+ if(viewingTerrain){terrainVisibility.add(point);return}
  if(scenting){windScent.add(point);return}
  if(profiling){elevationProfile.add(point);return}
  const previous=measurePoints.at(-1);
@@ -2162,6 +2220,7 @@ measureTool.onclick=()=>{
  if(btn.disabled)return;
  elevationProfile.close();
  windScent.close();
+ terrainVisibility.close();
  measuring=!measuring;
  if(measuring){
   gps.suspend();
