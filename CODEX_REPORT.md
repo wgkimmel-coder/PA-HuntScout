@@ -1,5 +1,17 @@
 # Keystone Fieldcraft development report
 
+## Production 1.3.38 · Whitetail Research field guide
+
+Field Guide → Whitetail Research adds ten searchable chapters covering seasonal and mature-buck movement, bedding, pressure, terrain, winds, feeding, breeding, weather and lunar evidence, and hunting myths. Each chapter separates findings, Pennsylvania mountain application, field considerations, study limitations, and references. Existing Journal and terrain and weather tools are linked by name as ways to inspect observations and conditions. No scoring, predictions, or scouting execution was added.
+
+The evidence review drew on the existing curated primary-source knowledge base and rechecked the Penn State Extension project and hunting-season transcripts, the PGC species account, and publication records for the Wisconsin age and Oklahoma weather studies. The direct Deer-Forest Study site returned HTTP 403 again. The Extension accounts are described as local study design and individual examples. Quantitative results keep the sampled population and geography, including juvenile Pennsylvania dispersal, female-only Virginia mast observations, and Maryland adult male excursions. [Penn State project overview](https://extension.psu.edu/deer-and-forest-research) · [Penn State hunting-season examples](https://extension.psu.edu/white-tailed-deer-hide-and-seek) · [PGC species account](https://www.pa.gov/agencies/pgc/wildlife/discover-pa-wildlife/white-tailed-deer) · [Source catalog](research/whitetail-knowledge.json)
+
+The existing PDF builder generates an 11-page Letter document from the same ten guide articles. The production build and six focused mobile and desktop browser cases passed. A disconnected staged mobile reload verified opening the guide, finding a topic through search, and downloading the 70,327-byte PDF. Mobile checks used device emulation. [PDF](https://wgkimmel-coder.github.io/PA-HuntScout/field/guide-pdfs/keystone-whitetail-research.pdf)
+
+GitHub Pages run `50643126269` succeeded. The public guide module, PDF, map and service workers matched the staged artifacts. The production mobile browser verified the ten-topic list, article navigation, an official source link, search, and the PDF download. Offline verification used the staged build. [Deployment](https://github.com/wgkimmel-coder/PA-HuntScout/actions/runs/50643126269)
+
+Source commit `38d2c0b`. Production commit `758eb68`. Rollback tag `rollback-1.3.37` points to `08d6af7`. [Production](https://wgkimmel-coder.github.io/PA-HuntScout/) · [Rollback](https://github.com/wgkimmel-coder/PA-HuntScout/tree/rollback-1.3.37)
+
 ## Production 1.3.37 · Observation Patterns
 
 Journal → Observation Patterns summarizes locally available `Deer sighting` records. It separates sighting records from reported animal totals, gives each chart its recorded sample size, and supports inclusive date and saved-property filters. Month and time use the timestamp as entered. Date-only records contribute to month counts and supply no time-of-day data. Optional buck and doe counts and wind and weather use existing structured values or explicit notes lines labeled `Bucks:`, `Does:`, `Wind:` or `Weather:`. General notes are not interpreted as observations. The patterns document recorded sightings without estimating population or movement probability.
