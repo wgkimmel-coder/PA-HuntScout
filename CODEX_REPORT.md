@@ -1,5 +1,17 @@
 # Keystone Fieldcraft development report
 
+## Production 1.3.37 · Observation Patterns
+
+Journal → Observation Patterns summarizes locally available `Deer sighting` records. It separates sighting records from reported animal totals, gives each chart its recorded sample size, and supports inclusive date and saved-property filters. Month and time use the timestamp as entered. Date-only records contribute to month counts and supply no time-of-day data. Optional buck and doe counts and wind and weather use existing structured values or explicit notes lines labeled `Bucks:`, `Does:`, `Wind:` or `Weather:`. General notes are not interpreted as observations. The patterns document recorded sightings without estimating population or movement probability.
+
+View on Map displays temporary markers at valid recorded coordinates, with co-located records counted together and a Clear observations control. Property names without coordinates can contribute to location totals and are never geocoded into invented pins. The analysis does not write or upload records and works after an offline reload of the installed shell. Existing backup and synchronization logic is unchanged.
+
+Two aggregation unit tests passed. Staged Chromium mobile and desktop checks used synthetic data to verify counts, missing values, date and property filters, exact map coordinates, marker removal, and offline reload with installed workers. The original synthetic local storage was compared after the checks.
+
+GitHub Pages run `50639605012` succeeded and the public assets matched the build. The production mobile and desktop runs verified filtering, exact pins, offline Journal analysis after reload, and unchanged synthetic records. The field map worker did not finish a cold install within the production test window and the offline map frame reported a missing script. The staged installed-worker check passed without that error. The public run verified pins online and Journal analysis offline. [Deployment](https://github.com/wgkimmel-coder/PA-HuntScout/actions/runs/50639605012)
+
+Source commit `924f027`. Production commit `08d6af7`. Rollback tag `rollback-1.3.36` points to `da1b23f`. [Production](https://wgkimmel-coder.github.io/PA-HuntScout/) · [Rollback](https://github.com/wgkimmel-coder/PA-HuntScout/tree/rollback-1.3.36)
+
 ## Production 1.3.36 · Terrain Visibility
 
 Map Tools → Terrain Visibility places a temporary observation point on the 2D map. Each tap moves the point. The height choices are 6, 10, 15, and 20 ft, initially 6 ft. The analysis radii are 100, 200, 300, and 500 yd, initially 200 yd. Green indicates ground that is theoretically visible, brown indicates obstruction by modeled terrain, and gray indicates missing or indeterminate elevation. Clear and Close remove the overlay and point. The tool does not write saved records.
