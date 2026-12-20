@@ -449,9 +449,12 @@
           return;
         }
         if(!previous&&saved.length>=limit)throw new Error('Delete an area before saving another (six-area limit).');
-        const registration=await navigator.serviceWorker.register(new URL('preview-offline-worker.js',scope),{scope:scope.pathname});
+        const workerUrl=new URL('preview-offline-worker.js',scope);
+        const version=document.documentElement.dataset.shellVersion;
+        if(version)workerUrl.searchParams.set('v',version);
+        const registration=await navigator.serviceWorker.register(workerUrl,{scope:scope.pathname});
         const deadline=Date.now()+45000;
-        while(registration.active?.state!=='activated'){
+        while(registration.active?.state!=='activated'||registration.active.scriptURL!==workerUrl.href){
           signal.throwIfAborted();
           if(Date.now()>deadline)throw new Error('Offline app could not be prepared.');
           await new Promise(resolve=>setTimeout(resolve,100));
