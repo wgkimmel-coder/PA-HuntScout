@@ -1,5 +1,17 @@
 # Keystone Fieldcraft development report
 
+## Production 1.3.32 · Slope Aspect
+
+Layers → Terrain → Slope Aspect displays eight downhill directions referenced to true north. The overlay is off by default and starts at 55% opacity. The legend identifies the eight compass colors. Slope Angle and Wind remain independently selectable. The layer is transparent where elevation is missing, where adjacent samples are missing, and where measured slope is below 0.5°.
+
+The layer reuses the established USGS 3DEP GeoTIFF request and registration checks. It computes downhill from centered elevation differences on a north-aligned grid. Compatible saved 10 m UTM elevation grids are sampled onto the same north-aligned grid so UTM convergence does not shift the compass classes. Online requests are limited to the visible area with a small derivative margin at zoom 12 or closer, capped at 384 × 384 samples. Offline coverage comes from existing downloads and can show gaps where adjacent samples are unavailable. No new download format or saved-data migration was introduced. [USGS 3DEP](https://www.usgs.gov/3d-elevation-program)
+
+Three unit tests and eight mobile and desktop Chromium checks passed. The suite verified all eight bearings, transparent flat and missing data, offline rendering from a synthetic stored UTM grid, opacity, and independent Wind and Slope Angle controls. Live 3DEP raster pixels near Tremont agreed with separate point-sample checks at 40.620° N, 76.388° W (97°, E) and 40.634° N, 76.388° W (197°, S). The first raw export timed out. The final build uses a 32-second deadline for live requests. Browser checks used device emulation.
+
+GitHub Pages deployment `50567165952` succeeded. The live app served the staged HTML, map entry, aspect module, offline module and service workers. A mobile browser emulator confirmed both real reference directions, adjustable opacity, and simultaneous rendering with Slope Angle. It also verified that turning off Slope Aspect left Slope Angle visible. [Deployment](https://github.com/wgkimmel-coder/PA-HuntScout/actions/runs/50567165952)
+
+Source commit `186025e`. Production commit `7931e74`. Rollback tag `rollback-1.3.31` points to `4ea6ea9`. [Production](https://wgkimmel-coder.github.io/PA-HuntScout/) · [Rollback](https://github.com/wgkimmel-coder/PA-HuntScout/tree/rollback-1.3.31)
+
 ## Production 1.3.31 · Historical Imagery
 
 Historical Imagery is off by default under Layers → Imagery. The online overlay offers Pennsylvania NAIP acquisitions from 2004, 2008, 2010, 2013, 2015, 2017, 2019, 2022 and 2024. The selector starts at 2024 and opacity starts at 65%. The map displays the acquisition year and source and reports absent or partial coverage separately from request failures. Imagery appears above the basemap and below existing overlays and markers.
