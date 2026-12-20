@@ -12,14 +12,14 @@
   return Number.isFinite(degrees)&&degrees>=0&&degrees<=90&&degrees!==noData
    ?bands.findIndex(({limit})=>degrees<limit):-1;
  }
- function request(bbox,pixelFloor){
+ function request(bbox,pixelFloor,rasterFunction='Slope Degrees'){
   const [west,south,east,north]=bbox;
   const spanX=east-west,spanY=north-south;
   const spacing=Math.max(spanX/384,spanY/384,pixelFloor);
   const width=Math.max(2,Math.ceil(spanX/spacing)),height=Math.max(2,Math.ceil(spanY/spacing));
   const query=new URLSearchParams({bbox:bbox.join(','),bboxSR:'3857',imageSR:'3857',
    size:width+','+height,format:'tiff',interpolation:'RSP_NearestNeighbor',adjustAspectRatio:'false',
-   pixelType:'F32',noData:String(missing),renderingRule:JSON.stringify({rasterFunction:'Slope Degrees'}),f:'image'});
+   pixelType:'F32',noData:String(missing),renderingRule:JSON.stringify({rasterFunction}),f:'image'});
   return {url:service+'?'+query,bbox,width,height};
  }
  async function decode(bytes,expected,GeoTIFF){
@@ -29,10 +29,10 @@
   if(image.getWidth()!==expected.width||image.getHeight()!==expected.height||
      keys.ProjectedCSTypeGeoKey!==3857||keys.GTRasterTypeGeoKey!==1||image.getSamplesPerPixel()!==1||
      noData!==missing||!expected.bbox.every((edge,index)=>Math.abs(edge-bounds[index])<.02))
-   throw Error('Slope raster dimensions, projection or no-data metadata do not match the request');
+   throw Error('Raster dimensions, projection or no-data metadata do not match the request');
   const values=await image.readRasters({samples:[0],interleave:true});
   if(!(values instanceof Float32Array)||values.length!==expected.width*expected.height)
-   throw Error('Slope values were not returned as floating-point degrees');
+   throw Error('Raster values were not returned as floating point');
   return {values,noData};
  }
  function createLayer(L,map,report,GeoTIFF){
