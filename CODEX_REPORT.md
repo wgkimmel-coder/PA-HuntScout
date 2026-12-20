@@ -1,5 +1,17 @@
 # Keystone Fieldcraft development report
 
+## Production 1.3.36 · Terrain Visibility
+
+Map Tools → Terrain Visibility places a temporary observation point on the 2D map. Each tap moves the point. The height choices are 6, 10, 15, and 20 ft, initially 6 ft. The analysis radii are 100, 200, 300, and 500 yd, initially 200 yd. Green indicates ground that is theoretically visible, brown indicates obstruction by modeled terrain, and gray indicates missing or indeterminate elevation. Clear and Close remove the overlay and point. The tool does not write saved records.
+
+The tool reuses the existing USGS 3DEP GeoTIFF adapter and compatible 10 m UTM downloads. It estimates ground-level sightlines in all directions by sampling each ray every half raster cell or less. It uses full compatible downloads first and can show gaps in partial downloaded coverage. Building, vegetation, and sub-grid obstructions are outside the terrain model. This is not a shooting safety tool. [USGS 3DEP](https://www.usgs.gov/3d-elevation-program)
+
+Three unit tests and eight focused mobile and desktop Chromium checks passed. Tests covered flat terrain, blocked valleys, higher observer offsets, missing elevation, disconnected rendering from a seeded download, control changes and cleanup. The staged live Tremont check compared rendered pixels to five separate 3DEP point-sampled sightlines 300 m from the observer. Northeast and east were visible. Southwest, west, and northwest were obstructed. Browser tests used device emulation.
+
+GitHub Pages run `50632277411` succeeded. The published shell, release-specific map, terrain module and service workers matched the staged build. On the canonical production URL, a mobile emulator repeated the five real Tremont sightline checks and verified Clear and Close. [Deployment](https://github.com/wgkimmel-coder/PA-HuntScout/actions/runs/50632277411)
+
+Source commit `332e909`. Production commit `da1b23f`. Rollback tag `rollback-1.3.35` points to `9b09090`. [Production](https://wgkimmel-coder.github.io/PA-HuntScout/) · [Rollback](https://github.com/wgkimmel-coder/PA-HuntScout/tree/rollback-1.3.35)
+
 ## Production 1.3.35 · Wind & Scent
 
 Map Tools → Wind & Scent places a temporary stand on the 2D map. Another tap repositions it. Clear removes the marker and cone while leaving the tool open. Close exits the tool. Visualization distances are 100, 200, 300, and 500 yards, with 200 selected initially. The cone points 180° away from the meteorological wind-from bearing. Its fixed schematic width and selected distance are illustrative and do not model a measured plume, detection distance, or terrain airflow. The tool writes no saved records.
