@@ -499,3 +499,6 @@ dialog.attractionDialog button{margin-top:10px;min-height:44px}
 .slopeAspectSettings:not([hidden]){padding:4px 8px;font-size:.85rem}
 .slopeAspectSettings label{display:flex;align-items:center;flex-wrap:wrap;gap:6px}
 .slopeAspectSettings input{min-width:100px}
+
+.remoteness-raster{image-rendering:pixelated}
+.remoteness-legend small{display:block}

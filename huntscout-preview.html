@@ -303,7 +303,7 @@
 <section id="guideRegulationUpdates" aria-label="Regulation updates"></section>
 </div>
 </dialog>
-<script src="field-layout.js"></script><script src="vendor/astronomy-engine-2.1.19.js"></script><script src="field-deer-forecast.js"></script><script src="field-slope.js"></script><script src="field-slope-aspect.js"></script><script src="field-offline.js"></script><script src="field-records.js"></script><script src="field-kml.js"></script><script src="field-drive.js"></script><script src="field-attractions.js"></script><script src="field-stream-conditions.js"></script><script src="field-hunter-access.js"></script><script src="field-elevation-profile.js"></script><script src="field-historical-imagery.js"></script><script src="field-plants.js"></script><script src="field-mushrooms.js"></script><script src="field-regulation-update.js"></script><script src="field-shelters.js"></script><script src="field-trees.js"></script><script src="field-tracks.js"></script><script src="field-guide.js"></script><script src="field-gps.js"></script><script src="field-tracks-recording.js"></script><script src="field-location.js"></script><script src="field-orientation.js"></script><script src="scouting-geometry.js"></script><script src="whitetail-scouting.js"></script><script>// USGS experimental adapter. Decoder injected; no storage or production access.
+<script src="field-layout.js"></script><script src="vendor/astronomy-engine-2.1.19.js"></script><script src="field-deer-forecast.js"></script><script src="field-slope.js"></script><script src="field-slope-aspect.js"></script><script src="field-remoteness.js"></script><script src="field-offline.js"></script><script src="field-records.js"></script><script src="field-kml.js"></script><script src="field-drive.js"></script><script src="field-attractions.js"></script><script src="field-stream-conditions.js"></script><script src="field-hunter-access.js"></script><script src="field-elevation-profile.js"></script><script src="field-historical-imagery.js"></script><script src="field-plants.js"></script><script src="field-mushrooms.js"></script><script src="field-regulation-update.js"></script><script src="field-shelters.js"></script><script src="field-trees.js"></script><script src="field-tracks.js"></script><script src="field-guide.js"></script><script src="field-gps.js"></script><script src="field-tracks-recording.js"></script><script src="field-location.js"></script><script src="field-orientation.js"></script><script src="scouting-geometry.js"></script><script src="whitetail-scouting.js"></script><script>// USGS experimental adapter. Decoder injected; no storage or production access.
 const scoutRetired=document.documentElement.hasAttribute('data-scout-retired');
 const terrainContextCells=4,terrainProfileMeters=40;
 function elevationRequest({east,north,radius=457.2,spacing=10}){
@@ -838,9 +838,10 @@ function geographicRoadExtent(bbox,padding){
  const lat=corners.map(p=>p[0]),lon=corners.map(p=>p[1]);
  return [Math.min(...lon),Math.min(...lat),Math.max(...lon),Math.max(...lat)];
 }
-async function readRoadSource([root,id],bounds,signal,maxBytes){
+async function readRoadSource([root,id],bounds,signal,maxBytes,recordLimit){
  const request=arcQuery(bounds);
  request.set('outFields','OBJECTID');
+ if(recordLimit)request.set('resultRecordCount',recordLimit);
  const validLine=line=>Array.isArray(line)&&line.length>=2&&line.every(point=>Array.isArray(point)&&
   Number.isFinite(point[0])&&Math.abs(point[0])<=180&&Number.isFinite(point[1])&&Math.abs(point[1])<=90);
  const sources=root===mvumFallback?[[mvumRoot,[id]],[mvumFallback,[id]]]:[[root,[id]]];
@@ -1682,9 +1683,32 @@ const slopeAspect=keystoneSlopeAspect.create(L,map,reportLayer,GeoTIFF,keystoneS
  readTiles:async()=>await offline?.elevationTiles()||[],
  toUTM:ll=>slopeAspectProjection.forward([ll.lng,ll.lat]),
 });
+const remoteness=keystoneRemoteness.create({L,map,report:reportLayer,
+ project:point=>slopeAspectProjection.forward(point),
+ readSources(bounds,signal){
+  const validPoint=({geometry:g})=>g?.type==='Point'&&g.coordinates?.length>=2&&
+   Number.isFinite(g.coordinates[0])&&Math.abs(g.coordinates[0])<=180&&
+   Number.isFinite(g.coordinates[1])&&Math.abs(g.coordinates[1])<=90;
+  const query=arcQuery(bounds);
+  query.set('outFields','OBJECTID');
+  const limit=1_200_000,records=750;
+  query.set('resultRecordCount',records);
+  const sources=[
+   ...keystoneWhitetail.roadSources.map(source=>readRoadSource(source,bounds,signal,limit,records)),
+   queryLayers([[pasdaPgc,[9,12]]],query,signal,validPoint,limit),
+   queryLayers([[stateForestSource,[1]]],query,signal,validPoint,limit),
+  ];
+  return Promise.allSettled(sources.map(async request=>{
+   const features=await request;
+   if(features.length>=records)throw Error('Road or access results may be truncated');
+   return features;
+  }));
+ },
+});
 const overlayChoices={
  'Historical Imagery':historicalImagery.layer,
  ...attractions,
+ 'Remoteness':remoteness.layer,
  'Hunter Access':hunterAccess.layer,
  'Stream Conditions':keystoneStreamConditions.create({L,map,reportLayer,openDetails:(point,content)=>{
   if(!exploreMode||drawing||measuring||settingStart){map.fire('click',{latlng:point});return}
@@ -1819,12 +1843,12 @@ keystoneFieldLayout.groupLayers(map,layersContainer,{
  Imagery:['Historical Imagery'],
  Terrain:['USGS contours','Terrain shading','Slope Angle','Slope Aspect','USGS hydrography'],
  Weather:['Wind','Forecast'],
- Hunting:['Hunter Access','PA State Game Lands','PA State Forests','DCNR State Forest trails and access','PA Wildlife Management Units','PGC parking and gates','PGC roads and trails (preview)','PGC pheasant allocation sites'],
+ Hunting:['Remoteness','Hunter Access','PA State Game Lands','PA State Forests','DCNR State Forest trails and access','PA Wildlife Management Units','PGC parking and gates','PGC roads and trails (preview)','PGC pheasant allocation sites'],
  Fishing:['Stream Conditions','Trout — stocked waters','Trout — stocked sections','PFBC Best Fishing Waters','Trout — Class A wild streams','Trout — natural reproduction','Trout — wilderness streams','Fishing and boating access','Fishing special regulations'],
  'Outdoor Attractions':Object.keys(attractions),
  Habitat:['Wildlife Habitat','USGS land cover (2021)','State Forest openings','PGC ponds and wetlands (preview)'],
  'Motorized Recreation and Camping':['DCNR deer-season access roads','USFS full-size vehicle roads','USFS designated ATV trails','DCNR designated motorized campsites','DCNR designated primitive sites']
-},{'Historical Imagery':historicalImagery.settings,'Hunter Access':hunterAccess.legend,'Wildlife Habitat':wildlifeHabitat.settings,'Slope Aspect':slopeAspect.settings,'Slope Angle':terrainOption});
+},{'Historical Imagery':historicalImagery.settings,'Remoteness':remoteness.settings,'Hunter Access':hunterAccess.legend,'Wildlife Habitat':wildlifeHabitat.settings,'Slope Aspect':slopeAspect.settings,'Slope Angle':terrainOption});
 // Prevent quick successive menu taps from reaching Leaflet's double-tap zoom handler.
 L.DomEvent.on(layersContainer,'click dblclick',L.DomEvent.stopPropagation);
 map.on('click',()=>{if(!keystoneFieldLayout.isMobile())showLayers(false)});

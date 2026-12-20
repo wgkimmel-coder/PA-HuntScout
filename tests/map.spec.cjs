@@ -3569,3 +3569,57 @@ test('Slope Aspect works over downloaded UTM elevation with independent overlays
  await expect(image).toHaveCount(0);
  await expect(page.locator('.slope-aspect-legend')).toHaveCount(0);
 });
+
+test('Remoteness buffers edge access and withholds distant bands on a failed source',async({page})=>{
+ let failed=false,extents=[];
+ await setup(page,(route,url)=>{
+  if(!url.searchParams.has('resultRecordCount')||url.searchParams.get('resultRecordCount')!=='750')return route.abort();
+  extents.push(url.searchParams.get('geometry').split(',').map(Number));
+  if(url.pathname.includes('/PennDOT/MapServer/3/')){
+   return route.fulfill({json:collection([feature('LineString',[[-76.402,40.60],[-76.402,40.66]])])});
+  }
+  if(failed&&url.pathname.includes('/PennDOT/MapServer/4/'))return route.fulfill({status:503});
+  if(url.pathname.includes('/PennsylvaniaGameCommission/MapServer/9/')){
+   return route.fulfill({json:collection([feature('Point',[-76.389,40.628])])});
+  }
+  return route.fulfill({json:collection([])});
+ });
+ await page.goto(preview);
+ await page.evaluate(()=>map.setView([40.628,-76.388],14,{animate:false}));
+ await expect(page.locator('.remoteness-legend')).toHaveCount(0);
+ expect(extents).toHaveLength(0);
+ await toggleLayer(page,'Remoteness');
+ const image=page.locator('.remoteness-raster'),legend=page.locator('.remoteness-legend');
+ await expect(legend).toContainText('Pennsylvania mapped roads and access.');
+ await expect(image).toHaveCSS('opacity','0.55');
+ const colors=()=>image.evaluate(async raster=>{
+  await raster.decode();
+  const canvas=document.createElement('canvas');
+  canvas.width=raster.naturalWidth;canvas.height=raster.naturalHeight;
+  const context=canvas.getContext('2d');
+  context.drawImage(raster,0,0);
+  const pixels=context.getImageData(0,0,canvas.width,canvas.height).data;
+  const unique=new Set();
+  for(let i=0;i<pixels.length;i+=4)if(pixels[i+3])unique.add(pixels.slice(i,i+3).join(','));
+  return [...unique].sort();
+ });
+ expect((await colors()).length).toBe(5);
+ const view=await page.evaluate(()=>map.getBounds().getWest());
+ expect(extents.every(extent=>extent[0]<view-.01)).toBe(true);
+ failed=true;
+ await page.evaluate(()=>map.panBy([10,0],{animate:false}));
+ await expect(legend).toContainText('Only confirmed 0–250 yd areas are shaded.');
+ expect(await colors()).toEqual(['240,174,76']);
+ await toggleLayer(page,'Slope Angle');
+ await toggleLayer(page,'Slope Aspect');
+ await toggleLayer(page,'Wind');
+ await page.getByRole('button',{name:'Layers',exact:true}).click();
+ await expect(page.getByLabel('Slope Aspect',{exact:true})).toBeChecked();
+ await expect(page.getByLabel('Slope Angle',{exact:true})).toBeChecked();
+ await expect(page.getByLabel('Wind',{exact:true})).toBeChecked();
+ await page.getByRole('slider',{name:'Remoteness opacity'}).fill('35');
+ await expect(image).toHaveCSS('opacity','0.35');
+ await page.getByLabel('Remoteness',{exact:true}).uncheck();
+ await expect(image).toHaveCount(0);
+ await expect(legend).toHaveCount(0);
+});
