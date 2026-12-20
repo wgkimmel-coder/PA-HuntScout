@@ -1,5 +1,17 @@
 # Keystone Fieldcraft development report
 
+## Production 1.3.31 · Historical Imagery
+
+Historical Imagery is off by default under Layers → Imagery. The online overlay offers Pennsylvania NAIP acquisitions from 2004, 2008, 2010, 2013, 2015, 2017, 2019, 2022 and 2024. The selector starts at 2024 and opacity starts at 65%. The map displays the acquisition year and source and reports absent or partial coverage separately from request failures. Imagery appears above the basemap and below existing overlays and markers.
+
+PASDA hosts distinct year-specific USDA NAIP exports without an account or key. The dataset metadata identifies no access restrictions. It asks for USDA-FSA Aerial Photography Field Office credit on newer vintages and describes quality and replacement caveats on older vintages. The app credits USDA-FSA and PASDA. USGS EarthExplorer provides archive access, and the tested National Map NAIP and NAIP Plus mosaics do not advertise a time-enabled series for these years. PASDA supplies the year-specific display directly. [PASDA dataset catalog and metadata](https://www.pasda.psu.edu/uci/SearchResults.aspx?Keyword=NAIP) · [USDA NAIP](https://www.fsa.usda.gov/resources/programs/naip-imagery) · [USGS image services](https://imagery.nationalmap.gov/arcgis/rest/services) · [USGS EarthExplorer](https://earthexplorer.usgs.gov/)
+
+The layer requests the visible extent after the map settles at zoom 8 or closer. Exports are capped at 800 pixels on the longest edge, superseded requests are canceled, and opacity changes need no new request. Transparent pixels expose gaps. Historical imagery is online only. Existing offline download and saved-record modules matched the previous production release.
+
+Two unit tests and ten focused Chromium mobile and desktop cases passed. Live provider probes returned imagery near Tremont and transparent exports outside the data for all nine years. On the published mobile viewport, live 2024 and 2004 imagery rendered over Satellite. Year switching, opacity, location and zoom preservation, marker visibility, out-of-coverage status and toggle removal passed. Testing used mobile emulation.
+
+Source commit `49bda7a`. Production commit `4ea6ea9`. Rollback tag `rollback-1.3.30` points to `d5f8767`. [Production](https://wgkimmel-coder.github.io/PA-HuntScout/) · [GitHub Pages deployment](https://github.com/wgkimmel-coder/PA-HuntScout/actions/runs/50531202786) · [Rollback](https://github.com/wgkimmel-coder/PA-HuntScout/tree/rollback-1.3.30)
+
 ## Production 1.3.30 · Elevation Profile
 
 Map Tools → Elevation Profile draws a temporary route using map taps and the existing Measure tool's geographic distance calculation. Finish graphs USGS 3DEP elevations with distance, start and end elevation, high and low, and estimated ascent and descent. Clear resets the route for more input. Close removes it. The tool creates no saved record.
