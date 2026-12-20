@@ -1,5 +1,17 @@
 # Keystone Fieldcraft development report
 
+## Production 1.3.35 · Wind & Scent
+
+Map Tools → Wind & Scent places a temporary stand on the 2D map. Another tap repositions it. Clear removes the marker and cone while leaving the tool open. Close exits the tool. Visualization distances are 100, 200, 300, and 500 yards, with 200 selected initially. The cone points 180° away from the meteorological wind-from bearing. Its fixed schematic width and selected distance are illustrative and do not model a measured plume, detection distance, or terrain airflow. The tool writes no saved records.
+
+Weather mode reuses the Wind overlay's current NWS forecast and existing Open-Meteo fallback. It displays the provider, reported speed, wind-from and downwind directions, and forecast valid time in Eastern Time. Unavailable, expired, variable-direction and calm wind do not generate an invented cone. Manual mode uses the selected direction without a network request. Superseded requests are canceled. [National Weather Service](https://www.weather.gov/documentation/services-web-api) · [Open-Meteo](https://open-meteo.com/)
+
+Two unit tests and eight focused mobile and desktop Chromium cases passed. The test calculation checked all eight directions and all four distances, and browser checks covered successful and unavailable weather, manual planning while disconnected, repositioning, Clear, Close, and the existing Measure, Elevation Profile and Wind tools. Staged mobile testing used live Open-Meteo data after NWS was unavailable and displayed SSW at 3 mph with the cone pointing NNE. Mobile checks used device emulation.
+
+GitHub Pages run `50619669726` succeeded. Public HTML, the versioned map, the tool module and service workers matched the staged build. The canonical production URL repeated the live Tremont forecast, disconnected manual placement, repositioning, Clear and Close on the emulated mobile viewport. [Deployment](https://github.com/wgkimmel-coder/PA-HuntScout/actions/runs/50619669726)
+
+Source commit `71046a0`. Production commit `9b09090`. Rollback tag `rollback-1.3.34` points to `54b1614`. [Production](https://wgkimmel-coder.github.io/PA-HuntScout/) · [Rollback](https://github.com/wgkimmel-coder/PA-HuntScout/tree/rollback-1.3.34)
+
 ## Production 1.3.34 · Timber Harvest
 
 Layers → Hunting → Timber Harvest is off by default and loads only mapped Pennsylvania records from USDA Forest Service FACTS. The overlay uses calendar-year age bands based on a reported completion date. Accomplished records without a usable date appear as unknown age. Planned records require a reported plan date and planned units with no documented completion and use a dashed outline. The interface includes adjustable opacity, a compact legend, and a details popup with year, treatment, acreage type, agency, and source.
