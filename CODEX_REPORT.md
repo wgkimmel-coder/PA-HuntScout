@@ -1,5 +1,13 @@
 # Keystone Fieldcraft development report
 
+## Production 1.3.41 · Desktop Layers menu height
+
+The desktop Layers dropdown now uses the map frame height minus 60 px for the trigger and bottom clearance. The existing menu width limit, categories, layer controls and internal scrolling are preserved. The mobile Layers layout remains governed by its existing rules.
+
+The production build and both worker test files passed. Staged Chromium comparisons against 1.3.40 measured 290 → 757 px at 1440 × 900 and 237 → 492 px at 1120 × 635, with the width still 280 px. Menu labels and mobile geometry matched the previous release. Live Chromium checks on the canonical URL confirmed the same desktop sizes, wheel scrolling inside the menu, basemap switching, closing the dropdown, and opening Layers in touch-emulated portrait and landscape. Physical device testing was outside this check.
+
+Source commit `795d659`. Production commit `a0a6f4d`. Rollback tag `rollback-1.3.40` points to `b51eb0d`. Cost $0. [Production](https://wgkimmel-coder.github.io/PA-HuntScout/) · [Deployment](https://github.com/wgkimmel-coder/PA-HuntScout/actions/runs/50689815281) · [Rollback](https://github.com/wgkimmel-coder/PA-HuntScout/tree/rollback-1.3.40)
+
 ## Production 1.3.40 · Desktop layout cleanup
 
 The embedded map repeated the production shell’s Map, Saved and Journal navigation and reserved a permanent 300–350 px sidebar. Desktop production now uses the shell navigation alone, a 36 px map header, compact controls and a full-width map. The existing Field Tools open in a collapsible right-side panel that leaves the map interactive. The phone layout keeps its existing controls and modal tools. No dependency, storage schema, synchronization logic or database changes were made.
