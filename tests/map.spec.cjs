@@ -3623,3 +3623,44 @@ test('Remoteness buffers edge access and withholds distant bands on a failed sou
  await expect(image).toHaveCount(0);
  await expect(legend).toHaveCount(0);
 });
+
+test('Timber Harvest shows reported completion and planned areas separately',async({page})=>{
+ let requests=0;
+ await setup(page,(route,url)=>{
+  if(!url.pathname.includes('EDW_TimberHarvest_01'))return route.abort();
+  requests++;
+  const completed=Date.UTC(new Date().getUTCFullYear()-2,0,1);
+  return route.fulfill({json:collection([
+   feature('Polygon',[box(-76.40,40.62,-76.39,40.635)],{
+    stage:3,stage_desc:'Accomplished',date_completed:completed,activity_name:'Commercial Thin',
+    nbr_units_accomplished:22,uom:'ACRES',admin_forest_name:'Allegheny National Forest'}),
+   feature('Polygon',[box(-76.385,40.62,-76.375,40.635)],{
+    date_planned:Date.UTC(2027,0,1),activity_name:'Shelterwood Cut',nbr_units_planned:12,uom:'ACRES'}),
+  ])});
+ });
+ await page.goto(preview);
+ await page.evaluate(()=>map.setView([40.628,-76.388],14,{animate:false}));
+ expect(requests).toBe(0);
+ await toggleLayer(page,'Timber Harvest');
+ await expect(page.locator('.timber-harvest-legend')).toContainText('USFS records only');
+ const completed=page.locator('path[stroke="#ef8c3e"]'),planned=page.locator('path[stroke="#cb91f4"]');
+ await expect(completed).toHaveCount(1);
+ await expect(planned).toHaveAttribute('stroke-dasharray','6 4');
+ await planned.click();
+ const mobile=await compact(page);
+ const details=mobile?page.getByRole('dialog',{name:'Timber Harvest'}):page.locator('.leaflet-popup');
+ const close=()=>mobile?details.getByRole('button',{name:'Close popup'}).click():details.locator('.leaflet-popup-close-button').click();
+ await expect(details).toContainText('Completion unconfirmed');
+ await expect(details).toContainText('12 ac (planned)');
+ await close();
+ await expect(details).toHaveCount(0);
+ await completed.click();
+ await expect(details).toContainText('Commercial Thin');
+ await expect(details).toContainText('22 ac (reported accomplished)');
+ await close();
+ await page.getByRole('button',{name:'Layers',exact:true}).click();
+ await page.getByRole('slider',{name:'Timber Harvest opacity'}).fill('35');
+ await expect(completed).toHaveAttribute('stroke-opacity','0.35');
+ await page.getByLabel('Timber Harvest',{exact:true}).uncheck();
+ await expect(completed).toHaveCount(0);
+});
