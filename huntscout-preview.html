@@ -2266,6 +2266,40 @@ copyPoint.onclick=async()=>{
  }catch{prompt('Copy coordinates',value)}
 };
 window.refreshHuntMap=()=>map.invalidateSize({pan:false});
+const journalObservationMarkers=L.layerGroup();
+const journalObservationControl=L.control({position:'bottomleft'});
+function clearJournalObservations(){
+ journalObservationMarkers.clearLayers().remove();
+ journalObservationControl.remove();
+}
+journalObservationControl.onAdd=()=>{
+ const button=L.DomUtil.create('button','journal-observation-close');
+ button.type='button';
+ button.textContent='Clear observations';
+ L.DomEvent.disableClickPropagation(button);
+ button.onclick=clearJournalObservations;
+ return button;
+};
+window.showJournalObservations=groups=>{
+ clearJournalObservations();
+ const bounds=L.latLngBounds([]);
+ for(const {point,count,places} of groups){
+  const popup=document.createElement('div');
+  popup.textContent=count+' recorded deer '+(count===1?'sighting':'sightings')+
+   (places.length?' · '+places.join(', '):'');
+  L.circleMarker(point,{radius:7,color:'#fff',weight:2,fillColor:'#af69d2',fillOpacity:1,
+   className:'journal-observation-marker',bubblingMouseEvents:false}).bindPopup(popup,{driveHere:false}).addTo(journalObservationMarkers);
+  bounds.extend(point);
+ }
+ if(bounds.isValid()){
+  journalObservationMarkers.addTo(map);
+  journalObservationControl.addTo(map);
+  gps.suspend();
+  map.invalidateSize({pan:false});
+  map.fitBounds(bounds,{padding:[30,30],maxZoom:16,animate:false});
+ }
+};
+
 let scanAbort;
 const cancelScan=document.getElementById('cancelScan'),scoutProgress=document.getElementById('scoutProgress');
 cancelScan.onclick=()=>scanAbort?.abort();
