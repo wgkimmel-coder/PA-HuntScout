@@ -519,3 +519,30 @@ dialog.attractionDialog button{margin-top:10px;min-height:44px}
 .visibilityKey span::before{content:'';display:inline-block;width:9px;height:9px;margin-right:3px;background:#49ce73}
 .visibilityKey span:nth-child(2)::before{background:#916a49}
 .visibilityKey span:nth-child(3)::before{background:#8991a4}
+
+/* The production shell supplies navigation. Keep desktop tools beside the map on demand. */
+@media (pointer:fine) and (width > 760px) and (height > 520px), (pointer:fine) and (width > 1024px){
+ [data-production-map] .embedded #workspace{
+  position:relative;grid-template:"map" minmax(0,1fr) / minmax(0,1fr);
+ }
+ [data-production-map] .embedded #panel{
+  position:absolute;right:8px;bottom:25px;z-index:550;background:none;border:0;
+ }
+ [data-production-map] .embedded :is(#fieldNav,#sheetScroll,#mapSizeToggle,#panelToggle){display:none}
+ [data-production-map] .embedded #primaryActions{padding:0}
+ [data-production-map] .embedded :is(#toolsOpen,#gpsTool,#selectPropertyOpen,#northIndicator,
+   #navigateSelected,#markSelected,#guideStop,#topo .mapLayersButton){
+  min-height:32px;min-width:32px;font-size:13px;
+ }
+ [data-production-map] .embedded #topo .leaflet-control-zoom a{
+  width:32px;height:32px;line-height:32px;
+ }
+ [data-production-map] .embedded #toolsDialog{
+  position:absolute;inset:50px 8px 64px auto;margin:0;
+  width:min(320px,calc(100% - 16px));height:max-content;max-height:calc(100dvh - 114px);
+  padding:10px;border-radius:8px;z-index:1001;
+ }
+ [data-production-map] .embedded #toolsDialog button{
+  min-height:34px;padding:4px 8px;font-size:13px;
+ }
+}

@@ -1,6 +1,14 @@
 (function(root){
  const historyKey='keystoneScreens',session=String(performance.timeOrigin);
  const scrolls=new Map();
+ const desktopTools=root.matchMedia('(pointer:fine) and (width > 760px) and (height > 520px), (pointer:fine) and (width > 1024px)');
+ function dockTools(dialog){
+  return dialog?.id==='toolsDialog'&&document.documentElement.hasAttribute('data-production-map')&&desktopTools.matches;
+ }
+ function present(dialog){
+  if(dockTools(dialog))dialog.show();
+  else dialog.showModal();
+ }
  let stack=[],active=null,returning=false;
  function show(next){
   const dialog=next.length?document.getElementById(next.at(-1)):null;
@@ -19,9 +27,16 @@
    button.textContent=title?'Back to '+title:'Back to map';
    button.removeAttribute('aria-label');
   }
-  dialog.showModal();
+  present(dialog);
   dialog.scrollTop=scrolls.get(dialog.id)||0;
  }
+ desktopTools.addEventListener('change',()=>{
+  if(active?.id!=='toolsDialog'||!active.open||active.matches(':modal')===!dockTools(active))return;
+  const scrollTop=active.scrollTop;
+  active.close();
+  present(active);
+  active.scrollTop=scrollTop;
+ });
  function openScreen(id){
   if(returning||active?.id===id)return;
   const next=[...stack,id];
