@@ -1,5 +1,17 @@
 # Keystone Fieldcraft development report
 
+## Production 1.3.33 · Remoteness
+
+Layers → Hunting → Remoteness is off by default. The adjustable overlay shows five straight-line distance bands from mapped roads and access points. It does not measure hunting pressure, walking difficulty, or legal access. It uses the existing PennDOT local and state roads, PGC Game Lands roads, parking and gates, DCNR seasonal roads and State Forest hiking access points, and USFS motor vehicle roads. USFS queries retain the existing fallback. This is a mapped-access measure with incomplete coverage of informal roads and access. [PennDOT via PASDA](https://mapservices.pasda.psu.edu/server/rest/services/pasda/PennDOT/MapServer) · [PGC via PASDA](https://mapservices.pasda.psu.edu/server/rest/services/pasda/PennsylvaniaGameCommission/MapServer) · [DCNR forest data](https://www.gis.dcnr.pa.gov/agsprod/rest/services/BOF/State_Forests/MapServer) · [USFS motor vehicle use data](https://apps.fs.usda.gov/arcx/rest/services/EDW/EDW_MVUM_02/MapServer)
+
+Queries extend at least 1,025 m beyond the viewport so offscreen features can affect the 1,000-yard result. Raster generation is capped at 150 × 150 samples and uses a spatial index of projected centerline segments and points. A failed or potentially truncated source suppresses all except confirmed 0–250 yard shading. The same conservative rule applies near the generalized Census coverage edge. Outside Pennsylvania is transparent. The overlay requires a connection. The release reuses existing free road and access sources without adding an account, infrastructure, or bulk mapping download. The bundled coverage outline is from Census TIGERweb and generalized for display. [U.S. Census Bureau state boundaries](https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/State_County/MapServer)
+
+Two unit tests and eight focused mobile and desktop Chromium cases passed. The tests covered the exact distance thresholds, an offscreen access point, a source failure, opacity, and independent Wind, Slope Angle and Slope Aspect controls. Eight road and access endpoints responded successfully on the staged mobile viewport. The five rendered Tremont pixels matched separate centerline-distance calculations of approximately 50, 459, 569, 774 and 1,458 yards. Mobile checks used device emulation.
+
+GitHub Pages run `50568041290` succeeded. The published shell, map entry, module, coverage geometry and service workers matched the staged release. The production mobile emulator repeated the five live Tremont band checks and verified the opacity control and toggle-off cleanup. [GitHub Pages deployment](https://github.com/wgkimmel-coder/PA-HuntScout/actions/runs/50568041290)
+
+Source commit `54b266d`. Production commit `0a8adec`. Rollback tag `rollback-1.3.32` points to `7931e74`. [Production](https://wgkimmel-coder.github.io/PA-HuntScout/) · [Rollback](https://github.com/wgkimmel-coder/PA-HuntScout/tree/rollback-1.3.32)
+
 ## Production 1.3.32 · Slope Aspect
 
 Layers → Terrain → Slope Aspect displays eight downhill directions referenced to true north. The overlay is off by default and starts at 55% opacity. The legend identifies the eight compass colors. Slope Angle and Wind remain independently selectable. The layer is transparent where elevation is missing, where adjacent samples are missing, and where measured slope is below 0.5°.
