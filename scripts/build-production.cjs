@@ -4,7 +4,7 @@ const {createHash}=require('node:crypto');
 const {resolve,join}=require('node:path');
 
 const source=resolve(__dirname,'..');
-const appName='Keystone Fieldcraft',appVersion='1.3.39';
+const appName='Keystone Fieldcraft',appVersion='1.3.40';
 if(!process.argv[2])throw Error('Specify an empty production staging directory');
 const output=resolve(process.argv[2]);
 mkdirSync(output);
@@ -26,7 +26,8 @@ const mapEntry='map-'+mapVersion+'.html';
 copyFileSync(join(field,'index.html'),join(field,mapEntry));
 const rootWorkerTemplate=readFileSync(join(__dirname,'production-worker.js'),'utf8');
 const release=createHash('sha256').update(original).update(readFileSync(join(source,'journal-patterns.js'))).update(mapVersion).update(rootWorkerTemplate).update(appName).update(appVersion).update(manifestBody).digest('hex').slice(0,16);
-const html=original.replace(/huntscout-preview\.html\?embedded=1&v=\d+&mode=Map/g,'field/'+mapEntry+'?embedded=1&v='+mapVersion+'&mode=Map')
+const html=original.replace('<html lang="en">','<html lang="en" data-production-shell>')
+ .replace(/huntscout-preview\.html\?embedded=1&v=\d+&mode=Map/g,'field/'+mapEntry+'?embedded=1&v='+mapVersion+'&mode=Map')
  .replace(/https:\/\/cdn\.jsdelivr\.net\/npm\/@supabase\/supabase-js@2\.49\.4\/dist\/umd\/supabase\.js/g,'supabase-2.49.4.js?v='+release)
  .replaceAll('https://unpkg.com/leaflet@1.9.4/dist/leaflet.css','leaflet.css?v='+release)
  .replaceAll('https://unpkg.com/leaflet@1.9.4/dist/leaflet.js','leaflet.js?v='+release)

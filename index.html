@@ -5,6 +5,19 @@ body.mapActive>header{grid-row:1;width:100%}
 body.mapActive>#sharedMap{grid-row:2;height:100%;min-height:0}
 body.mapActive>#nav{grid-row:3;position:static;width:100%}
 body.mapActive>section:has(#cloudPanel){display:none}
+@media (pointer:fine) and (width > 760px) and (height > 610px), (pointer:fine) and (width > 1024px){
+ html[data-production-shell] body.mapActive>header{
+  display:flex;align-items:center;gap:12px;max-width:none;min-height:36px;
+  padding:4px 12px;border-radius:0;
+ }
+ html[data-production-shell] body.mapActive>header h1{font-size:17px}
+ html[data-production-shell] body.mapActive>header button{
+  margin:0 0 0 auto!important;padding:3px 8px;font-size:13px;
+ }
+ html[data-production-shell] body.mapActive>#sharedMap{max-width:none}
+ html[data-production-shell] #nav button{min-height:36px;flex-direction:row;gap:6px}
+ html[data-production-shell] #nav button span{font-size:16px;line-height:1}
+}
 
 .observation-patterns{width:min(95vw,560px);max-height:90dvh;overflow:auto;background:#25362a;color:#f0ebdc;border:1px solid #63735e;border-radius:10px;padding:14px}
 .observation-patterns::backdrop{background:#0009}
