@@ -8,6 +8,7 @@ const guides=[
  {title:'Wild Edibles',file:'wild-edibles',count:34},
  {title:'Mushrooms',file:'mushrooms',count:30},
  {title:'Tree Identification',file:'tree-identification',count:30},
+ {title:'Whitetail Research',file:'whitetail-research',count:10},
 ];
 const mime={'.html':'text/html','.js':'text/javascript','.css':'text/css','.jpg':'image/jpeg','.webp':'image/webp','.png':'image/png'};
 const escape=value=>value.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
@@ -54,8 +55,10 @@ async function readProfiles(page,{title,count}){
    const gallery=document.createElement('div');
    gallery.className='photos';
    gallery.style.setProperty('--count',figures.length);
-   figures[0].before(gallery);
-   gallery.append(...figures);
+   if(figures.length){
+    figures[0].before(gallery);
+    gallery.append(...figures);
+   }
    return copy.innerHTML;
   });
   profiles.push({name,content});

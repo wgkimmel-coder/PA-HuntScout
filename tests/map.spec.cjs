@@ -1850,7 +1850,7 @@ test('field guide tiles open topics, search across categories and restore the pr
   const guide=page.locator('#fieldGuide');
   const search=guide.getByRole('searchbox',{name:'Search field guide'});
   await expect(guideRows(page).locator('.guideTileLabel')).toHaveText([
-    'PA Regulations','Wild Edibles','Mushrooms','Tree Identification','Tracks & Signs',
+    'PA Regulations','Wild Edibles','Mushrooms','Tree Identification','Tracks & Signs','Whitetail Research',
   ]);
   await expect(guide.locator('#guideHeader button:visible')).toHaveCount(2);
   await expect(search).toBeHidden();
@@ -3768,4 +3768,28 @@ test('Terrain Visibility renders downloaded terrain and supports height, radius 
  await panel.getByRole('button',{name:'Close'}).click();
  await expect(panel).toBeHidden();
  expect(await page.evaluate(()=>measuring)).toBe(false);
+});
+
+test('Whitetail Research opens ten sourced articles and searches by field topics',async({page})=>{
+ await setup(page,route=>route.abort());
+ await page.goto(preview);
+ await openGuide(page);
+ const guide=page.locator('#fieldGuide');
+ await guideTopic(page,'Whitetail Research');
+ const rows=guideRows(page).getByRole('button');
+ await expect(rows).toHaveCount(10);
+ for(let i=0;i<10;i++){
+  await rows.nth(i).click();
+  const reader=guide.locator('#guideReader');
+  for(const label of ['Research findings','Pennsylvania mountain application','Field considerations','Research limitations'])
+   await expect(reader.getByText(label,{exact:true})).toBeVisible();
+  expect(await reader.getByRole('link').count()).toBeGreaterThan(0);
+  await guideBack(page).click();
+ }
+ await guideBack(page).click();
+ await guide.getByRole('button',{name:'Search field guide'}).click();
+ await guide.getByRole('searchbox',{name:'Search field guide'}).fill('downslope');
+ await expect(rows).toHaveCount(1);
+ await rows.first().click();
+ await expect(guide.locator('#guidePageTitle')).toHaveText('Wind, thermals and scent');
 });

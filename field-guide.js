@@ -742,6 +742,24 @@
      return panel;
     },()=>keystoneTracks.svgImage(profile))),
   };
+  const whitetailResearch={title:'Whitetail Research',icon:'🦌',tone:'bark',
+   children:keystoneWhitetailResearch.map(topic=>article(topic.title,topic.keywords,()=>{
+    const panel=document.createElement('section');
+    panel.append(fieldList([
+     ['Research findings',topic.findings],['Pennsylvania mountain application',topic.application],
+     ['Field considerations',topic.field],['Research limitations',topic.limits],
+    ]));
+    const heading=document.createElement('h3'),references=document.createElement('ul');
+    heading.textContent='Source references';
+    for(const [title,url] of topic.sources){
+     const item=document.createElement('li');
+     item.append(officialLink(title,url));
+     references.append(item);
+    }
+    panel.append(heading,references);
+    return panel;
+   })),
+  };
   const campEntry=name=>campArticle(campcraft.find(entry=>entry[0]===name));
   // Retain archived topics in source; only active topics enter the guide and search index.
   const guideTopics=[
@@ -765,9 +783,10 @@
    mushrooms,
    trees,
    tracks,
+   whitetailResearch,
    {...campEntry('Food'),title:'Camp food',icon:'🥣',tone:'bark'},
   ];
-  const activeTopics=new Set(['PA Regulations','Wild Edibles','Mushrooms','Tree Identification','Tracks & Signs']);
+  const activeTopics=new Set(['PA Regulations','Wild Edibles','Mushrooms','Tree Identification','Tracks & Signs','Whitetail Research']);
   const home={title:'Field guide',children:guideTopics.filter(topic=>activeTopics.has(topic.title))};
 
   const list=document.getElementById('guideBrowse');
@@ -778,7 +797,7 @@
   const heading=document.getElementById('guidePageTitle');
   const download=document.getElementById('guideDownload');
   const downloadStatus=document.getElementById('guideDownloadStatus');
-  const pdfNames={'Wild Edibles':'wild-edibles','Mushrooms':'mushrooms','Tree Identification':'tree-identification'};
+  const pdfNames={'Wild Edibles':'wild-edibles','Mushrooms':'mushrooms','Tree Identification':'tree-identification','Whitetail Research':'whitetail-research'};
   download.onclick=async()=>{
    const name=pdfNames[current.page.title];
    const filename='keystone-'+name+'.pdf';
