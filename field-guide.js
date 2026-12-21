@@ -808,8 +808,11 @@
    tracks,
    whitetailResearch,
    topoGuide,
-   {title:'Wildlife Calls',icon:'♪',tone:'bark',children:keystoneWildlifeCalls.categories.map(([name,rule])=>
-    article(name,'wildlife calls MP3 audio electronic calling '+rule,()=>keystoneWildlifeCalls.page(name,rule)))},
+   {title:'Wildlife Calls',icon:'♪',tone:'bark',children:[
+    article('Download Sounds','download wildlife calls offline HME audio',keystoneWildlifeCalls.downloadPage),
+    ...keystoneWildlifeCalls.categories.map(([name,rule])=>
+     article(name,'wildlife calls MP3 audio electronic calling '+rule,()=>keystoneWildlifeCalls.page(name,rule))),
+   ]},
    {...campEntry('Food'),title:'Camp food',icon:'🥣',tone:'bark'},
   ];
   const activeTopics=new Set(['PA Regulations','Wild Edibles','Mushrooms','Tree Identification','Tracks & Signs','Whitetail Research','Reading Topographic Maps','Wildlife Calls']);

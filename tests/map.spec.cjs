@@ -3836,3 +3836,29 @@ test('SOS short activation requires confirmation and missing GPS stays missing',
  await expect(screen.locator('#sosMessage')).toHaveValue(/GPS location unavailable/);
  expect(await screen.locator('#sosMessage').inputValue()).not.toContain('google.com/maps');
 });
+
+test('wildlife downloads skip saved entries and keep originals available on failure',async({page})=>{
+ await setup(page,route=>route.abort());
+ let requests=0;
+ await page.route('https://upload.wikimedia.org/**',route=>{
+  requests++;
+  if(requests===1)return route.abort();
+  return route.fulfill({contentType:'audio/mpeg',headers:{'Access-Control-Allow-Origin':'*'},body:'audio storage fixture'});
+ });
+ await page.goto(preview);
+ await openGuide(page);
+ await guideTopic(page,'Wildlife Calls');
+ await guideTopic(page,'Download Sounds');
+ const reader=page.locator('#guideReader'),status=reader.getByRole('status');
+ const first=reader.getByRole('button',{name:'Download',exact:true}).first();
+ await first.click();
+ await expect(status).toContainText('unavailable');
+ await expect(reader.getByRole('link',{name:'Original audio'}).first()).toBeVisible();
+ await first.click();
+ await expect(status).toContainText('1 saved for offline playback');
+ await reader.getByRole('button',{name:'Download All'}).click();
+ await expect(status).toContainText('2 saved for offline playback');
+ await expect(status).toContainText('1 already saved');
+ await expect(reader.getByRole('button',{name:'Saved offline'})).toHaveCount(3);
+ expect(requests).toBe(4);
+});
