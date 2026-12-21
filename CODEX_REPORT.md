@@ -1,5 +1,34 @@
 # Keystone Fieldcraft development report
 
+## Production 1.3.47 · Wildlife sound library expansion
+
+Field Guide → Wildlife Calls → Download Sounds contains 40 distinct field recordings across 13 species. The complete catalog totals 15,296,541 bytes (14.59 MiB). All audio is served from the existing Pages origin on demand and excluded from the required installation cache. Individual and category downloads, stable duplicate IDs, local IndexedDB playback and manual imports remain available. The three previous downloadable IDs are unchanged. HME remains an external link.
+
+| Species | Recordings |
+| --- | ---: |
+| White-tailed deer | 5 |
+| Wild turkey | 8 |
+| Coyote | 4 |
+| Red fox | 4 |
+| Gray fox | 2 |
+| Bobcat | 2 |
+| Eastern gray squirrel | 3 |
+| American crow | 3 |
+| Raccoon | 3 |
+| Barred owl | 1 |
+| Great horned owl | 2 |
+| Eastern screech-owl | 1 |
+| Northern saw-whet owl | 2 |
+| **Total** | **40** |
+
+Individual licenses comprise 20 CC BY 4.0, 13 CC0 1.0, four CC BY-SA 3.0, two CC BY-SA 4.0 and one U.S. public-domain NPS recording. Credits, original source and license remain available in the catalog and saved library. The source files were converted to mono MP3 with no cuts or pitch changes. License and observed call context were checked against item metadata and recordist descriptions. FFmpeg screened decoded duration and levels. All released MP3s decoded end to end and had distinct file hashes. Field background noise varies. [Commons turkey example](https://commons.wikimedia.org/wiki/File:Meleagris_gallopavo_-_Wild_Turkey_XC136045.ogg) · [NPS coyote source](https://www.nps.gov/yell/learn/photosmultimedia/sounds-coyote.htm) · [iNaturalist alarm-snort example](https://www.inaturalist.org/observations/239635624) · [Xeno-canto sample](https://xeno-canto.org/136045)
+
+Priority calls without a release-quality, specifically labeled and eligible file were buck and tending grunts, adult doe bleat, snort-wheeze, turkey hen yelp, cutting, kee-kee and assembly call, and coyote lone howl, challenge bark and pup distress. Rabbit and black bear recordings also remain unavailable. The catalog includes eastern gray squirrel distress documented during predation. Labels leave unverified behavioral contexts open. Xeno-canto leads did not clear the exact-call and permissions screen together. The checked USFWS and USGS routes yielded no eligible item. Pennsylvania electronic-calling guidance remains in the existing category pages.
+
+Four mobile and desktop browser regression cases passed. Staged and public Chromium checks verified no audio fetched during install, blocked-download fallback, individual and batch downloads, duplicate prevention, saved imports, and playback after a disconnected reload. All 40 live audio files matched the staged bytes. Browser emulation covered mobile and desktop. Physical devices and native Safari were outside verification.
+
+Source `926ad8c`, production `5d7c760`, rollback `rollback-1.3.46` at `2310121`. Custom domain and HTTPS remained in place. Cost $0. [Production](https://keystonefieldcraft.com/) · [Deployment](https://github.com/wgkimmel-coder/PA-HuntScout/actions/runs/50916560740) · [Rollback](https://github.com/wgkimmel-coder/PA-HuntScout/tree/rollback-1.3.46)
+
 ## Production 1.3.46 · Wildlife Calls downloads
 
 Field Guide → Wildlife Calls → Download Sounds opens the source catalog grouped by species and call type. Three original-provider MP3s from Wikimedia Commons support individual downloads and Turkey Download All. File names, category and attribution are saved automatically in the existing browser IndexedDB library. Requests stream progress and batch downloads run sequentially. Stable catalog IDs prevent duplicate stored recordings, including recordings renamed or moved to another category. Existing manual MP3 import and playback are preserved. The importer also accepts the original WAV and M4A formats used by fallback sources, subject to the browser’s audio support.
