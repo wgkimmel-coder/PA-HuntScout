@@ -10,6 +10,31 @@
   ['Small Game','Electronic callers are permitted for raccoons and crows under the listed exceptions. Rabbit, squirrel, grouse and pheasant do not have this exception.'],
   ['Other Wildlife','Electronic callers are listed for snow geese during the conservation season. Verify the exact species, season and activity in the PGC rules.'],
  ];
+ const commons='https://commons.wikimedia.org/wiki/File:';
+ const upload='https://upload.wikimedia.org/wikipedia/commons/';
+ const shareAlike=['CC BY-SA 3.0','https://creativecommons.org/licenses/by-sa/3.0/'];
+ const cc0=['CC0 1.0','https://creativecommons.org/publicdomain/zero/1.0/'];
+ const turkey=(id,name,file,url)=>({id,name,category:'Wild Turkey',source:commons+file,url:upload+url,
+  credit:'Jonathon Jongsma · Wikimedia Commons MP3 · unchanged by Keystone Fieldcraft',license:shareAlike});
+ const catalog=[
+  turkey('xc136045','Wild turkey · Gobble','Meleagris_gallopavo_-_Wild_Turkey_XC136045.ogg',
+   'transcoded/f/f3/Meleagris_gallopavo_-_Wild_Turkey_XC136045.ogg/Meleagris_gallopavo_-_Wild_Turkey_XC136045.ogg.mp3'),
+  turkey('xc104532','Wild turkey · Nervous calls and foraging','Meleagris_gallopavo_-_Wild_Turkey_XC104532.mp3',
+   '2/2d/Meleagris_gallopavo_-_Wild_Turkey_XC104532.mp3'),
+  turkey('xc104533','Wild turkey · Agitated juvenile calls','Meleagris_gallopavo_-_Wild_Turkey_XC104533.mp3',
+   '2/21/Meleagris_gallopavo_-_Wild_Turkey_XC104533.mp3'),
+  {name:'Whitetail deer · Fawn contact cry',category:'Whitetail Deer',credit:'annegp',license:cc0,
+   source:'https://www.inaturalist.org/observations/377032898',original:'https://static.inaturalist.org/sounds/2051361.mp3'},
+  {name:'Wild turkey · Clucks with soft purring',category:'Wild Turkey',credit:'annegp',license:cc0,
+   source:'https://www.inaturalist.org/observations/165915070',original:'https://static.inaturalist.org/sounds/727931.wav'},
+  {name:'Coyote · Group howl and yips',category:'Coyote',credit:'Neal Herbert / National Park Service',license:['U.S. public domain','https://www.nps.gov/aboutus/disclaimer.htm'],
+   source:'https://www.nps.gov/yell/learn/photosmultimedia/sounds-coyote.htm',
+   original:'https://www.nps.gov/nps-audiovideo/legacy/mp3/imr/avElement/yell-Coyotes.mp3'},
+  {name:'Red fox · Cry',category:'Fox',credit:'crazycootlady · iNaturalist field recording · context unconfirmed',license:cc0,
+   source:'https://www.inaturalist.org/observations/406389768',original:'https://static.inaturalist.org/sounds/2187327.m4a'},
+ ];
+ const types={mp3:'audio/mpeg',wav:'audio/wav',m4a:'audio/mp4'};
+ const size=bytes=>bytes<1024?bytes+' B':bytes<1048576?(bytes/1024).toFixed(1)+' KiB':(bytes/1048576).toFixed(1)+' MiB';
  const create=(tag,text)=>Object.assign(document.createElement(tag),text===undefined?{}:{textContent:text});
  let opening,current=null;
  const audio=new Audio();
@@ -75,6 +100,110 @@
   select.value=category;
   return select;
  }
+ function attribution(record){
+  const text=create('p',record.credit+' · ');
+  text.append(link('Source recording',record.source),document.createTextNode(' · '),link(...record.license));
+  return text;
+ }
+ function downloadPage(){
+  const panel=create('section');
+  panel.className='wildlifeCallGuide';
+  const help=create('p','Downloads save to this browser for offline playback. Download All covers recordings with in-app download access. For an original download, save the file, then go back, open its species category and choose Import audio files.');
+  const sources=create('p');
+  sources.append(link('HME free sound library',hme),document.createTextNode(' · External site. Catalog access and reuse terms could not be verified.'));
+  const status=create('p');
+  status.setAttribute('role','status');
+  panel.append(help,sources,status);
+  const saved=new Set();
+  const controls=new Map();
+  const groups=[];
+  let busy=false,ready=false;
+  const key=entry=>'catalog:'+entry.id;
+  function refreshButtons(){
+   for(const [entry,download] of controls){
+    download.disabled=!ready||busy||saved.has(key(entry));
+    download.textContent=saved.has(key(entry))?'Saved offline':'Download';
+   }
+   for(const {entries,all} of groups)all.disabled=!ready||busy||entries.every(entry=>saved.has(key(entry)));
+  }
+  async function download(entries){
+   if(busy||!ready)return;
+   busy=true;
+   refreshButtons();
+   let added=0,skipped=0,failed=0;
+   for(const entry of entries){
+    try{
+     if(await transaction('readonly',store=>store.getKey(key(entry)))){
+      saved.add(key(entry));
+      skipped++;
+      continue;
+     }
+     status.textContent='Downloading '+entry.name+'…';
+     const response=await fetch(entry.url,{credentials:'omit',signal:AbortSignal.timeout(30000)});
+     if(!response.ok||!/^audio\//i.test(response.headers.get('Content-Type')||'')||!response.body)
+      throw Error('Audio response unavailable');
+     const total=Number(response.headers.get('Content-Length'));
+     const chunks=[],reader=response.body.getReader();
+     let bytes=0;
+     for(;;){
+      const {value,done}=await reader.read();
+      if(done)break;
+      bytes+=value.byteLength;
+      if(bytes>20*1024*1024){await reader.cancel();throw Error('Audio file exceeds the download limit')}
+      chunks.push(value);
+      status.textContent='Downloading '+entry.name+' · '+size(bytes)+(total?' / '+size(total):'');
+     }
+     if(!bytes)throw Error('Empty audio');
+     const {id,name,category,credit,source,license}=entry;
+     try{
+      await transaction('readwrite',store=>store.add({id:'catalog:'+id,name,category,credit,source,license,
+       audio:new Blob(chunks,{type:'audio/mpeg'})}));
+      added++;
+     }catch(error){
+      if(error.name!=='ConstraintError')throw error;
+      skipped++;
+     }
+     saved.add(key(entry));
+    }catch{failed++}
+   }
+   status.textContent=[added?added+' saved for offline playback.':'',skipped?skipped+' already saved.':'',
+    failed?failed+' unavailable. Try the original link and import the file.':''].filter(Boolean).join(' ');
+   busy=false;
+   refreshButtons();
+  }
+  for(const [category] of categories){
+   const entries=catalog.filter(entry=>entry.category===category);
+   const section=create('section');
+   section.append(create('h3',category));
+   const direct=entries.filter(entry=>entry.url);
+   if(direct.length>1){
+    const all=button('Download All',()=>download(direct));
+    section.append(all);
+    groups.push({entries:direct,all});
+   }
+   if(!entries.length)section.append(create('p','No verified catalog recordings. Personal imports remain available.'));
+   for(const entry of entries){
+    const row=create('article');
+    row.className='wildlifeRecording';
+    row.append(create('h4',entry.name),attribution(entry));
+    if(entry.url){
+     const action=button('Download',()=>download([entry]));
+     controls.set(entry,action);
+     row.append(action,document.createTextNode(' '));
+    }
+    row.append(link('Original audio',entry.original||entry.url));
+    section.append(row);
+   }
+   panel.append(section);
+  }
+  refreshButtons();
+  transaction('readonly',store=>store.getAllKeys()).then(keys=>{
+   for(const id of keys)saved.add(id);
+   ready=true;
+   refreshButtons();
+  }).catch(()=>{status.textContent='Local audio storage is unavailable. Original download links remain available.'});
+  return panel;
+ }
  function recordingControls(record,status,onEdit){
   const item=create('li');
   item.className='wildlifeRecording';
@@ -100,7 +229,7 @@
    }catch(error){
     if(current!==attempt||error.name==='AbortError')return;
     stop();
-    playback.textContent='Unable to play this MP3. Check the file and device audio output.';
+    playback.textContent='Unable to play this recording. Check the file and device audio output.';
    }
   }),button('Pause',()=>{
    if(current?.id!==record.id)return;
@@ -122,7 +251,9 @@
   edit.append(create('summary','Rename, move or delete'),form,button('Delete recording',()=>{
    if(root.confirm('Delete this recording from this browser?'))onEdit(record.id,null);
   }));
-  item.append(title,controls,playback,edit);
+  item.append(title);
+  if(record.source)item.append(attribution(record));
+  item.append(controls,playback,edit);
   return item;
  }
 
@@ -133,12 +264,11 @@
   const guidance=create('p','Listen for education. Hunting use depends on current Pennsylvania rules. Check the exact species, season and activity.');
   const sources=create('p');
   sources.append(link('PGC 2026–27 hunting digest',digest),document.createTextNode(' · '),link('HME free sound library',hme));
-  const privacy=create('p','Import MP3 files you are allowed to use. Files stay in this browser for offline playback and are excluded from cloud sync. Audio uses your device’s selected output. If the Volume slider has no effect, use the device volume buttons.');
-  const input=Object.assign(create('input'),{type:'file',accept:'.mp3,audio/mpeg',multiple:true});
+  const privacy=create('p','Import MP3, WAV or M4A files you are allowed to use. Files stay in this browser for offline playback and are excluded from cloud sync. Audio uses your device’s selected output. If the Volume slider has no effect, use the device volume buttons.');
+  const input=Object.assign(create('input'),{type:'file',accept:'.mp3,.wav,.m4a,audio/mpeg,audio/wav,audio/mp4',multiple:true});
   const status=create('p'),usage=create('p'),list=create('ul');
   status.setAttribute('role','status');
   usage.textContent='Reading local storage…';
-  const size=bytes=>bytes<1024?bytes+' B':bytes<1048576?(bytes/1024).toFixed(1)+' KiB':(bytes/1048576).toFixed(1)+' MiB';
   let revision=0;
   async function render(){
    const sequence=++revision;
@@ -166,24 +296,24 @@
    const files=[...input.files];
    input.value='';
    if(!files.length)return;
-   const mp3s=files.filter(file=>/\.mp3$/i.test(file.name)&&file.size>0);
-   if(!mp3s.length){status.textContent='Choose at least one nonempty .mp3 file.';return}
+   const selected=files.filter(file=>file.size>0&&/\.(mp3|wav|m4a)$/i.test(file.name));
+   if(!selected.length){status.textContent='Choose at least one nonempty MP3, WAV or M4A file.';return}
    input.disabled=true;
    try{
     stop();
     await transaction('readwrite',store=>{
-     for(const file of mp3s)store.add({id:crypto.randomUUID(),category,
-      name:file.name.slice(0,-4).trim().slice(0,120)||'Untitled recording',audio:file.slice(0,file.size,'audio/mpeg')});
+     for(const file of selected)store.add({id:crypto.randomUUID(),category,
+      name:file.name.slice(0,-4).trim().slice(0,120)||'Untitled recording',audio:file.slice(0,file.size,types[file.name.slice(-3).toLowerCase()])});
     });
     await render();
-    status.textContent='Imported '+mp3s.length+' recording'+(mp3s.length===1?'':'s')+
-     (mp3s.length<files.length?'. Skipped empty or non-MP3 files.':'. Offline playback is available.');
+    status.textContent='Imported '+selected.length+' recording'+(selected.length===1?'':'s')+
+     (selected.length<files.length?'. Skipped empty or unsupported files.':'. Offline playback is available.');
    }catch{status.textContent='Could not save the files. Check available browser storage and try fewer files.'}
    finally{input.disabled=false}
   };
-  panel.append(rule,guidance,sources,privacy,label('Import MP3 files',input),usage,status,list);
+  panel.append(rule,guidance,sources,privacy,label('Import audio files',input),usage,status,list);
   render().catch(()=>{usage.textContent='Local audio storage is unavailable.'});
   return panel;
  }
- root.keystoneWildlifeCalls={categories,page,stop};
+ root.keystoneWildlifeCalls={categories,page,downloadPage,stop};
 })(globalThis);
