@@ -1,5 +1,56 @@
 # Keystone Fieldcraft development report
 
+## Production 1.3.48 · Targeted priority wildlife calls
+
+One exact gap was filled. StratiAudio’s Freesound recording 854418 documents a single Midwestern coyote howling in response to a distant ambulance siren. The recordist identifies the security-camera source and disclosed processing. The individual item is CC BY 4.0. The 24.92-second MP3 preview is hosted byte-for-byte, with the licensed source and recordist credited. Full decode passed. Level analysis measured −0.3 dBFS peak and −18.8 dBFS mean, and a spectrogram showed multiple distinct voiced passages. The label retains the siren context. [Source and individual license](https://freesound.org/people/StratiAudio/sounds/854418/) · [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
+
+### Whitetail deer
+
+| Priority call | Result |
+| --- | --- |
+| Buck grunt | Still open. Exact Freesound and Internet Archive terms produced no eligible isolated adult-male grunt. Freesound 326267 is a composite video-game roar using a cough and some deer audio, under CC BY-NC. |
+| Tending grunt | Still open. Freesound 635911 is a CC0 pig recording returned by the targeted query. A usable clip would require witnessed buck and tending context. |
+| Adult doe bleat | Still open. Candidate iNaturalist 411636607 describes a doe with two older offspring observed after recording. The exact caller and call type are uncertain. |
+| Estrus bleat | Still open. The doe-and-offspring clip provides no reproductive context, and no individually licensed exact demonstration was verified. |
+| Snort-wheeze | Still open. The existing doe alarm recording documents repeated snorts after detecting an observer. It does not establish a buck snort-wheeze. |
+| Antler rattling | Already supplied by `inat-1664035`. Actual observed bucks sparring, with a background siren disclosed. |
+
+[Composite roar exclusion](https://freesound.org/people/iSaria/sounds/326267/) · [Pig result exclusion](https://freesound.org/people/mricken1/sounds/635911/) · [Doe group](https://www.inaturalist.org/observations/411636607) · [Alarm](https://www.inaturalist.org/observations/239635624) · [Antler rattling](https://www.inaturalist.org/observations/320108453)
+
+### Wild turkey
+
+| Priority call | Result |
+| --- | --- |
+| Hen yelp | Still open. NWTF supplies a specifically labeled plain hen yelp, but the audio page gives no individual redistribution grant. The two Paul Driver trial leads XC786182 and XC770958 are generic calls under CC BY-NC-SA. |
+| Cutting | Still open. NWTF supplies a labeled example without a verified redistribution grant. The catalog’s clucks and nervous calls were left under their source labels. |
+| Purr | Already supplied by CC0 `inat-727934`, a soft purr with clucks. Prior XC70534 remains CC BY-NC-ND. |
+| Kee-kee run | Still open. Freesound 852644 is CC0 and labeled “Kee-Kee Run,” but the recordist describes only high chirps. Its 1.46-second spectrogram shows repeated sustained motifs with no clearly established terminal yelp. NWTF’s exact example has no verified redistribution grant. |
+| Assembly call | Still open. NWTF supplies an old hen assembly yelp with no verified reuse grant. An Internet Archive compilation hit did not establish rights and provenance for a specific assembly call. |
+| Fly-down cackle | Still open. NWTF’s labeled clip has no verified redistribution grant. XC586568 documents roost calls with wing noise and is CC BY-NC-SA. It is insufficient as an exact licensed fly-down cackle. |
+
+[NWTF listening references](https://www.nwtf.org/content-hub/the-sounds-of-the-wild-turkey) · [XC786182](https://xeno-canto.org/786182) · [XC770958](https://xeno-canto.org/770958) · [Existing purr](https://www.inaturalist.org/observations/165915070) · [Freesound 852644](https://freesound.org/people/TheKingOfGeeks360/sounds/852644/) · [XC586568](https://xeno-canto.org/586568)
+
+### Predators and other wildlife
+
+| Priority call | Result |
+| --- | --- |
+| Coyote lone howl | Added `fs-854418`, CC BY 4.0. One documented animal responding to a siren. iNaturalist 335684254 alternatives were very quiet, with −60.4 dBFS mean for file 1747731. |
+| Challenge bark/howl | Still open. Existing generic barks and howls and NPS group recordings do not establish a challenge context. |
+| Pup distress | Still open. Pack yips and group howls do not identify a distressed pup or its age. |
+| Cottontail distress | Still open. No targeted candidate established an eastern cottontail, distress context and reusable rights together. |
+| Jackrabbit distress | Still open. Targeted Freesound returned no result and Internet Archive had no matching audio item. No eligible species-confirmed clip was verified. |
+| Rodent distress | Already supplied by `inat-2221591`. A documented eastern gray squirrel during predation, with that context in the label. |
+| Rabbit vocalizations | Still open. Rabbit squeal searches produced no species-confirmed, individually licensed recording. The Eastern Cottontail iNaturalist research-grade license screen had no available result. |
+| Black bear vocalizations | Still open. The North American Bear Center supplied exact listening examples with no verified reuse grant. iNaturalist 165140438 offers CC BY but provides no observer call description, and file 722623 measured −53.3 dBFS mean. The NPS Yellowstone bear archive describes grizzly audio. |
+
+[Quiet coyote alternative](https://www.inaturalist.org/observations/335684254) · [Existing rodent distress](https://www.inaturalist.org/observations/413230167) · [NPS Yellowstone audio](https://www.nps.gov/yell/learn/photosmultimedia/soundlibrary.htm) · [Bear Center examples](https://bear.org/bear-facts/vocalizations/) · [Black bear candidate](https://www.inaturalist.org/observations/165140438)
+
+The search used exact call terms plus targeted variants, item pages, and recording-level metadata. Internet Archive produced no rights-cleared exact addition. Openverse requests failed in this environment. Cornell Macaulay’s request process and the Museum für Naturkunde sound archive did not establish an item-level grant for an exact priority clip during this pass. No human-operated demonstration met both identification and redistribution criteria. HME’s catalog and terms requests returned HTTP 403 or 503. Original recordists and redistribution rights could not be verified, so HME remains an external source. [Macaulay media requests](https://macaulaylibrary.org/how-to/request-media/) · [Tierstimmenarchiv](https://www.museumfuernaturkunde.berlin/forschung/sammlung/tierstimmenarchiv) · [HME](https://www.hmeproducts.com/sounds-download/)
+
+Production now has 41 recordings, totaling 15,844,666 bytes (15.11 MiB). All 40 previous file bytes, catalog metadata and IDs were verified unchanged. Four focused Field Guide and download browser tests passed. Staged and public desktop and mobile-profile Chromium verified the new attribution, one same-origin request, single saved entry, exclusion from the install cache, and playback after an offline reload. The live audio matched the inspected preview byte-for-byte. Native Safari and physical devices were outside this check.
+
+Source `666e81f`, production `33ed1b8`, rollback `rollback-1.3.47` at `5d7c760`. Pennsylvania restrictions, domain and HTTPS settings were retained. Cost $0. [Production](https://keystonefieldcraft.com/) · [Deployment](https://github.com/wgkimmel-coder/PA-HuntScout/actions/runs/50919381101) · [Rollback](https://github.com/wgkimmel-coder/PA-HuntScout/tree/rollback-1.3.47)
+
 ## Production 1.3.47 · Wildlife sound library expansion
 
 Field Guide → Wildlife Calls → Download Sounds contains 40 distinct field recordings across 13 species. The complete catalog totals 15,296,541 bytes (14.59 MiB). All audio is served from the existing Pages origin on demand and excluded from the required installation cache. Individual and category downloads, stable duplicate IDs, local IndexedDB playback and manual imports remain available. The three previous downloadable IDs are unchanged. HME remains an external link.
