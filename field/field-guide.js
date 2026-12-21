@@ -760,6 +760,29 @@
     return panel;
    })),
   };
+  const topoGuide={title:'Reading Topographic Maps',icon:'🗺',tone:'stone',
+   children:keystoneTopoGuide.map(topic=>article(topic.title,topic.keywords,()=>{
+    const panel=document.createElement('section');
+    panel.append(fieldList(topic.sections));
+    for(const {caption,svg} of topic.figures){
+     const figure=document.createElement('figure');
+     figure.className='guide-tree-photo';
+     figure.innerHTML=svg;
+     const text=document.createElement('figcaption');
+     text.textContent=caption;
+     figure.append(text);
+     panel.append(figure);
+    }
+    const references=document.createElement('ul');
+    for(const [title,url] of topic.sources){
+     const item=document.createElement('li');
+     item.append(officialLink(title,url));
+     references.append(item);
+    }
+    panel.append(references);
+    return panel;
+   })),
+  };
   const campEntry=name=>campArticle(campcraft.find(entry=>entry[0]===name));
   // Retain archived topics in source; only active topics enter the guide and search index.
   const guideTopics=[
@@ -784,9 +807,10 @@
    trees,
    tracks,
    whitetailResearch,
+   topoGuide,
    {...campEntry('Food'),title:'Camp food',icon:'🥣',tone:'bark'},
   ];
-  const activeTopics=new Set(['PA Regulations','Wild Edibles','Mushrooms','Tree Identification','Tracks & Signs','Whitetail Research']);
+  const activeTopics=new Set(['PA Regulations','Wild Edibles','Mushrooms','Tree Identification','Tracks & Signs','Whitetail Research','Reading Topographic Maps']);
   const home={title:'Field guide',children:guideTopics.filter(topic=>activeTopics.has(topic.title))};
 
   const list=document.getElementById('guideBrowse');
@@ -797,7 +821,7 @@
   const heading=document.getElementById('guidePageTitle');
   const download=document.getElementById('guideDownload');
   const downloadStatus=document.getElementById('guideDownloadStatus');
-  const pdfNames={'Wild Edibles':'wild-edibles','Mushrooms':'mushrooms','Tree Identification':'tree-identification','Whitetail Research':'whitetail-research'};
+  const pdfNames={'Wild Edibles':'wild-edibles','Mushrooms':'mushrooms','Tree Identification':'tree-identification','Whitetail Research':'whitetail-research','Reading Topographic Maps':'reading-topographic-maps'};
   download.onclick=async()=>{
    const name=pdfNames[current.page.title];
    const filename='keystone-'+name+'.pdf';
