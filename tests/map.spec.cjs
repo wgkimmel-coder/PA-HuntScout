@@ -1852,7 +1852,7 @@ test('field guide tiles open topics, search across categories and restore the pr
   const guide=page.locator('#fieldGuide');
   const search=guide.getByRole('searchbox',{name:'Search field guide'});
   await expect(guideRows(page).locator('.guideTileLabel')).toHaveText([
-    'PA Regulations','Wild Edibles','Mushrooms','Tree Identification','Tracks & Signs','Whitetail Research',
+    'PA Regulations','Wild Edibles','Mushrooms','Tree Identification','Tracks & Signs','Whitetail Research','Reading Topographic Maps',
   ]);
   await expect(guide.locator('#guideHeader button:visible')).toHaveCount(2);
   await expect(search).toBeHidden();
@@ -3794,4 +3794,26 @@ test('Whitetail Research opens ten sourced articles and searches by field topics
  await expect(rows).toHaveCount(1);
  await rows.first().click();
  await expect(guide.locator('#guidePageTitle')).toHaveText('Wind, thermals and scent');
+});
+
+test('topographic guide exposes seven illustrated lessons and finds terrain terms',async({page})=>{
+ await setup(page,route=>route.abort());
+ await page.goto(preview);
+ await openGuide(page);
+ await guideTopic(page,'Reading Topographic Maps');
+ const guide=page.locator('#fieldGuide');
+ const lessons=guideRows(page).getByRole('button');
+ await expect(lessons).toHaveCount(7);
+ for(let i=0;i<7;i++){
+  await lessons.nth(i).click();
+  const reader=guide.locator('#guideReader');
+  await expect(reader.locator('figure svg').first()).toBeVisible();
+  await expect(reader.getByRole('link').first()).toBeVisible();
+  await guideBack(page).click();
+ }
+ await guideBack(page).click();
+ await guide.getByRole('button',{name:'Search field guide'}).click();
+ await guide.getByRole('searchbox',{name:'Search field guide'}).fill('hachures');
+ await guideRows(page).getByRole('button',{name:'Recognizing landforms',exact:true}).click();
+ await expect(guide.locator('#guideReader')).toContainText('Hachures');
 });

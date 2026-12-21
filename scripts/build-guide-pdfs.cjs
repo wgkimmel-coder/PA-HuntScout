@@ -9,6 +9,7 @@ const guides=[
  {title:'Mushrooms',file:'mushrooms',count:30},
  {title:'Tree Identification',file:'tree-identification',count:30},
  {title:'Whitetail Research',file:'whitetail-research',count:10},
+ {title:'Reading Topographic Maps',file:'reading-topographic-maps',count:7},
 ];
 const mime={'.html':'text/html','.js':'text/javascript','.css':'text/css','.jpg':'image/jpeg','.webp':'image/webp','.png':'image/png'};
 const escape=value=>value.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
@@ -25,6 +26,7 @@ const printStyles=`
  a{color:#213f66;text-decoration:underline}
  .photos{display:grid;grid-template-columns:repeat(var(--count),minmax(0,1fr));gap:12px;margin:9px 0 12px}
  figure{margin:0}
+ figure:has(svg){display:inline-block;width:49%;vertical-align:top;margin:8px 0}
  figure img{display:block;width:100%;height:205px;object-fit:contain;object-position:center}
  figcaption{font-size:8.5pt;text-align:center;margin-top:4px;overflow-wrap:anywhere}
  .contents{columns:2;column-gap:24px;list-style:none;padding:0}
@@ -51,7 +53,7 @@ async function readProfiles(page,{title,count}){
     image.src=image.src;
     image.removeAttribute('loading');
    }
-   const figures=[...copy.querySelectorAll('figure')];
+   const figures=[...copy.querySelectorAll('figure:has(img)')];
    const gallery=document.createElement('div');
    gallery.className='photos';
    gallery.style.setProperty('--count',figures.length);
