@@ -1,5 +1,17 @@
 # Keystone Fieldcraft development report
 
+## Production 1.3.44 · Emergency SOS
+
+The compact map SOS control prepares an emergency message after a three-second hold and release. A short tap or keyboard activation instead opens an explicit confirmation with immediate Call 911 access. Map Tools → Settings → Emergency SOS saves a name and multiple numbers only in local browser storage. Test mode labels the prepared text as a test and hides Call 911. No message is transmitted by the app.
+
+The existing GPS controller supplies its best available remembered fix while a one-shot reading is requested. The text includes coordinates, estimated accuracy in meters, UTC fix time and a Google Maps link where a fix exists. Last-known fixes include their age. An unavailable fix does not produce coordinates. The app prepares messages offline after its offline files are present. A native messaging handler and messaging service are required to send. No background tracking, automatic dispatch, satellite access or delivery confirmation was added.
+
+Android-style and desktop SMS links use the RFC 5724 body parameter. Android offers both grouped and individual links. iPhone and iPad use Apple's documented recipient-only link and instruct the user to copy and paste, avoiding reliance on unsupported message-body parameters. Manual select and copy is available if clipboard access fails. Actual native composer behavior varies by device and app. [SMS URI specification](https://www.ietf.org/rfc/rfc5724.txt) · [Apple SMS links](https://developer.apple.com/library/archive/featuredarticles/iPhoneURLScheme_Reference/SMSLinks/SMSLinks.html)
+
+Staged and live Chromium checks covered a simulated Android fresh fix and disconnected reload, an iPhone-profile stale fix, and desktop GPS denial. They verified touch hold and cancellation, explicit confirmation, recipient link formats, timestamp, accuracy, test text and copy fallback. Four focused browser cases passed with two profile-specific skips. Three worker and production-link test files passed. No real messages or calls were made. Physical GPS, native app handoff and carrier delivery were outside the test. No live accounts or records were used.
+
+Source `f4ed7ec`, production `377af36`, rollback `rollback-1.3.43` at `8629a27`. Custom-domain and HTTPS settings were left in place. Pages reported HTTPS enforcement off and certificate state `dns_changed` before publishing, while the HTTPS URL remained available. Additional cost $0. [Production](https://keystonefieldcraft.com/) · [Deployment](https://github.com/wgkimmel-coder/PA-HuntScout/actions/runs/50859053912) · [Rollback](https://github.com/wgkimmel-coder/PA-HuntScout/tree/rollback-1.3.43)
+
 ## Production 1.3.43 · Reading Topographic Maps
 
 The Field Guide adds seven searchable lessons covering contour fundamentals, terrain forms, hunting interpretation, Pennsylvania mountain examples, map layers, navigation and illustrated exercises. Seven original contour and profile diagrams illustrate the same content in the guide and the eight-page Letter PDF. Pennsylvania examples are map-reading exercises. The guide separates measured topography from deer behavior and access assumptions. NOAA, DCNR and Penn State reference links responded during verification. The USGS host returned HTTP 403 from this environment, so direct access to those links could not be reconfirmed.
