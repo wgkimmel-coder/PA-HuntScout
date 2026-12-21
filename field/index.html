@@ -1,6 +1,9 @@
-<!doctype html><html lang="en" data-isolated-preview data-shell-version="8400e922e639f1cf65a4" data-scout-retired data-production-map><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Keystone Fieldcraft</title><link rel="stylesheet" href="field-layout.css?v=8400e922e639f1cf65a4"><link rel="stylesheet" href="assets/leaflet.css?v=8400e922e639f1cf65a4"><script src="assets/leaflet.js?v=8400e922e639f1cf65a4"></script><script src="vendor/leaflet-rotate.js?v=8400e922e639f1cf65a4"></script><script src="assets/proj4.js?v=8400e922e639f1cf65a4"></script><header><h1>Keystone Fieldcraft</h1></header><main id="workspace"><div id="mapPane"><div id="topo"></div><div id="scanProgress" role="status" aria-live="polite" hidden><span id="scanStage">Preparing analysis…</span></div>
+<!doctype html><html lang="en" data-isolated-preview data-shell-version="ce5fc6e1e258c665aa9b" data-scout-retired data-production-map><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Keystone Fieldcraft</title><link rel="stylesheet" href="field-layout.css?v=ce5fc6e1e258c665aa9b"><link rel="stylesheet" href="assets/leaflet.css?v=ce5fc6e1e258c665aa9b"><script src="assets/leaflet.js?v=ce5fc6e1e258c665aa9b"></script><script src="vendor/leaflet-rotate.js?v=ce5fc6e1e258c665aa9b"></script><script src="assets/proj4.js?v=ce5fc6e1e258c665aa9b"></script><header><h1>Keystone Fieldcraft</h1></header><main id="workspace"><div id="mapPane"><div id="topo"></div><div id="scanProgress" role="status" aria-live="polite" hidden><span id="scanStage">Preparing analysis…</span></div>
 <div id="mapStatusRack">
+ <div class="mapQuickActions">
  <button id="selectPropertyOpen" type="button" aria-haspopup="dialog" aria-controls="selectPropertyScreen" hidden>Select Property</button>
+ <button id="sosOpen" type="button" aria-label="SOS emergency options" aria-haspopup="dialog" title="Hold three seconds or open emergency options">SOS</button>
+ </div>
  <p id="selected">Tap map to set parking, then scouting area.</p>
  <p id="currentWMU" role="status">WMU: tap map or GPS</p>
  <div id="mobileGpsStatus" hidden></div>
@@ -270,6 +273,27 @@
  <form method="dialog" class="screenReturn"><button>Back to map</button></form><h2 id="mobileJournalTitle">Journal</h2>
  <p>The journal is unavailable in this isolated preview.</p>
 </dialog>
+<dialog id="sosScreen" class="mobileScreen" aria-labelledby="sosTitle">
+ <form method="dialog" class="screenReturn"><button>Back to map</button></form>
+ <h2 id="sosTitle">Emergency SOS</h2>
+ <div id="sosEmergencyAdvice">
+  <p>In the U.S., call 911 if you can. Tell the dispatcher where you are and what happened. You can call while the app looks for a GPS fix.</p>
+  <a class="sosAction" href="tel:911">Call 911</a>
+ </div>
+ <div id="sosConfirm">
+  <p>Confirm below to prepare a message. From the map, you can also hold SOS for three seconds, then release.</p>
+  <button id="sosPrepare" type="button">Prepare emergency message</button>
+ </div>
+ <div id="sosMessagePanel" hidden>
+  <p id="sosLocationStatus" role="status"></p>
+  <label for="sosMessage">Prepared message</label>
+  <textarea id="sosMessage" rows="6" readonly></textarea>
+  <p>Open a message and press Send yourself. Transmission requires an available messaging service. Opening the messaging app does not confirm delivery or contact emergency services.</p>
+  <button id="sosCopy" type="button">Copy Message</button>
+  <p id="sosCopyStatus" role="status"></p>
+  <div id="sosRecipients"></div>
+ </div>
+</dialog>
 <dialog id="mobileSettingsScreen" class="mobileScreen" aria-labelledby="mobileSettingsTitle">
  <form method="dialog" class="screenReturn"><button>Back to map</button></form><h2 id="mobileSettingsTitle">Settings</h2>
  <p>Save your map, GPS and download preferences for future sessions.</p>
@@ -280,10 +304,21 @@
  <button id="settingsSave" type="button">Save All Settings</button>
  <button id="settingsRestore" type="button">Restore Defaults</button>
  <p id="settingsStatus" role="status"></p>
+ <details id="sosSettings">
+  <summary>Emergency SOS</summary>
+  <p>These details stay in this browser. They are excluded from cloud sync and backups.</p>
+  <label for="sosName">Your name</label>
+  <input id="sosName" maxlength="100" autocomplete="name">
+  <label for="sosPhones">Emergency contact numbers, one per line</label>
+  <textarea id="sosPhones" rows="3" maxlength="600" autocomplete="off"></textarea>
+  <button id="sosSave" type="button">Save SOS settings</button>
+  <button id="sosTest" type="button">Test SOS · no emergency</button>
+  <p id="sosSaveStatus" role="status"></p>
+ </details>
  <button id="accountSettingsOpen" type="button" hidden>Backup, restore and account</button>
  <p id="mobileGpsHint">Start GPS from the map to change tracking options.</p><div id="mobileGpsSettings"></div>
 </dialog>
-<script src="assets/geotiff.js?v=8400e922e639f1cf65a4"></script><dialog id="fieldGuide" data-guide-version="3.2" aria-label="Field guide">
+<script src="assets/geotiff.js?v=ce5fc6e1e258c665aa9b"></script><dialog id="fieldGuide" data-guide-version="3.2" aria-label="Field guide">
 <div id="guideHeader">
  <form id="guideExit" method="dialog"><button type="submit" aria-label="Back to field tools">Back to field tools</button></form>
  <button type="button" id="guideBack" aria-label="Back" hidden></button>
@@ -326,7 +361,7 @@
 <section id="guideRegulationUpdates" aria-label="Regulation updates"></section>
 </div>
 </dialog>
-<script src="field-layout.js?v=8400e922e639f1cf65a4"></script><script src="vendor/astronomy-engine-2.1.19.js?v=8400e922e639f1cf65a4"></script><script src="field-deer-forecast.js?v=8400e922e639f1cf65a4"></script><script src="field-slope.js?v=8400e922e639f1cf65a4"></script><script src="field-slope-aspect.js?v=8400e922e639f1cf65a4"></script><script src="field-remoteness.js?v=8400e922e639f1cf65a4"></script><script src="field-timber-harvest.js?v=8400e922e639f1cf65a4"></script><script src="field-offline.js?v=8400e922e639f1cf65a4"></script><script src="field-records.js?v=8400e922e639f1cf65a4"></script><script src="field-kml.js?v=8400e922e639f1cf65a4"></script><script src="field-drive.js?v=8400e922e639f1cf65a4"></script><script src="field-attractions.js?v=8400e922e639f1cf65a4"></script><script src="field-stream-conditions.js?v=8400e922e639f1cf65a4"></script><script src="field-hunter-access.js?v=8400e922e639f1cf65a4"></script><script src="field-elevation-profile.js?v=8400e922e639f1cf65a4"></script><script src="field-wind-scent.js?v=8400e922e639f1cf65a4"></script><script src="field-terrain-visibility.js?v=8400e922e639f1cf65a4"></script><script src="field-historical-imagery.js?v=8400e922e639f1cf65a4"></script><script src="field-plants.js?v=8400e922e639f1cf65a4"></script><script src="field-mushrooms.js?v=8400e922e639f1cf65a4"></script><script src="field-regulation-update.js?v=8400e922e639f1cf65a4"></script><script src="field-shelters.js?v=8400e922e639f1cf65a4"></script><script src="field-trees.js?v=8400e922e639f1cf65a4"></script><script src="field-tracks.js?v=8400e922e639f1cf65a4"></script><script src="field-whitetail-research.js?v=8400e922e639f1cf65a4"></script><script src="field-topo-guide.js?v=8400e922e639f1cf65a4"></script><script src="field-guide.js?v=8400e922e639f1cf65a4"></script><script src="field-gps.js?v=8400e922e639f1cf65a4"></script><script src="field-tracks-recording.js?v=8400e922e639f1cf65a4"></script><script src="field-location.js?v=8400e922e639f1cf65a4"></script><script src="field-orientation.js?v=8400e922e639f1cf65a4"></script><script src="scouting-geometry.js?v=8400e922e639f1cf65a4"></script><script src="whitetail-scouting.js?v=8400e922e639f1cf65a4"></script><script>// USGS experimental adapter. Decoder injected; no storage or production access.
+<script src="field-layout.js?v=ce5fc6e1e258c665aa9b"></script><script src="vendor/astronomy-engine-2.1.19.js?v=ce5fc6e1e258c665aa9b"></script><script src="field-deer-forecast.js?v=ce5fc6e1e258c665aa9b"></script><script src="field-slope.js?v=ce5fc6e1e258c665aa9b"></script><script src="field-slope-aspect.js?v=ce5fc6e1e258c665aa9b"></script><script src="field-remoteness.js?v=ce5fc6e1e258c665aa9b"></script><script src="field-timber-harvest.js?v=ce5fc6e1e258c665aa9b"></script><script src="field-offline.js?v=ce5fc6e1e258c665aa9b"></script><script src="field-records.js?v=ce5fc6e1e258c665aa9b"></script><script src="field-kml.js?v=ce5fc6e1e258c665aa9b"></script><script src="field-drive.js?v=ce5fc6e1e258c665aa9b"></script><script src="field-attractions.js?v=ce5fc6e1e258c665aa9b"></script><script src="field-stream-conditions.js?v=ce5fc6e1e258c665aa9b"></script><script src="field-hunter-access.js?v=ce5fc6e1e258c665aa9b"></script><script src="field-elevation-profile.js?v=ce5fc6e1e258c665aa9b"></script><script src="field-wind-scent.js?v=ce5fc6e1e258c665aa9b"></script><script src="field-terrain-visibility.js?v=ce5fc6e1e258c665aa9b"></script><script src="field-historical-imagery.js?v=ce5fc6e1e258c665aa9b"></script><script src="field-plants.js?v=ce5fc6e1e258c665aa9b"></script><script src="field-mushrooms.js?v=ce5fc6e1e258c665aa9b"></script><script src="field-regulation-update.js?v=ce5fc6e1e258c665aa9b"></script><script src="field-shelters.js?v=ce5fc6e1e258c665aa9b"></script><script src="field-trees.js?v=ce5fc6e1e258c665aa9b"></script><script src="field-tracks.js?v=ce5fc6e1e258c665aa9b"></script><script src="field-whitetail-research.js?v=ce5fc6e1e258c665aa9b"></script><script src="field-topo-guide.js?v=ce5fc6e1e258c665aa9b"></script><script src="field-guide.js?v=ce5fc6e1e258c665aa9b"></script><script src="field-gps.js?v=ce5fc6e1e258c665aa9b"></script><script src="field-sos.js?v=ce5fc6e1e258c665aa9b"></script><script src="field-tracks-recording.js?v=ce5fc6e1e258c665aa9b"></script><script src="field-location.js?v=ce5fc6e1e258c665aa9b"></script><script src="field-orientation.js?v=ce5fc6e1e258c665aa9b"></script><script src="scouting-geometry.js?v=ce5fc6e1e258c665aa9b"></script><script src="whitetail-scouting.js?v=ce5fc6e1e258c665aa9b"></script><script>// USGS experimental adapter. Decoder injected; no storage or production access.
 const scoutRetired=document.documentElement.hasAttribute('data-scout-retired');
 const terrainContextCells=4,terrainProfileMeters=40;
 function elevationRequest({east,north,radius=457.2,spacing=10}){
@@ -2536,6 +2571,7 @@ landModePicker.onchange=()=>{
 };
 document.getElementById('savedSummary').textContent=propertyStatus.textContent;
 initializeSettings();
+keystoneSOS.initialize(gps);
 if(productionMap&&window.parent!==window){
  const accountSettings=document.getElementById('accountSettingsOpen');
  accountSettings.hidden=false;

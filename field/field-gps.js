@@ -12,6 +12,39 @@
   let active=false,following=false,watchId=null,generation=0,timer,fix=null,quality='off',movingInternally=false;
   let segments=[],lastPoint=null,breadcrumbCount=0,message='GPS off.',followPreference=true;
 
+  let lastKnown=null;
+  function rememberPosition(position){
+   const {latitude,longitude,accuracy}=position.coords;
+   const timestamp=position.timestamp;
+   if(![latitude,longitude,accuracy,timestamp].every(Number.isFinite)||Math.abs(latitude)>90||
+      Math.abs(longitude)>180||accuracy<0||timestamp<=0||timestamp>Date.now()+5000)return null;
+   const known={latitude,longitude,accuracy,timestamp};
+   if(!lastKnown||timestamp>lastKnown.timestamp||
+      (timestamp===lastKnown.timestamp&&accuracy<lastKnown.accuracy))lastKnown=known;
+   return known;
+  }
+
+  async function emergencyPosition(onBest){
+   onBest(lastKnown);
+   if(!location||!root.isSecureContext)return;
+   function request(maximumAge,timeout){
+    return new Promise(resolve=>{
+     const timer=setTimeout(()=>resolve(null),timeout);
+     const finish=value=>{clearTimeout(timer);resolve(value)};
+     try{
+      location.getCurrentPosition(fix=>finish(fix),()=>finish(null),
+       {enableHighAccuracy:maximumAge===0,maximumAge,timeout});
+     }catch{finish(null)}
+    });
+   }
+   const fresh=await request(0,8000);
+   if(fresh&&rememberPosition(fresh)){onBest(lastKnown);return}
+   if(lastKnown&&Date.now()-lastKnown.timestamp<staleAfter){onBest(lastKnown);return}
+   const cached=await request(Infinity,1000);
+   if(cached)rememberPosition(cached);
+   onBest(lastKnown);
+  }
+
   function render(){
    button.textContent=active?'Stop GPS':'GPS';
    panel.hidden=quality==='off';
@@ -88,6 +121,7 @@
     return;
    }
    if(fix&&position.timestamp<fix.sourceTimestamp)return;
+   rememberPosition(position);
    clearTimeout(timer);
    fix={point:L.latLng(latitude,longitude),accuracy,heading,speed,timestamp:position.timestamp,sourceTimestamp:position.timestamp};
    quality=accuracy>accuracyLimit?'poor':'good';
@@ -131,6 +165,7 @@
    openingTimer=setTimeout(cancelOpening,8000);
    try{
     location.getCurrentPosition(position=>{
+     rememberPosition(position);
      if(!opening)return;
      cancelOpening();
      const {latitude,longitude,accuracy}=position.coords;
@@ -161,7 +196,7 @@
          Math.abs(longitude)>180||accuracy<0||age< -5000||age>=staleAfter)
        finish(reject,Error('No recent valid GPS fix.'));
       else if(accuracy>accuracyLimit)finish(reject,Error('GPS accuracy is too low to mark.'));
-      else finish(resolve,L.latLng(latitude,longitude));
+      else{rememberPosition(position);finish(resolve,L.latLng(latitude,longitude))}
      },error=>finish(reject,Error(error.code===1?'Location permission denied.':
        error.code===3?'GPS fix timed out.':'GPS position unavailable.')),
      {enableHighAccuracy:true,maximumAge:0,timeout:8000});
@@ -231,7 +266,7 @@
    trailToggle.onchange();
   }
   const preferences=()=>({follow:followPreference,breadcrumbs:trailToggle.checked});
-  return {start,stop,suspend,resume,openAtLocation,cancelOpening,currentMarkPosition,
+  return {start,stop,suspend,resume,openAtLocation,cancelOpening,currentMarkPosition,emergencyPosition,
    applyPreferences,preferences,get hasOpeningView(){return hasOpeningView},get active(){return active}};
 
  }
