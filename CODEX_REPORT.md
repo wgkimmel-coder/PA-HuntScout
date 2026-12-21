@@ -1,5 +1,15 @@
 # Keystone Fieldcraft development report
 
+## Production 1.3.45 · Wildlife Calls
+
+Field Guide → Wildlife Calls adds seven searchable categories. Each supports importing single or multiple MP3s, renaming, moving between categories, deleting, and seeing total local audio usage. An IndexedDB store keeps recordings in the browser for offline playback. Audio uses one shared player with Play, Pause, Stop, Repeat and Volume. The device selects the output, including paired speakers. On devices that reserve volume control for the system, use the device volume buttons. Playback stops when leaving the guide or map.
+
+The category pages summarize the electronic-caller rules checked in the official 2026–27 PGC digest. Deer and turkey playback is educational. The digest lists limited hunting exceptions for bobcats, coyotes, foxes, raccoons, crows and snow geese in the conservation season. Users should check applicable species and season rules. HME's page returned HTTP 403 during review and redistribution permission could not be verified. The guide links to HME and includes no HME or other bundled recordings. [PGC digest](https://www.pa.gov/content/dam/copapwp-pagov/en/pgc/documents/hunttrap/law/pa%20game%20hunttrap%20digest%2026-27.pdf) · [HME sound library](https://www.hmeproducts.com/sounds-download/)
+
+Staged and live desktop, Android-profile and iPhone-profile Chromium checks played two generated MP3 fixtures, verified playback controls and only one active track, renamed and moved a recording, and played and deleted it after a disconnected reload. Deletion survived a second reload. No HTTP audio upload was used. Six Field Guide and SOS browser checks and eight worker and synthetic sync checks passed. Playwright WebKit could not run with the host libraries available. Physical Android, Safari on iPhone and Bluetooth output were outside verification.
+
+Source `9616b6b`, production `d12d3ad`, rollback `rollback-1.3.44` at `377af36`. Existing saved records, SOS, synchronization and custom-domain settings were preserved. GitHub Pages reported HTTPS enforced and the certificate approved. No added cost or app dependencies. [Production](https://keystonefieldcraft.com/) · [Deployment](https://github.com/wgkimmel-coder/PA-HuntScout/actions/runs/50911904399) · [Rollback](https://github.com/wgkimmel-coder/PA-HuntScout/tree/rollback-1.3.44)
+
 ## Production 1.3.44 · Emergency SOS
 
 The compact map SOS control prepares an emergency message after a three-second hold and release. A short tap or keyboard activation instead opens an explicit confirmation with immediate Call 911 access. Map Tools → Settings → Emergency SOS saves a name and multiple numbers only in local browser storage. Test mode labels the prepared text as a test and hides Call 911. No message is transmitted by the app.
