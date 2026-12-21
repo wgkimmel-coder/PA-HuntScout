@@ -3840,7 +3840,7 @@ test('SOS short activation requires confirmation and missing GPS stays missing',
 test('wildlife downloads skip saved entries and keep originals available on failure',async({page})=>{
  await setup(page,route=>route.abort());
  let requests=0;
- await page.route('https://upload.wikimedia.org/**',route=>{
+ await page.route('**/field-call-audio/**',route=>{
   requests++;
   if(requests===1)return route.abort();
   return route.fulfill({contentType:'audio/mpeg',headers:{'Access-Control-Allow-Origin':'*'},body:'audio storage fixture'});
@@ -3850,15 +3850,16 @@ test('wildlife downloads skip saved entries and keep originals available on fail
  await guideTopic(page,'Wildlife Calls');
  await guideTopic(page,'Download Sounds');
  const reader=page.locator('#guideReader'),status=reader.getByRole('status');
- const first=reader.getByRole('button',{name:'Download',exact:true}).first();
+ const turkey=reader.locator('.wildlifeCallGuide > section').filter({has:page.getByRole('heading',{name:'Wild Turkey',exact:true})});
+ const first=turkey.getByRole('button',{name:'Download',exact:true}).first();
  await first.click();
  await expect(status).toContainText('unavailable');
  await expect(reader.getByRole('link',{name:'Original audio'}).first()).toBeVisible();
  await first.click();
  await expect(status).toContainText('1 saved for offline playback');
- await reader.getByRole('button',{name:'Download All'}).click();
- await expect(status).toContainText('2 saved for offline playback');
+ await turkey.getByRole('button',{name:'Download All'}).click();
+ await expect(status).toContainText('7 saved for offline playback');
  await expect(status).toContainText('1 already saved');
- await expect(reader.getByRole('button',{name:'Saved offline'})).toHaveCount(3);
- expect(requests).toBe(4);
+ await expect(reader.getByRole('button',{name:'Saved offline'})).toHaveCount(8);
+ expect(requests).toBe(9);
 });

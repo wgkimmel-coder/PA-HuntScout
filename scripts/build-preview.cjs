@@ -45,6 +45,8 @@ for(const [pkg,license] of [['leaflet','LICENSE'],['proj4','LICENSE.md'],['geoti
 for(const name of ['field-deer-forecast.js','scouting-geometry.js','whitetail-scouting.js','field-regulation-update.js','field-shelters.js','field-trees.js','field-tracks.js','field-guide.js','field-wildlife-calls.js','field-whitetail-research.js','field-topo-guide.js','field-plants.js','field-mushrooms.js','field-gps.js','field-sos.js','field-tracks-recording.js','field-location.js','field-orientation.js','field-layout.js','field-layout.css','field-slope.js','field-slope-aspect.js','field-remoteness.js','field-timber-harvest.js','remoteness-pa-boundary.json','field-offline.js','field-records.js','field-drive.js','field-attractions.js','field-stream-conditions.js','field-hunter-access.js','field-elevation-profile.js','field-wind-scent.js','field-terrain-visibility.js','field-historical-imagery.js','outdoor-waterfalls.json','field-kml.js'])copyFileSync(join(source,name),join(output,name));
 writeFileSync(join(output,'index.html'),html);
 copyFileSync(join(source,'terrain-viewer.html'),join(output,'terrain-viewer.html'));
+// Sound files are fetched on demand and excluded from the installation manifest.
+cpSync(join(source,'field-call-audio'),join(output,'field-call-audio'),{recursive:true});
 const photos='field-guide-photos';
 cpSync(join(source,photos),join(output,photos),{recursive:true});
 const photoPaths=readdirSync(join(source,photos)).sort().map(name=>photos+'/'+name);
