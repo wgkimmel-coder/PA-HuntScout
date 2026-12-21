@@ -12,47 +12,13 @@
  ];
  const licenses={"cc0": ["CC0 1.0", "https://creativecommons.org/publicdomain/zero/1.0/"], "cc-by": ["CC BY 4.0", "https://creativecommons.org/licenses/by/4.0/"], "cc-by-sa": ["CC BY-SA 4.0", "https://creativecommons.org/licenses/by-sa/4.0/"], "cc-by-sa-3": ["CC BY-SA 3.0", "https://creativecommons.org/licenses/by-sa/3.0/"], "pd-us": ["U.S. public domain", "https://www.nps.gov/aboutus/disclaimer.htm"]};
  const catalog=[
-  ["inat-557656","Whitetail deer · Bark-like calls","Whitetail Deer","annegp","https://www.inaturalist.org/observations/140786784","cc0","https://static.inaturalist.org/sounds/557656.mp3?1667319086"],
-  ["inat-1664035","Whitetail deer · Bucks sparring (antler rattling, siren in background)","Whitetail Deer","bcs_mass","https://www.inaturalist.org/observations/320108453","cc-by","https://static.inaturalist.org/sounds/1664035.m4a?1760165223"],
-  ["inat-1192507","Whitetail deer · Doe alarm snorts (aircraft in background)","Whitetail Deer","william_deml","https://www.inaturalist.org/observations/239635624","cc-by","https://static.inaturalist.org/sounds/1192507.mp3?1725380943"],
-  ["inat-2051361","Whitetail deer · Fawn contact bleat","Whitetail Deer","annegp","https://www.inaturalist.org/observations/377032898","cc0","https://static.inaturalist.org/sounds/2051361.mp3?1782874011"],
-  ["inat-519304","Whitetail deer · Huffing","Whitetail Deer","connorsb","https://www.inaturalist.org/observations/130559667","cc-by","https://static.inaturalist.org/sounds/519304.mp3?1660344485"],
-  ["xc104533","Wild turkey · Agitated juvenile calls","Wild Turkey","Jonathon Jongsma","https://commons.wikimedia.org/wiki/File:Meleagris_gallopavo_-_Wild_Turkey_XC104533.mp3","cc-by-sa-3","https://upload.wikimedia.org/wikipedia/commons/2/21/Meleagris_gallopavo_-_Wild_Turkey_XC104533.mp3"],
-  ["inat-2207303","Wild turkey · Clucking (sparrows in foreground)","Wild Turkey","gyrrlfalcon","https://www.inaturalist.org/observations/410469224","cc-by","https://static.inaturalist.org/sounds/2207303.m4a?1792841467"],
-  ["inat-727931","Wild turkey · Clucks with soft purring","Wild Turkey","annegp","https://www.inaturalist.org/observations/165915070","cc0","https://static.inaturalist.org/sounds/727931.wav?1686067170"],
-  ["inat-1363260","Wild turkey · Field gobbling","Wild Turkey","william_deml","https://www.inaturalist.org/observations/268833566","cc-by","https://static.inaturalist.org/sounds/1363260.mp3?1743897690"],
-  ["xc136045","Wild turkey · Gobble","Wild Turkey","Jonathon Jongsma","https://commons.wikimedia.org/wiki/File:Meleagris_gallopavo_-_Wild_Turkey_XC136045.ogg","cc-by-sa-3","https://upload.wikimedia.org/wikipedia/commons/f/f3/Meleagris_gallopavo_-_Wild_Turkey_XC136045.ogg"],
-  ["xc104532","Wild turkey · Nervous calls and foraging","Wild Turkey","Jonathon Jongsma","https://commons.wikimedia.org/wiki/File:Meleagris_gallopavo_-_Wild_Turkey_XC104532.mp3","cc-by-sa-3","https://upload.wikimedia.org/wikipedia/commons/2/2d/Meleagris_gallopavo_-_Wild_Turkey_XC104532.mp3"],
-  ["xc134744","Wild turkey · Nervous hen calls","Wild Turkey","Jonathon Jongsma","https://commons.wikimedia.org/wiki/File:Meleagris_gallopavo_-_Wild_Turkey_XC134744.ogg","cc-by-sa-3","https://upload.wikimedia.org/wikipedia/commons/c/cd/Meleagris_gallopavo_-_Wild_Turkey_XC134744.ogg"],
-  ["inat-727934","Wild turkey · Soft purr and clucks","Wild Turkey","annegp","https://www.inaturalist.org/observations/165915070","cc0","https://static.inaturalist.org/sounds/727934.wav?1686067317"],
-  ["inat-1929988","Coyote · Barks and howls","Coyote","dualluc","https://www.inaturalist.org/observations/358795680","cc-by","https://static.inaturalist.org/sounds/1929988.m4a?1778035051"],
-  ["fs-854418","Coyote · Lone howl (siren in background)","Coyote","StratiAudio","https://freesound.org/people/StratiAudio/sounds/854418/","cc-by","https://cdn.freesound.org/previews/854/854418_18304356-hq.mp3","Freesound MP3 preview, unchanged"],
-  ["nps-coyote-herbert","Coyote · Group howl and yips","Coyote","Neal Herbert / National Park Service","https://www.nps.gov/yell/learn/photosmultimedia/sounds-coyote.htm","pd-us","https://www.nps.gov/nps-audiovideo/legacy/mp3/imr/avElement/yell-Coyotes.mp3"],
-  ["inat-2236273","Coyote · Pack yips","Coyote","statelyelms","https://www.inaturalist.org/observations/416030152","cc-by","https://static.inaturalist.org/sounds/2236273.m4a?1795230934"],
-  ["inat-1732242","Coyote · Yipping pack near geese","Coyote","darylnolan","https://www.inaturalist.org/observations/333373369","cc0","https://static.inaturalist.org/sounds/1732242.m4a?1767508897"],
-  ["inat-1856528","Red fox · Alarm near den","Fox","mike_cove","https://www.inaturalist.org/observations/349490951","cc0","https://static.inaturalist.org/sounds/1856528.m4a?1776077519"],
-  ["inat-1793749","Red fox · Calling in reported mating context","Fox","andrejus","https://www.inaturalist.org/observations/341566849","cc-by","https://static.inaturalist.org/sounds/1793749.mp3?1772820431"],
-  ["inat-2187327","Red fox · Cry","Fox","crazycootlady","https://www.inaturalist.org/observations/406389768","cc0","https://static.inaturalist.org/sounds/2187327.m4a?1791313552"],
-  ["inat-2111383","Red fox · Multiple animals calling","Fox","novapatch","https://www.inaturalist.org/observations/389630889","cc-by-sa","https://static.inaturalist.org/sounds/2111383.wav?1786274748"],
-  ["inat-24924","Gray fox · Male alarm vocalizations","Fox","gesnerio","https://www.inaturalist.org/observations/15281258","cc-by-sa","https://static.inaturalist.org/sounds/24924.mp3?1533874167"],
-  ["inat-429702","Gray fox · Witnessed calling","Fox","codystricker","https://www.inaturalist.org/observations/116041671","cc-by","https://static.inaturalist.org/sounds/429702.m4a?1651993063"],
-  ["inat-56059","Bobcat · Piercing calls from a thicket","Bobcat","tkoffel","https://www.inaturalist.org/observations/38076846","cc-by","https://static.inaturalist.org/sounds/56059.wav?1580261203"],
-  ["inat-1957458","Bobcat · Two animals vocalizing on camera","Bobcat","natashahaggard","https://www.inaturalist.org/observations/362072968","cc0","https://static.inaturalist.org/sounds/1957458.m4a?1779028466"],
-  ["inat-2104885","Eastern gray squirrel · Chittering","Small Game","lupinwhiskers","https://www.inaturalist.org/observations/388372804","cc0","https://static.inaturalist.org/sounds/2104885.wav?1785900999"],
-  ["inat-1859538","Eastern gray squirrel · Directed calls near observer","Small Game","kzoebel","https://www.inaturalist.org/observations/349868892","cc0","https://static.inaturalist.org/sounds/1859538.wav?1776200936"],
-  ["inat-2221591","Eastern gray squirrel · Distress during predation","Small Game","fiwi_bird","https://www.inaturalist.org/observations/413230167","cc-by","https://static.inaturalist.org/sounds/2221591.m4a?1794001684"],
-  ["inat-2234230","American crow · Cawing","Small Game","sopping_wet_fox","https://www.inaturalist.org/observations/415648384","cc-by","https://static.inaturalist.org/sounds/2234230.wav?1795115491"],
-  ["inat-2199841","American crow · Flock calls","Small Game","naturengers","https://www.inaturalist.org/observations/408932534","cc-by","https://static.inaturalist.org/sounds/2199841.wav?1792248222"],
-  ["inat-2255989","American crow · Mobbing calls","Small Game","michelotto","https://www.inaturalist.org/observations/419429649","cc0","https://static.inaturalist.org/sounds/2255989.mp3?1796830721"],
-  ["inat-1258651","Raccoon · Adult calling from the ground","Small Game","quillipede","https://www.inaturalist.org/observations/253404845","cc0","https://static.inaturalist.org/sounds/1258651.wav?1732805821"],
-  ["inat-468775","Raccoon · Fight sounds","Small Game","yetiuprising","https://www.inaturalist.org/observations/121361340","cc-by","https://static.inaturalist.org/sounds/468775.mp3?1655008869"],
-  ["inat-1123371","Raccoon · Young mewing","Small Game","ianmanning","https://www.inaturalist.org/observations/227651824","cc-by","https://static.inaturalist.org/sounds/1123371.m4a?1720310872"],
-  ["inat-2224291","Barred owl · Dawn calling","Other Wildlife","phma","https://www.inaturalist.org/observations/413812778","cc-by","https://static.inaturalist.org/sounds/2224291.wav?1794239858"],
-  ["inat-2267279","Great horned owl · Calling","Other Wildlife","sopping_wet_fox","https://www.inaturalist.org/observations/421207590","cc-by","https://static.inaturalist.org/sounds/2267279.wav?1797874325"],
-  ["inat-2258368","Great horned owl · Two owls hooting","Other Wildlife","orionid","https://www.inaturalist.org/observations/419799750","cc0","https://static.inaturalist.org/sounds/2258368.m4a?1797051792"],
-  ["inat-1757758","Eastern screech-owl · Trill and additional call","Other Wildlife","colincroft","https://www.inaturalist.org/observations/337289599","cc-by","https://static.inaturalist.org/sounds/1757758.wav?1770180681"],
-  ["inat-882309","Northern saw-whet owl · Calling (great horned owl in background)","Other Wildlife","ouzel","https://www.inaturalist.org/observations/197436302","cc-by","https://static.inaturalist.org/sounds/882309.wav?1706067650"],
-  ["inat-1345445","Northern saw-whet owl · Continuous calling","Other Wildlife","ouzel","https://www.inaturalist.org/observations/266510267","cc-by","https://static.inaturalist.org/sounds/1345445.wav?1742709464"],
+  ["inat-2051361-clear-v1","Whitetail deer · Fawn contact bleat","Whitetail Deer","annegp","https://www.inaturalist.org/observations/377032898","cc0","https://static.inaturalist.org/sounds/2051361.mp3?1782874011","Keystone Fieldcraft excerpt (1.00–12.00 s); filtered, level-matched mono MP3"],
+  ["xc136045-clear-v1","Wild turkey · Gobble","Wild Turkey","Jonathon Jongsma","https://commons.wikimedia.org/wiki/File:Meleagris_gallopavo_-_Wild_Turkey_XC136045.ogg","cc-by-sa-3","https://upload.wikimedia.org/wikipedia/commons/f/f3/Meleagris_gallopavo_-_Wild_Turkey_XC136045.ogg","Keystone Fieldcraft excerpt (0.70–4.10 s); filtered, level-matched mono MP3"],
+  ["inat-727931-clear-v1","Wild turkey · Clucks","Wild Turkey","annegp","https://www.inaturalist.org/observations/165915070","cc0","https://static.inaturalist.org/sounds/727931.wav?1686067170","Keystone Fieldcraft excerpt (0.85–4.25 s); filtered, level-matched mono MP3"],
+  ["inat-727934-clear-v1","Wild turkey · Soft purr and clucks","Wild Turkey","annegp","https://www.inaturalist.org/observations/165915070","cc0","https://static.inaturalist.org/sounds/727934.wav?1686067317","Keystone Fieldcraft excerpt (6.80–9.70 s); filtered, level-matched mono MP3"],
+  ["fs-854418-clear-v1","Coyote · Lone howl (siren recording excerpt)","Coyote","StratiAudio","https://freesound.org/people/StratiAudio/sounds/854418/","cc-by","https://cdn.freesound.org/previews/854/854418_18304356-hq.mp3","Keystone Fieldcraft excerpt (10.00–16.30 s); filtered, level-matched mono MP3"],
+  ["inat-2221591-clear-v1","Eastern gray squirrel · Distress during predation","Small Game","fiwi_bird","https://www.inaturalist.org/observations/413230167","cc-by","https://static.inaturalist.org/sounds/2221591.m4a?1794001684","Keystone Fieldcraft excerpt (12.10–15.45 s); filtered, level-matched mono MP3"],
+  ["inat-2255989-clear-v1","American crow · Mobbing calls","Small Game","michelotto","https://www.inaturalist.org/observations/419429649","cc0","https://static.inaturalist.org/sounds/2255989.mp3?1796830721","Keystone Fieldcraft excerpt (0.50–12.65 s); filtered, level-matched mono MP3"],
  ].map(([id,name,category,author,source,license,original,format])=>({
   id,name,category,source,original,license:licenses[license],
   credit:author+' · '+(format||'Converted to mono MP3 by Keystone Fieldcraft'),
@@ -133,7 +99,7 @@
  function downloadPage(){
   const panel=create('section');
   panel.className='wildlifeCallGuide';
-  const help=create('p','Downloads save to this browser for offline playback. Download All covers recordings with in-app download access. For an original download, save the file, then go back, open its species category and choose Import audio files.');
+  const help=create('p','Download the level-matched excerpts for offline playback. For the full source recording, use Original audio. Save the file, go back to its species category and choose Import audio files.');
   const sources=create('p');
   sources.append(link('HME free sound library',hme),document.createTextNode(' · External site. Catalog access and reuse terms could not be verified.'));
   const status=create('p');
