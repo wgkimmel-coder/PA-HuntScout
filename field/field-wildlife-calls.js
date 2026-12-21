@@ -26,6 +26,7 @@
   ["xc134744","Wild turkey · Nervous hen calls","Wild Turkey","Jonathon Jongsma","https://commons.wikimedia.org/wiki/File:Meleagris_gallopavo_-_Wild_Turkey_XC134744.ogg","cc-by-sa-3","https://upload.wikimedia.org/wikipedia/commons/c/cd/Meleagris_gallopavo_-_Wild_Turkey_XC134744.ogg"],
   ["inat-727934","Wild turkey · Soft purr and clucks","Wild Turkey","annegp","https://www.inaturalist.org/observations/165915070","cc0","https://static.inaturalist.org/sounds/727934.wav?1686067317"],
   ["inat-1929988","Coyote · Barks and howls","Coyote","dualluc","https://www.inaturalist.org/observations/358795680","cc-by","https://static.inaturalist.org/sounds/1929988.m4a?1778035051"],
+  ["fs-854418","Coyote · Lone howl (siren in background)","Coyote","StratiAudio","https://freesound.org/people/StratiAudio/sounds/854418/","cc-by","https://cdn.freesound.org/previews/854/854418_18304356-hq.mp3","Freesound MP3 preview, unchanged"],
   ["nps-coyote-herbert","Coyote · Group howl and yips","Coyote","Neal Herbert / National Park Service","https://www.nps.gov/yell/learn/photosmultimedia/sounds-coyote.htm","pd-us","https://www.nps.gov/nps-audiovideo/legacy/mp3/imr/avElement/yell-Coyotes.mp3"],
   ["inat-2236273","Coyote · Pack yips","Coyote","statelyelms","https://www.inaturalist.org/observations/416030152","cc-by","https://static.inaturalist.org/sounds/2236273.m4a?1795230934"],
   ["inat-1732242","Coyote · Yipping pack near geese","Coyote","darylnolan","https://www.inaturalist.org/observations/333373369","cc0","https://static.inaturalist.org/sounds/1732242.m4a?1767508897"],
@@ -52,9 +53,9 @@
   ["inat-1757758","Eastern screech-owl · Trill and additional call","Other Wildlife","colincroft","https://www.inaturalist.org/observations/337289599","cc-by","https://static.inaturalist.org/sounds/1757758.wav?1770180681"],
   ["inat-882309","Northern saw-whet owl · Calling (great horned owl in background)","Other Wildlife","ouzel","https://www.inaturalist.org/observations/197436302","cc-by","https://static.inaturalist.org/sounds/882309.wav?1706067650"],
   ["inat-1345445","Northern saw-whet owl · Continuous calling","Other Wildlife","ouzel","https://www.inaturalist.org/observations/266510267","cc-by","https://static.inaturalist.org/sounds/1345445.wav?1742709464"],
- ].map(([id,name,category,author,source,license,original])=>({
+ ].map(([id,name,category,author,source,license,original,format])=>({
   id,name,category,source,original,license:licenses[license],
-  credit:author+' · Converted to mono MP3 by Keystone Fieldcraft',
+  credit:author+' · '+(format||'Converted to mono MP3 by Keystone Fieldcraft'),
   url:'field-call-audio/'+id+'.mp3',
  }));
  const types={mp3:'audio/mpeg',wav:'audio/wav',m4a:'audio/mp4'};
