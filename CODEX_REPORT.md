@@ -1,5 +1,15 @@
 # Keystone Fieldcraft development report
 
+## Production 1.3.49 · Curated wildlife audio
+
+Download Sounds now offers seven level-matched field excerpts (688,676 bytes total): whitetail fawn contact bleat, wild turkey gobble, clucks and purr with clucks, coyote lone howl, gray squirrel distress and American crow mobbing calls. Source, author, license, excerpt offsets and processing credits remain on each entry. The active download list omits lower-quality recordings. The 41 previous audio files remain at their existing URLs for older builds, and previously saved recordings and personal imports remain in the same local library. The excerpts use separate IDs so they cannot overwrite older downloads. Pennsylvania guidance and the device audio output path are unchanged.
+
+The pass used source annotations, spectrograms and decoded level measurements to select short stretches with foreground calls. Filtering, fades and restrained peak control preserved timing and pitch. All seven files decoded cleanly, measured −25.19 to −22.33 LUFS integrated and peaked at or below −3.47 dBTP. A synthetic tone check provided no credible replacement for real call timbre or cadence. The sparring recording remained too faint and noisy, and no clean, licensed exact buck grunt, tending grunt, adult doe or estrus bleat, snort-wheeze, turkey yelp, cutting, kee-kee or fly-down cackle, coyote challenge howl, pup distress or rabbit distress passed the gate. No manufacturer or recordist was contacted.
+
+Four focused browser regressions passed. Staged and live desktop and Android-profile Chromium checked on-demand downloads, deduplication, import preservation and offline playback. The live suite also held Repeat through the end of a clip. All seven public audio files matched the tested bytes. Bluetooth output continues through the operating system. Physical Bluetooth playback and native Safari were outside verification.
+
+Source `1b026f1`, production `5b492f0`, rollback `rollback-1.3.48` at `33ed1b8`. No domain, HTTPS, sync or data schema changes. Cost $0. [Production](https://keystonefieldcraft.com/) · [Deployment](https://github.com/wgkimmel-coder/PA-HuntScout/actions/runs/50922412279) · [Rollback](https://github.com/wgkimmel-coder/PA-HuntScout/tree/rollback-1.3.48)
+
 ## Production 1.3.48 · Targeted priority wildlife calls
 
 One exact gap was filled. StratiAudio’s Freesound recording 854418 documents a single Midwestern coyote howling in response to a distant ambulance siren. The recordist identifies the security-camera source and disclosed processing. The individual item is CC BY 4.0. The 24.92-second MP3 preview is hosted byte-for-byte, with the licensed source and recordist credited. Full decode passed. Level analysis measured −0.3 dBFS peak and −18.8 dBFS mean, and a spectrogram showed multiple distinct voiced passages. The label retains the siren context. [Source and individual license](https://freesound.org/people/StratiAudio/sounds/854418/) · [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
