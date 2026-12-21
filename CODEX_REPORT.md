@@ -1,5 +1,13 @@
 # Keystone Fieldcraft development report
 
+## Production 1.3.42 · Property access and mobile navigation
+
+Select Property now exposes Add Property through the existing save and sync path. Show on map and Clear Selection remain available. The picker preserves its pending selection when another same-origin document receives a storage update. Mobile production now keeps the bottom navigation fixed across Map, Saved and Journal and reserves its space above the map. Desktop retains its existing layout.
+
+Staged and live Chromium checks passed in mobile portrait, mobile landscape and desktop. They covered adding a property, rejecting a case-insensitive duplicate, preserving a saved boundary and waypoint, reload, Journal scrolling, tab changes and browser Back. Nine worker and synthetic synchronization checks passed. No live account was modified. Physical handset testing was outside these checks.
+
+Source `8c9201e`, production `76827be`, rollback `rollback-1.3.41-domain` at `c0d7c1e`. The custom domain and HTTPS configuration were preserved. Cost $0. [Production](https://keystonefieldcraft.com/) · [Deployment](https://github.com/wgkimmel-coder/PA-HuntScout/actions/runs/50712749142) · [Rollback](https://github.com/wgkimmel-coder/PA-HuntScout/tree/rollback-1.3.41-domain)
+
 ## 1.3.41 · Domain-compatible build deployed, domain cutover pending
 
 The owner confirmed personal noncommercial use, completed backups, and accepted a fresh local setup. Migration utilities and mandatory transfer of old local-only data are no longer prerequisites for this owner. The existing production URL now serves the compatible 1.3.41 build from commit `c13f831`, based on source `93cb53b`. Confirmed the live shell references the matching map file and verified the map and Layers in two desktop sizes and phone portrait and landscape emulation. Pages still reports no custom domain. The production rollback is `pre-domain-launch-1.3.41`. [Live app](https://wgkimmel-coder.github.io/PA-HuntScout/) · [Deployment](https://github.com/wgkimmel-coder/PA-HuntScout/actions/runs/50691594022) · [Rollback](https://github.com/wgkimmel-coder/PA-HuntScout/tree/pre-domain-launch-1.3.41)
