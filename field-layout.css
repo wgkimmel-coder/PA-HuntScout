@@ -567,3 +567,11 @@ body:not(.fieldMobile) #sosScreen{
 #sosEmergencyAdvice .sosAction{background:#a51f29;border-color:#ff949b;font-weight:bold}
 #sosMessage,#sosName,#sosPhones{display:block;width:100%;max-width:100%;font:inherit}
 #sosRecipients:empty{display:none}
+
+.wildlifeCallGuide input{max-width:100%}
+.wildlifeCallGuide ul{list-style:none;padding:0}
+.wildlifeRecording{border-top:1px solid var(--edge);padding:8px 0}
+.wildlifeRecording h3{margin:4px 0;overflow-wrap:anywhere}
+.wildlifeControls{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.wildlifeControls label{display:inline-flex;align-items:center;gap:5px}
+.wildlifeRecording details form{float:none;margin:0}

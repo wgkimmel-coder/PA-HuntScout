@@ -1852,7 +1852,7 @@ test('field guide tiles open topics, search across categories and restore the pr
   const guide=page.locator('#fieldGuide');
   const search=guide.getByRole('searchbox',{name:'Search field guide'});
   await expect(guideRows(page).locator('.guideTileLabel')).toHaveText([
-    'PA Regulations','Wild Edibles','Mushrooms','Tree Identification','Tracks & Signs','Whitetail Research','Reading Topographic Maps',
+    'PA Regulations','Wild Edibles','Mushrooms','Tree Identification','Tracks & Signs','Whitetail Research','Reading Topographic Maps','Wildlife Calls',
   ]);
   await expect(guide.locator('#guideHeader button:visible')).toHaveCount(2);
   await expect(search).toBeHidden();
