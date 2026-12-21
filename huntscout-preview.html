@@ -258,6 +258,7 @@
  <form method="dialog" class="screenReturn"><button>Back to map</button></form>
  <h2 id="selectPropertyTitle">Select Property</h2>
  <div id="propertyPicker"></div>
+ <button id="addSelectedProperty" type="button" hidden>Add Property</button>
  <button id="showSelectedProperty" type="button">Show on map</button>
  <button id="clearSelectedProperty" type="button">Clear Selection</button>
 </dialog>
@@ -2057,8 +2058,12 @@ propertySelect.disabled=isolatedPreview;
 refreshSavedProperties();
 window.addEventListener('storage',event=>{
  if(event.key==='pahuntscout1'&&!isolatedPreview){
+  const choosing=document.getElementById('selectPropertyScreen').open;
+  const pending=propertySelect.value;
   refreshSavedProperties();
-  if(propertySelect.value)renderSavedProperty(false);
+  if(choosing){
+   if(propertyNames.includes(pending))propertySelect.value=pending;
+  }else if(propertySelect.value)renderSavedProperty(false);
  }
 });
 propertySelect.onchange=()=>{
@@ -2072,6 +2077,17 @@ if(scoutRetired){
  const screen='selectPropertyScreen';
  document.getElementById(screen).addEventListener('close',()=>{propertySelect.value=activeProperty});
  picker.append(document.getElementById('propertySlot'),propertyStatus);
+ const add=document.getElementById('addSelectedProperty');
+ if(productionMap&&window.parent!==window&&typeof window.parent.addSavedProperty==='function'){
+  add.hidden=false;
+  add.onclick=()=>{
+   const property=window.parent.addSavedProperty();
+   if(!property)return;
+   refreshSavedProperties();
+   propertySelect.value=property.name;
+   propertyStatus.textContent=(property.existing?'Selected existing property: ':'Created property: ')+property.name;
+  };
+ }
  open.hidden=false;
  open.onclick=()=>{
   refreshSavedProperties();
