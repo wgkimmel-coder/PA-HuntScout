@@ -808,9 +808,11 @@
    tracks,
    whitetailResearch,
    topoGuide,
+   {title:'Wildlife Calls',icon:'♪',tone:'bark',children:keystoneWildlifeCalls.categories.map(([name,rule])=>
+    article(name,'wildlife calls MP3 audio electronic calling '+rule,()=>keystoneWildlifeCalls.page(name,rule)))},
    {...campEntry('Food'),title:'Camp food',icon:'🥣',tone:'bark'},
   ];
-  const activeTopics=new Set(['PA Regulations','Wild Edibles','Mushrooms','Tree Identification','Tracks & Signs','Whitetail Research','Reading Topographic Maps']);
+  const activeTopics=new Set(['PA Regulations','Wild Edibles','Mushrooms','Tree Identification','Tracks & Signs','Whitetail Research','Reading Topographic Maps','Wildlife Calls']);
   const home={title:'Field guide',children:guideTopics.filter(topic=>activeTopics.has(topic.title))};
 
   const list=document.getElementById('guideBrowse');
@@ -922,7 +924,9 @@
    const empty=document.getElementById('guideNoResults');
    empty.hidden=matches.length>0;
   }
+  dialog.addEventListener('close',keystoneWildlifeCalls.stop);
   function renderPage(){
+   keystoneWildlifeCalls.stop();
    const {page,query,top,searching}=current;
    library.append(...reader.children,...filterSlot.children);
    const reading=Boolean(page.show&&!page.children&&!searching);
