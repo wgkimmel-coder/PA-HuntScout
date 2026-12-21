@@ -1,5 +1,13 @@
 # Keystone Fieldcraft development report
 
+## Production 1.3.43 · Reading Topographic Maps
+
+The Field Guide adds seven searchable lessons covering contour fundamentals, terrain forms, hunting interpretation, Pennsylvania mountain examples, map layers, navigation and illustrated exercises. Seven original contour and profile diagrams illustrate the same content in the guide and the eight-page Letter PDF. Pennsylvania examples are map-reading exercises. The guide separates measured topography from deer behavior and access assumptions. NOAA, DCNR and Penn State reference links responded during verification. The USGS host returned HTTP 403 from this environment, so direct access to those links could not be reconfirmed.
+
+Six focused mobile and desktop Chromium cases and eight worker and synthetic sync checks passed. Confirmed the page count, printed exercise content and diagram layout. A staged build and the live custom domain both passed disconnected reload, exercise rendering and PDF download after offline assets were cached. No saved-data schema, synchronization logic, custom-domain or DNS settings were changed. The live HTTPS URL served the release. During verification GitHub Pages reported HTTPS enforcement off and certificate state `dns_changed` while the domain remained verified. No Pages settings were edited by this deployment.
+
+Source `756f27b`, production `8629a27`, rollback `rollback-1.3.42` at `76827be`. Cost $0. [Production](https://keystonefieldcraft.com/) · [Deployment](https://github.com/wgkimmel-coder/PA-HuntScout/actions/runs/50817427375) · [Rollback](https://github.com/wgkimmel-coder/PA-HuntScout/tree/rollback-1.3.42)
+
 ## Production 1.3.42 · Property access and mobile navigation
 
 Select Property now exposes Add Property through the existing save and sync path. Show on map and Clear Selection remain available. The picker preserves its pending selection when another same-origin document receives a storage update. Mobile production now keeps the bottom navigation fixed across Map, Saved and Journal and reserves its space above the map. Desktop retains its existing layout.
