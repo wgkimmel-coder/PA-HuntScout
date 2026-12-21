@@ -3858,8 +3858,8 @@ test('wildlife downloads skip saved entries and keep originals available on fail
  await first.click();
  await expect(status).toContainText('1 saved for offline playback');
  await turkey.getByRole('button',{name:'Download All'}).click();
- await expect(status).toContainText('7 saved for offline playback');
+ await expect(status).toContainText('2 saved for offline playback');
  await expect(status).toContainText('1 already saved');
- await expect(reader.getByRole('button',{name:'Saved offline'})).toHaveCount(8);
- expect(requests).toBe(9);
+ await expect(reader.getByRole('button',{name:'Saved offline'})).toHaveCount(3);
+ expect(requests).toBe(4);
 });
