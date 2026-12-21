@@ -601,7 +601,7 @@ test('desktop field navigation retains the map and accessible controls',async({p
   expect(errors).toEqual([]);
 });
 
-test('phone map fills the screen with five controls and a compass and keeps its state across task screens',async({page,context},testInfo)=>{
+test('phone map fills the screen with compact controls and a compass and keeps its state across task screens',async({page,context},testInfo)=>{
   test.skip(testInfo.project.name!=='mobile','Touch viewports use the mobile project');
   await context.grantPermissions(['geolocation']);
   await context.setGeolocation({...publicCenter,accuracy:10});
@@ -621,7 +621,7 @@ test('phone map fills the screen with five controls and a compass and keeps its 
         overflow:document.documentElement.scrollWidth>innerWidth||document.documentElement.scrollHeight>innerHeight,
         pinch:map.touchZoom.enabled()};
     });
-    expect(geometry.ids).toEqual(['mobileGps','mobileLayers','mobileMark','mobileScout','mobileTools','northIndicator']);
+    expect(geometry.ids).toEqual(['mobileGps','mobileLayers','mobileMark','mobileScout','mobileTools','northIndicator','sosOpen']);
     expect(geometry.small||geometry.overlap||geometry.overflow).toBe(false);
     expect(geometry.height).toBeGreaterThan(.83);
     expect(geometry.pinch).toBe(true);
@@ -3816,4 +3816,23 @@ test('topographic guide exposes seven illustrated lessons and finds terrain term
  await guide.getByRole('searchbox',{name:'Search field guide'}).fill('hachures');
  await guideRows(page).getByRole('button',{name:'Recognizing landforms',exact:true}).click();
  await expect(guide.locator('#guideReader')).toContainText('Hachures');
+});
+
+test('SOS short activation requires confirmation and missing GPS stays missing',async({page})=>{
+ await setup(page,route=>route.abort());
+ await page.addInitScript(()=>{
+  Object.defineProperty(navigator,'geolocation',{value:{
+   getCurrentPosition(_success,error){error({code:1})},
+  }});
+ });
+ await page.goto(preview);
+ const button=page.getByRole('button',{name:'SOS emergency options'});
+ await button.click();
+ const screen=page.locator('#sosScreen');
+ await expect(screen.getByRole('link',{name:'Call 911'})).toHaveAttribute('href','tel:911');
+ await expect(screen.locator('#sosMessagePanel')).toBeHidden();
+ await screen.getByRole('button',{name:'Prepare emergency message'}).click();
+ await expect(screen.locator('#sosLocationStatus')).toHaveText('No GPS fix available. ');
+ await expect(screen.locator('#sosMessage')).toHaveValue(/GPS location unavailable/);
+ expect(await screen.locator('#sosMessage').inputValue()).not.toContain('google.com/maps');
 });

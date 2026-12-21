@@ -549,3 +549,21 @@ dialog.attractionDialog button{margin-top:10px;min-height:44px}
   min-height:34px;padding:4px 8px;font-size:13px;
  }
 }
+
+.mapQuickActions{display:flex;flex-wrap:wrap;gap:5px}
+#sosOpen{
+ pointer-events:auto;touch-action:none;user-select:none;
+ min-width:44px;min-height:44px;padding:4px 7px;color:white;background:#a51f29;border-color:#ff949b;
+}
+#sosOpen[data-holding]{background:#78151c;box-shadow:inset 0 -4px #ff949b}
+body:not(.fieldMobile) #sosScreen{
+ width:min(460px,calc(100vw - 24px));max-height:calc(100dvh - 24px);
+ background:var(--sheet);color:var(--text);border:1px solid var(--edge);border-radius:12px;
+}
+.sosAction{
+ display:inline-flex;align-items:center;min-height:44px;margin:3px 5px 3px 0;
+ padding:5px 9px;border:1px solid var(--edge);border-radius:6px;color:var(--text);
+}
+#sosEmergencyAdvice .sosAction{background:#a51f29;border-color:#ff949b;font-weight:bold}
+#sosMessage,#sosName,#sosPhones{display:block;width:100%;max-width:100%;font:inherit}
+#sosRecipients:empty{display:none}
