@@ -4,13 +4,13 @@ const {createHash}=require('node:crypto');
 const {resolve,join}=require('node:path');
 
 const source=resolve(__dirname,'..');
-const appName='Keystone Fieldcraft',appVersion='1.3.53';
+const appName='Keystone Fieldcraft',appVersion='1.3.54';
 if(!process.argv[2])throw Error('Specify an empty production staging directory');
 const output=resolve(process.argv[2]);
 mkdirSync(output);
 const field=join(output,'field');
 execFileSync(process.execPath,[join(__dirname,'build-preview.cjs'),field,'--production-map']);
-const files=['icon.svg','icon-192.png','icon-512.png','journal-patterns.js'];
+const files=['icon.svg','icon-192.png','icon-512.png','journal-patterns.js','local-backup.js'];
 for(const name of files)copyFileSync(join(source,name),join(output,name));
 for(const name of ['supabase-2.49.4.js','supabase-2.49.4.LICENSE'])copyFileSync(join(source,'vendor',name),join(output,name));
 for(const name of ['leaflet.css','leaflet.js'])copyFileSync(join(field,'assets',name),join(output,name));
@@ -25,13 +25,14 @@ const mapVersion=readFileSync(join(field,'index.html'),'utf8').match(/data-shell
 const mapEntry='map-'+mapVersion+'.html';
 copyFileSync(join(field,'index.html'),join(field,mapEntry));
 const rootWorkerTemplate=readFileSync(join(__dirname,'production-worker.js'),'utf8');
-const release=createHash('sha256').update(original).update(readFileSync(join(source,'journal-patterns.js'))).update(mapVersion).update(rootWorkerTemplate).update(appName).update(appVersion).update(manifestBody).digest('hex').slice(0,16);
+const release=createHash('sha256').update(original).update(readFileSync(join(source,'journal-patterns.js'))).update(readFileSync(join(source,'local-backup.js'))).update(mapVersion).update(rootWorkerTemplate).update(appName).update(appVersion).update(manifestBody).digest('hex').slice(0,16);
 const html=original.replace('<html lang="en">','<html lang="en" data-production-shell>')
  .replace(/huntscout-preview\.html\?embedded=1&v=\d+&mode=Map/g,'field/'+mapEntry+'?embedded=1&v='+mapVersion+'&mode=Map')
  .replace(/https:\/\/cdn\.jsdelivr\.net\/npm\/@supabase\/supabase-js@2\.49\.4\/dist\/umd\/supabase\.js/g,'supabase-2.49.4.js?v='+release)
  .replaceAll('https://unpkg.com/leaflet@1.9.4/dist/leaflet.css','leaflet.css?v='+release)
  .replaceAll('https://unpkg.com/leaflet@1.9.4/dist/leaflet.js','leaflet.js?v='+release)
   .replace('src="journal-patterns.js"','src="journal-patterns.js?v='+release+'"')
+ .replace('src="local-backup.js"','src="local-backup.js?v='+release+'"')
  .replace('<title>PA HuntScout</title>','<title>'+appName+' '+appVersion+'</title>')
  .replace('<h1>PA HuntScout</h1><div>Layer recovery · v1.2.7 beta</div>','<h1>'+appName+'</h1><div>Version '+appVersion+'</div>')
  .replace('Install HuntScout','Install '+appName)

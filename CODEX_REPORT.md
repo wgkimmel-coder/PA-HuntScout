@@ -1,5 +1,13 @@
 # Keystone Fieldcraft development report
 
+## 1.3.54 candidate · Settings and Complete Local Backup
+
+Save All Settings and Restore Defaults now include habitat species, historical imagery year, and opacity for Wildlife Habitat, Historical Imagery, Slope Aspect, Remoteness and Timber Harvest. Desktop Settings points to the GPS controls on the map. Settings explains that temporary tool controls and the separate SOS save have their own scope. The production Settings path omits obsolete Scout guidance and retains archived preferences and code.
+
+Settings → Backup, restore and account retains JSON records backup and restore, GPX import and export, and the existing cloud sync controls. Complete Local Backup adds saved map preferences and last view, completed and interrupted GPS tracks, imported KML/KMZ layers, and the entire existing local wildlife audio library with credits. Offline maps, SOS contacts and authentication data are excluded. The restore validates metadata and audio checksums before confirmation, replaces only included data, and uses a browser-local recovery journal and an atomic audio transaction. Sync uses its existing records payload and pauses while the local restore is in progress.
+
+ZIP was evaluated. The versioned KFB file stores UTF-8 metadata and original binary audio without base64 inflation, a dependency, or recompressing MP3 and M4A. The file is unencrypted. Restore requires browser Web Locks support, one open app window and enough free storage to stage the replacement. The work is local and adds no infrastructure or cost.
+
 ## Production 1.3.53 · Visible saved waypoint Locate popup
 
 The owner’s physical-phone test of 1.3.52 failed. I reproduced the visible failure using touch events on that exact production build. Map Tools → Saved locations switched the shell to Saved while leaving the Tools dialog open inside the hidden map iframe. Locate marked the waypoint and activated Map, but the old Tools dialog still covered it and Locate did not open the popup. The earlier test started from the bottom Saved tab with the dialog closed and missed that navigation sequence.

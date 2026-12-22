@@ -296,7 +296,7 @@
 </dialog>
 <dialog id="mobileSettingsScreen" class="mobileScreen" aria-labelledby="mobileSettingsTitle">
  <form method="dialog" class="screenReturn"><button>Back to map</button></form><h2 id="mobileSettingsTitle">Settings</h2>
- <p>Save your map, GPS, scouting and download preferences for future sessions.</p>
+ <p>Save All Settings remembers map, GPS, layer and download preferences. Temporary tool controls reset when you reopen the app. Save emergency contacts separately below.</p>
  <label data-scout-setting><input type="checkbox" id="avoidRoads" checked> Avoid Roads when mapped coverage is available</label>
  <label data-scout-setting>Road exclusion distance <select id="roadBuffer"><option value="25">25 m</option><option value="50">50 m</option><option value="100">100 m</option></select></label>
  <label for="openingMapLocation">Opening map location</label>
@@ -316,7 +316,7 @@
   <p id="sosSaveStatus" role="status"></p>
  </details>
  <button id="accountSettingsOpen" type="button" hidden>Backup, restore and account</button>
- <p id="mobileGpsHint">Start GPS from the map to change tracking options.</p><div id="mobileGpsSettings"></div>
+ <p id="mobileGpsHint">Start GPS from the map to change tracking options.</p><p id="desktopGpsHint">Start GPS on the map. Follow, GPS WMU and Breadcrumb trail appear beside the GPS button.</p><div id="mobileGpsSettings"></div>
 </dialog>
 <script src="https://cdn.jsdelivr.net/npm/geotiff@2.1.3/dist-browser/geotiff.js"></script><dialog id="fieldGuide" data-guide-version="3.2" aria-label="Field guide">
 <div id="guideHeader">
@@ -1711,7 +1711,7 @@ function wildlifeHabitatLayer(){
   window.removeEventListener('offline',refresh);
   reportLayer(layer);
  });
- select.addEventListener('change',()=>refresh(true));
+ select.addEventListener('change',()=>{if(map.hasLayer(layer))refresh(true)});
  return layer;
 }
 const wildlifeHabitat=wildlifeHabitatLayer();
@@ -2510,12 +2510,23 @@ function initializeSettings(){
   else map.removeLayer(layer);
  }
  const fields=['radius','whitetailSeason','whitetailLandscape','accessFilter','accessPreference','landMode','maxDistance','filter','roadBuffer','guideWMU'];
+ const layerFields={
+  habitatSpecies:[wildlifeHabitat.settings,'select'],
+  habitatOpacity:[wildlifeHabitat.settings,'input[type=range]'],
+  imageryYear:[historicalImagery.settings,'select'],
+  imageryOpacity:[historicalImagery.settings,'input[type=range]'],
+  slopeAspectOpacity:[slopeAspect.settings,'input[type=range]'],
+  remotenessOpacity:[remoteness.settings,'input[type=range]'],
+  timberOpacity:[timberHarvest.settings,'input[type=range]'],
+ };
+ const layerInputs=Object.fromEntries(Object.entries(layerFields).map(([key,[panel,selector]])=>[key,panel.querySelector(selector)]));
  const downloadFields=['offlineRadius','offlineQuality'];
  const downloadChecks=['offlineElevation','offlineHydrography','offlineBoundaries','offlineAccess','offlineTrails','offlineRoads'];
  const current=()=>({
   version:1,
   basemap:Object.keys(basemaps).find(name=>hasLayer(basemaps[name]))||'Topographic',
   overlays:Object.keys(overlayChoices).filter(name=>hasLayer(overlayChoices[name])),
+  layerOptions:Object.fromEntries(Object.entries(layerInputs).map(([key,input])=>[key,input.value])),
   orientation:orientation.getMode(),
   openingLocation:get('openingMapLocation').value,
   avoidRoads:get('avoidRoads').checked,
@@ -2533,6 +2544,14 @@ function initializeSettings(){
  function apply(prefs){
   const base=Object.hasOwn(basemaps,prefs.basemap)?prefs.basemap:defaults.basemap;
   const overlays=new Set(Array.isArray(prefs.overlays)?prefs.overlays:defaults.overlays);
+  for(const [key,input] of Object.entries(layerInputs)){
+   const value=prefs.layerOptions?.[key];
+   const valid=typeof value==='string'&&(input.type==='range'
+    ? value!==''&&Number(value)>=Number(input.min)&&Number(value)<=Number(input.max)
+    : Array.from(input.options).some(option=>option.value===value));
+   input.value=valid?value:defaults.layerOptions[key];
+   input.dispatchEvent(new Event(input.type==='range'?'input':'change'));
+  }
   for(const [name,layer] of Object.entries(basemaps))setLayer(layer,name===base);
   for(const [name,layer] of Object.entries(overlayChoices))setLayer(layer,overlays.has(name));
   orientation.setMode(prefs.orientation==='north'?'north':'heading');
@@ -2572,7 +2591,7 @@ function initializeSettings(){
  }
  get('settingsSave').onclick=()=>store(current(),'Current preferences saved as defaults.');
  get('settingsRestore').onclick=()=>{
-  if(get('run').disabled){
+  if(!scoutRetired&&get('run').disabled){
    status.textContent='Finish or cancel scouting analysis before restoring defaults.';
    return;
   }
