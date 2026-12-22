@@ -2318,6 +2318,33 @@ copyPoint.onclick=async()=>{
   document.getElementById('selected').textContent='Coordinates copied.';
  }catch{prompt('Copy coordinates',value)}
 };
+let locatedWaypoint=null;
+window.showSavedWaypoint=record=>{
+ const {point}=record;
+ const longitude=point.lon??point.lng;
+ if(!validPropertyPoint(point.lat,longitude))return;
+ const position=L.latLng(Number(point.lat),Number(longitude));
+ gps.cancelOpening();
+ gps.suspend();
+ map.closePopup();
+ locatedWaypoint?.remove();
+ const marker=L.marker(position,{icon:pinIcon('#327bd1'),bubblingMouseEvents:false,zIndexOffset:600}).addTo(map);
+ locatedWaypoint=marker;
+ bindSavedWaypointPopup(marker,point.name,position,record,()=>{
+  marker.remove();
+  if(locatedWaypoint===marker)locatedWaypoint=null;
+ });
+ function center(){
+  if(locatedWaypoint!==marker||!map.hasLayer(marker))return;
+  map.invalidateSize({pan:false});
+  map.setView(position,map.getZoom(),{animate:false,reset:true});
+ }
+ requestAnimationFrame(()=>{
+  // Leaflet finishes an in-flight animated zoom by applying its original center.
+  if(map._animatingZoom)map.once('zoomend',()=>requestAnimationFrame(center));
+  else center();
+ });
+};
 window.refreshHuntMap=()=>map.invalidateSize({pan:false});
 const journalObservationMarkers=L.layerGroup();
 const journalObservationControl=L.control({position:'bottomleft'});

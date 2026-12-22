@@ -3865,3 +3865,32 @@ test('Wildlife Calls keeps saved audio and exposes personal imports without sour
  await expect(reader.getByRole('heading',{name:'Personal',exact:true})).toBeVisible();
  await expect(reader).toContainText('2 recordings.');
 });
+
+test('Saved waypoint Locate centers the current map with its selected layers',async({page})=>{
+ const point={name:'Locate fixture',site:'Synthetic property',lat:40.628,lon:-76.388};
+ await page.addInitScript(point=>{
+  if(!localStorage.getItem('pahuntscout1'))localStorage.setItem('pahuntscout1',JSON.stringify({points:[point],logs:[]}));
+ },point);
+ await setup(page,route=>route.abort());
+ await page.goto('/');
+ const field=page.frameLocator('#sharedMap');
+ const frame=await (await field.locator('#topo').elementHandle()).ownerFrame();
+ await frame.waitForFunction(()=>typeof showSavedWaypoint==='function');
+ await frame.evaluate(()=>{
+  map.removeLayer(topo);
+  map.addLayer(satellite);
+  map.addLayer(gameLands);
+  map.setZoom(15);
+ });
+ await page.locator('#nav [data-tab="Waypoints"]').click();
+ await page.getByRole('button',{name:'Locate',exact:true}).click();
+ await expect(page.locator('#sharedMap')).toBeVisible();
+ await expect(page.locator('#map')).toHaveCount(0);
+ await expect.poll(()=>frame.evaluate(()=>{
+  const centered=locatedWaypoint&&map.distance(map.getCenter(),locatedWaypoint.getLatLng())<5;
+  return {centered,zoom:map.getZoom(),satellite:map.hasLayer(satellite),gameLands:map.hasLayer(gameLands),
+   marker:locatedWaypoint?.getLatLng()};
+ })).toEqual({centered:true,zoom:15,satellite:true,gameLands:true,marker:{lat:point.lat,lng:point.lon}});
+ await field.locator('.hunt-pin').first().click();
+ await expect(field.getByRole('button',{name:'Navigate here',exact:true})).toBeVisible();
+});
