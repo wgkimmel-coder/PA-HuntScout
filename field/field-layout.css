@@ -385,7 +385,10 @@ dialog form{float:right;margin-left:5px}
 .deer-chart-labels{display:flex;justify-content:space-between}
 
 [data-scout-retired] #selected{display:none}
-#selectPropertyOpen{pointer-events:auto}
+#selectPropertyOpen{
+ pointer-events:auto;max-width:min(24ch,calc(100vw - 140px));white-space:nowrap;
+ overflow:hidden;text-overflow:ellipsis;
+}
 
 /* Compact map controls. The separate bottom navigation keeps its own sizing. */
 #mapStatusRack{gap:3px;right:75px}
