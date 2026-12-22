@@ -1,5 +1,15 @@
 # Keystone Fieldcraft development report
 
+## Production 1.3.52 · Saved waypoint Locate
+
+Saved → Waypoints → Locate explicitly navigated to the shell’s legacy Field tools tab and initialized its independent map. That route explains the older controls and different layers even with fresh assets. The current root worker already resolves versioned field routes to their matching cache, and fresh root navigation requests the current release. No stale worker defect was reproduced. The release uses a new shell and matching map version without clearing browser data or changing the existing worker policy.
+
+Locate now reuses the active Map iframe and displays a single selected waypoint marker with the existing waypoint popup. It centers at the current zoom and preserves the basemap, active overlays and saved preferences. It cancels pending startup GPS centering, pauses GPS follow and waits for any in-progress Leaflet zoom transition before centering. The popup still starts ordinary GPS guidance. Saved points, synchronization, local audio and offline map storage are unchanged.
+
+Four mobile and desktop waypoint regression cases and three worker and production-link test files passed. Staged and live Chromium with synthetic records verified the current Map route, Satellite and State Game Lands layer retention, zoom retention, consecutive Locate actions after disconnecting, and starting and stopping waypoint guidance. Physical handset testing was outside these checks.
+
+Source `9fb1880`, production `17507ef`, rollback `rollback-1.3.51` at `f99ce09`. Custom domain and HTTPS retained. Cost $0. [Production](https://keystonefieldcraft.com/) · [Deployment](https://github.com/wgkimmel-coder/PA-HuntScout/actions/runs/50962003009) · [Rollback](https://github.com/wgkimmel-coder/PA-HuntScout/tree/rollback-1.3.51)
+
 ## Production 1.3.51 · Personal Wildlife Calls library
 
 The Field Guide now opens directly to the seven existing Wildlife Calls categories. Download Sounds, the built-in catalog and served audio assets, and Listen at the Source and other external sound links were removed. The Pennsylvania electronic-calling guidance and official regulations link remain. Saved source credits remain as text alongside their recordings.
