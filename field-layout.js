@@ -1,5 +1,6 @@
 (function(root){
- const historyKey='keystoneScreens',session=String(performance.timeOrigin);
+ const historyKey='keystoneScreens';
+ let session=String(performance.timeOrigin);
  const scrolls=new Map();
  const desktopTools=root.matchMedia('(pointer:fine) and (width > 760px) and (height > 520px), (pointer:fine) and (width > 1024px)');
  function dockTools(dialog){
@@ -62,6 +63,17 @@
   show([]);
   if(after)root.addEventListener('popstate',after,{once:true});
   history.go(-depth);
+ }
+ function dismissScreens(){
+  if(stack.length){
+   // Invalidate the dismissed dialog entries without traversing the parent tab history.
+   session+='-dismissed';
+   const state={...history.state};
+   delete state[historyKey];
+   history.replaceState(state,'');
+   show([]);
+  }
+  for(const dialog of document.querySelectorAll('dialog[open]'))dialog.close();
  }
  root.addEventListener('popstate',event=>{
   returning=false;
@@ -329,5 +341,5 @@
   });
   configure();
  }
- root.keystoneFieldLayout={initialize,initializeMobile,groupLayers,isMobile,openScreen,pushScreenStep,backScreen,exitScreens};
+ root.keystoneFieldLayout={initialize,initializeMobile,groupLayers,isMobile,openScreen,pushScreenStep,backScreen,exitScreens,dismissScreens};
 })(globalThis);

@@ -3866,11 +3866,14 @@ test('Wildlife Calls keeps saved audio and exposes personal imports without sour
  await expect(reader).toContainText('2 recordings.');
 });
 
-test('Saved waypoint Locate centers the current map with its selected layers',async({page})=>{
- const point={name:'Locate fixture',site:'Synthetic property',lat:40.628,lon:-76.388};
- await page.addInitScript(point=>{
-  if(!localStorage.getItem('pahuntscout1'))localStorage.setItem('pahuntscout1',JSON.stringify({points:[point],logs:[]}));
- },point);
+test('Saved waypoint Locate returns to a visible popup with the selected layers',async({page},testInfo)=>{
+ const points=[
+  {name:'First waypoint',site:'Synthetic property',lat:40.628,lon:-76.388},
+  {name:'Second waypoint',site:'Synthetic property',lat:40.64,lon:-76.4},
+ ];
+ await page.addInitScript(points=>{
+  if(!localStorage.getItem('pahuntscout1'))localStorage.setItem('pahuntscout1',JSON.stringify({points,logs:[]}));
+ },points);
  await setup(page,route=>route.abort());
  await page.goto('/');
  const field=page.frameLocator('#sharedMap');
@@ -3882,15 +3885,27 @@ test('Saved waypoint Locate centers the current map with its selected layers',as
   map.addLayer(gameLands);
   map.setZoom(15);
  });
- await page.locator('#nav [data-tab="Waypoints"]').click();
- await page.getByRole('button',{name:'Locate',exact:true}).click();
- await expect(page.locator('#sharedMap')).toBeVisible();
- await expect(page.locator('#map')).toHaveCount(0);
- await expect.poll(()=>frame.evaluate(()=>{
-  const centered=locatedWaypoint&&map.distance(map.getCenter(),locatedWaypoint.getLatLng())<5;
-  return {centered,zoom:map.getZoom(),satellite:map.hasLayer(satellite),gameLands:map.hasLayer(gameLands),
-   marker:locatedWaypoint?.getLatLng()};
- })).toEqual({centered:true,zoom:15,satellite:true,gameLands:true,marker:{lat:point.lat,lng:point.lon}});
- await field.locator('.hunt-pin').first().click();
- await expect(field.getByRole('button',{name:'Navigate here',exact:true})).toBeVisible();
+ const mobile=testInfo.project.name==='mobile';
+ const press=locator=>mobile?locator.tap():locator.click();
+ const tools=field.locator(mobile?'#mobileTools':'#toolsOpen');
+ const popup=field.locator('.leaflet-popup');
+ await press(tools);
+ await expect(field.locator('#toolsDialog')).toBeVisible();
+ for(const index of [0,1,0]){
+  const point=points[index];
+  await press(page.locator('#nav [data-tab="Waypoints"]'));
+  await press(page.getByRole('button',{name:'Locate',exact:true}).nth(index));
+  await expect(page.locator('#sharedMap')).toBeVisible();
+  await expect(page.locator('#map')).toHaveCount(0);
+  await expect(field.locator('#toolsDialog')).toBeHidden();
+  await expect(popup).toHaveCount(1);
+   await expect(popup).toBeInViewport();
+  await expect(popup.getByText(point.name,{exact:true})).toBeVisible();
+  await expect(popup.getByRole('button',{name:'Navigate here',exact:true})).toBeInViewport();
+  await expect.poll(()=>frame.evaluate(()=>{
+   const centered=locatedWaypoint&&map.distance(map.getCenter(),locatedWaypoint.getLatLng())<5;
+   return {centered,zoom:map.getZoom(),satellite:map.hasLayer(satellite),gameLands:map.hasLayer(gameLands),
+    marker:locatedWaypoint?.getLatLng()};
+  })).toEqual({centered:true,zoom:15,satellite:true,gameLands:true,marker:{lat:point.lat,lng:point.lon}});
+ }
 });

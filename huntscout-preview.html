@@ -2324,6 +2324,7 @@ window.showSavedWaypoint=record=>{
  const longitude=point.lon??point.lng;
  if(!validPropertyPoint(point.lat,longitude))return;
  const position=L.latLng(Number(point.lat),Number(longitude));
+ keystoneFieldLayout.dismissScreens();
  gps.cancelOpening();
  gps.suspend();
  map.closePopup();
@@ -2338,6 +2339,11 @@ window.showSavedWaypoint=record=>{
   if(locatedWaypoint!==marker||!map.hasLayer(marker))return;
   map.invalidateSize({pan:false});
   map.setView(position,map.getZoom(),{animate:false,reset:true});
+  const popup=marker.getPopup();
+  const autoPan=popup.options.autoPan;
+  popup.options.autoPan=false;
+  marker.openPopup();
+  popup.options.autoPan=autoPan;
  }
  requestAnimationFrame(()=>{
   // Leaflet finishes an in-flight animated zoom by applying its original center.
@@ -2624,7 +2630,11 @@ keystoneFieldLayout.initializeMobile({
   if(window.parent===window||typeof window.parent.saveFieldMark!=='function')throw Error('Open the main app to save a waypoint.');
   return window.parent.saveFieldMark(name,point,activeProperty);
  }:null,
- openFieldRecords:productionMap?screen=>window.parent.openFieldRecords?.(screen):null,
+ openFieldRecords:productionMap?screen=>{
+  const open=()=>window.parent.openFieldRecords?.(screen);
+  if(screen==='mobileSavedScreen')keystoneFieldLayout.exitScreens(open);
+  else open();
+ }:null,
  bindSavedWaypointPopup,
  getScoutStatus:()=>({hasArea:areaChosen,hasStart:Boolean(startPoint),hasResults:Boolean(activeScan)}),
 });
