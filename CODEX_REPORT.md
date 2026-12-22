@@ -1,5 +1,15 @@
 # Keystone Fieldcraft development report
 
+## Production 1.3.55 · Approved regulation corrections
+
+The Guide now shows extended antlerless regular firearms dates of December 26, 2026 through January 18, 2027 for WMUs 4A, 4C, 4D and 5A. It links both the official PGC table and digest. The Guide keeps statewide regular dates and the extended season separate.
+
+Production regained the four missing reviewed source fingerprints, and the PGC table and digest landing page now exclude navigation content from their comparisons. The supported extended season compares structured dates and WMUs with the official digest. The workflow can accept an equivalent date revision when the PGC table and digest agree and the remaining reviewed digest text matches. New editions, unexpected layouts and unrelated regulatory changes still require review.
+
+The manually dispatched monthly workflow verified all eight official sources. It advanced both PGC and PFBC last-successful dates to December 22, 2026 at 16:37:19 UTC. It found no further rule changes beyond the approved Guide correction. Public regulation data matched the workflow commit byte for byte. Staged and live desktop and portrait Chromium passed the four WMU cases, exclusion from an unaffected WMU, What’s New and portrait disconnected reload. All 88 unit and synthetic checks passed. No physical device was used. Production remains on the first-day monthly schedule. No paid service or data changes.
+
+Source `564383c`, correction deployment `26b93b3`, and verified production snapshot `3218f40`. Rollback `rollback-before-extended-antlerless` points to `f4c042f`. [Production](https://keystonefieldcraft.com/) · [Monthly workflow](https://github.com/wgkimmel-coder/PA-HuntScout/actions/runs/51111478379) · [Pages deployment](https://github.com/wgkimmel-coder/PA-HuntScout/actions/runs/51111811989)
+
 ## Production 1.3.55 · Journal, regulations publishing and land-cover recovery
 
 Journal now exposes Add Entry and Edit Entry on the active screen and reuses the existing observation fields and records store. Edits retain extra fields on older entries. Existing deletion, Observation Patterns, backups and record synchronization use the same format and paths. Live production was checked with temporary browser data only.
