@@ -99,3 +99,39 @@ test('changes to the official antler restriction digest require review',()=>{
  assert.match(state.monitors.digestPdf.status,/Review required/);
  assert.equal(state.monitors.digestPdf.checked,'2026-12-16');
 });
+
+test('unchanged official rules advance the successful verification date',()=>{
+ const state=seed('PGC',pgc());
+ evaluate(state,'PGC',pgc(),'2026-12-22');
+ assert.equal(state.agencies.PGC.checked,'2026-12-22');
+ assert.deepEqual(state.changes,[]);
+});
+
+test('production publication rotates the root and offline field assets together',t=>{
+ const {productionBundle}=require('../scripts/monthly-regulations.cjs');
+ const {mkdtempSync,mkdirSync,writeFileSync,readFileSync,rmSync}=require('node:fs');
+ const {join}=require('node:path'),{tmpdir}=require('node:os');
+ const path=mkdtempSync(join(tmpdir(),'regulations-production-'));
+ t.after(()=>rmSync(path,{recursive:true,force:true}));
+ mkdirSync(join(path,'field'));
+ const map='0123456789abcdefabcd',release='0123456789abcdef';
+ const files={
+  'index.html':'field/map-'+map+'.html sw.js?v='+release,
+  'sw.js':"const release='"+release+"'",
+  'field/index.html':'<html data-shell-version="'+map+'"><script src="field-regulation-update.js?v='+map+'"></script>',
+  'field/preview-offline-worker.js':"const version='"+map+"'",
+ };
+ for(const [name,contents] of Object.entries(files))writeFileSync(join(path,name),contents);
+ productionBundle(path,seed('PGC',pgc()));
+ const read=name=>readFileSync(join(path,name),'utf8');
+ const shell=read('index.html');
+ const next=shell.match(/field\/map-([a-f0-9]{20})\.html/)[1];
+ const updatedRelease=shell.match(/sw\.js\?v=([a-f0-9]{16})/)[1];
+ assert.notEqual(next,map);
+ assert.notEqual(updatedRelease,release);
+ assert.match(read('sw.js'),new RegExp(updatedRelease));
+ assert.match(read('field/preview-offline-worker.js'),new RegExp(next));
+ assert.match(read('field/index.html'),new RegExp('field-regulation-update.js\\?v='+next));
+ assert.equal(read('field/map-'+next+'.html'),read('field/index.html'));
+ assert.match(read('field/field-regulation-update.js'),/2026-12-15/);
+});

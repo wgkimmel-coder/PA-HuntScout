@@ -1,0 +1,89 @@
+name: Keystone Fieldcraft production Pages
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: '17 13 1 * *'
+  workflow_dispatch:
+concurrency:
+  group: keystone-production-pages
+  cancel-in-progress: false
+permissions:
+  contents: read
+jobs:
+  publish:
+    if: github.repository == 'wgkimmel-coder/PA-HuntScout' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: write
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Check official Pennsylvania publications
+        id: regulations
+        if: github.event_name != 'push'
+        run: |
+          command -v pdftotext || (sudo apt-get update && sudo apt-get install -y poppler-utils)
+          result=0
+          node .github/monthly-regulations.cjs field/field-regulation-update.js . --production || result=$?
+          if [ "$result" -ne 0 ] && [ "$result" -ne 2 ]; then exit "$result"; fi
+          echo "review=$result" >> "$GITHUB_OUTPUT"
+          git diff --check
+          git add -- index.html sw.js field/index.html field/map-*.html field/preview-offline-worker.js field/field-regulation-update.js
+          if ! git diff --cached --quiet; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git commit -m "Publish Pennsylvania regulation verification"
+            git push origin HEAD:main
+          fi
+      - name: Stage production tree
+        run: |
+          mkdir -p "$RUNNER_TEMP/keystone-pages"
+          git archive HEAD | tar -x -C "$RUNNER_TEMP/keystone-pages"
+          rm -rf "$RUNNER_TEMP/keystone-pages/.github"
+          test "$(cat "$RUNNER_TEMP/keystone-pages/CNAME")" = 'keystonefieldcraft.com'
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: ${{ runner.temp }}/keystone-pages
+      - uses: actions/deploy-pages@v4
+        id: deployment
+      - name: Verify live production delivery and report review
+        env:
+          REGULATION_REVIEW: ${{ steps.regulations.outputs.review }}
+        run: |
+          map=$(grep -oE 'field/map-[0-9a-f]{20}\.html' index.html | head -1)
+          release=$(grep -oE 'sw\.js\?v=[0-9a-f]{16}' index.html | head -1)
+          version=${map#field/map-}
+          version=${version%.html}
+          for attempt in {1..12}; do
+            if curl -fsSL --max-time 15 "https://keystonefieldcraft.com/index.html?verify=${{ github.run_id }}" -o "$RUNNER_TEMP/keystone-index" &&
+               grep -Fq "$map" "$RUNNER_TEMP/keystone-index" &&
+               grep -Fq "$release" "$RUNNER_TEMP/keystone-index" &&
+               curl -fsSL --max-time 15 "https://keystonefieldcraft.com/field/field-regulation-update.js?v=$version" -o "$RUNNER_TEMP/keystone-regulations" &&
+               cmp field/field-regulation-update.js "$RUNNER_TEMP/keystone-regulations" &&
+               curl -fsSL --max-time 15 "https://keystonefieldcraft.com/$map" -o "$RUNNER_TEMP/keystone-map" &&
+               grep -Fq "field-regulation-update.js?v=$version" "$RUNNER_TEMP/keystone-map" &&
+               curl -fsSL --max-time 15 "https://keystonefieldcraft.com/field/preview-offline-worker.js?v=$version" -o "$RUNNER_TEMP/keystone-worker" &&
+               grep -Fq "$version" "$RUNNER_TEMP/keystone-worker"; then
+              echo "Verified live production shell, regulation data and offline asset version $version."
+              if [ "$REGULATION_REVIEW" = 2 ]; then
+                echo "::error::Official regulation verification requires review. Production retained the last verified rules and dates for affected agencies."
+                exit 1
+              fi
+              exit 0
+            fi
+            sleep 10
+          done
+          echo "::error::Production delivery could not be verified at keystonefieldcraft.com."
+          exit 1

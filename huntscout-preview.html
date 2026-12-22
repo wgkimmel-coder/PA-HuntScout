@@ -1930,7 +1930,7 @@ for(const [name,layer] of Object.entries({...basemaps,'Hybrid contours':hybridCo
  let loaded=0,failed=0;
  layer.on('loading',()=>{loaded=failed=0;reportLayer(layer,name+': loading…')});
  layer.on('tileload',()=>{loaded++;reportLayer(layer,name+': '+(failed?'some tiles failed':'tiles received; coverage may be empty'))});
- layer.on('tileerror',()=>{failed++;reportLayer(layer,name+': '+(loaded?'some tiles failed':'provider tile error'))});
+ layer.on('tileerror',()=>{failed++;reportLayer(layer,name+': '+(layer===landCover?(loaded?'some areas unavailable from MRLC':'Land cover unavailable from MRLC. Try again later.'):(loaded?'some tiles failed':'provider tile error')))});
  layer.on('remove',()=>reportLayer(layer));
 }
 topo.addTo(map);

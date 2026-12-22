@@ -141,7 +141,7 @@ function evaluate(state,agency,publication,checked,checkedAt){
     const entry=(agency==='PGC'?smallGame:inlandLimits)[id];
     const summary=values=>agency==='PGC'?values.join(' daily, ')+' in possession':values.join(' inches minimum, ')+' daily';
     state.changes.unshift({agency,rule:entry.name,before:summary(base.limits[id]),after:summary(limits),
-     effective:entry.dates,source:sources.PGC,checked});
+     effective:entry.dates,source:sources[agency],checked});
    }
    base.limits=parsed.limits;
    base.context=parsed.context;
@@ -220,6 +220,27 @@ function bundle(dir,state){
  writeFileSync(workerPath,worker.replaceAll(old,next));
  writeFileSync(join(dir,'field-regulation-update.js'),body);
 }
+function productionBundle(dir,state){
+ const field=join(dir,'field');
+ const htmlPath=join(field,'index.html'),workerPath=join(field,'preview-offline-worker.js');
+ const shellPath=join(dir,'index.html'),rootWorkerPath=join(dir,'sw.js');
+ const html=readFileSync(htmlPath,'utf8'),worker=readFileSync(workerPath,'utf8');
+ const shell=readFileSync(shellPath,'utf8'),rootWorker=readFileSync(rootWorkerPath,'utf8');
+ const old=html.match(/data-shell-version="([a-f0-9]{20})"/)?.[1];
+ const oldRelease=shell.match(/sw\.js\?v=([a-f0-9]{16})/)?.[1];
+ if(!old||!oldRelease||!worker.includes(old)||!shell.includes('field/map-'+old+'.html')||!rootWorker.includes(oldRelease))
+  throw Error('Production shell and worker versions disagree');
+ const body=storagePrefix+JSON.stringify(state)+';\n';
+ const next=hash(old+body).slice(0,20),release=hash(oldRelease+next).slice(0,16);
+ const page=html.replaceAll(old,next);
+ writeFileSync(htmlPath,page);
+ writeFileSync(join(field,'map-'+next+'.html'),page);
+ writeFileSync(workerPath,worker.replaceAll(old,next));
+ writeFileSync(join(field,'field-regulation-update.js'),body);
+ writeFileSync(shellPath,shell.replaceAll(old,next).replaceAll(oldRelease,release));
+ writeFileSync(rootWorkerPath,rootWorker.replaceAll(oldRelease,release));
+ console.log('Prepared production map '+next+' and app cache '+release);
+}
 function main(){
  const [statePath,dir]=process.argv.slice(2);
  const seed=process.argv.includes('--seed');
@@ -279,10 +300,20 @@ function main(){
     .sort((a,b)=>b.checked.localeCompare(a.checked)).slice(0,12);
   }
   const body=storagePrefix+JSON.stringify(state)+';';
-  if(body===prior)return;
-  if(dir&&!dir.startsWith('--'))bundle(dir,state);
-  else writeFileSync(statePath,body+'\n');
+  const oldChanges=new Set(previous.changes.map(change=>JSON.stringify(change)));
+  const changes=state.changes.filter(change=>!oldChanges.has(JSON.stringify(change)));
+  console.log(changes.length?'New verified changes: '+JSON.stringify(changes):'No new verified rule changes.');
+  if(body!==prior){
+   if(dir&&!dir.startsWith('--')){
+    if(process.argv.includes('--production'))productionBundle(dir,state);
+    else bundle(dir,state);
+   }else writeFileSync(statePath,body+'\n');
+  }
+  if(process.argv.includes('--production')&&Object.values(state.agencies).some(agency=>agency.status!=='Official publication checked.')){
+   console.error('One or more official checks require review. Prior rules and successful verification dates retained for affected agencies.');
+   process.exitCode=2;
+  }
  }finally{rmSync(temp,{recursive:true,force:true})}
 }
 if(require.main===module)main();
-module.exports={parse,evaluate,bundle,checkMonitor};
+module.exports={parse,evaluate,bundle,productionBundle,checkMonitor};
