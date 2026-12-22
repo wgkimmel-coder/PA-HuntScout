@@ -580,3 +580,10 @@ body:not(.fieldMobile) #sosScreen{
 .wildlifeRecording details form{float:none;margin:0}
 
 .fieldMobile #desktopGpsHint, body:not(.fieldMobile) #mobileGpsHint{display:none}
+
+#propertyPicker{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:start;gap:6px}
+#propertyPicker #propertyStatus{grid-column:1 / -1;grid-row:2}
+#propertyPicker .propertyActions{grid-column:2;grid-row:1}
+#propertyPicker .propertyActions>summary{list-style:none;cursor:pointer;min-width:40px;padding:8px;text-align:center}
+#propertyPicker .propertyActions>summary::-webkit-details-marker{display:none}
+#propertyPicker .propertyActions>div{display:grid;gap:4px}

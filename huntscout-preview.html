@@ -2187,6 +2187,19 @@ propertySelect.onchange=()=>{
  const displayed=renderSavedProperty(true);
  if(scoutRetired||!displayed)return;
  cancelDrawing();huntRing=null;huntOutline.setLatLngs([]);document.getElementById('drawArea').textContent='Draw hunt boundary';document.getElementById('clearArea').hidden=true;startPoint=null;document.getElementById('clearStart').hidden=true;if(startMarker){map.removeLayer(startMarker);startMarker=null}if(map.hasLayer(selection))map.removeLayer(selection);areaChosen=false;settingStart=false;locked=false;markers.clearLayers();boundary.clearLayers();resetList();clearProfile();habitatStatus.textContent='';accessStatus.textContent='Set parking for this scouting session.';document.getElementById('selected').textContent='Tap a scouting location. Starting point is optional.'};
+window.refreshChangedProperty=(previous,next)=>{
+ const pending=propertySelect.value===previous?next:propertySelect.value;
+ if(activeProperty===previous)activeProperty=next;
+ refreshSavedProperties();
+ renderSavedProperty(false);
+ if(document.getElementById('selectPropertyScreen').open&&propertyNames.includes(pending))propertySelect.value=pending;
+ const located=locatedWaypointRecord;
+ if(located?.point.site===previous){
+  const {index,point}=located,nextPoint=propertyPoints[index];
+  if(nextPoint&&JSON.stringify({...point,site:next})===JSON.stringify(nextPoint))
+   bindLocatedWaypoint(locatedWaypoint,{index,point:nextPoint});
+ }
+};
 if(scoutRetired){
  const picker=document.getElementById('propertyPicker');
  const open=document.getElementById('selectPropertyOpen');
@@ -2195,6 +2208,20 @@ if(scoutRetired){
  picker.append(document.getElementById('propertySlot'),propertyStatus);
  const add=document.getElementById('addSelectedProperty');
  if(productionMap&&window.parent!==window&&typeof window.parent.addSavedProperty==='function'){
+  if(typeof window.parent.createPropertyActions==='function'){
+   const menu=window.parent.createPropertyActions(document,()=>propertySelect.value);
+   picker.append(menu);
+   function updateMenu(){
+    menu.hidden=!propertySelect.value;
+    menu.open=false;
+   }
+   propertySelect.addEventListener('change',updateMenu);
+   document.getElementById(screen).addEventListener('close',updateMenu);
+   const observer=new MutationObserver(updateMenu);
+   observer.observe(propertySelect,{childList:true});
+   add.addEventListener('click',()=>queueMicrotask(updateMenu));
+   updateMenu();
+  }
   add.hidden=false;
   add.onclick=()=>{
    const property=window.parent.addSavedProperty();

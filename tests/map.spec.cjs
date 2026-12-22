@@ -3895,7 +3895,10 @@ test('Saved waypoint Locate returns to a visible popup with the selected layers'
  for(const index of [0,1,0]){
   const point=points[index];
   await press(page.locator('#nav [data-tab="Waypoints"]'));
-  await press(page.getByRole('button',{name:'Locate',exact:true}).nth(index));
+  const group=page.locator('details[data-waypoint-group="Synthetic property"]');
+  await expect(group).not.toHaveAttribute('open');
+  await press(group.locator('summary'));
+  await press(group.getByRole('button',{name:'Locate',exact:true}).nth(index));
   await expect(page.locator('#sharedMap')).toBeVisible();
   await expect(page.locator('#map')).toHaveCount(0);
   await expect(field.locator('#toolsDialog')).toBeHidden();
