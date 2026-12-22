@@ -135,3 +135,29 @@ test('production publication rotates the root and offline field assets together'
  assert.equal(read('field/map-'+next+'.html'),read('field/index.html'));
  assert.match(read('field/field-regulation-update.js'),/2026-12-15/);
 });
+
+test('extended antlerless season requires the matching official digest and ignores PGC navigation',()=>{
+ const publication=day=>pgc('Oct. 17-Dec. 24',2,'DEER, ANTLERLESS EXTENDED REGULAR FIREARMS '+
+  '(WMUs 4A, 4C, 4D, and 5A): Dec. 26-Jan. '+day+', 2027. An antlerless deer with each required antlerless license.');
+ const digest=day=>'EXTENDED FIREARMS\n   WMUS 4A, 4C, 4D & 5A\n   Dec. 26-Jan. '+day+', 2027';
+ const state=seed('PGC',publication(18));
+ evaluate(state,'PGC',{text:publication(19),digestText:digest(18)},'2026-12-22');
+ assert.equal(state.agencies.PGC.extendedFirearms.end,'2027-01-18');
+ assert.equal(state.agencies.PGC.checked,'2026-12-15');
+ evaluate(state,'PGC',{text:publication(19).replace('<main>','<main><nav>New promo</nav>'),digestText:digest(19)},'2026-12-22');
+ assert.equal(state.agencies.PGC.extendedFirearms.end,'2027-01-19');
+ assert.equal(state.agencies.PGC.checked,'2026-12-22');
+ assert.match(state.changes[0].rule,/WMUs 4A, 4C, 4D, 5A/);
+});
+
+test('only supported date edits can match the reviewed digest context',()=>{
+ const {extendedDigestContext}=require('../scripts/monthly-regulations.cjs');
+ const digest=day=>Array.from({length:25},(_,i)=>i===7?'Calendar Dec. 26-Jan. '+day+', 2027':
+  i===24?'EXTENDED FIREARMS\n WMUS 4A, 4C, 4D & 5A\n Dec. 26-Jan. '+day+', 2027':'Other rules').join('\f');
+ const rule=day=>({units:['4A','4C','4D','5A'],start:'2026-12-26',end:'2027-01-'+day});
+ const baseline=extendedDigestContext(digest(18),rule(18));
+ assert.ok(baseline);
+ assert.equal(extendedDigestContext(digest(19),rule(19)),baseline);
+ assert.equal(extendedDigestContext(digest(19),rule(18)),null);
+ assert.notEqual(extendedDigestContext(digest(19).replace('Other rules','Changed rules'),rule(19)),baseline);
+});

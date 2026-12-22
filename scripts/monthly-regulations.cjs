@@ -10,7 +10,7 @@ const sources={
  PFBC:'https://www.pa.gov/content/dam/copapwp-pagov/en/fishandboat/documents/fishing/regulations/summarybook.pdf',
 };
 const monitors={
- digest:{agency:'PGC',label:'Hunting and Trapping Digest',url:new URL('../hunting-trapping-digest',sources.PGC+'/').href},
+ digest:{agency:'PGC',contentStart:'<div class="cmp-hero__text">',label:'Hunting and Trapping Digest',url:new URL('../hunting-trapping-digest',sources.PGC+'/').href},
  digestPdf:{agency:'PGC',label:'Published Hunting and Trapping Digest PDF (includes antler restrictions)',pdf:true,url:'https://www.pa.gov/content/dam/copapwp-pagov/en/pgc/documents/hunttrap/law/pa%20game%20hunttrap%20digest%2026-27.pdf'},
  huntingNotices:{agency:'PGC',label:'PGC rule and season announcements',url:'https://www.pa.gov/agencies/pgc/newsroom',news:true},
  trout:{agency:'PFBC',label:'Water-specific trout regulations',url:'https://www.pa.gov/agencies/fishandboat/fishing/regulations/trout-fishing-regulations'},
@@ -36,6 +36,33 @@ const initial={
  PGC:{edition:'2026-27',rule:['Oct. 17-Dec. 24','2','6']},
  PFBC:{edition:'2026',rule:['Jan. 1 through March 14 and May 2 through Dec. 31','15','6']},
 };
+const extendedUnits=['4A','4C','4D','5A'];
+const extendedHeading='DEER, ANTLERLESS EXTENDED REGULAR FIREARMS';
+function extendedFirearms(text,edition){
+ if(!text.includes(extendedHeading))return null;
+ const section=text.slice(text.indexOf(extendedHeading)).split('DEER,')[1];
+ const row=single(section,/\(WMUs 4A, 4C, 4D, and 5A\): Dec\. (\d{1,2})-Jan\. (\d{1,2}), (20\d{2})\. An antlerless deer with each required antlerless license\./g);
+ const startYear=Number(edition.slice(0,4)),[,dec,jan,year]=row;
+ if(Number(year)!==startYear+1||[dec,jan].some(day=>Number(day)<1||Number(day)>31))throw Error('Extended firearms dates invalid');
+ return {row:row[0],rule:{units:extendedUnits,start:startYear+'-12-'+dec.padStart(2,'0'),end:year+'-01-'+jan.padStart(2,'0')}};
+}
+function digestDateLabel(rule){
+ return 'Dec. '+Number(rule.start.slice(-2))+'-Jan. '+Number(rule.end.slice(-2))+', '+rule.end.slice(0,4);
+}
+function digestConfirmsExtended(pdf,rule){
+ const lines=(pdf||'').split('\n');
+ const units='WMUS '+rule.units.slice(0,-1).join(', ')+' & '+rule.units.at(-1);
+ const matching=lines.flatMap((line,index)=>line.trimEnd().endsWith(units)?[index]:[]);
+ return matching.length===1&&lines.some(line=>line.includes('EXTENDED FIREARMS'))&&
+  lines[matching[0]+1]?.trimEnd().endsWith(digestDateLabel(rule))===true;
+}
+function extendedDigestContext(fullText,rule){
+ const pages=fullText.split('\f'),dates=digestDateLabel(rule);
+ if(!digestConfirmsExtended(pages[24],rule)||
+    pages[7]?.split(dates).length!==2||pages[24].split(dates).length!==2)return null;
+ for(const index of [7,24])pages[index]=pages[index].replace(dates,'[extended firearms dates]');
+ return hash(normalize(pages.join('\f')));
+}
 const names={PGC:'Ruffed grouse',PFBC:'Walleye and saugeye'};
 const storagePrefix='globalThis.keystoneRegulationUpdate=';
 const hash=text=>createHash('sha256').update(text).digest('hex');
@@ -78,8 +105,12 @@ function parse(agency,publication){
   const edition=single(text,/\b(20\d{2}-\d{2}) Seasons and Bag Limits\b/g)[1];
   const active=text.slice(text.indexOf(edition+' Seasons and Bag Limits'));
   const row=single(active,/RUFFED GROUSE ((?:Oct\.) \d{1,2}-(?:Dec\.) \d{1,2}) \((\d{1,2}) daily, (\d{1,2}) possession\) RABBIT \(Cottontail\)/g);
-  const masked=text.replace(row[0],'[PGC grouse row]');
-  return {edition,rule:row.slice(1),context:hash(masked),...supplementalPgc(text.replace(row[0],'[PGC grouse row] RABBIT (Cottontail)'))};
+  const extended=extendedFirearms(active,edition);
+  const reviewed=extended?active.replace(extended.row,'[PGC extended firearms row]'):active;
+  const masked=reviewed.replace(row[0],'[PGC grouse row]');
+  return {edition,rule:row.slice(1),context:hash(masked),
+   ...(extended?{extendedFirearms:extended.rule}:{}),
+   ...supplementalPgc(reviewed.replace(row[0],'[PGC grouse row] RABBIT (Cottontail)'))};
  }
  const pages=publication.split('\f');
  const edition=single(normalize(pages[0]),/\b(20\d{2}) Pennsylvania Fishing Summary\b/gi)[1];
@@ -109,7 +140,7 @@ function effective(agency,edition,rule){
 }
 function evaluate(state,agency,publication,checked,checkedAt){
  try{
-  const {text,pdfHash}=typeof publication==='string'?{text:publication}:publication||{};
+  const {text,pdfHash,digestText}=typeof publication==='string'?{text:publication}:publication||{};
   const editionPattern=agency==='PGC'?/\b(20\d{2}-\d{2}) Seasons and Bag Limits\b/:/\b(20\d{2}) Pennsylvania Fishing Summary\b/i;
   const base=state.agencies[agency];
   const observed=typeof text==='string'?normalize(text.slice(0,agency==='PGC'?text.length:text.indexOf('\f'))).match(editionPattern)?.[1]:undefined;
@@ -128,6 +159,18 @@ function evaluate(state,agency,publication,checked,checkedAt){
    base.status='Review required. Official publication differs outside the supported rule row. Bundled rules retained.';
    base.observedEdition=parsed.edition;
    return;
+  }
+  if(base.extendedFirearms){
+   if(!parsed.extendedFirearms||!digestConfirmsExtended(digestText,parsed.extendedFirearms))
+    throw Error('Extended firearms rule does not agree with the official digest');
+   if(!same(base.extendedFirearms,parsed.extendedFirearms)){
+    const format=rule=>rule.start+' through '+rule.end;
+    state.changes.unshift({agency,rule:'Extended antlerless firearms · WMUs '+extendedUnits.join(', '),
+     before:format(base.extendedFirearms),after:format(parsed.extendedFirearms),
+     effective:format(parsed.extendedFirearms),source:sources.PGC,checked});
+    state.changes=state.changes.slice(0,12);
+    base.extendedFirearms=parsed.extendedFirearms;
+   }
   }
   if(!same(base.rule,parsed.rule)){
    state.changes.unshift({agency,rule:names[agency],before:describe(agency,base.rule),after:describe(agency,parsed.rule),
@@ -165,7 +208,9 @@ function monitorDigest(source,html){
   return hash(html);
  }
  const main=single(html,/<main\b[^>]*>([\s\S]*?)<\/main>/gi)[1];
- const links=[...main.matchAll(/<a\b[^>]*href="([^"]+)"[^>]*>([\s\S]*?)<\/a>/gi)]
+ const content=source.contentStart?main.slice(main.indexOf(source.contentStart)):main;
+ if(source.contentStart&&!main.includes(source.contentStart))throw Error('Official guide heading missing');
+ const links=[...content.matchAll(/<a\b[^>]*href="([^"]+)"[^>]*>([\s\S]*?)<\/a>/gi)]
   .map(match=>[match[1],htmlText(match[2])]);
  if(source.news){
   if(!links.length)throw Error('Announcement links missing');
@@ -173,7 +218,7 @@ function monitorDigest(source,html){
    /amend|regulat|creel|season|bag.limit|executive.order|wmu/i.test(url+' '+title))
    .map(row=>JSON.stringify(row)))].sort()));
  }
- const text=htmlText(main);
+ const text=htmlText(content);
  if(text.length<100)throw Error('Official guide content missing');
  return hash(JSON.stringify([text,links]));
 }
@@ -184,6 +229,7 @@ function checkMonitor(state,id,html,checked,seed=false){
  const item=state.monitors[id]={...previous,...source};
  delete item.news;
  delete item.pdf;
+ delete item.contentStart;
  try{
   const fingerprint=monitorDigest(source,html);
   if(seed){item.fingerprint=fingerprint;}
@@ -252,6 +298,12 @@ function main(){
  const checkedAt=new Date().toISOString();
  const checked=checkedAt.slice(0,10);
  try{
+  let digestPdf,digestText;
+  try{
+   digestPdf=execFileSync('curl',[...downloadArgs,'--max-filesize','60000000',monitors.digestPdf.url],{maxBuffer:60_000_000});
+   if(state.agencies.PGC?.extendedFirearms)
+    digestText=execFileSync('pdftotext',['-layout','-','-'],{input:digestPdf,encoding:'utf8',maxBuffer:10_000_000});
+  }catch{}
   for(const agency of Object.keys(sources)){
    if(seed){
     const publication=download(agency,temp);
@@ -262,7 +314,10 @@ function main(){
     state.agencies[agency]={...parsed,checked,status:'Official publication checked.'};
    }else{
     let publication;
-    try{publication=download(agency,temp)}catch{}
+    try{
+     publication=download(agency,temp);
+     if(agency==='PGC')publication={text:publication,digestText:digestText?.split('\f')[24]};
+    }catch{}
     evaluate(state,agency,publication,checked,checkedAt);
    }
    console.log(agency+': '+state.agencies[agency].status);
@@ -281,16 +336,27 @@ function main(){
     base.limitContext=parsed.limitContext;
    }
   }
+  const baseDigest=previous.monitors?.digestPdf;
+  const deer=state.agencies.PGC.extendedFirearms;
+  if(baseDigest?.extendedContext&&digestText&&deer&&state.agencies.PGC.status==='Official publication checked.'){
+   const digestContext=extendedDigestContext(digestText,deer);
+   if(digestContext===baseDigest.extendedContext&&hash(digestPdf)!==baseDigest.fingerprint){
+    state.monitors.digestPdf.fingerprint=hash(digestPdf);
+    console.log('PGC digest revision verified against the official table and reviewed digest content.');
+   }
+  }
   const blocked=new Set();
   for(const [id,source] of Object.entries(monitors)){
    let publication;
-   try{publication=source.pdf?execFileSync('curl',[...downloadArgs,'--max-filesize','60000000',source.url],{maxBuffer:60_000_000}):page(source.url)}catch{}
+   try{publication=source.pdf?digestPdf:page(source.url)}catch{}
    const ok=checkMonitor(state,id,publication,checked,seedMonitors);
    if(!ok)blocked.add(source.agency);
    if(seedMonitors&&!ok)throw Error('Cannot establish official monitor baseline: '+id);
    console.log(id+': '+state.monitors[id].status);
   }
   for(const agency of blocked){
+   if(agency==='PGC'&&baseDigest&&state.monitors.digestPdf.fingerprint!==baseDigest.fingerprint)
+    state.monitors.digestPdf={...baseDigest,status:'Review required. Revised digest retained for review.'};
    const candidate=state.agencies[agency];
    state.agencies[agency]={...previous.agencies[agency],
     ...(candidate.observedEdition?{observedEdition:candidate.observedEdition}:{}),
@@ -316,4 +382,4 @@ function main(){
  }finally{rmSync(temp,{recursive:true,force:true})}
 }
 if(require.main===module)main();
-module.exports={parse,evaluate,bundle,productionBundle,checkMonitor};
+module.exports={parse,evaluate,bundle,productionBundle,checkMonitor,digestConfirmsExtended,extendedDigestContext};
