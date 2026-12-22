@@ -1,12 +1,20 @@
 # Keystone Fieldcraft development report
 
-## 1.3.54 candidate · Settings and Complete Local Backup
+## Production 1.3.54 · Settings and Complete Local Backup
 
 Save All Settings and Restore Defaults now include habitat species, historical imagery year, and opacity for Wildlife Habitat, Historical Imagery, Slope Aspect, Remoteness and Timber Harvest. Desktop Settings points to the GPS controls on the map. Settings explains that temporary tool controls and the separate SOS save have their own scope. The production Settings path omits obsolete Scout guidance and retains archived preferences and code.
 
 Settings → Backup, restore and account retains JSON records backup and restore, GPX import and export, and the existing cloud sync controls. Complete Local Backup adds saved map preferences and last view, completed and interrupted GPS tracks, imported KML/KMZ layers, and the entire existing local wildlife audio library with credits. Offline maps, SOS contacts and authentication data are excluded. The restore validates metadata and audio checksums before confirmation, replaces only included data, and uses a browser-local recovery journal and an atomic audio transaction. Sync uses its existing records payload and pauses while the local restore is in progress.
 
 ZIP was evaluated. The versioned KFB file stores UTF-8 metadata and original binary audio without base64 inflation, a dependency, or recompressing MP3 and M4A. The file is unencrypted. Restore requires browser Web Locks support, one open app window and enough free storage to stage the replacement. The work is local and adds no infrastructure or cost.
+
+The final production build passed all 84 unit and synthetic checks and the dedicated mobile and desktop round trips. Those round trips verified settings save and reset after reload, intact existing data after cancellation, corrupt audio and a simulated quota failure, replacement restore, original audio playback offline, and recovery from an interrupted cross-store restore. A staged returning installation updated from 1.3.53 to 1.3.54 without clearing storage, retained its settings and records, and exported them with the new app offline.
+
+Legacy JSON restore and export preserved an unknown field, and GPX import and export passed in an isolated browser. Live mobile and desktop Chromium confirmed 1.3.54, preference persistence and reset, and a downloadable Complete Local Backup. The live backup module and service worker matched the staged files. Physical handsets and real-account synchronization were outside these checks.
+
+The broader local browser run recorded 129 passes, 22 skips and three failures. The imported-popup assertion ran after the target popup had closed. The same assertion now runs while the popup is open, and both profiles passed on rerun. The desktop offline-map preview case and archived desktop Scout starting-point case timed out on both the candidate and the unchanged 1.3.53 source.
+
+Source `8684e2a`. KML regression correction `4440715`. Production commit `41b2807`. Rollback tag `rollback-1.3.53` points to `73e2579`. [Production](https://keystonefieldcraft.com/) · [Pages deployment](https://github.com/wgkimmel-coder/PA-HuntScout/actions/runs/51076422421) · [Rollback](https://github.com/wgkimmel-coder/PA-HuntScout/tree/rollback-1.3.53)
 
 ## Production 1.3.53 · Visible saved waypoint Locate popup
 
