@@ -1,5 +1,5 @@
 const scope=new URL(self.registration.scope);
-const release='daf814b5c73a4928';
+const release='14effaa11049ad0c';
 const cachePrefix='huntscout-shell-';
 const cacheName=cachePrefix+release;
 const index=new URL('index.html',scope).href;
