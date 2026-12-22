@@ -2006,6 +2006,12 @@ const propertySelect=document.getElementById('propertySelect'),propertyStatus=do
 const productionMap=document.documentElement.hasAttribute('data-production-map');
 const isolatedPreview=document.documentElement.hasAttribute('data-isolated-preview')&&!productionMap;
 let propertyPoints=[],propertyLogs=[],propertyNames=[],savedProperties=[],activeProperty='';
+function updatePropertyButton(){
+ const button=document.getElementById('selectPropertyOpen');
+ button.textContent=activeProperty||'Select Property';
+ if(activeProperty)button.title=activeProperty;
+ else button.removeAttribute('title');
+}
 const validPropertyPoint=(lat,lon)=>lat!=null&&lon!=null&&String(lat).trim()!==''&&String(lon).trim()!==''&&
  Number.isFinite(Number(lat))&&Number.isFinite(Number(lon))&&Math.abs(Number(lat))<=90&&Math.abs(Number(lon))<=180;
 function refreshSavedProperties(){
@@ -2020,6 +2026,7 @@ function refreshSavedProperties(){
  for(const name of propertyNames)propertySelect.add(new Option(name,name));
  if(propertyNames.includes(selected))propertySelect.value=selected;
  else{activeProperty='';propertyLayer.clearLayers()}
+ updatePropertyButton();
  propertyStatus.textContent=isolatedPreview?'Saved properties are disabled in this isolated preview.':
   propertyNames.length?'Choose a saved property.':'No saved properties on this device.';
 }
@@ -2131,10 +2138,12 @@ if(scoutRetired){
  };
  document.getElementById('showSelectedProperty').onclick=()=>{
   activeProperty=propertySelect.value;
+  updatePropertyButton();
   if(renderSavedProperty(true))keystoneFieldLayout.backScreen();
  };
  document.getElementById('clearSelectedProperty').onclick=()=>{
   propertySelect.value=activeProperty='';
+  updatePropertyButton();
   renderSavedProperty(false);
   keystoneFieldLayout.backScreen();
  };
