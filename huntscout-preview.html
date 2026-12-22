@@ -2401,7 +2401,19 @@ copyPoint.onclick=async()=>{
   document.getElementById('selected').textContent='Coordinates copied.';
  }catch{prompt('Copy coordinates',value)}
 };
-let locatedWaypoint=null;
+let locatedWaypoint=null,locatedWaypointRecord=null;
+function bindLocatedWaypoint(marker,record){
+ locatedWaypointRecord=record;
+ bindSavedWaypointPopup(marker,record.point.name,marker.getLatLng(),record,()=>{
+  marker.remove();
+  if(locatedWaypoint===marker){locatedWaypoint=null;locatedWaypointRecord=null}
+ });
+}
+window.refreshEditedWaypoint=(record,previous)=>{
+ if(locatedWaypoint&&locatedWaypointRecord?.index===record.index&&
+    JSON.stringify(locatedWaypointRecord.point)===JSON.stringify(previous))
+  bindLocatedWaypoint(locatedWaypoint,record);
+};
 window.showSavedWaypoint=record=>{
  const {point}=record;
  const longitude=point.lon??point.lng;
@@ -2414,10 +2426,7 @@ window.showSavedWaypoint=record=>{
  locatedWaypoint?.remove();
  const marker=L.marker(position,{icon:pinIcon('#327bd1'),bubblingMouseEvents:false,zIndexOffset:600}).addTo(map);
  locatedWaypoint=marker;
- bindSavedWaypointPopup(marker,point.name,position,record,()=>{
-  marker.remove();
-  if(locatedWaypoint===marker)locatedWaypoint=null;
- });
+ bindLocatedWaypoint(marker,record);
  function center(){
   if(locatedWaypoint!==marker||!map.hasLayer(marker))return;
   map.invalidateSize({pan:false});
