@@ -173,6 +173,7 @@ test('local KML and KMZ imports render, persist, toggle and delete independently
   await expect(page.locator('.kmlImportPopup')).toContainText('Water stop');
   await expect(page.getByRole('button',{name:'Delete Waypoint',exact:true})).toHaveCount(0);
   await expect(page.locator('.kmlImportPopup')).toContainText('Bring a filter');
+  await expect(page.locator('.kmlImportPopup').filter({hasText:'Water stop'})).not.toContainText('window.kmlExecuted');
   const drive=page.getByRole('link',{name:'Drive Here',exact:true});
   await expect(drive).toHaveAttribute('href','https://www.google.com/maps/dir/?api=1&destination=40.629%2C-76.389&travelmode=driving');
   await page.evaluate(()=>map.closePopup());
@@ -184,7 +185,6 @@ test('local KML and KMZ imports render, persist, toggle and delete independently
     });
   },selected);
   await expect(page.locator('.leaflet-popup-content').filter({hasText:'Footpath'}).getByRole('link',{name:'Drive Here'})).toHaveAttribute('href','https://www.google.com/maps/dir/?api=1&destination=40.621234567891%2C-76.401234567891&travelmode=driving');
-  await expect(page.locator('.kmlImportPopup').filter({hasText:'Water stop'})).not.toContainText('window.kmlExecuted');
   expect(await page.evaluate(()=>window.kmlExecuted)).toBeUndefined();
   await openLayers();
   await upload.setInputFiles({name:'Camp.kmz',mimeType:'application/vnd.google-earth.kmz',buffer:Buffer.from('UEsDBBQAAAAIAK4Kkl3MSRH/lQAAANYAAAAHAAAAZG9jLmttbE2OUQrCMBBEr1L6rdlSQwVZA4IHKN4gpFsbmmxCEq3H14pgf+fNDA9n76qXd5zP9VRKPAEsyyJCJL7bLJgKfBrQirZWeA3m4YmLwt5pQ16nWSFrT+qSzGSfVBntI8I3woGySTYWG1jdSA9VGEdnmRC2BPtg10cTQhos60JZ7Y+dkM1hJxvRSYmwZQi/AWwc4G+26qo3UEsBAhQDFAAAAAgArgqSXcxJEf+VAAAA1gAAAAcAAAAAAAAAAAAAAIABAAAAAGRvYy5rbWxQSwUGAAAAAAEAAQA1AAAAugAAAAAA','base64')});
