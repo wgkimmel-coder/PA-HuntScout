@@ -1,6 +1,7 @@
 (function(root){
  const service='https://elevation.nationalmap.gov/arcgis/rest/services/3DEPElevation/ImageServer/exportImage';
  const missing=-9999;
+ const minZoom=11;
  const bands=[
   {limit:10,color:[51,159,80],label:'0–<10°'},
   {limit:20,color:[130,140,43],label:'10–<20°'},
@@ -42,6 +43,8 @@
   overlayPane.style.zIndex='5';
   overlayPane.style.pointerEvents='none';
   const legend=L.control({position:'bottomright'});
+  const notice=document.createElement('small');
+  notice.setAttribute('role','status');
   legend.onAdd=()=>{
    const box=L.DomUtil.create('div','slope-angle-legend');
    box.setAttribute('aria-label','Slope angle legend. Degrees, not a walking safety rating.');
@@ -57,7 +60,7 @@
    }
    const note=document.createElement('small');
    note.textContent='USGS 3DEP · Not a safety rating';
-   box.append(row,note);
+   box.append(row,note,notice);
    return box;
   };
   const cache=new Map();
@@ -69,11 +72,14 @@
    if(entry)layer.addLayer(L.imageOverlay(entry.url,entry.bounds,{pane:'slopeAngle',
     opacity:.45,interactive:false,className:'slope-angle-raster',attribution:'Slope degrees: USGS 3DEP'}));
   }
-  function state(message){report(layer,'Slope Angle: '+message)}
+  function state(message,visible=false){
+   notice.textContent=visible?' · '+message:'';
+   report(layer,'Slope Angle: '+message);
+  }
   async function load(){
-   if(map.getZoom()<12){
+   if(map.getZoom()<minZoom){
     show(null);
-    state('zoom in to level 12.');
+    state('Zoom in to level '+minZoom+'.',true);
     return;
    }
    const bounds=map.getBounds(),crs=L.CRS.EPSG3857;
@@ -94,12 +100,12 @@
    }
    show(null);
    if(!navigator.onLine){
-    state('offline. Live slope is unavailable for this view.');
+    state('offline. Live slope is unavailable for this view.',true);
     return;
    }
    const pending=active=new AbortController();
    const signal=AbortSignal.any([pending.signal,AbortSignal.timeout(20000)]);
-   state('loading USGS 3DEP degrees…');
+   state('loading USGS 3DEP degrees…',true);
    try{
     const response=await fetch(expected.url,{signal});
     if(!response.ok)throw Error('USGS slope unavailable');
@@ -127,7 +133,7 @@
     show(entry);
     state(count===values.length?'USGS 3DEP degrees.':'partial USGS coverage. Missing pixels are transparent.');
    }catch{
-    if(!pending.signal.aborted)state('USGS slope unavailable for this view.');
+    if(!pending.signal.aborted)state('USGS slope unavailable for this view.',true);
    }
   }
   function refresh(){
@@ -154,7 +160,7 @@
   });
   return layer;
  }
- const api={band,request,decode,createLayer};
+ const api={minZoom,band,request,decode,createLayer};
  if(typeof module==='object'&&module.exports)module.exports=api;
  else root.keystoneSlope=api;
 })(globalThis);

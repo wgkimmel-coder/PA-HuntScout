@@ -3365,8 +3365,13 @@ test('Slope Angle shows discrete degree bands with transparent missing data',asy
  await page.goto(preview);
  await expect(page.locator('.slope-angle-legend')).toHaveCount(0);
  expect(requests).toBe(0);
+ await page.evaluate(()=>map.setZoom(10,{animate:false}));
  await toggleLayer(page,'Slope Angle');
- await expect(page.locator('.slope-angle-legend')).toContainText('Not a safety rating');
+ const legend=page.locator('.slope-angle-legend');
+ await expect(legend).toContainText('Not a safety rating');
+ await expect(legend).toContainText('Zoom in to level 11.');
+ expect(requests).toBe(0);
+ await page.evaluate(()=>map.setZoom(11,{animate:false}));
  const image=page.locator('.slope-angle-raster');
  await expect(image).toHaveCSS('opacity','0.45');
  const pixels=await image.evaluate(async raster=>{

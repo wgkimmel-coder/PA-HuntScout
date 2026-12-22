@@ -55,6 +55,8 @@
   label.append('Slope Aspect opacity ',slider,percent);
   settings.append(label);
   const legend=L.control({position:'bottomright'});
+  const notice=document.createElement('small');
+  notice.setAttribute('role','status');
   legend.onAdd=()=>{
    const box=L.DomUtil.create('div','slope-angle-legend slope-aspect-legend');
    const title=document.createElement('strong'),row=document.createElement('div'),note=document.createElement('small');
@@ -66,12 +68,15 @@
     row.append(item);
    });
    note.textContent='Downhill from true north · USGS 3DEP';
-   box.append(title,row,note);
+   box.append(title,row,note,notice);
    return box;
   };
   let timer,pending,image;
   const crs=L.CRS.EPSG3857;
-  function state(message){report(layer,'Slope Aspect: '+message)}
+  function state(message,visible=false){
+   notice.textContent=visible?' · '+message:'';
+   report(layer,'Slope Aspect: '+message);
+  }
   function clear(){layer.clearLayers();image=undefined}
   slider.oninput=()=>{
    percent.textContent=slider.value+'%';
@@ -79,7 +84,7 @@
   };
   async function load(){
    const zoom=map.getZoom();
-   if(zoom<12){clear();state('zoom in to level 12.');return}
+   if(zoom<terrain.minZoom){clear();state('Zoom in to level '+terrain.minZoom+'.',true);return}
    const bounds=map.getBounds(),sw=crs.project(bounds.getSouthWest()),ne=crs.project(bounds.getNorthEast());
    const floor=10/Math.cos(map.getCenter().lat*Math.PI/180);
    const margin=Math.max(floor,(ne.x-sw.x)/380,(ne.y-sw.y)/380)*2;
@@ -89,7 +94,7 @@
    const {width,height}=expected;
    const controller=pending=new AbortController();
    const signal=controller.signal;
-   state('loading elevation…');
+   state('loading elevation…',true);
    try{
     let values,offline=false;
     if(navigator.onLine){
@@ -105,7 +110,7 @@
      signal.throwIfAborted();
      if(!tiles.length){
       clear();
-      state(navigator.onLine?'USGS elevation unavailable for this view.':'no compatible downloaded elevation.');
+      state(navigator.onLine?'USGS elevation unavailable for this view.':'no compatible downloaded elevation.',true);
       return;
      }
      const dx=(bbox[2]-bbox[0])/width,dy=(bbox[3]-bbox[1])/height;
@@ -128,8 +133,8 @@
     }
     const cells=(width-2)*(height-2),source=offline?'downloaded USGS elevation':'live USGS 3DEP';
     state(missing===cells?'no elevation coverage in this view.':
-      source+(missing?' · partial coverage.':shaded?'.':' · flat terrain is unshaded.'));
-   }catch{if(!signal.aborted){clear();state('elevation unavailable.');}}
+      source+(missing?' · partial coverage.':shaded?'.':' · flat terrain is unshaded.'),missing===cells||!shaded);
+   }catch{if(!signal.aborted){clear();state('elevation unavailable.',true);}}
   }
   function refresh(){
    pending?.abort();
