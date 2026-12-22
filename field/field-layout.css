@@ -575,3 +575,5 @@ body:not(.fieldMobile) #sosScreen{
 .wildlifeControls{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 .wildlifeControls label{display:inline-flex;align-items:center;gap:5px}
 .wildlifeRecording details form{float:none;margin:0}
+
+.fieldMobile #desktopGpsHint, body:not(.fieldMobile) #mobileGpsHint{display:none}

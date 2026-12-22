@@ -1,11 +1,11 @@
 const scope=new URL(self.registration.scope);
-const release='d52f7c3805a7b1d4';
+const release='ca1a4c6c23472e58';
 const cachePrefix='huntscout-shell-';
 const cacheName=cachePrefix+release;
 const index=new URL('index.html',scope).href;
 const fieldScope=new URL('field/',scope);
 const fieldCache=version=>'keystone-field-preview-shell:'+fieldScope.pathname+':'+version;
-const appAssets=['journal-patterns.js','supabase-2.49.4.js','leaflet.js','leaflet.css','manifest.webmanifest'];
+const appAssets=['journal-patterns.js','local-backup.js','supabase-2.49.4.js','leaflet.js','leaflet.css','manifest.webmanifest'];
 const staticUrls=[...appAssets.map(file=>file+'?v='+release),'icon.svg','icon-192.png','icon-512.png'];
 
 self.addEventListener('install',event=>{
