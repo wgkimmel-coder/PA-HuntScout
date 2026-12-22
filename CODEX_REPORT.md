@@ -1,5 +1,30 @@
 # Keystone Fieldcraft development report
 
+## Production 1.3.50 · Whitetail audio benchmarks
+
+Wide World of Hunting's benchmark HTML exposes these 12 exact WAV references. All returned HTTP 200 with WAV content and decoded end to end. They are 16-bit mono PCM at 11.025, 22.05 or 44.1 kHz. Signal levels vary. Seven clips contain samples at digital full scale, which leaves no peak headroom in those files. Call labels are the publisher's. Recording conditions and animal-versus-demonstration provenance could not be independently verified. [Benchmark page](https://wideworldofhunting.com/soundsofwhitetail/WhitetailDeerSounds.htm)
+
+| Original recording | Duration | Sample peak |
+|---|---:|---:|
+| [Contact Calls](https://wideworldofhunting.com/soundsofwhitetail/nonagressive/contact45kb.wav) | 1.04 s | 0.0 dBFS |
+| [Doe Grunt](https://wideworldofhunting.com/soundsofwhitetail/nonagressive/doegrunt17kb.wav) | 0.38 s | -13.2 dBFS |
+| [Buck Grunt](https://wideworldofhunting.com/soundsofwhitetail/nonagressive/bkgrunt12kb.wav) | 0.26 s | -2.8 dBFS |
+| [Tending Grunt](https://wideworldofhunting.com/soundsofwhitetail/nonagressive/tending369kb.wav) | 4.28 s | -0.1 dBFS |
+| [Buck Bawl](https://wideworldofhunting.com/soundsofwhitetail/nonagressive/bawl98kb.wav) | 1.13 s | 0.0 dBFS |
+| [Sparring](https://wideworldofhunting.com/soundsofwhitetail/nonagressive/sparring286kb.wav) | 13.26 s | 0.0 dBFS |
+| [Rage Grunts](https://wideworldofhunting.com/soundsofwhitetail/nonagressive/rage176kb.wav) | 4.07 s | 0.0 dBFS |
+| [Estrus Bleat](https://wideworldofhunting.com/soundsofwhitetail/nonagressive/estrusbleat41kb.wav) | 0.93 s | 0.0 dBFS |
+| [Breeding Bellow](https://wideworldofhunting.com/soundsofwhitetail/nonagressive/bellow170kb.wav) | 3.95 s | 0.0 dBFS |
+| [Sniff](https://wideworldofhunting.com/soundsofwhitetail/agressive/sniff26kb.wav) | 0.59 s | -5.1 dBFS |
+| [Wheeze](https://wideworldofhunting.com/soundsofwhitetail/agressive/wheeze56kb.wav) | 1.30 s | -3.1 dBFS |
+| [Aggressive Rattling](https://wideworldofhunting.com/soundsofwhitetail/agressive/rattle324kb.wav) | 15.00 s | 0.0 dBFS |
+
+The publisher’s site-wide copyright notice permits personal viewing or interaction and expressly forbids duplication. Its local footer copyright link returns 404. Wildlife Calls links to the originals for listening and the working site-wide notice. The app does not host, cache or import these recordings automatically. Existing MP3, WAV and M4A imports remain available for files the user has permission to save. [Publisher notice](https://wideworldofhunting.com/copyright_information.htm)
+
+Comparable dedicated sources are NWTF’s labeled turkey call page, FOXPRO’s predator sample and small-game listings, and Cornell Lab’s American Crow sound guide. NWTF’s plain hen yelp, kee-kee run and fly-down examples each decoded from the publisher MP3. FOXPRO’s free catalog exposes sample and download controls through its own interface. Formats and reuse rights vary, so these are external references. HME returned HTTP 403. No general observation archive searches, audio processing, outreach or paid service were used. [NWTF](https://www.nwtf.org/content-hub/the-sounds-of-the-wild-turkey) · [FOXPRO sample library](https://www.gofoxpro.com/products/soundpacks/free-sounds) · [FOXPRO small-game listings](https://www.gofoxpro.com/top-50-sounds) · [Cornell crow audio](https://www.allaboutbirds.org/guide/American_Crow/sounds)
+
+Staged and live desktop and mobile-profile Chromium verified all 12 hrefs, comparative links, no automatic publisher requests and playback of a synthetic WAV through the unchanged local importer. Four guide and download regression cases passed. No benchmark recordings or new audio assets were deployed. Production `3f13206` from source `f10ee06`. Cost $0. [Live app](https://keystonefieldcraft.com/) · [Deployment](https://github.com/wgkimmel-coder/PA-HuntScout/actions/runs/50944921843) · [Rollback to 1.3.49](https://github.com/wgkimmel-coder/PA-HuntScout/tree/rollback-1.3.49)
+
 ## Production 1.3.49 · Curated wildlife audio
 
 Download Sounds now offers seven level-matched field excerpts (688,676 bytes total): whitetail fawn contact bleat, wild turkey gobble, clucks and purr with clucks, coyote lone howl, gray squirrel distress and American crow mobbing calls. Source, author, license, excerpt offsets and processing credits remain on each entry. The active download list omits lower-quality recordings. The 41 previous audio files remain at their existing URLs for older builds, and previously saved recordings and personal imports remain in the same local library. The excerpts use separate IDs so they cannot overwrite older downloads. Pennsylvania guidance and the device audio output path are unchanged.
