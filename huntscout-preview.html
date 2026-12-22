@@ -5,7 +5,7 @@
  <button id="sosOpen" type="button" aria-label="SOS emergency options" aria-haspopup="dialog" title="Hold three seconds or open emergency options">SOS</button>
  </div>
  <p id="selected">Tap map to set parking, then scouting area.</p>
- <p id="currentWMU" role="status">WMU: tap map or GPS</p>
+ <p id="currentWMU" role="status">Map center: checking WMU…</p>
  <div id="mobileGpsStatus" hidden></div>
  <button type="button" id="trackBadge" hidden></button>
  <p id="offlineCoverage" role="status" hidden></p>
@@ -1049,9 +1049,10 @@ function restoreWMU(value){
  wmuLookup?.abort();
  wmuLookup=null;
  lastWMU=validWMU(value)?value:'';
- document.getElementById('currentWMU').textContent=lastWMU?'Last saved: '+lastWMU:'WMU: tap map or GPS';
+ if(!scoutRetired)document.getElementById('currentWMU').textContent=lastWMU?'Last saved: '+lastWMU:'WMU: tap map or GPS';
 }
 async function identifyWMU(ll,source){
+ if(scoutRetired)return;
  wmuLookup?.abort();
  const request=wmuLookup=new AbortController(),el=document.getElementById('currentWMU');
  el.textContent=source+' WMU: checking…';
@@ -1065,6 +1066,79 @@ async function identifyWMU(ll,source){
  }catch{
   if(request===wmuLookup)el.textContent=source+': WMU unavailable'+(lastWMU?' · Last identified: '+lastWMU:'');
  }
+}
+
+const currentWMU=document.getElementById('currentWMU');
+let wmuGpsPoint=null,wmuOpeningTimer,wmuTarget,wmuTimer,wmuRequest,wmuNextRequest=0,wmStateBoundary;
+function showCurrentWMU(target,text){
+ const label=target.source+': '+text;
+ if(currentWMU.textContent!==label)currentWMU.textContent=label;
+}
+async function lookUpCurrentWMU(point,signal){
+ if(point.lat<39.7||point.lat>42.6||point.lng< -80.6||point.lng> -74.6)return 'Outside Pennsylvania';
+ for(const source of wmuSources){
+  try{
+   const features=await queryLayers([source],arcQuery([point.lng,point.lat],'esriGeometryPoint',false),
+    signal,f=>validWMU(featureLabel(f.properties,'wmu')));
+   const units=[...new Set(features.map(f=>featureLabel(f.properties,'wmu')))];
+   if(units.length)return units.sort().join(' / ');
+  }catch(error){if(signal.aborted)throw error}
+ }
+ // A failed or empty WMU query is not by itself evidence of being out of state.
+ try{
+  wmStateBoundary??=fetch('remoteness-pa-boundary.json',{signal:AbortSignal.timeout(5000)})
+   .then(async response=>{
+    if(!response.ok)throw Error('State outline unavailable');
+    const boundary=await response.json();
+    if(!isBoundary(boundary))throw Error('State outline unavailable');
+    return [boundary];
+   }).catch(error=>{wmStateBoundary=null;throw error});
+  if(!landContains(await wmStateBoundary,point.lat,point.lng))return 'Outside Pennsylvania';
+ }catch{}
+ return 'WMU unavailable';
+}
+function scheduleCurrentWMU(){
+ if(wmuRequest||wmuTimer)return;
+ wmuTimer=setTimeout(async()=>{
+  wmuTimer=null;
+  const target=wmuTarget,request=wmuRequest=new AbortController();
+  wmuNextRequest=Date.now()+1200;
+  try{
+   const result=await lookUpCurrentWMU(target.point,request.signal);
+   if(!request.signal.aborted&&wmuTarget.source===target.source){
+    if(validWMU(result))lastWMU=result;
+    showCurrentWMU(target,result);
+   }
+  }catch{}finally{
+   if(wmuRequest===request)wmuRequest=null;
+   if(wmuTarget!==target)scheduleCurrentWMU();
+  }
+ },Math.max(0,wmuNextRequest-Date.now()));
+}
+function refreshCurrentWMU(force=false){
+ const point=wmuGpsPoint||map.getCenter().wrap();
+ const source=wmuGpsPoint?'GPS location':'Map center';
+ const sameSource=wmuTarget?.source===source;
+ if(!force&&sameSource&&point.equals(wmuTarget.point,0))return;
+ wmuTarget={point,source};
+ if(!sameSource||source==='Map center'){
+  wmuRequest?.abort();
+  showCurrentWMU(wmuTarget,'checking WMU…');
+ }
+ scheduleCurrentWMU();
+}
+function updateCurrentWMUGps({quality,fix}){
+ clearTimeout(wmuOpeningTimer);
+ wmuGpsPoint=quality==='good'?fix.point:null;
+ refreshCurrentWMU();
+}
+function updateOpeningWMU(point,remaining){
+ wmuGpsPoint=point;
+ refreshCurrentWMU();
+ wmuOpeningTimer=setTimeout(()=>{
+  wmuGpsPoint=null;
+  refreshCurrentWMU();
+ },remaining);
 }
 
 function contourTiles(options){
@@ -2450,7 +2524,13 @@ function updateGuide(state){
 }
 const orientation=keystoneFieldOrientation.initialize({map,bearingTo});
 let trackRecorder;
-const gps=keystoneFieldGps.initialize({map,L,onChange:state=>{orientation.update(state);updateGuide(state);trackRecorder?.onGps(state)},onLookup:ll=>identifyWMU(ll,'GPS location')});
+const gps=keystoneFieldGps.initialize({map,L,onChange:state=>{
+ orientation.update(state);
+ updateGuide(state);
+ trackRecorder?.onGps(state);
+ if(scoutRetired)updateCurrentWMUGps(state);
+},onLookup:ll=>scoutRetired?refreshCurrentWMU(true):identifyWMU(ll,'GPS location'),
+ onOpeningFix:scoutRetired?updateOpeningWMU:undefined});
 trackRecorder=keystoneTrackRecording.initialize({map,L,gps,canStopGps:()=>!guideTarget,
  openScreen:keystoneFieldLayout.openScreen,exitScreens:keystoneFieldLayout.exitScreens});
 window.mountSavedTracks=trackRecorder.mountSaved;
@@ -2667,7 +2747,13 @@ keystoneFieldLayout.initializeMobile({
  getScoutStatus:()=>({hasArea:areaChosen,hasStart:Boolean(startPoint),hasResults:Boolean(activeScan)}),
 });
 map.invalidateSize({pan:false});
+if(scoutRetired){
+ map.on('moveend',()=>refreshCurrentWMU());
+ window.addEventListener('online',()=>refreshCurrentWMU(true));
+ window.addEventListener('offline',()=>refreshCurrentWMU(true));
+}
 gps.openAtLocation(document.getElementById('openingMapLocation').value);
+if(scoutRetired)refreshCurrentWMU();
 keystoneFieldLocation.initialize({map,L,gps,guidePopup,
  onSelect:selectFieldPoint,
  onClear(point){if(fieldPoint===point)selectFieldPoint(null)},

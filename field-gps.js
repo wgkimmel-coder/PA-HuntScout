@@ -1,7 +1,7 @@
 (function(root){
  const accuracyLimit=50,staleAfter=30000,maxBreadcrumbs=500;
 
- function initialize({map,L,onChange,onLookup}){
+ function initialize({map,L,onChange,onLookup,onOpeningFix}){
   const button=document.getElementById('gpsTool'),panel=document.getElementById('gpsPanel');
   const status=document.getElementById('gpsStatus'),followButton=document.getElementById('gpsFollow');
   const lookup=document.getElementById('gpsLookup'),trailToggle=document.getElementById('gpsTrail');
@@ -173,6 +173,7 @@
      if(![latitude,longitude,accuracy,age].every(Number.isFinite)||Math.abs(latitude)>85||Math.abs(longitude)>180||
        accuracy<0||accuracy>accuracyLimit||age>=staleAfter||age< -5000)return;
      hasOpeningView=true;
+     onOpeningFix?.(L.latLng(latitude,longitude),staleAfter-Math.max(0,age));
      map.setView([latitude,longitude],map.getZoom(),{animate:false});
     },cancelOpening,{enableHighAccuracy:true,maximumAge:0,timeout:8000});
    }catch{cancelOpening()}

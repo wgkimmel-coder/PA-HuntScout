@@ -2769,7 +2769,8 @@ test('saved GPS and WMU preferences survive shell upgrade without restoring loca
     return [Boolean(retired),await media?.text()];
   });
   expect(cached).toEqual([true,"offline audio sentinel"]);
-  await expect(page.locator('#currentWMU')).toHaveText('Last saved: WMU 4C');
+  await expect(page.locator('#currentWMU')).toHaveText(/^Map center: WMU (?:4C|unavailable)$/);
+  expect(await page.evaluate(()=>JSON.parse(localStorage.getItem('keystone-field-settings:'+new URL('./',location.href).pathname)).lastWMU)).toBe('WMU 4C');
   await expect(page.locator('#guideWMU')).toHaveValue('4C');
   await expect(page.locator('#scoutWind')).toHaveValue('');
   await expect(page.locator('#gpsTrail')).toBeChecked();
@@ -2789,7 +2790,7 @@ test('saved GPS and WMU preferences survive shell upgrade without restoring loca
   await page.getByRole('button',{name:'Restore Defaults'}).click();
   await expect(page.locator('#gpsTrail')).not.toBeChecked();
   await expect(page.locator('#guideWMU')).toHaveValue('');
-  await expect(page.locator('#currentWMU')).toHaveText('WMU: tap map or GPS');
+  await expect(page.locator('#currentWMU')).toHaveText(/^GPS location: WMU (?:4C|unavailable)$/);
 });
 
 for(const joins of [false,true])test('optional stored elevation supports a bounded terrain scan after a disconnected reload'+(joins?' with adjacent boundaries and roads':''),async({page,context},testInfo)=>{
