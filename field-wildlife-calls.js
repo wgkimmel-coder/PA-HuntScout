@@ -24,6 +24,30 @@
   credit:author+' · '+(format||'Converted to mono MP3 by Keystone Fieldcraft'),
   url:'field-call-audio/'+id+'.mp3',
  }));
+ const whitetailSource='https://wideworldofhunting.com/soundsofwhitetail/WhitetailDeerSounds.htm';
+ const whitetailBenchmarks=[
+  ["Contact Calls", "https://wideworldofhunting.com/soundsofwhitetail/nonagressive/contact45kb.wav"],
+  ["Doe Grunt", "https://wideworldofhunting.com/soundsofwhitetail/nonagressive/doegrunt17kb.wav"],
+  ["Buck Grunt", "https://wideworldofhunting.com/soundsofwhitetail/nonagressive/bkgrunt12kb.wav"],
+  ["Tending Grunt", "https://wideworldofhunting.com/soundsofwhitetail/nonagressive/tending369kb.wav"],
+  ["Buck Bawl", "https://wideworldofhunting.com/soundsofwhitetail/nonagressive/bawl98kb.wav"],
+  ["Sparring", "https://wideworldofhunting.com/soundsofwhitetail/nonagressive/sparring286kb.wav"],
+  ["Rage Grunts", "https://wideworldofhunting.com/soundsofwhitetail/nonagressive/rage176kb.wav"],
+  ["Estrus Bleat", "https://wideworldofhunting.com/soundsofwhitetail/nonagressive/estrusbleat41kb.wav"],
+  ["Breeding Bellow", "https://wideworldofhunting.com/soundsofwhitetail/nonagressive/bellow170kb.wav"],
+  ["Sniff", "https://wideworldofhunting.com/soundsofwhitetail/agressive/sniff26kb.wav"],
+  ["Wheeze", "https://wideworldofhunting.com/soundsofwhitetail/agressive/wheeze56kb.wav"],
+  ["Aggressive Rattling", "https://wideworldofhunting.com/soundsofwhitetail/agressive/rattle324kb.wav"],
+ ];
+ const foxpro='https://www.gofoxpro.com/products/soundpacks/free-sounds';
+ const benchmarks={
+  'Wild Turkey':[['NWTF · The Sounds of the Wild Turkey','https://www.nwtf.org/content-hub/the-sounds-of-the-wild-turkey']],
+  Coyote:[['FOXPRO · Predator call samples',foxpro]],
+  Fox:[['FOXPRO · Predator call samples',foxpro]],
+  Bobcat:[['FOXPRO · Predator call samples',foxpro]],
+  'Small Game':[['FOXPRO · Small-game and crow call listings','https://www.gofoxpro.com/top-50-sounds'],
+   ['Cornell Lab · American Crow calls','https://www.allaboutbirds.org/guide/American_Crow/sounds']],
+ };
  const types={mp3:'audio/mpeg',wav:'audio/wav',m4a:'audio/mp4'};
  const size=bytes=>bytes<1024?bytes+' B':bytes<1048576?(bytes/1024).toFixed(1)+' KiB':(bytes/1048576).toFixed(1)+' MiB';
  const create=(tag,text)=>Object.assign(document.createElement(tag),text===undefined?{}:{textContent:text});
@@ -95,6 +119,29 @@
   const text=create('p',record.credit+' · ');
   text.append(link('Source recording',record.source),document.createTextNode(' · '),link(...record.license));
   return text;
+ }
+ function benchmarkLinks(category){
+  const deer=category==='Whitetail Deer';
+  const links=deer?whitetailBenchmarks:benchmarks[category];
+  if(!links)return null;
+  const details=create('details');
+  details.append(create('summary','Listen at the source'));
+  if(deer){
+   const source=create('p');
+   source.append(link('Wide World of Hunting · Whitetail Deer Sounds',whitetailSource),document.createTextNode(' · '),
+    link('Publisher copyright notice','https://wideworldofhunting.com/copyright_information.htm'));
+   details.append(source,create('p','The original WAVs open at the publisher. Its notice restricts duplication. Import files only when you have permission to save a copy.'));
+  }else{
+   details.append(create('p','External listening references. Check the publisher’s terms and file format before importing.'));
+  }
+  const list=create('ul');
+  for(const [title,url] of links){
+   const item=create('li');
+   item.append(link(title,url));
+   list.append(item);
+  }
+  details.append(list);
+  return details;
  }
  function downloadPage(){
   const panel=create('section');
@@ -302,7 +349,10 @@
    }catch{status.textContent='Could not save the files. Check available browser storage and try fewer files.'}
    finally{input.disabled=false}
   };
-  panel.append(rule,guidance,sources,privacy,label('Import audio files',input),usage,status,list);
+  panel.append(rule,guidance,sources);
+  const references=benchmarkLinks(category);
+  if(references)panel.append(references);
+  panel.append(privacy,label('Import audio files',input),usage,status,list);
   render().catch(()=>{usage.textContent='Local audio storage is unavailable.'});
   return panel;
  }
