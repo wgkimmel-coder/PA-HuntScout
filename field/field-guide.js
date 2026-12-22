@@ -414,6 +414,9 @@
    summary.append(officialLink('Official '+agency+' publication',agency==='PGC'?seasons:summaryBook));
    updates.append(summary);
   }
+  const digest=paragraph('For hunting and trapping seasons, bag limits, WMU restrictions and exceptions, consult the ');
+  digest.append(officialLink('PGC Hunting and Trapping Digest',hunting+'/hunting-trapping-digest'));
+  updates.append(digest);
   for(const source of Object.values(state.monitors||{})){
    if(source.status==='Official source checked.')continue;
    const pending=paragraph(source.status+' ');
@@ -485,7 +488,8 @@
    });
    const {edition,warning}=regulationFreshness(rule.id,unit.value);
    const freshness=document.createElement('p');
-   freshness.textContent=edition.title+' · Source dated '+edition.sourceDate+' · Verified '+edition.checked+'. Edition age is checked automatically in Pennsylvania time.';
+   freshness.textContent=edition.title+' · Source dated '+edition.sourceDate+' · Verified '+
+    (root.keystoneRegulationUpdate?.agencies[rule.fish?'PFBC':'PGC']?.checked||edition.checked)+'. Edition age is checked automatically in Pennsylvania time.';
    const status=document.createElement('p');
    status.setAttribute('role','status');
    status.textContent=warning;
