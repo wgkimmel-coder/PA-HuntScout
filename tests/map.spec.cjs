@@ -3837,29 +3837,31 @@ test('SOS short activation requires confirmation and missing GPS stays missing',
  expect(await screen.locator('#sosMessage').inputValue()).not.toContain('google.com/maps');
 });
 
-test('wildlife downloads skip saved entries and keep originals available on failure',async({page})=>{
+test('Wildlife Calls keeps saved audio and exposes personal imports without source links',async({page})=>{
  await setup(page,route=>route.abort());
- let requests=0;
- await page.route('**/field-call-audio/**',route=>{
-  requests++;
-  if(requests===1)return route.abort();
-  return route.fulfill({contentType:'audio/mpeg',headers:{'Access-Control-Allow-Origin':'*'},body:'audio storage fixture'});
- });
  await page.goto(preview);
+ await page.evaluate(()=>new Promise((resolve,reject)=>{
+  const request=indexedDB.open('keystone-wildlife-calls',1);
+  request.onupgradeneeded=()=>request.result.createObjectStore('recordings',{keyPath:'id'});
+  request.onsuccess=()=>{
+   const db=request.result, tx=db.transaction('recordings','readwrite');
+   tx.objectStore('recordings').put({id:'catalog:existing',name:'Existing saved call',category:'Whitetail Deer',
+    audio:new Blob(['fixture'],{type:'audio/mpeg'}),credit:'Fixture author',source:'https://example.test/source',
+    license:['CC BY 4.0','https://creativecommons.org/licenses/by/4.0/']});
+   tx.oncomplete=()=>{db.close();resolve()};
+   tx.onabort=()=>reject(tx.error);
+  };
+  request.onerror=()=>reject(request.error);
+ }));
  await openGuide(page);
  await guideTopic(page,'Wildlife Calls');
- await guideTopic(page,'Download Sounds');
- const reader=page.locator('#guideReader'),status=reader.getByRole('status');
- const turkey=reader.locator('.wildlifeCallGuide > section').filter({has:page.getByRole('heading',{name:'Wild Turkey',exact:true})});
- const first=turkey.getByRole('button',{name:'Download',exact:true}).first();
- await first.click();
- await expect(status).toContainText('unavailable');
- await expect(reader.getByRole('link',{name:'Original audio'}).first()).toBeVisible();
- await first.click();
- await expect(status).toContainText('1 saved for offline playback');
- await turkey.getByRole('button',{name:'Download All'}).click();
- await expect(status).toContainText('2 saved for offline playback');
- await expect(status).toContainText('1 already saved');
- await expect(reader.getByRole('button',{name:'Saved offline'})).toHaveCount(3);
- expect(requests).toBe(4);
+ await expect(guideRows(page).getByRole('button')).toHaveCount(7);
+ await guideTopic(page,'Whitetail Deer');
+ const reader=page.locator('#guideReader');
+ await expect(reader.getByRole('heading',{name:'Existing saved call'})).toBeVisible();
+ await expect(reader.getByRole('link')).toHaveCount(1);
+ await expect(reader.getByRole('link',{name:'PGC 2026–27 hunting digest'})).toBeVisible();
+ await reader.locator('input[type=file]').setInputFiles({name:'Personal.wav',mimeType:'audio/wav',buffer:Buffer.from('fixture')});
+ await expect(reader.getByRole('heading',{name:'Personal',exact:true})).toBeVisible();
+ await expect(reader).toContainText('2 recordings.');
 });

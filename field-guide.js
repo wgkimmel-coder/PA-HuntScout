@@ -809,7 +809,6 @@
    whitetailResearch,
    topoGuide,
    {title:'Wildlife Calls',icon:'♪',tone:'bark',children:[
-    article('Download Sounds','download wildlife calls offline HME audio',keystoneWildlifeCalls.downloadPage),
     ...keystoneWildlifeCalls.categories.map(([name,rule])=>
      article(name,'wildlife calls MP3 audio electronic calling '+rule,()=>keystoneWildlifeCalls.page(name,rule))),
    ]},
