@@ -1,5 +1,19 @@
 # Keystone Fieldcraft development report
 
+## Production 1.3.55 · Journal, regulations publishing and land-cover recovery
+
+Journal now exposes Add Entry and Edit Entry on the active screen and reuses the existing observation fields and records store. Edits retain extra fields on older entries. Existing deletion, Observation Patterns, backups and record synchronization use the same format and paths. Live production was checked with temporary browser data only.
+
+The active production workflow on `main` runs on the first day of each month at 13:17 UTC and supports manual dispatch. It compares the production snapshot with official PGC and PFBC publications and monitors the hunting and trapping digest, announcements and fishing special-rule sources. Existing parsers auto-apply only validated supported rows and log verified changes. New editions and unfamiliar changes, including WMU and special-rule differences, require review. An affected agency keeps its previous rules and last successful check date when a related source fails or differs ambiguously. The build updates the Field Guide and matching offline shell versions.
+
+Manual run `51101165495` retrieved the official sources, detected differences requiring review, and published the review status with **zero new rule changes**. PGC and PFBC both retained December 15, 2026 as their last successful verification date. GitHub Pages run `51101318328` deployed the snapshot from `f4c042f`. The workflow verified the public map, rule data and offline worker, then reported a failing review check to use standard GitHub Actions notifications. Email delivery depends on repository notification preferences and was not tested. The Pages source-setting API rejected a switch to Actions. The existing branch-based Pages configuration, custom domain and HTTPS were retained, and the authorized branch rebuild API succeeded.
+
+The original 2021 NLCD MRLC layer returned valid 256 × 256 images for Tremont, State College and Pittsburgh after the earlier live 503. The existing dataset remains in use. A simulated 503 and recovery verified the explicit unavailable message, layer toggling and decoded tiles.
+
+All 86 unit and synthetic checks passed. Isolated mobile and desktop Chromium verified Journal creation, editing, reload persistence, deletion, Observation Patterns and preservation of extra legacy record fields. Exact-build backup round trips and fault recovery passed on both layouts. Live Chromium verified Journal controls and the regulation notices on both profiles, with matching live and disconnected Field Guide content on the mobile profile. Physical handsets and real-account synchronization were outside these checks.
+
+Source `fa45fcd` and `aa989a4`. Production application commit `fe46124`, workflow `3e242ff`, first published monthly verification `f4c042f`. Rollback `rollback-1.3.54` at `41b2807`. Before a later full production build, use the current production `field/field-regulation-update.js` as the source snapshot so a scheduled verification is carried forward. [Production](https://keystonefieldcraft.com/) · [Monthly run](https://github.com/wgkimmel-coder/PA-HuntScout/actions/runs/51101165495) · [Pages delivery](https://github.com/wgkimmel-coder/PA-HuntScout/actions/runs/51101318328) · [Rollback](https://github.com/wgkimmel-coder/PA-HuntScout/tree/rollback-1.3.54)
+
 ## Production 1.3.54 · Settings and Complete Local Backup
 
 Save All Settings and Restore Defaults now include habitat species, historical imagery year, and opacity for Wildlife Habitat, Historical Imagery, Slope Aspect, Remoteness and Timber Harvest. Desktop Settings points to the GPS controls on the map. Settings explains that temporary tool controls and the separate SOS save have their own scope. The production Settings path omits obsolete Scout guidance and retains archived preferences and code.
