@@ -1,5 +1,15 @@
 # Keystone Fieldcraft development report
 
+## Production 1.3.51 · Personal Wildlife Calls library
+
+The Field Guide now opens directly to the seven existing Wildlife Calls categories. Download Sounds, the built-in catalog and served audio assets, and Listen at the Source and other external sound links were removed. The Pennsylvania electronic-calling guidance and official regulations link remain. Saved source credits remain as text alongside their recordings.
+
+The existing IndexedDB database and record format were preserved. No migration or automatic audio deletion runs. Personal MP3, WAV and M4A imports, previously saved downloads, offline playback, Play, Pause, Stop, Repeat, Volume, rename, move and confirmed delete continue through the existing local library. Audio still uses the operating system’s selected output, including Bluetooth where available. No audio research, sourcing or processing was performed.
+
+Four focused browser regressions passed. Staged and live desktop and mobile-profile Chromium checks covered a previously saved catalog record, a personal WAV import, disconnected playback controls, rename, move and explicit deletion. The retired public audio URL returned HTTP 404. Physical Bluetooth hardware and native Safari were outside these checks.
+
+Source `9ffd824`, production `f99ce09`, rollback `rollback-1.3.50` at `3f13206`. Cloud data, custom domain and HTTPS settings were left intact. Cost $0. [Production](https://keystonefieldcraft.com/) · [Deployment](https://github.com/wgkimmel-coder/PA-HuntScout/actions/runs/50951294795) · [Rollback](https://github.com/wgkimmel-coder/PA-HuntScout/tree/rollback-1.3.50)
+
 ## Production 1.3.50 · Whitetail audio benchmarks
 
 Wide World of Hunting's benchmark HTML exposes these 12 exact WAV references. All returned HTTP 200 with WAV content and decoded end to end. They are 16-bit mono PCM at 11.025, 22.05 or 44.1 kHz. Signal levels vary. Seven clips contain samples at digital full scale, which leaves no peak headroom in those files. Call labels are the publisher's. Recording conditions and animal-versus-demonstration provenance could not be independently verified. [Benchmark page](https://wideworldofhunting.com/soundsofwhitetail/WhitetailDeerSounds.htm)
