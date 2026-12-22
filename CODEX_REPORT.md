@@ -1,5 +1,15 @@
 # Keystone Fieldcraft development report
 
+## Production 1.3.53 · Visible saved waypoint Locate popup
+
+The owner’s physical-phone test of 1.3.52 failed. I reproduced the visible failure using touch events on that exact production build. Map Tools → Saved locations switched the shell to Saved while leaving the Tools dialog open inside the hidden map iframe. Locate marked the waypoint and activated Map, but the old Tools dialog still covered it and Locate did not open the popup. The earlier test started from the bottom Saved tab with the dialog closed and missed that navigation sequence.
+
+The mobile Tools shortcut now completes its dialog exit before entering Saved. Locate also dismisses any remaining map dialog without initiating a browser-history Back action. It centers the selected marker after the map’s zoom has settled and opens the existing popup directly. The current zoom, basemap and overlays are retained.
+
+Six focused Chromium cases passed. Staged and live mobile-profile touch and desktop checks verified repeated Locate actions from the visible Saved list, including entry through Tools on mobile and entry through the bottom Saved tab with Tools open. Each check verified that the current map and selected popup were visibly in the viewport, with the right waypoint and active layers. Normal guidance started for the last selected waypoint. Physical handset retesting was outside this release check. Data and sync were unchanged.
+
+Source `f9c68ea`, production `73e2579`, rollback `rollback-1.3.52` at `17507ef`. Cost $0. [Production](https://keystonefieldcraft.com/) · [Deployment](https://github.com/wgkimmel-coder/PA-HuntScout/actions/runs/50963653298) · [Rollback](https://github.com/wgkimmel-coder/PA-HuntScout/tree/rollback-1.3.52)
+
 ## Production 1.3.52 · Saved waypoint Locate
 
 Saved → Waypoints → Locate explicitly navigated to the shell’s legacy Field tools tab and initialized its independent map. That route explains the older controls and different layers even with fresh assets. The current root worker already resolves versioned field routes to their matching cache, and fresh root navigation requests the current release. No stale worker defect was reproduced. The release uses a new shell and matching map version without clearing browser data or changing the existing worker policy.
