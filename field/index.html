@@ -1,4 +1,4 @@
-<!doctype html><html lang="en" data-isolated-preview data-shell-version="d0a8f8a9da9efb11e2c8" data-scout-retired data-production-map><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Keystone Fieldcraft</title><link rel="stylesheet" href="field-layout.css?v=d0a8f8a9da9efb11e2c8"><link rel="stylesheet" href="assets/leaflet.css?v=d0a8f8a9da9efb11e2c8"><script src="assets/leaflet.js?v=d0a8f8a9da9efb11e2c8"></script><script src="vendor/leaflet-rotate.js?v=d0a8f8a9da9efb11e2c8"></script><script src="assets/proj4.js?v=d0a8f8a9da9efb11e2c8"></script><header><h1>Keystone Fieldcraft</h1></header><main id="workspace"><div id="mapPane"><div id="topo"></div><div id="scanProgress" role="status" aria-live="polite" hidden><span id="scanStage">Preparing analysis…</span></div>
+<!doctype html><html lang="en" data-isolated-preview data-shell-version="d0357bd96cfaed14f6e4" data-scout-retired data-production-map><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Keystone Fieldcraft</title><link rel="stylesheet" href="field-layout.css?v=d0357bd96cfaed14f6e4"><link rel="stylesheet" href="assets/leaflet.css?v=d0357bd96cfaed14f6e4"><script src="assets/leaflet.js?v=d0357bd96cfaed14f6e4"></script><script src="vendor/leaflet-rotate.js?v=d0357bd96cfaed14f6e4"></script><script src="assets/proj4.js?v=d0357bd96cfaed14f6e4"></script><header><h1>Keystone Fieldcraft</h1></header><main id="workspace"><div id="mapPane"><div id="topo"></div><div id="scanProgress" role="status" aria-live="polite" hidden><span id="scanStage">Preparing analysis…</span></div>
 <div id="mapStatusRack">
  <div class="mapQuickActions">
  <button id="selectPropertyOpen" type="button" aria-haspopup="dialog" aria-controls="selectPropertyScreen" hidden>Select Property</button>
@@ -296,29 +296,55 @@
 </dialog>
 <dialog id="mobileSettingsScreen" class="mobileScreen" aria-labelledby="mobileSettingsTitle">
  <form method="dialog" class="screenReturn"><button>Back to map</button></form><h2 id="mobileSettingsTitle">Settings</h2>
- <p>Save All Settings remembers map, GPS, layer and download preferences. Temporary tool controls reset when you reopen the app. Save emergency contacts separately below.</p>
- <label data-scout-setting><input type="checkbox" id="avoidRoads" checked> Avoid Roads when mapped coverage is available</label>
- <label data-scout-setting>Road exclusion distance <select id="roadBuffer"><option value="25">25 m</option><option value="50">50 m</option><option value="100">100 m</option></select></label>
- <label for="openingMapLocation">Opening map location</label>
- <select id="openingMapLocation"><option value="gps">Current GPS Location</option><option value="last">Last Viewed Location</option></select>
- <button id="settingsSave" type="button">Save All Settings</button>
- <button id="settingsRestore" type="button">Restore Defaults</button>
- <p id="settingsStatus" role="status"></p>
- <details id="sosSettings">
-  <summary>Emergency SOS</summary>
-  <p>These details stay in this browser. They are excluded from cloud sync and backups.</p>
-  <label for="sosName">Your name</label>
-  <input id="sosName" maxlength="100" autocomplete="name">
-  <label for="sosPhones">Emergency contact numbers, one per line</label>
-  <textarea id="sosPhones" rows="3" maxlength="600" autocomplete="off"></textarea>
-  <button id="sosSave" type="button">Save SOS settings</button>
-  <button id="sosTest" type="button">Test SOS · no emergency</button>
-  <p id="sosSaveStatus" role="status"></p>
- </details>
- <button id="accountSettingsOpen" type="button" hidden>Backup, restore and account</button>
- <p id="mobileGpsHint">Start GPS from the map to change tracking options.</p><p id="desktopGpsHint">Start GPS on the map. Follow, GPS WMU and Breadcrumb trail appear beside the GPS button.</p><div id="mobileGpsSettings"></div>
+ <div class="settingsSections">
+  <details class="settingsSection">
+   <summary>Map &amp; Display</summary>
+   <button id="settingsLayers" type="button">Basemap, layers and opacity</button>
+   <button id="settingsOffline" type="button">Offline maps</button>
+   <p>Choose your display on the map, then use Save All Settings to keep your preferences.</p>
+   <label data-scout-setting><input type="checkbox" id="avoidRoads" checked> Avoid Roads when mapped coverage is available</label>
+   <label data-scout-setting>Road exclusion distance <select id="roadBuffer"><option value="25">25 m</option><option value="50">50 m</option><option value="100">100 m</option></select></label>
+  </details>
+  <details class="settingsSection" id="gpsSettingsSection">
+   <summary>GPS &amp; Navigation</summary>
+   <label for="openingMapLocation">Opening map location</label>
+   <select id="openingMapLocation"><option value="gps">Current GPS Location</option><option value="last">Last Viewed Location</option></select>
+   <button id="settingsOrientation" type="button">Map orientation</button>
+   <p id="mobileGpsHint">Start GPS on the map to use follow, GPS WMU and breadcrumb trail.</p>
+   <div id="mobileGpsSettings"></div>
+  </details>
+  <details class="settingsSection" id="sosSettings">
+   <summary>Emergency SOS</summary>
+   <p>These details stay in this browser. They are excluded from cloud sync and backups.</p>
+   <label for="sosName">Your name</label>
+   <input id="sosName" maxlength="100" autocomplete="name">
+   <label for="sosPhones">Emergency contact numbers, one per line</label>
+   <textarea id="sosPhones" rows="3" maxlength="600" autocomplete="off"></textarea>
+   <button id="sosSave" type="button">Save SOS settings</button>
+   <button id="sosTest" type="button">Test SOS · no emergency</button>
+   <p id="sosSaveStatus" role="status"></p>
+  </details>
+  <details class="settingsSection" id="accountSettingsSection" hidden>
+   <summary>Account &amp; Cloud Sync</summary>
+   <button id="accountSettingsOpen" type="button">Manage account and sync</button>
+  </details>
+  <details class="settingsSection" id="backupSettingsSection" hidden>
+   <summary>Backup &amp; Restore</summary>
+   <button id="backupSettingsOpen" type="button">Backup, import and restore</button>
+  </details>
+  <details class="settingsSection">
+   <summary>About &amp; Maintenance</summary>
+   <p id="settingsVersion"></p>
+   <div id="settingsRegulations"></div>
+   <button id="settingsRestore" type="button">Restore Defaults</button>
+  </details>
+ </div>
+ <div class="settingsSaveBar">
+  <button id="settingsSave" type="button">Save All Settings</button>
+  <p id="settingsStatus" role="status"></p>
+ </div>
 </dialog>
-<script src="assets/geotiff.js?v=d0a8f8a9da9efb11e2c8"></script><dialog id="fieldGuide" data-guide-version="3.2" aria-label="Field guide">
+<script src="assets/geotiff.js?v=d0357bd96cfaed14f6e4"></script><dialog id="fieldGuide" data-guide-version="3.2" aria-label="Field guide">
 <div id="guideHeader">
  <form id="guideExit" method="dialog"><button type="submit" aria-label="Back to field tools">Back to field tools</button></form>
  <button type="button" id="guideBack" aria-label="Back" hidden></button>
@@ -361,7 +387,7 @@
 <section id="guideRegulationUpdates" aria-label="Regulation updates"></section>
 </div>
 </dialog>
-<script src="field-layout.js?v=d0a8f8a9da9efb11e2c8"></script><script src="vendor/astronomy-engine-2.1.19.js?v=d0a8f8a9da9efb11e2c8"></script><script src="field-layer-requests.js?v=d0a8f8a9da9efb11e2c8"></script><script src="field-deer-forecast.js?v=d0a8f8a9da9efb11e2c8"></script><script src="field-slope.js?v=d0a8f8a9da9efb11e2c8"></script><script src="field-slope-aspect.js?v=d0a8f8a9da9efb11e2c8"></script><script src="field-remoteness.js?v=d0a8f8a9da9efb11e2c8"></script><script src="field-timber-harvest.js?v=d0a8f8a9da9efb11e2c8"></script><script src="field-offline.js?v=d0a8f8a9da9efb11e2c8"></script><script src="field-records.js?v=d0a8f8a9da9efb11e2c8"></script><script src="field-kml.js?v=d0a8f8a9da9efb11e2c8"></script><script src="field-drive.js?v=d0a8f8a9da9efb11e2c8"></script><script src="field-attractions.js?v=d0a8f8a9da9efb11e2c8"></script><script src="field-stream-conditions.js?v=d0a8f8a9da9efb11e2c8"></script><script src="field-hunter-access.js?v=d0a8f8a9da9efb11e2c8"></script><script src="field-elevation-profile.js?v=d0a8f8a9da9efb11e2c8"></script><script src="field-wind-scent.js?v=d0a8f8a9da9efb11e2c8"></script><script src="field-terrain-visibility.js?v=d0a8f8a9da9efb11e2c8"></script><script src="field-historical-imagery.js?v=d0a8f8a9da9efb11e2c8"></script><script src="field-plants.js?v=d0a8f8a9da9efb11e2c8"></script><script src="field-mushrooms.js?v=d0a8f8a9da9efb11e2c8"></script><script src="field-regulation-update.js?v=d0a8f8a9da9efb11e2c8"></script><script src="field-shelters.js?v=d0a8f8a9da9efb11e2c8"></script><script src="field-trees.js?v=d0a8f8a9da9efb11e2c8"></script><script src="field-tracks.js?v=d0a8f8a9da9efb11e2c8"></script><script src="field-whitetail-research.js?v=d0a8f8a9da9efb11e2c8"></script><script src="field-topo-guide.js?v=d0a8f8a9da9efb11e2c8"></script><script src="field-wildlife-calls.js?v=d0a8f8a9da9efb11e2c8"></script><script src="field-guide.js?v=d0a8f8a9da9efb11e2c8"></script><script src="field-gps.js?v=d0a8f8a9da9efb11e2c8"></script><script src="field-sos.js?v=d0a8f8a9da9efb11e2c8"></script><script src="field-tracks-recording.js?v=d0a8f8a9da9efb11e2c8"></script><script src="field-location.js?v=d0a8f8a9da9efb11e2c8"></script><script src="field-orientation.js?v=d0a8f8a9da9efb11e2c8"></script><script src="scouting-geometry.js?v=d0a8f8a9da9efb11e2c8"></script><script src="whitetail-scouting.js?v=d0a8f8a9da9efb11e2c8"></script><script>// USGS experimental adapter. Decoder injected; no storage or production access.
+<script src="field-layout.js?v=d0357bd96cfaed14f6e4"></script><script src="vendor/astronomy-engine-2.1.19.js?v=d0357bd96cfaed14f6e4"></script><script src="field-layer-requests.js?v=d0357bd96cfaed14f6e4"></script><script src="field-deer-forecast.js?v=d0357bd96cfaed14f6e4"></script><script src="field-slope.js?v=d0357bd96cfaed14f6e4"></script><script src="field-slope-aspect.js?v=d0357bd96cfaed14f6e4"></script><script src="field-remoteness.js?v=d0357bd96cfaed14f6e4"></script><script src="field-timber-harvest.js?v=d0357bd96cfaed14f6e4"></script><script src="field-offline.js?v=d0357bd96cfaed14f6e4"></script><script src="field-records.js?v=d0357bd96cfaed14f6e4"></script><script src="field-kml.js?v=d0357bd96cfaed14f6e4"></script><script src="field-drive.js?v=d0357bd96cfaed14f6e4"></script><script src="field-attractions.js?v=d0357bd96cfaed14f6e4"></script><script src="field-stream-conditions.js?v=d0357bd96cfaed14f6e4"></script><script src="field-hunter-access.js?v=d0357bd96cfaed14f6e4"></script><script src="field-elevation-profile.js?v=d0357bd96cfaed14f6e4"></script><script src="field-wind-scent.js?v=d0357bd96cfaed14f6e4"></script><script src="field-terrain-visibility.js?v=d0357bd96cfaed14f6e4"></script><script src="field-historical-imagery.js?v=d0357bd96cfaed14f6e4"></script><script src="field-plants.js?v=d0357bd96cfaed14f6e4"></script><script src="field-mushrooms.js?v=d0357bd96cfaed14f6e4"></script><script src="field-regulation-update.js?v=d0357bd96cfaed14f6e4"></script><script src="field-shelters.js?v=d0357bd96cfaed14f6e4"></script><script src="field-trees.js?v=d0357bd96cfaed14f6e4"></script><script src="field-tracks.js?v=d0357bd96cfaed14f6e4"></script><script src="field-whitetail-research.js?v=d0357bd96cfaed14f6e4"></script><script src="field-topo-guide.js?v=d0357bd96cfaed14f6e4"></script><script src="field-wildlife-calls.js?v=d0357bd96cfaed14f6e4"></script><script src="field-guide.js?v=d0357bd96cfaed14f6e4"></script><script src="field-gps.js?v=d0357bd96cfaed14f6e4"></script><script src="field-sos.js?v=d0357bd96cfaed14f6e4"></script><script src="field-tracks-recording.js?v=d0357bd96cfaed14f6e4"></script><script src="field-location.js?v=d0357bd96cfaed14f6e4"></script><script src="field-orientation.js?v=d0357bd96cfaed14f6e4"></script><script src="scouting-geometry.js?v=d0357bd96cfaed14f6e4"></script><script src="whitetail-scouting.js?v=d0357bd96cfaed14f6e4"></script><script>// USGS experimental adapter. Decoder injected; no storage or production access.
 const scoutRetired=document.documentElement.hasAttribute('data-scout-retired');
 const terrainContextCells=4,terrainProfileMeters=40;
 function elevationRequest({east,north,radius=457.2,spacing=10}){
@@ -2779,9 +2805,37 @@ function initializeSettings(){
    offline?.setStartupZoom(map.getZoom());
   }
  }catch{}
- get('settingsOpen').onclick=()=>{
-  keystoneFieldLayout.openScreen('mobileSettingsScreen');
+ const settingsScreen=get('mobileSettingsScreen');
+ const syncOrientationControl=()=>{
+  get('settingsOrientation').textContent='Map orientation · '+(orientation.getMode()==='north'?'North up':'Heading up');
  };
+ get('settingsOrientation').onclick=()=>{
+  orientation.setMode(orientation.getMode()==='north'?'heading':'north');
+  syncOrientationControl();
+ };
+ get('settingsLayers').onclick=()=>{
+  if(keystoneFieldLayout.isMobile()){
+   layersMenu.hidden=false;
+   keystoneFieldLayout.openScreen('mobileLayersScreen');
+  }
+  else keystoneFieldLayout.exitScreens(()=>showLayers(true));
+ };
+ get('settingsOffline').onclick=()=>get('offlineOpen').click();
+ get('settingsOpen').onclick=()=>{
+  for(const section of settingsScreen.querySelectorAll('.settingsSection'))section.open=false;
+  settingsScreen.scrollTop=0;
+  syncOrientationControl();
+  keystoneFieldLayout.openScreen(settingsScreen.id);
+  settingsScreen.scrollTop=0;
+ };
+ let version;
+ try{version=window.parent.document.title.match(/Keystone Fieldcraft (\d+\.\d+\.\d+)/)?.[1]}catch{}
+ get('settingsVersion').textContent=version?'Keystone Fieldcraft '+version:'Keystone Fieldcraft development build';
+ for(const [agency,record] of Object.entries(window.keystoneRegulationUpdate?.agencies||{})){
+  const line=document.createElement('p');
+  line.textContent=agency+' regulations · '+(record.checked?'Last verified '+record.checked:'Verification date unavailable');
+  get('settingsRegulations').append(line);
+ }
  function store(prefs,message){
   try{
    localStorage.setItem(key,JSON.stringify(prefs));
@@ -2796,6 +2850,7 @@ function initializeSettings(){
   }
   apply(defaults);
   store(defaults,'App defaults restored.');
+  syncOrientationControl();
  };
 }
 
@@ -2824,9 +2879,12 @@ document.getElementById('savedSummary').textContent=propertyStatus.textContent;
 initializeSettings();
 keystoneSOS.initialize(gps);
 if(productionMap&&window.parent!==window){
- const accountSettings=document.getElementById('accountSettingsOpen');
- accountSettings.hidden=false;
- accountSettings.onclick=()=>keystoneFieldLayout.exitScreens(()=>window.parent.openFieldRecords('settings'));
+ for(const destination of ['account','backup']){
+  document.getElementById(destination+'SettingsSection').hidden=false;
+  document.getElementById(destination+'SettingsOpen').onclick=()=>{
+   keystoneFieldLayout.exitScreens(()=>window.parent.openFieldRecords('settings',destination));
+  };
+ }
 }
 keystoneFieldLayout.initialize(map);
 keystoneDrive.initialize({map,L,isBusy:()=>drawing||measuring||settingStart||btn.disabled});

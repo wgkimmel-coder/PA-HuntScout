@@ -317,13 +317,13 @@
     [layersMenu,find('mobileLayersContent')],
     [find('gpsTool'),find('mapTools')],
     [find('gpsStatus'),find('mobileGpsStatus')],
-    [find('gpsPanel'),find('mobileGpsSettings')],
    ];
    for(const [element,parent] of placements){
     if(document.documentElement.hasAttribute('data-scout-retired')&&element.closest('#propertyPicker'))continue;
     if(compact)move(element,parent);
     else restore(element);
    }
+   placeSettingsGps();
    layersMenu.hidden=!compact;
    if(!compact){
     for(const dialog of [scout,find('mobileLayersScreen')])if(dialog.open)dialog.close();
@@ -332,6 +332,13 @@
    }
    syncDrawing();
   }
+  const settings=find('mobileSettingsScreen');
+  function placeSettingsGps(){
+   const panel=find('gpsPanel');
+   if(isMobile()||settings.open)move(panel,find('mobileGpsSettings'));
+   else restore(panel);
+  }
+  new MutationObserver(placeSettingsGps).observe(settings,{attributes:true,attributeFilter:['open']});
   let wasCompact=isMobile();
   root.addEventListener('resize',()=>{
    const compact=isMobile();
