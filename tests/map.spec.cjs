@@ -1021,6 +1021,7 @@ test('saved waypoints render blue and preview interactions leave their storage i
   await scoutStep(page,'start');
   await page.locator('#start').click();
   if(await page.locator('#mobileScoutScreen').isVisible())await page.getByRole('button',{name:'Back to map',exact:true}).click();
+  await expect(page.locator('.leaflet-popup')).toHaveCount(0);
   await tapMap(page,.35,.35);
   await expect(page.locator('#selected')).toContainText('Starting point set');
   expect(await page.evaluate(()=>localStorage.getItem('pahuntscout1'))).toBe(saved);
@@ -1990,7 +1991,19 @@ test('regulations show source dates and distinguish expired seasons from annual 
   await selectRule('Deer · archery');
   await expect(warning).toBeHidden();
   await selectRule('Deer · regular firearms');
-  await expect(warning).toContainText('Expired season.');
+  const unit=guide.locator('#guideWMU');
+  await unit.selectOption('');
+  await expect(warning).toHaveText('Expired season. The statewide regular firearms season has ended. The extended antlerless firearms season for WMUs 4A, 4C, 4D, 5A has not started.');
+  await page.clock.setFixedTime(new Date('2026-12-26T05:00:00Z'));
+  await unit.selectOption('2G');
+  await expect(warning).toHaveText('Expired season. The statewide regular firearms season has ended.');
+  await unit.selectOption('4A');
+  await expect(warning).toHaveText('Expired season. The statewide regular firearms season has ended. The extended antlerless firearms season for WMU 4A is open.');
+  await unit.selectOption('');
+  await expect(warning).toHaveText('Expired season. The statewide regular firearms season has ended. The extended antlerless firearms season for WMUs 4A, 4C, 4D, 5A is open.');
+  await page.clock.setFixedTime(new Date('2027-01-19T05:00:00Z'));
+  await unit.selectOption('4A');
+  await expect(warning).toContainText('The extended antlerless firearms season for WMU 4A has ended.');
   await page.clock.setFixedTime(new Date('2027-01-01T05:00:00Z'));
   await selectRule('Trout · inland waters');
   await expect(guide).toContainText('Source dated February 27, 2026');
@@ -2681,6 +2694,7 @@ test('point scouting needs no start and recomputes optional access without refet
   await page.locator('#start').click();
   await expect(page.locator('#selected')).toContainText('Tap map to set starting point');
   await page.waitForFunction(()=>!map._panAnim?._inProgress&&!map._animatingZoom);
+  await expect(page.locator('.leaflet-popup')).toHaveCount(0);
   await tapMap(page,.48,.32);
   await expect(page.locator('#selected')).toContainText('Starting point set');
   if(mobile)await page.locator('#mobileScout').tap();
@@ -4013,6 +4027,7 @@ test('Saved waypoint Locate returns to a visible popup with the selected layers'
  const popup=field.locator('.leaflet-popup');
  await press(tools);
  await expect(field.locator('#toolsDialog')).toBeVisible();
+ let previous;
  for(const index of [0,1,0]){
   const point=points[index];
   await press(page.locator('#nav [data-tab="Waypoints"]'));
@@ -4023,10 +4038,13 @@ test('Saved waypoint Locate returns to a visible popup with the selected layers'
   await expect(page.locator('#sharedMap')).toBeVisible();
   await expect(page.locator('#map')).toHaveCount(0);
   await expect(field.locator('#toolsDialog')).toBeHidden();
+  const selected=popup.filter({has:field.getByText(point.name,{exact:true})});
+  await expect(selected).toBeInViewport();
+  await expect(selected.getByText(point.name,{exact:true})).toBeVisible();
+  await expect(selected.getByRole('button',{name:'Navigate here',exact:true})).toBeInViewport();
+  if(previous)await expect(popup.filter({has:field.getByText(previous,{exact:true})})).toHaveCount(0);
   await expect(popup).toHaveCount(1);
-   await expect(popup).toBeInViewport();
-  await expect(popup.getByText(point.name,{exact:true})).toBeVisible();
-  await expect(popup.getByRole('button',{name:'Navigate here',exact:true})).toBeInViewport();
+  previous=point.name;
   await expect.poll(()=>frame.evaluate(()=>{
    const centered=locatedWaypoint&&map.distance(map.getCenter(),locatedWaypoint.getLatLng())<5;
    return {centered,zoom:map.getZoom(),satellite:map.hasLayer(satellite),gameLands:map.hasLayer(gameLands),

@@ -11,6 +11,13 @@ const pheasant='https://services1.arcgis.com/k8yxvICm95iIFicb/arcgis/rest/servic
 const fishMirror='https://services.pasda.psu.edu/arcgis/rest/services/pasda/PAFishBoat/MapServer';
 const mvum='https://apps.fs.usda.gov/arcx/rest/services/EDW/EDW_MVUM_02/MapServer';
 const mvumFallback=mvum.replace('MVUM_02','MVUM_01');
+class ProviderFailure extends Error {
+  constructor(kind,message){
+    super(message);
+    this.kind=kind;
+  }
+}
+
 const camping='https://www.gis.dcnr.pa.gov/agsprod/rest/services/BOF/Camping/MapServer';
 const fishLayers=[
   [0,/^Access /,'Point','ACC_NAME',true],
@@ -30,6 +37,8 @@ const fishLayers=[
 const contracts=[
   [mvum,1,/^Motor Vehicle Use Map: Roads$/,'Polyline','passengervehicle',true,'-79.1,41.56,-78.96,41.68'],
   [mvum,2,/^Motor Vehicle Use Map: Trails$/,'Polyline','atv_datesopen',true,'-79.04,41.48,-78.84,41.7'],
+  [mvumFallback,1,/^Motor Vehicle Use Map: Roads$/,'Polyline','passengervehicle',true,'-79.1,41.56,-78.96,41.68'],
+  [mvumFallback,2,/^Motor Vehicle Use Map: Trails$/,'Polyline','atv_datesopen',true,'-79.04,41.48,-78.84,41.7'],
   [camping,0,/^Designated Campsites$/,'Point','ShowOnPublicMap',true,'-78.2,41.12,-77.85,41.4'],
   [pgc,21,/^Wildlife Management Units$/,'Polygon','WMU_ID',true],
   [pgcPasda,4,/^PGC State Gameland /,'Polygon','SGL',true],
@@ -64,20 +73,20 @@ async function json(url){
       await response.body?.cancel();
     }
     if(failure){
-      if(attempt===attempts)throw Error(failure+' after '+attempts+' attempts');
+      if(attempt===attempts)throw new ProviderFailure('external request failure',failure+' after '+attempts+' attempts');
       console.warn(new URL(url).pathname,failure+'; retry '+attempt+'/'+(attempts-1));
       const retryAfter=Number(response?.headers.get('Retry-After')??NaN);
       await delay(Number.isFinite(retryAfter)?Math.min(5000,1000*retryAfter):500*attempt);
       continue;
     }
-    assert.ok(response.ok,'HTTP '+response.status);
+    if(!response.ok)throw new ProviderFailure('external HTTP failure','HTTP '+response.status);
     const body=await response.json();
     if([mvum,mvumFallback].some(root=>url.startsWith(root+'/1/query?')||url.startsWith(root+'/2/query?'))&&body.error?.code===400&&body.error.extendedCode===-2147467261&&attempt<attempts){
       console.warn('USFS MVUM query returned a transient ArcGIS operation error; retry '+attempt);
       await delay(500*attempt);
       continue;
     }
-    assert.ok(!body.error,JSON.stringify(body.error));
+    if(body.error)throw new ProviderFailure('external ArcGIS failure',JSON.stringify(body.error));
     return body;
   }
 }
@@ -91,37 +100,56 @@ async function checkSource([root,id,name,geometry,field,probe,extent='-76.48,40.
   if(probe){
     const query=new URLSearchParams({f:'geojson',where,geometry:extent,
       geometryType:'esriGeometryEnvelope',inSR:'4326',outSR:'4326',outFields:field,returnGeometry:'true'});
-    const data=await json(url+'/query?'+query);
-    assert.equal(data.type,'FeatureCollection');
-    assert.ok(data.features.length,'No features near public reference area');
-    assert.ok(!data.exceededTransferLimit&&!data.properties?.exceededTransferLimit,'Partial feature results');
-    console.log(url,metadata.name,data.features.length+' public reference features');
+    let empty=false;
+    for(let attempt=1;attempt<=3;attempt++){
+      const data=await json(url+'/query?'+query);
+      assert.equal(data.type,'FeatureCollection');
+      assert.ok(Array.isArray(data.features),'Missing features array');
+      assert.ok(!data.exceededTransferLimit&&!data.properties?.exceededTransferLimit,'Partial feature results');
+      if(data.features.length){
+        if(empty)console.warn(url,'intermittent empty response recovered on attempt '+attempt);
+        console.log(url,metadata.name,data.features.length+' public reference features');
+        return;
+      }
+      empty=true;
+      if(attempt<3)await delay(500*attempt);
+    }
+    throw new ProviderFailure('external empty response','No features near public reference area after 3 attempts');
   }else console.log(url,metadata.name,field);
 }
 
-async function check(contract){
-  try{
-    await checkSource(contract);
-  }catch(error){
-    if(contract[0]!==mvum)throw error;
-    console.warn('USFS '+contract[1]+' primary failed: '+error.message+'; verifying the alternate official service');
-    await checkSource([mvumFallback,...contract.slice(1)]);
-  }
-}
+const groups=new Map([
+  [mvum,'USFS primary'],
+  [mvumFallback,'USFS fallback'],
+  [fish,'PASDA fishing primary'],
+  [fishMirror,'PASDA fishing fallback'],
+]);
 
 (async()=>{
+  const totals=new Map();
   let failures=0;
   // Keep requests bounded to avoid overwhelming public provider services.
   for(let start=0;start<contracts.length;start+=5){
     const batch=contracts.slice(start,start+5);
-    const results=await Promise.allSettled(batch.map(check));
+    const results=await Promise.allSettled(batch.map(checkSource));
     results.forEach((result,i)=>{
-      if(result.status==='rejected'){
-        failures++;
-        console.error(batch[i][0],batch[i][1],result.reason.message);
+      const [root,id]=batch[i];
+      const group=groups.get(root)??'Other official providers';
+      const tally=totals.get(group)??{passed:0,total:0};
+      totals.set(group,tally);
+      tally.total++;
+      if(result.status==='fulfilled'){
+        tally.passed++;
+        return;
       }
+      failures++;
+      const error=result.reason;
+      const kind=error instanceof ProviderFailure?error.kind
+        :error instanceof assert.AssertionError?'provider contract mismatch':'probe error';
+      console.error(group,root+'/'+id,kind,error.message);
     });
   }
+  for(const [group,{passed,total}] of totals)console.log(group,passed+'/'+total+' contracts passed');
   console.log(contracts.length-failures+'/'+contracts.length+' provider layer contracts passed');
   process.exitCode=failures?1:0;
 })();
