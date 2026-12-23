@@ -4038,11 +4038,11 @@ test('Saved waypoint Locate returns to a visible popup with the selected layers'
   await expect(page.locator('#sharedMap')).toBeVisible();
   await expect(page.locator('#map')).toHaveCount(0);
   await expect(field.locator('#toolsDialog')).toBeHidden();
-  const selected=popup.filter({has:field.getByText(point.name,{exact:true})});
+  const selected=popup.filter({hasText:point.name});
   await expect(selected).toBeInViewport();
   await expect(selected.getByText(point.name,{exact:true})).toBeVisible();
   await expect(selected.getByRole('button',{name:'Navigate here',exact:true})).toBeInViewport();
-  if(previous)await expect(popup.filter({has:field.getByText(previous,{exact:true})})).toHaveCount(0);
+  if(previous)await expect(popup.filter({hasText:previous})).toHaveCount(0);
   await expect(popup).toHaveCount(1);
   previous=point.name;
   await expect.poll(()=>frame.evaluate(()=>{
