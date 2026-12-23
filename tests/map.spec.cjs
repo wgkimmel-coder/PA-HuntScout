@@ -3344,25 +3344,32 @@ test('Slope Angle shows discrete degree bands with transparent missing data',asy
  await page.route('**/geotiff@2.1.3/dist-browser/geotiff.js',route=>route.fulfill({
   contentType:'application/javascript',
   body:`window.GeoTIFF={async fromArrayBuffer(bytes){
-   const {bbox,width,height}=JSON.parse(new TextDecoder().decode(bytes));
+   const {bbox,width,height,elevation}=JSON.parse(new TextDecoder().decode(bytes));
    return {async getImage(){return {
     getWidth:()=>width,getHeight:()=>height,getBoundingBox:()=>bbox,
     getGeoKeys:()=>({ProjectedCSTypeGeoKey:3857,GTRasterTypeGeoKey:1}),
     getGDALNoData:()=>-9999,getSamplesPerPixel:()=>1,
-    readRasters:async()=>Float32Array.from({length:width*height},(_,i)=>[0,10,20,30,40,-9999][i%6])
+    readRasters:async()=>Float32Array.from({length:width*height},(_,i)=>elevation?100+Math.floor(i/width):[0,10,20,30,40,-9999][i%6])
    }}};
   }};`,
  }));
  let requests=0,providerUnavailable=false;
- await page.route(url=>url.pathname.endsWith('/exportImage')&&url.searchParams.get('renderingRule')?.includes('Slope Degrees'),route=>{
-  requests++;
-  if(providerUnavailable)return route.fulfill({status:503});
+ await page.route(url=>url.pathname.endsWith('/exportImage')&&url.searchParams.has('renderingRule'),route=>{
   const query=new URL(route.request().url()).searchParams;
+  const elevation=JSON.parse(query.get('renderingRule')).rasterFunction==='None';
+  if(!elevation)requests++;
+  if(providerUnavailable&&!elevation)return route.fulfill({status:503});
   const [width,height]=query.get('size').split(',').map(Number);
   expect(Math.max(width,height)).toBeLessThanOrEqual(384);
-  return route.fulfill({json:{bbox:query.get('bbox').split(',').map(Number),width,height}});
+  return route.fulfill({json:{bbox:query.get('bbox').split(',').map(Number),width,height,elevation}});
  });
  await page.goto(preview);
+ await page.evaluate(()=>{
+  // Older Android browsers provide AbortController without these newer methods.
+  Object.defineProperty(AbortSignal,'any',{value:undefined});
+  Object.defineProperty(AbortSignal,'timeout',{value:undefined});
+  Object.defineProperty(AbortSignal.prototype,'throwIfAborted',{value:undefined});
+ });
  await expect(page.locator('.slope-angle-legend')).toHaveCount(0);
  expect(requests).toBe(0);
  await page.evaluate(()=>map.setZoom(10,{animate:false}));
@@ -3395,6 +3402,8 @@ test('Slope Angle shows discrete degree bands with transparent missing data',asy
  await toggleLayer(page,'Slope Angle');
  await expect(page.locator('#layerStatus')).toContainText('USGS slope unavailable for this view');
  await expect(image).toHaveCount(0);
+ await toggleLayer(page,'Slope Aspect');
+ await expect(page.locator('.slope-aspect-raster')).toBeVisible();
  expect(errors).toEqual([]);
 });
 

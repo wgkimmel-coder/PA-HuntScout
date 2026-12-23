@@ -36,6 +36,23 @@
    throw Error('Raster values were not returned as floating point');
   return {values,noData};
  }
+ async function fetchRaster(expected,GeoTIFF,signal,timeout){
+  const request=new AbortController();
+  const cancel=()=>request.abort();
+  signal.addEventListener('abort',cancel,{once:true});
+  if(signal.aborted)cancel();
+  const timer=setTimeout(cancel,timeout);
+  try{
+   const response=await fetch(expected.url,{signal:request.signal});
+   if(!response.ok)throw Error('USGS raster unavailable');
+   const raster=await decode(await response.arrayBuffer(),expected,GeoTIFF);
+   if(request.signal.aborted)throw Error('USGS raster request cancelled or timed out');
+   return raster;
+  }finally{
+   clearTimeout(timer);
+   signal.removeEventListener('abort',cancel);
+  }
+ }
  function createLayer(L,map,report,GeoTIFF){
   const layer=L.layerGroup();
   // Inside the rotating tile pane, above basemaps and below the existing contour tile layers.
@@ -104,13 +121,10 @@
     return;
    }
    const pending=active=new AbortController();
-   const signal=AbortSignal.any([pending.signal,AbortSignal.timeout(20000)]);
    state('loading USGS 3DEP degrees…',true);
    try{
-    const response=await fetch(expected.url,{signal});
-    if(!response.ok)throw Error('USGS slope unavailable');
-    const {values,noData}=await decode(await response.arrayBuffer(),expected,GeoTIFF);
-    signal.throwIfAborted();
+    const {values,noData}=await fetchRaster(expected,GeoTIFF,pending.signal,20000);
+    if(pending.signal.aborted)return;
     const canvas=document.createElement('canvas');
     canvas.width=expected.width;
     canvas.height=expected.height;
@@ -160,7 +174,7 @@
   });
   return layer;
  }
- const api={minZoom,band,request,decode,createLayer};
+ const api={minZoom,band,request,decode,fetchRaster,createLayer};
  if(typeof module==='object'&&module.exports)module.exports=api;
  else root.keystoneSlope=api;
 })(globalThis);

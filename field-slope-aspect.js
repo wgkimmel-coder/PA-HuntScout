@@ -99,15 +99,16 @@
     let values,offline=false;
     if(navigator.onLine){
      try{
-      const response=await fetch(expected.url,{signal:AbortSignal.any([signal,AbortSignal.timeout(32000)])});
-      if(response.ok)values=(await terrain.decode(await response.arrayBuffer(),expected,GeoTIFF)).values;
-     }catch{signal.throwIfAborted()}
+      ({values}=await terrain.fetchRaster(expected,GeoTIFF,signal,32000));
+     }catch{
+      // Try compatible downloaded elevation if the live request fails.
+     }
     }
-    signal.throwIfAborted();
+    if(signal.aborted)return;
     if(!values){
      offline=true;
      const tiles=await readTiles();
-     signal.throwIfAborted();
+     if(signal.aborted)return;
      if(!tiles.length){
       clear();
       state(navigator.onLine?'USGS elevation unavailable for this view.':'no compatible downloaded elevation.',true);
