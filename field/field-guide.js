@@ -333,8 +333,15 @@
   const date=pennsylvaniaDate.format(now);
   if(date>edition.ends)return {edition,warning:'Expired edition. These archived dates and limits may have changed. Check the current official rules before hunting or fishing.'};
   const grouseEnd=root.keystoneRegulationUpdate?.agencies.PGC.rule[0].match(/Dec\. (\d+)$/)?.[1];
-  const extended=ruleId==='deer-firearms'?extendedFirearmsFor(unit):null;
-  const end=extended?extended.end:ruleId==='grouse'&&grouseEnd?edition.startYear+'-12-'+grouseEnd.padStart(2,'0'):ruleId==='fall-turkey'
+  if(ruleId==='deer-firearms'&&date>seasonEnds[ruleId]){
+   const extended=extendedFirearmsFor(unit);
+   const statewide='Expired season. The statewide regular firearms season has ended.';
+   if(!extended)return {edition,warning:statewide};
+   const scope=unit?'WMU '+unit:'WMUs '+extended.units.join(', ');
+   const status=date<extended.start?'has not started':date<=extended.end?'is open':'has ended';
+   return {edition,warning:statewide+' The extended antlerless firearms season for '+scope+' '+status+'.'};
+  }
+  const end=ruleId==='grouse'&&grouseEnd?edition.startYear+'-12-'+grouseEnd.padStart(2,'0'):ruleId==='fall-turkey'
    ? (unit?fallTurkeyEnds[turkeyUnits.findIndex(([list])=>list.split(' ').includes(unit))]:'2026-11-27')
    : seasonEnds[ruleId];
   return {edition,warning:end&&date>end?'Expired season. The last date listed in this selection has passed. Check the current official rules for other seasons or exceptions.':''};
