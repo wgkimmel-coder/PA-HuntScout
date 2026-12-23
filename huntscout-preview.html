@@ -1174,7 +1174,8 @@ function featureDetails(name,note,source,url){
  return section;
 }
 function fishLayer(ids,label,{color='#38baff',trout=true,stocked=false,best=false,vintage}={}){
- return vectorOverlay(fishRoots.map(root=>[root,ids]),color,label,{minZoom:12,details:properties=>{
+ const pathStyle=trout?point=>({className:'trout-highlight',weight:point?2.5:6}):undefined;
+ const layer=vectorOverlay(fishRoots.map(root=>[root,ids]),color,label,{minZoom:12,pathStyle,details:properties=>{
   const attrs=Object.fromEntries(Object.entries(properties||{}).map(([key,value])=>[key.toUpperCase(),value]));
   const water=attrs.WTRNAME||attrs.GNIS_NAME||attrs.WATERBODY||attrs.WATERWAY||attrs.ACC_NAME;
   const rule=attrs.SPEC_REG||attrs.REG_NAME||attrs.REG_TYPE;
@@ -1206,14 +1207,19 @@ function fishLayer(ids,label,{color='#38baff',trout=true,stocked=false,best=fals
   }
   return details;
  }});
+ if(trout)layer.troutColor=color;
+ return layer;
 }
 
-function vectorOverlay(sources,color,label,{minZoom=0,kind,details,where,fields,retryTransient=false,pointIcon,verifiedDriveOnly=false,maxBytes,maxFeatures,partial=false}={}){
+function vectorOverlay(sources,color,label,{minZoom=0,kind,details,where,fields,retryTransient=false,pointIcon,verifiedDriveOnly=false,maxBytes,maxFeatures,partial=false,pathStyle}={}){
  const layer=L.geoJSON(null,{
   interactive:Boolean(details),bubblingMouseEvents:false,
-  style:feature=>['Point','MultiPoint'].includes(feature.geometry.type)
-   ? {color:'#fff',weight:1.5,fillColor:color,fillOpacity:1}
-   : {color,weight:kind==='wmu'?5:3,fillOpacity:kind ? .055 : .22},
+  style:feature=>{
+   const point=['Point','MultiPoint'].includes(feature.geometry.type);
+   const style=point?{color:'#fff',weight:1.5,fillColor:color,fillOpacity:1}:
+    {color,weight:kind==='wmu'?5:3,fillOpacity:kind ? .055 : .22};
+   return pathStyle?{...style,...pathStyle(point)}:style;
+  },
   pointToLayer:(f,ll)=>pointIcon?L.marker(ll,{icon:pointIcon,alt:f.properties?.Name||f.properties?.NAME01||f.properties?.PARK_NAME||'Outdoor attraction',bubblingMouseEvents:false}):
    L.circleMarker(ll,{radius:6,interactive:Boolean(details),bubblingMouseEvents:false}),
   onEachFeature:(feature,shape)=>{
@@ -1981,7 +1987,15 @@ let offline;
 const FieldLayers=L.Control.Layers.extend({
  _addItem(entry){
   const label=L.Control.Layers.prototype._addItem.call(this,entry);
-  if(offline?.showingDownloadedMap())label.querySelector('input').checked=offline.hasOnlineLayer(entry.layer);
+  const input=label.querySelector('input');
+  if(offline?.showingDownloadedMap())input.checked=offline.hasOnlineLayer(entry.layer);
+  if(entry.layer.troutColor){
+   const swatch=document.createElement('span');
+   swatch.className='trout-swatch trout-highlight';
+   swatch.setAttribute('aria-hidden','true');
+   swatch.style.backgroundColor=entry.layer.troutColor;
+   input.after(swatch);
+  }
   return label;
  },
  _onInputClick(){

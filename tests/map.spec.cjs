@@ -2028,7 +2028,16 @@ test('field guide links to official current information and opens mapped trout l
     ['Fishing special regulations','#ffd26b'],
   ]){
     await toggleLayer(page,name);
-    await expect(page.locator('svg path[stroke="'+color+'"]').first()).toBeVisible();
+    const line=page.locator('svg path[stroke="'+color+'"]').first();
+    await expect(line).toBeVisible();
+    await expect(line).toHaveAttribute('stroke-width',name.startsWith('Trout')?'6':'3');
+    if(name.startsWith('Trout')){
+      await expect(line).toHaveCSS('filter',/drop-shadow/);
+      const swatch=page.getByLabel(name,{exact:true}).locator('..').locator('.trout-swatch');
+      const rgb=color.slice(1).match(/../g).map(digit=>parseInt(digit,16)).join(', ');
+      await expect(swatch).toHaveCSS('background-color','rgb('+rgb+')');
+      await expect(swatch).toHaveCSS('filter',/drop-shadow/);
+    }
   }
   await toggleLayer(page,'PFBC Best Fishing Waters');
   await page.locator('svg path[fill="#87a9fd"]').first().click();
