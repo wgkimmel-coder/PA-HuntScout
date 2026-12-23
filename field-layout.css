@@ -197,7 +197,7 @@ dialog form{float:right;margin-left:5px}
 #mobileToolLinks,#mobileMarks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;clear:both;margin-top:8px}
 #mobileMarkName{display:block;min-height:48px;width:min(100%,28rem);font:inherit}
 #mobileGpsSettings #gpsPanel{max-width:none;max-height:none;overflow:visible}
-#mobileSettingsScreen:has(#gpsPanel:not([hidden])) #mobileGpsHint{display:none}
+
 
 .toolsSection h3{font-size:.9rem;margin:8px 0 4px;grid-column:1/-1}
 .layerCoverage,#layerStatus{white-space:normal;overflow-wrap:anywhere;font-size:.8rem}
@@ -590,7 +590,6 @@ body:not(.fieldMobile) #sosScreen{
 .wildlifeControls label{display:inline-flex;align-items:center;gap:5px}
 .wildlifeRecording details form{float:none;margin:0}
 
-.fieldMobile #desktopGpsHint, body:not(.fieldMobile) #mobileGpsHint{display:none}
 
 #propertyPicker{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:start;gap:6px}
 #propertyPicker #propertyStatus{grid-column:1 / -1;grid-row:2}
@@ -598,3 +597,22 @@ body:not(.fieldMobile) #sosScreen{
 #propertyPicker .propertyActions>summary{list-style:none;cursor:pointer;min-width:40px;padding:8px;text-align:center}
 #propertyPicker .propertyActions>summary::-webkit-details-marker{display:none}
 #propertyPicker .propertyActions>div{display:grid;gap:4px}
+
+#mobileSettingsScreen:not(.fieldMobile #mobileSettingsScreen){
+ width:min(100% - 24px,34rem);max-height:calc(100dvh - 24px);overflow:auto;
+}
+#mobileSettingsScreen .settingsSections{clear:both;display:grid;gap:7px}
+#mobileSettingsScreen .settingsSection{min-width:0;border:1px solid var(--edge);border-radius:7px;padding:0 10px}
+#mobileSettingsScreen .settingsSection[hidden]{display:none}
+#mobileSettingsScreen summary{min-height:48px;padding:13px 0;font-weight:700;cursor:pointer}
+#mobileSettingsScreen :is(button,select,input:not([type=checkbox])){min-height:44px;max-width:100%}
+#mobileSettingsScreen .settingsSection > textarea{max-width:100%;width:100%}
+#mobileSettingsScreen .settingsSection > button{margin:4px 4px 4px 0}
+#mobileSettingsScreen .settingsSaveBar{
+ position:sticky;bottom:0;margin-top:7px;padding:8px 0 4px;background:var(--sheet);
+}
+#mobileSettingsScreen #settingsSave{width:100%}
+#mobileSettingsScreen #settingsStatus:empty{display:none}
+#mobileSettingsScreen #settingsStatus{margin:6px 0 0}
+#mobileSettingsScreen:has(#gpsPanel:not([hidden])) #mobileGpsHint{display:none}
+#mobileSettingsScreen #mobileGpsHint{display:block}

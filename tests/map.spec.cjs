@@ -114,7 +114,10 @@ async function gpsOff(page){
 }
 async function gpsOption(page,id,method='click'){
   const mobile=await compact(page);
-  if(mobile)await fieldTool(page,'#settingsOpen');
+  if(mobile){
+    await fieldTool(page,'#settingsOpen');
+    await page.locator('#gpsSettingsSection summary').click();
+  }
   await page.locator(id)[method]();
   if(mobile){
     await page.getByRole('button',{name:'Back to Field tools',exact:true}).click();
@@ -2698,6 +2701,33 @@ test('point scouting needs no start and recomputes optional access without refet
   expect(errors).toEqual([]);
 });
 
+test('Settings sections default closed and preserve navigation and SOS test',async({page})=>{
+ await setup(page,route=>route.abort());
+ await page.goto(preview);
+ await fieldTool(page,'#settingsOpen');
+ const settings=page.locator('#mobileSettingsScreen');
+ await expect(settings).toBeVisible();
+ await expect(settings.locator('.settingsSection[open]')).toHaveCount(0);
+ await expect(settings.locator('#settingsSave')).toBeVisible();
+ await settings.getByText('GPS & Navigation',{exact:true}).click();
+ await expect(settings.getByLabel('Opening map location')).toBeVisible();
+ const before=await settings.locator('#settingsOrientation').textContent();
+ await settings.locator('#settingsOrientation').click();
+ await expect(settings.locator('#settingsOrientation')).not.toHaveText(before);
+ await settings.getByText('GPS & Navigation',{exact:true}).click();
+ await settings.getByText('Emergency SOS',{exact:true}).click();
+ await settings.getByLabel('Your name').fill('Settings test');
+ await settings.getByLabel('Emergency contact numbers, one per line').fill('2025550100');
+ await settings.locator('#sosSave').click();
+ await settings.locator('#sosTest').click();
+ const sos=page.locator('#sosScreen');
+ await expect(sos).toBeVisible();
+ await expect(sos.locator('#sosMessage')).toHaveValue(/TEST/i);
+ await sos.getByRole('button',{name:'Back to Settings'}).click();
+ await expect(settings).toBeVisible();
+ await expect(settings.getByLabel('Your name')).toHaveValue('Settings test');
+});
+
 test('saved defaults survive reload and retired layers without saving temporary changes',async({page})=>{
   const errors=await setup(page,route=>route.fulfill({json:collection([])}));
   await page.goto(preview);
@@ -2751,6 +2781,7 @@ test('saved defaults survive reload and retired layers without saving temporary 
   await page.getByRole('button',{name:'Save All Settings'}).click();
   expect(await page.evaluate(key=>JSON.parse(localStorage.getItem(key)).showBigfoot,key)).toBeUndefined();
   expect(await page.evaluate(()=>localStorage.getItem('keystone-personal-bigfoot-v1:/'))).toBe('legacy import sentinel');
+  await page.getByText('About & Maintenance',{exact:true}).click();
   await page.getByRole('button',{name:'Restore Defaults'}).click();
   await expect(page.locator('#settingsStatus')).toHaveText('App defaults restored.');
   expect(await page.evaluate(()=>[map.getZoom(),map.hasLayer(topo),map.hasLayer(gameLands),localStorage.pahuntscout1])).toEqual([14,true,false,'production sentinel']);
@@ -2847,6 +2878,7 @@ test('saved GPS and WMU preferences survive shell upgrade without restoring loca
   await page.evaluate(point=>deliverCourse({...point,latitude:point.latitude+.001,accuracy:8}),publicCenter);
   await expect.poll(async()=> (await trailPoints()).length).toBe(2);
   await fieldTool(page,'#settingsOpen');
+  await page.getByText('About & Maintenance',{exact:true}).click();
   await page.getByRole('button',{name:'Restore Defaults'}).click();
   await expect(page.locator('#gpsTrail')).not.toBeChecked();
   await expect(page.locator('#guideWMU')).toHaveValue('');

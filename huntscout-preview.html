@@ -296,27 +296,53 @@
 </dialog>
 <dialog id="mobileSettingsScreen" class="mobileScreen" aria-labelledby="mobileSettingsTitle">
  <form method="dialog" class="screenReturn"><button>Back to map</button></form><h2 id="mobileSettingsTitle">Settings</h2>
- <p>Save All Settings remembers map, GPS, layer and download preferences. Temporary tool controls reset when you reopen the app. Save emergency contacts separately below.</p>
- <label data-scout-setting><input type="checkbox" id="avoidRoads" checked> Avoid Roads when mapped coverage is available</label>
- <label data-scout-setting>Road exclusion distance <select id="roadBuffer"><option value="25">25 m</option><option value="50">50 m</option><option value="100">100 m</option></select></label>
- <label for="openingMapLocation">Opening map location</label>
- <select id="openingMapLocation"><option value="gps">Current GPS Location</option><option value="last">Last Viewed Location</option></select>
- <button id="settingsSave" type="button">Save All Settings</button>
- <button id="settingsRestore" type="button">Restore Defaults</button>
- <p id="settingsStatus" role="status"></p>
- <details id="sosSettings">
-  <summary>Emergency SOS</summary>
-  <p>These details stay in this browser. They are excluded from cloud sync and backups.</p>
-  <label for="sosName">Your name</label>
-  <input id="sosName" maxlength="100" autocomplete="name">
-  <label for="sosPhones">Emergency contact numbers, one per line</label>
-  <textarea id="sosPhones" rows="3" maxlength="600" autocomplete="off"></textarea>
-  <button id="sosSave" type="button">Save SOS settings</button>
-  <button id="sosTest" type="button">Test SOS · no emergency</button>
-  <p id="sosSaveStatus" role="status"></p>
- </details>
- <button id="accountSettingsOpen" type="button" hidden>Backup, restore and account</button>
- <p id="mobileGpsHint">Start GPS from the map to change tracking options.</p><p id="desktopGpsHint">Start GPS on the map. Follow, GPS WMU and Breadcrumb trail appear beside the GPS button.</p><div id="mobileGpsSettings"></div>
+ <div class="settingsSections">
+  <details class="settingsSection">
+   <summary>Map &amp; Display</summary>
+   <button id="settingsLayers" type="button">Basemap, layers and opacity</button>
+   <button id="settingsOffline" type="button">Offline maps</button>
+   <p>Choose your display on the map, then use Save All Settings to keep your preferences.</p>
+   <label data-scout-setting><input type="checkbox" id="avoidRoads" checked> Avoid Roads when mapped coverage is available</label>
+   <label data-scout-setting>Road exclusion distance <select id="roadBuffer"><option value="25">25 m</option><option value="50">50 m</option><option value="100">100 m</option></select></label>
+  </details>
+  <details class="settingsSection" id="gpsSettingsSection">
+   <summary>GPS &amp; Navigation</summary>
+   <label for="openingMapLocation">Opening map location</label>
+   <select id="openingMapLocation"><option value="gps">Current GPS Location</option><option value="last">Last Viewed Location</option></select>
+   <button id="settingsOrientation" type="button">Map orientation</button>
+   <p id="mobileGpsHint">Start GPS on the map to use follow, GPS WMU and breadcrumb trail.</p>
+   <div id="mobileGpsSettings"></div>
+  </details>
+  <details class="settingsSection" id="sosSettings">
+   <summary>Emergency SOS</summary>
+   <p>These details stay in this browser. They are excluded from cloud sync and backups.</p>
+   <label for="sosName">Your name</label>
+   <input id="sosName" maxlength="100" autocomplete="name">
+   <label for="sosPhones">Emergency contact numbers, one per line</label>
+   <textarea id="sosPhones" rows="3" maxlength="600" autocomplete="off"></textarea>
+   <button id="sosSave" type="button">Save SOS settings</button>
+   <button id="sosTest" type="button">Test SOS · no emergency</button>
+   <p id="sosSaveStatus" role="status"></p>
+  </details>
+  <details class="settingsSection" id="accountSettingsSection" hidden>
+   <summary>Account &amp; Cloud Sync</summary>
+   <button id="accountSettingsOpen" type="button">Manage account and sync</button>
+  </details>
+  <details class="settingsSection" id="backupSettingsSection" hidden>
+   <summary>Backup &amp; Restore</summary>
+   <button id="backupSettingsOpen" type="button">Backup, import and restore</button>
+  </details>
+  <details class="settingsSection">
+   <summary>About &amp; Maintenance</summary>
+   <p id="settingsVersion"></p>
+   <div id="settingsRegulations"></div>
+   <button id="settingsRestore" type="button">Restore Defaults</button>
+  </details>
+ </div>
+ <div class="settingsSaveBar">
+  <button id="settingsSave" type="button">Save All Settings</button>
+  <p id="settingsStatus" role="status"></p>
+ </div>
 </dialog>
 <script src="https://cdn.jsdelivr.net/npm/geotiff@2.1.3/dist-browser/geotiff.js"></script><dialog id="fieldGuide" data-guide-version="3.2" aria-label="Field guide">
 <div id="guideHeader">
@@ -2779,9 +2805,37 @@ function initializeSettings(){
    offline?.setStartupZoom(map.getZoom());
   }
  }catch{}
- get('settingsOpen').onclick=()=>{
-  keystoneFieldLayout.openScreen('mobileSettingsScreen');
+ const settingsScreen=get('mobileSettingsScreen');
+ const syncOrientationControl=()=>{
+  get('settingsOrientation').textContent='Map orientation · '+(orientation.getMode()==='north'?'North up':'Heading up');
  };
+ get('settingsOrientation').onclick=()=>{
+  orientation.setMode(orientation.getMode()==='north'?'heading':'north');
+  syncOrientationControl();
+ };
+ get('settingsLayers').onclick=()=>{
+  if(keystoneFieldLayout.isMobile()){
+   layersMenu.hidden=false;
+   keystoneFieldLayout.openScreen('mobileLayersScreen');
+  }
+  else keystoneFieldLayout.exitScreens(()=>showLayers(true));
+ };
+ get('settingsOffline').onclick=()=>get('offlineOpen').click();
+ get('settingsOpen').onclick=()=>{
+  for(const section of settingsScreen.querySelectorAll('.settingsSection'))section.open=false;
+  settingsScreen.scrollTop=0;
+  syncOrientationControl();
+  keystoneFieldLayout.openScreen(settingsScreen.id);
+  settingsScreen.scrollTop=0;
+ };
+ let version;
+ try{version=window.parent.document.title.match(/Keystone Fieldcraft (\d+\.\d+\.\d+)/)?.[1]}catch{}
+ get('settingsVersion').textContent=version?'Keystone Fieldcraft '+version:'Keystone Fieldcraft development build';
+ for(const [agency,record] of Object.entries(window.keystoneRegulationUpdate?.agencies||{})){
+  const line=document.createElement('p');
+  line.textContent=agency+' regulations · '+(record.checked?'Last verified '+record.checked:'Verification date unavailable');
+  get('settingsRegulations').append(line);
+ }
  function store(prefs,message){
   try{
    localStorage.setItem(key,JSON.stringify(prefs));
@@ -2796,6 +2850,7 @@ function initializeSettings(){
   }
   apply(defaults);
   store(defaults,'App defaults restored.');
+  syncOrientationControl();
  };
 }
 
@@ -2824,9 +2879,12 @@ document.getElementById('savedSummary').textContent=propertyStatus.textContent;
 initializeSettings();
 keystoneSOS.initialize(gps);
 if(productionMap&&window.parent!==window){
- const accountSettings=document.getElementById('accountSettingsOpen');
- accountSettings.hidden=false;
- accountSettings.onclick=()=>keystoneFieldLayout.exitScreens(()=>window.parent.openFieldRecords('settings'));
+ for(const destination of ['account','backup']){
+  document.getElementById(destination+'SettingsSection').hidden=false;
+  document.getElementById(destination+'SettingsOpen').onclick=()=>{
+   keystoneFieldLayout.exitScreens(()=>window.parent.openFieldRecords('settings',destination));
+  };
+ }
 }
 keystoneFieldLayout.initialize(map);
 keystoneDrive.initialize({map,L,isBusy:()=>drawing||measuring||settingStart||btn.disabled});

@@ -41,6 +41,7 @@ async function check(browser,mobile){
   await page.reload();
   await openSettings();
   for(const [selector,value] of shortcuts)await expect(map.locator(selector)).toHaveValue(value);
+  await map.getByText('About & Maintenance',{exact:true}).click();
   await map.locator('#settingsRestore').click();
   for(const [index,[selector,,fallback]] of shortcuts.entries())await expect(map.locator(selector)).toHaveValue(fallback||initial[index]);
   await map.locator('.wildlife-habitat-settings select').evaluate(input=>{input.value='2'});
@@ -75,7 +76,8 @@ async function check(browser,mobile){
     };
    });
   });
-  await map.locator('#accountSettingsOpen').click();
+  await map.getByText('Backup & Restore',{exact:true}).click();
+  await map.locator('#backupSettingsOpen').click();
   const downloadEvent=page.waitForEvent('download');
   await page.locator('#backupComplete').click();
   const download=await downloadEvent;
@@ -127,6 +129,7 @@ async function check(browser,mobile){
   })),'Keep after failure');
   await page.reload();
   await openSettings();
+  await map.getByText('About & Maintenance',{exact:true}).click();
   await map.locator('#settingsRestore').click();
   await page.evaluate(async()=>{
    localStorage.removeItem('keystone-recorded-tracks-v1:/field/');
@@ -142,7 +145,8 @@ async function check(browser,mobile){
     };
    });
   });
-  await map.locator('#accountSettingsOpen').click();
+  await map.getByText('Backup & Restore',{exact:true}).click();
+  await map.locator('#backupSettingsOpen').click();
   page.once('dialog',dialog=>dialog.accept());
   const reload=page.waitForEvent('load');
   await restored.setInputFiles(backup);
