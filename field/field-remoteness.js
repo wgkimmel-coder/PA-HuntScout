@@ -119,10 +119,14 @@
      }),
      readSources(extent,signal),
     ]);
-    signal.throwIfAborted();
+    if(signal.aborted)return;
     const roads=result.filter(source=>source.status==='fulfilled').flatMap(source=>source.value);
     const incomplete=result.some(source=>source.status==='rejected')||!result.slice(0,2).some(source=>source.value?.length);
-    if(!roads.length){clear();state('No verified road or access geometry for this view.');return}
+    if(!roads.length){
+     clear();
+     state(result.some(source=>source.status==='rejected')?'Road or access coverage unavailable.':'No verified road or access geometry for this view.');
+     return;
+    }
     const lines=roads.flatMap(({geometry:{type,coordinates}})=>type==='Point'?[[project(coordinates)]]:
       type==='LineString'?[coordinates.map(project)]:coordinates.map(line=>line.map(project)));
     const corners=[bounds.getSouthWest(),bounds.getNorthEast(),bounds.getNorthWest(),bounds.getSouthEast()]

@@ -38,7 +38,7 @@ const reliefChoice=document.getElementById('terrainReliefChoice');
 const parameters=new URLSearchParams(location.search);
 const [lng,lat,zoom]=['lng','lat','zoom'].map(key=>Number(parameters.get(key)));
 const attribution='<a href="https://mapterhorn.com/attribution" target="_blank" rel="noopener">Mapterhorn and data sources</a>';
-let map,loaded=false,demReady=false;
+let map,compatibilityWorker,loaded=false,demReady=false;
 const readyBasemaps=new Set();
 function show(message){
  if(status.textContent!==message)status.textContent=message;
@@ -51,15 +51,32 @@ function checkTerrain(event){
   readyBasemaps.add(event.sourceId);
   if(loaded&&event.sourceId===basemapChoice.value&&navigator.onLine)show('');
  }
- if(demReady&&readyBasemaps.has(basemapChoice.value)&&!loaded){
-  loaded=true;
-  delete terrain.dataset.loading;
-  show('');
- }
+}
+function revealTerrain(){
+ if(loaded||!demReady||!readyBasemaps.has(basemapChoice.value)||!map.isSourceLoaded('elevation'))return;
+ loaded=true;
+ delete terrain.dataset.loading;
+ show('');
+}
+// MapLibre 5.16 calls this method in its fetch path. Keep the fallback isolated
+// to the 3D document and its own workers.
+function installAbortCheck(){
+ if(typeof AbortSignal.prototype.throwIfAborted==='function')return;
+ Object.defineProperty(AbortSignal.prototype,'throwIfAborted',{
+  configurable:true,writable:true,value(){
+   if(this.aborted)throw this.reason??new DOMException('Request cancelled','AbortError');
+  },
+ });
 }
 try{
  if(!navigator.onLine)throw Error('3D terrain requires an internet connection.');
  if(!window.maplibregl)throw Error('The 3D viewer could not load.');
+ if(typeof AbortSignal.prototype.throwIfAborted!=='function'){
+  installAbortCheck();
+  const workerSource='('+installAbortCheck.toString()+')();importScripts('+JSON.stringify(maplibregl.getWorkerUrl())+');';
+  compatibilityWorker=URL.createObjectURL(new Blob([workerSource],{type:'text/javascript'}));
+  maplibregl.setWorkerUrl(compatibilityWorker);
+ }
  map=new maplibregl.Map({
   container:terrain,center:[lng,lat],zoom:zoom-1,pitch:55,maxPitch:75,maxZoom:18,
   pixelRatio:Math.min(window.devicePixelRatio,1.25),
@@ -90,6 +107,7 @@ try{
  map.addControl(new maplibregl.NavigationControl({visualizePitch:true}),'top-right');
  map.touchPitch.enable();
  map.on('sourcedata',checkTerrain);
+ map.on('idle',revealTerrain);
  map.once('load',()=>{
   basemapChoice.disabled=false;
   reliefChoice.disabled=false;
@@ -113,7 +131,10 @@ try{
   if(!loaded)show('3D terrain is unavailable or the connection is too slow. Use Back to 2D.');
  },15000);
  addEventListener('offline',()=>show('Offline. New terrain tiles are unavailable.'));
- addEventListener('pagehide',()=>map.remove(),{once:true});
+ addEventListener('pagehide',()=>{
+  map.remove();
+  if(compatibilityWorker)URL.revokeObjectURL(compatibilityWorker);
+ },{once:true});
 }catch(error){
  show(window.maplibregl&&navigator.onLine?'3D graphics could not start on this device. Use Back to 2D.':error.message);
 }

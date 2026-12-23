@@ -1,5 +1,5 @@
 const scope=new URL(self.registration.scope);
-const release='27cf2dc29221b5b1';
+const release='199e6067fc2e8420';
 const cachePrefix='huntscout-shell-';
 const cacheName=cachePrefix+release;
 const index=new URL('index.html',scope).href;
@@ -44,8 +44,11 @@ self.addEventListener('fetch',event=>{
  const url=new URL(event.request.url);
  if(event.request.method!=='GET'||url.origin!==scope.origin)return;
  if(event.request.mode==='navigate'&&[scope.pathname,new URL(index).pathname].includes(url.pathname)){
-  event.respondWith(fetch(event.request,{cache:'no-store',signal:AbortSignal.timeout(8000)})
-   .then(response=>response.ok?response:offlineEntry()).catch(offlineEntry));
+  const controller=new AbortController();
+  const timer=setTimeout(()=>controller.abort(),8000);
+  event.respondWith(fetch(event.request,{cache:'no-store',signal:controller.signal})
+   .then(response=>response.ok?response:offlineEntry()).catch(offlineEntry)
+   .finally(()=>clearTimeout(timer)));
   return;
  }
  if(url.pathname.startsWith(fieldScope.pathname)){

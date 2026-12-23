@@ -104,11 +104,15 @@
    query.set('resultRecordCount',limit);
    query.set('geometryPrecision','6');
    const request=pending=new AbortController();
+   state('loading USFS records'+(layer.getLayers().length?'; showing previous results':'')+'.');
    try{
     const features=await queryLayers([[source,[8]]],query,request.signal,
      feature=>['Polygon','MultiPolygon'].includes(feature.geometry?.type),2_000_000);
-    request.signal.throwIfAborted();
-    if(features.length>=limit)throw Error('Possibly truncated');
+    if(request.signal.aborted)return;
+    if(features.length>=limit){
+     state('incomplete coverage. Zoom in for more detail'+(layer.getLayers().length?'; showing previous results.':'.'));
+     return;
+    }
     const verified=features.flatMap(feature=>{
      const harvest=classify(feature.properties);
      return harvest?[{...feature,properties:{...feature.properties,harvest}}]:[];
@@ -116,8 +120,8 @@
     layer.clearLayers().addData(verified);
     state(verified.length?verified.length+' mapped USFS records in view.':
      'no mapped USFS records in this view. State and private coverage unavailable.');
-   }catch{
-    if(!request.signal.aborted)state('source unavailable or view too large'+
+   }catch(error){
+    if(!request.signal.aborted)state((error.code==='INCOMPLETE_COVERAGE'?'incomplete coverage. Zoom in for more detail':'USFS source unavailable')+
       (layer.getLayers().length?'; showing previous results.':'.'));
    }
   }
