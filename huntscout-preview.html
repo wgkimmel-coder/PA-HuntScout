@@ -1490,21 +1490,36 @@ function forecastWindLayer(){
    popup.append(credit,document.createTextNode(' · '),license,document.createTextNode(' · rounded to whole mph'));
   }
   return L.marker(point,{title:provider+' wind: '+direction+' · '+speed,
-   icon:L.divIcon({className:'wind-marker',html:content,iconSize:[96,28],iconAnchor:[48,14]})}).bindPopup(popup);
+   forecastValidUntil:Date.parse(period.endTime),icon:L.divIcon({className:'wind-marker',html:content,iconSize:[96,28],iconAnchor:[48,14]})}).bindPopup(popup);
+ }
+ function samplePoints(){
+  const {x,y}=map.getSize();
+  return (x>=340?[.2,.5,.8]:[.5]).map(f=>map.containerPointToLatLng([x*f,y*.48]).wrap());
+ }
+ const pointKey=point=>point.lat.toFixed(3)+','+point.lng.toFixed(3);
+ let requestedView;
+ function discardOutdated(){
+  const now=Date.now(),bounds=map.getBounds();
+  layer.eachLayer(marker=>{
+   if(marker.options.forecastValidUntil<=now||!bounds.contains(marker.getLatLng()))layer.removeLayer(marker);
+  });
  }
  async function load(){
   if(!navigator.onLine){
+   layer.clearLayers();
    reportLayer(layer,'Wind: offline. Connect for forecasts.');
    return;
   }
   const controller=request=new AbortController();
   const signal=controller.signal;
-  reportLayer(layer,'Wind: loading current forecast…');
-  const {x,y}=map.getSize();
-  const points=(x>=340?[.2,.5,.8]:[.5]).map(f=>map.containerPointToLatLng([x*f,y*.48]).wrap());
+  const points=samplePoints();
+  requestedView=points.map(pointKey).join('|');
+  discardOutdated();
+  reportLayer(layer,layer.getLayers().length?'Wind: updating forecast; showing previous valid markers…':'Wind: loading current forecast…');
   const hourlyRequests=new Map();
-  const results=await Promise.allSettled(points.map(async point=>{
-   const key=point.lat.toFixed(3)+','+point.lng.toFixed(3);
+  const slots=points.length===1?['center']:['left','center','right'];
+  const results=await Promise.allSettled(points.map(async (point,index)=>{
+   const key=pointKey(point);
    let forecast=cache.get(key);
    if(!forecast||Date.now()-forecast.fetched>=ttl||Date.now()>=Date.parse(forecast.period.endTime)){
     forecast=await layerDeadline(deadline=>currentMapWind(point,deadline,hourlyRequests),signal,12000);
@@ -1515,26 +1530,36 @@ function forecastWindLayer(){
    }
    const marker=markerFor(point,forecast);
    if(!marker)throw Error('Wind speed unavailable');
+   marker.options.forecastSlot=slots[index];
    return {marker,forecast};
   }));
   if(controller.signal.aborted)return;
+  request=null;
   const available=results.flatMap(result=>result.status==='fulfilled'?[result.value]:[]);
+  discardOutdated();
+  const replaced=new Set(available.map(({marker})=>marker.options.forecastSlot));
+  layer.eachLayer(marker=>{
+   const slot=marker.options.forecastSlot;
+   if(replaced.has(slot)||!slots.includes(slot))layer.removeLayer(marker);
+  });
   for(const {marker} of available)layer.addLayer(marker);
+  const retained=layer.getLayers().length>available.length?' Showing previous valid markers.':'';
   turnArrows();
   const center=available[Math.floor(available.length/2)]?.forecast;
   const providers=[...new Set(available.map(({forecast})=>forecast.provider||'NWS'))].join(' / ');
   reportLayer(layer,center?'Wind: '+providers+' forecast sampled at '+available.length+' '+(available.length===1?'point':'points')+
-   ' · checked '+clock.format(center.fetched)+(available.length<points.length?' · partial coverage':'')+'. Tap an arrow for forecast times.':
-   'Wind: current forecast unavailable.');
-  const refreshAt=center?Math.min(...available.flatMap(({forecast})=>[
-   forecast.fetched+ttl,Date.parse(forecast.period.endTime),
-  ])):Date.now()+ttl;
+   ' · checked '+clock.format(center.fetched)+(available.length<points.length?' · partial coverage':'')+'. Tap an arrow for forecast times.'+retained:
+   'Wind: current forecast unavailable.'+retained);
+  const refreshAt=Math.min(Date.now()+ttl,
+   ...available.map(({forecast})=>forecast.fetched+ttl),
+   ...layer.getLayers().map(marker=>marker.options.forecastValidUntil));
   timer=setTimeout(refresh,Math.max(1000,refreshAt-Date.now()));
  }
  function refresh(){
+  discardOutdated();
+  if(navigator.onLine&&request&&!request.signal.aborted&&requestedView===samplePoints().map(pointKey).join('|'))return;
   request?.abort();
   clearTimeout(timer);
-  layer.clearLayers();
   timer=setTimeout(load,350);
  }
  layer.on('add',()=>{

@@ -2184,11 +2184,12 @@ test('a raster layer reports an outage and clears the error after fresh tiles lo
 test('Wind shows current NWS winds and preserves the layer preference',async({page,context})=>{
   const errors=await setup(page,route=>route.fulfill({json:collection([])}));
   await page.clock.setFixedTime(new Date('2026-12-14T16:30:00Z'));
-  let pointRequests=0,hourlyRequests=0;
+  let pointRequests=0,hourlyRequests=0,unavailable=false;
   await page.route('https://api.weather.gov/**',route=>{
     const path=new URL(route.request().url()).pathname;
     if(path.startsWith('/points/')){
       pointRequests++;
+      if(unavailable)return route.fulfill({status:503});
       const grid=Number(path.split('/').at(-1).split(',')[0])>41?90:85;
       return route.fulfill({json:{properties:{forecastHourly:'https://api.weather.gov/gridpoints/CTP/'+grid+',56/forecast/hourly'}}});
     }
@@ -2217,10 +2218,16 @@ test('Wind shows current NWS winds and preserves the layer preference',async({pa
   await expect(popup).toContainText('Checked: Dec 14, 11:30 AM EST');
   await page.evaluate(()=>{map.closePopup();map.setBearing(90)});
   await expect(markers.first().locator('.wind-arrow')).toHaveAttribute('style',/rotate\(180deg\)/);
+  unavailable=true;
+  await page.evaluate(()=>map.panTo([40.6291,-76.387],{animate:false}));
+  await expect(page.locator('#layerStatus')).toContainText('Showing previous valid markers.');
+  await expect(markers).toHaveCount(3);
+  unavailable=false;
+  const countBeforeMove=pointRequests;
   await page.evaluate(()=>{map.setBearing(0);map.setView([41.2,-76.388],14,{animate:false})});
   await expect(markers.first()).toContainText('5–10 mph');
   await expect(markers.first().locator('.wind-arrow')).toHaveAttribute('data-bearing','180');
-  expect([pointRequests,hourlyRequests]).toEqual([6,2]);
+  expect([pointRequests,hourlyRequests]).toEqual([countBeforeMove+3,2]);
   await fieldTool(page,'#settingsOpen');
   await page.getByRole('button',{name:'Save All Settings'}).click();
   await expect(page.locator('#settingsStatus')).toContainText('saved as defaults');
@@ -3397,12 +3404,12 @@ test('Slope Angle shows discrete degree bands with transparent missing data',asy
    }}};
   }};`,
  }));
- let requests=0,providerUnavailable=false;
+ let requests=0,providerUnavailable=false,elevationUnavailable=false;
  await page.route(url=>url.pathname.endsWith('/exportImage')&&url.searchParams.has('renderingRule'),route=>{
   const query=new URL(route.request().url()).searchParams;
   const elevation=JSON.parse(query.get('renderingRule')).rasterFunction==='None';
   if(!elevation)requests++;
-  if(providerUnavailable&&!elevation)return route.fulfill({status:503});
+  if(elevation?elevationUnavailable:providerUnavailable)return route.fulfill({status:503});
   const [width,height]=query.get('size').split(',').map(Number);
   expect(Math.max(width,height)).toBeLessThanOrEqual(384);
   return route.fulfill({json:{bbox:query.get('bbox').split(',').map(Number),width,height,elevation}});
@@ -3418,7 +3425,7 @@ test('Slope Angle shows discrete degree bands with transparent missing data',asy
  expect(requests).toBe(0);
  await page.evaluate(()=>map.setZoom(10,{animate:false}));
  await toggleLayer(page,'Slope Angle');
- const legend=page.locator('.slope-angle-legend');
+ const legend=page.locator('.slope-angle-legend:not(.slope-aspect-legend)');
  await expect(legend).toContainText('Not a safety rating');
  await expect(legend).toContainText('Zoom in to level 11.');
  expect(requests).toBe(0);
@@ -3447,7 +3454,22 @@ test('Slope Angle shows discrete degree bands with transparent missing data',asy
  await expect(page.locator('#layerStatus')).toContainText('USGS slope unavailable for this view');
  await expect(image).toHaveCount(0);
  await toggleLayer(page,'Slope Aspect');
- await expect(page.locator('.slope-aspect-raster')).toBeVisible();
+ const aspect=page.locator('.slope-aspect-raster');
+ await expect(aspect).toBeVisible();
+ const angle=page.locator('.slope-angle-raster:not(.slope-aspect-raster)');
+ providerUnavailable=false;
+ await page.evaluate(()=>map.panBy([22,0],{animate:false}));
+ await expect(angle).toBeVisible();
+ const oldAngle=await angle.getAttribute('src'),oldAspect=await aspect.getAttribute('src');
+ providerUnavailable=elevationUnavailable=true;
+ await page.evaluate(()=>map.panBy([24,0],{animate:false}));
+ await expect(legend).toContainText('Showing previous coverage.');
+ await expect(page.locator('.slope-aspect-legend')).toContainText('Showing previous coverage.');
+ await expect(angle).toHaveAttribute('src',oldAngle);
+ await expect(aspect).toHaveAttribute('src',oldAspect);
+ await page.evaluate(()=>map.panTo([41.2,-76.388],{animate:false}));
+ await expect(angle).toHaveCount(0);
+ await expect(aspect).toHaveCount(0);
  expect(errors).toEqual([]);
 });
 

@@ -115,13 +115,14 @@
     state(navigator.onLine?'USGS 3DEP degrees.':'showing this session’s cached slope.');
     return;
    }
-   show(null);
    if(!navigator.onLine){
+    show(null);
     state('offline. Live slope is unavailable for this view.',true);
     return;
    }
+   if(displayed&&!displayed.bounds.intersects(bounds))show(null);
    const pending=active=new AbortController();
-   state('loading USGS 3DEP degrees…',true);
+   state(displayed?'updating USGS slope; showing previous coverage…':'loading USGS 3DEP degrees…',true);
    try{
     const {values,noData}=await fetchRaster(expected,GeoTIFF,pending.signal,20000);
     if(pending.signal.aborted)return;
@@ -138,7 +139,7 @@
      pixels.data[4*i+3]=255;
      count++;
     }
-    if(!count)throw Error('No slope coverage');
+    if(!count){show(null);state('no USGS slope coverage in this view.',true);return;}
     context.putImageData(pixels,0,0);
     const entry={url:canvas.toDataURL(),
      bounds:L.latLngBounds(crs.unproject(L.point(bbox[0],bbox[1])),crs.unproject(L.point(bbox[2],bbox[3])))};
@@ -147,7 +148,7 @@
     show(entry);
     state(count===values.length?'USGS 3DEP degrees.':'partial USGS coverage. Missing pixels are transparent.');
    }catch{
-    if(!pending.signal.aborted)state('USGS slope unavailable for this view.',true);
+    if(!pending.signal.aborted)state('USGS slope unavailable for this view.'+(displayed?' Showing previous coverage.':''),true);
    }
   }
   function refresh(){
