@@ -359,6 +359,17 @@ dialog form{float:right;margin-left:5px}
 #guideCampBody ol svg{margin:6px 0 14px}
 .guideThumbnail svg{display:block;width:82px;height:37px}
 
+/* Separate PFBC trout features from basemap streams and shading. */
+.trout-highlight{
+ filter:drop-shadow(0 -1px 0 #14232a) drop-shadow(0 1px 0 #14232a)
+        drop-shadow(-1px 0 0 #14232a) drop-shadow(1px 0 0 #14232a);
+}
+
+.trout-swatch{
+ display:inline-block;width:16px;height:4px;border-radius:3px;
+ margin-inline:4px;vertical-align:middle;
+}
+
 .slope-angle-raster{image-rendering:pixelated}
 .slope-angle-legend{
  background:#17241dee;color:var(--text);border:1px solid var(--edge);border-radius:6px;
