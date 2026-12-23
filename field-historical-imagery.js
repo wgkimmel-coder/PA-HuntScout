@@ -70,7 +70,8 @@
    try{
     message('Loading…');
     const response=await fetch(key,{signal:request.signal,credentials:'omit'});
-    if(!response.ok||!response.headers.get('content-type')?.startsWith('image/png'))throw Error('PASDA export unavailable');
+    if(!response.ok)throw Object.assign(Error('PASDA export unavailable'),{status:response.status});
+   if(!response.headers.get('content-type')?.startsWith('image/png'))throw Error('PASDA export unavailable');
     const blob=await response.blob();
     if(request.signal.aborted)return;
     const bitmap=await createImageBitmap(blob);
@@ -90,8 +91,11 @@
     image=L.imageOverlay(url,bounds,{pane:'historicalImagery',opacity:Number(opacity.value)/100,
      alt:'USDA NAIP '+year.value+' historical aerial imagery'}).addTo(layer);
     message(available==='partial'?'Partial coverage · PASDA':'PASDA');
-   }catch{
-    if(!request.signal.aborted){clear();message('Imagery unavailable from PASDA')}
+   }catch(error){
+    if(!request.signal.aborted){
+     clear();
+     message(error.status===503?'PASDA imagery service temporarily unavailable':'Imagery unavailable from PASDA');
+    }
    }finally{clearTimeout(deadline);if(controller===request)controller=undefined}
   }
   function schedule(){

@@ -45,12 +45,12 @@
   return {direction,minutes:Math.round((current.time-earlier.time)/60000)};
  }
  async function query(collection,params,signal){
-  const response=await fetch(api+collection+'/items?'+new URLSearchParams({f:'json',...params}),{
-   signal:signal?AbortSignal.any([signal,AbortSignal.timeout(10000)]):AbortSignal.timeout(10000),
-  });
-  if(response.status===429)throw Error('USGS rate limit reached');
-  if(!response.ok)throw Error('USGS service unavailable');
-  const data=await response.json();
+  const data=await keystoneLayerRequests.withDeadline(async deadline=>{
+   const response=await fetch(api+collection+'/items?'+new URLSearchParams({f:'json',...params}),{signal:deadline});
+   if(response.status===429)throw Object.assign(Error('USGS rate limit reached'),{status:429});
+   if(!response.ok)throw Error('USGS service unavailable');
+   return response.json();
+  },signal,10000);
   if(data.type!=='FeatureCollection'||!Array.isArray(data.features))throw Error('USGS returned an invalid response');
   return {features:data.features,more:data.links?.some(link=>link.rel==='next')===true};
  }
@@ -159,6 +159,7 @@
     return;
    }
    const controller=request=new AbortController(),bounds=map.getBounds(),key=bounds.toBBoxString();
+   reportLayer(layer,'Stream Conditions: loading USGS gauges'+(layer.getLayers().length?'; showing previously loaded gauges':'')+'.');
    try{
     const cached=cacheGet(views,key);
     const data=cached||await gauges(bounds,controller.signal);
@@ -169,7 +170,8 @@
     reportLayer(layer,'Stream Conditions: '+(lastSites.length?lastSites.length+' Pennsylvania gauges in view.':
      'no Pennsylvania stream gauges reporting in this view in the past 30 days.')+(data.more?' Zoom in for complete coverage.':''));
    }catch(error){
-    if(!controller.signal.aborted)reportLayer(layer,'Stream Conditions: '+error.message+
+    if(!controller.signal.aborted)reportLayer(layer,'Stream Conditions: '+
+     (error.status===429?'USGS request limit reached':error.name==='TimeoutError'?'USGS did not respond in time':'USGS gauges unavailable')+
      (layer.getLayers().length?'; showing previously loaded gauges.':'.'));
    }
   }

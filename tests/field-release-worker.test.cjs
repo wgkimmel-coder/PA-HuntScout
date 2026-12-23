@@ -2,15 +2,26 @@ const {test}=require('node:test');
 const assert=require('node:assert/strict');
 const {readFileSync}=require('node:fs');
 const {join}=require('node:path');
-const {runInNewContext}=require('node:vm');
+const {createContext,runInContext}=require('node:vm');
 
 const script=readFileSync(join(__dirname,'../preview-offline-worker.js'),'utf8');
 const scope='https://example.test/PA-HuntScout/field/';
 
+const requests=readFileSync(join(__dirname,'../field-layer-requests.js'),'utf8');
+function runWorker(code,globals){
+ const context=createContext({...globals,AbortController,DOMException,clearTimeout,setTimeout});
+ context.importScripts=url=>{
+  assert.equal(new URL(url).pathname,'/PA-HuntScout/field/field-layer-requests.js');
+  assert(url.includes('?v='));
+  runInContext(requests,context);
+ };
+ runInContext(code,context);
+}
+
 function worker(version){
  const listeners=new Map();
  const offline=new Response('<html data-shell-version="'+version+'">');
- runInNewContext(script.replaceAll('__SHELL_VERSION__',version),{
+ runWorker(script.replaceAll('__SHELL_VERSION__',version),{
   self:{registration:{scope},addEventListener:(name,callback)=>listeners.set(name,callback)},
   URL,Response,
   fetch:async()=>{throw Error('Offline')},
@@ -46,7 +57,7 @@ test('a failed guide photo cannot prevent core installation or offline map loadi
  const handlers=new Map(),entries=new Map(),network=[];
  let activated=false;
  const code=script.replaceAll('__SHELL_VERSION__','release').replace('/* GUIDE_PHOTOS */',"'field-guide-photos/blocked.jpg','guide-pdfs/test.pdf'");
- runInNewContext(code,{
+ runWorker(code,{
   self:{registration:{scope},addEventListener:(name,callback)=>handlers.set(name,callback),
    skipWaiting:async()=>{activated=true}},
   URL,Response,Request,AbortSignal,Set,Array,setTimeout,

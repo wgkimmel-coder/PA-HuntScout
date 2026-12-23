@@ -62,7 +62,7 @@
       bytes+=value.byteLength;
       if(bytes>limit){
         await reader.cancel();
-        throw Error('Map data exceeds the area size limit.');
+        throw Object.assign(Error('Map data exceeds the area size limit.'),{code:'INCOMPLETE_COVERAGE'});
       }
       chunks.push(value);
     }
@@ -166,24 +166,26 @@
   }
 
   async function imageDownload(url,{size,cap},signal,onProgress){
-    const response=await fetch(url,{signal:AbortSignal.any([signal,AbortSignal.timeout(45000)])});
-    if(!response.ok||!/^image\/jpeg\b/i.test(response.headers.get('content-type')||'')||!response.body)
-      throw new Error('USGS map export unavailable');
-    const reader=response.body.getReader(), chunks=[];
-    const total=Number(response.headers.get('content-length'));
-    let bytes=0;
-    while(true){
-      const {done,value}=await reader.read();
-      if(done)break;
-      bytes+=value.length;
-      if(bytes>cap*1024*1024){
-        await reader.cancel();
-        throw new Error('Map image exceeds '+cap+' MiB');
+    const blob=await keystoneLayerRequests.withDeadline(async deadline=>{
+      const response=await fetch(url,{signal:deadline});
+      if(!response.ok||!/^image\/jpeg\b/i.test(response.headers.get('content-type')||'')||!response.body)
+        throw new Error('USGS map export unavailable');
+      const reader=response.body.getReader(), chunks=[];
+      const total=Number(response.headers.get('content-length'));
+      let bytes=0;
+      while(true){
+        const {done,value}=await reader.read();
+        if(done)break;
+        bytes+=value.length;
+        if(bytes>cap*1024*1024){
+          await reader.cancel();
+          throw new Error('Map image exceeds '+cap+' MiB');
+        }
+        chunks.push(value);
+        onProgress(bytes,total);
       }
-      chunks.push(value);
-      onProgress(bytes,total);
-    }
-    const blob=new Blob(chunks,{type:'image/jpeg'});
+      return new Blob(chunks,{type:'image/jpeg'});
+    },signal,45000);
     const image=await createImageBitmap(blob);
     const valid=image.width===size&&image.height===size;
     image.close();
@@ -223,8 +225,10 @@
       geometryType:'esriGeometryEnvelope',spatialRel:'esriSpatialRelIntersects',
       inSR:'4326',outSR:'4326',where:'1=1',returnGeometry:'true',outFields:'OBJECTID',
     });
-    const response=await fetch(hydroSource+'?'+query,{signal:AbortSignal.any([signal,AbortSignal.timeout(12000)])});
-    const data=await boundedJson(response,hydroLimit);
+    const data=await keystoneLayerRequests.withDeadline(async deadline=>{
+      const response=await fetch(hydroSource+'?'+query,{signal:deadline});
+      return boundedJson(response,hydroLimit);
+    },signal,12000);
     if(data.type!=='FeatureCollection'||!Array.isArray(data.features)||
        data.exceededTransferLimit||data.properties?.exceededTransferLimit)throw Error('Incomplete USGS hydrography');
     const lines=clipLines(L,bounds,data.features);
@@ -441,7 +445,7 @@
       status.textContent='Preparing offline app…';
       try{
         const saved=await refresh();
-        signal.throwIfAborted();
+        keystoneLayerRequests.check(signal);
         const previous=saved.find(area=>sameDownload(area,coverage));
         if(previous&&(!wantsElevation||previous.elevation)&&(!wantsHydro||previous.hydrography)&&
           wantedBoundaries.every(key=>previous.boundaries?.[key])&&wantedAccess.every(key=>previous.access?.[key])){
@@ -455,24 +459,24 @@
         const registration=await navigator.serviceWorker.register(workerUrl,{scope:scope.pathname});
         const deadline=Date.now()+45000;
         while(registration.active?.state!=='activated'||registration.active.scriptURL!==workerUrl.href){
-          signal.throwIfAborted();
+          keystoneLayerRequests.check(signal);
           if(Date.now()>deadline)throw new Error('Offline app could not be prepared.');
           await new Promise(resolve=>setTimeout(resolve,100));
         }
-        signal.throwIfAborted();
+        keystoneLayerRequests.check(signal);
         status.textContent='Downloading USGS topographic image…';
         const blob=previous?.blob||await imageDownload(source+'?'+query,resolution,signal,(bytes,total)=>{
           status.textContent='Downloading '+Math.ceil(bytes/1024)+' KiB'+(total?' of '+Math.ceil(total/1024)+' KiB':'')+'…';
         });
-        signal.throwIfAborted();
+        keystoneLayerRequests.check(signal);
         let elevation=previous?.elevation,hydrography=previous?.hydrography;
         if(wantsElevation&&!elevation){
           status.textContent='Downloading USGS '+elevationLabel+'…';
-          try{elevation=await captureElevation(point,signal)}catch{signal.throwIfAborted()}
+          try{elevation=await captureElevation(point,signal)}catch{keystoneLayerRequests.check(signal)}
         }
         if(wantsHydro&&!hydrography){
           status.textContent='Downloading USGS hydrography…';
-          try{hydrography=await hydroDownload(L,boundsFor(coverage),signal)}catch{signal.throwIfAborted()}
+          try{hydrography=await hydroDownload(L,boundsFor(coverage),signal)}catch{keystoneLayerRequests.check(signal)}
         }
         const boundaries={...previous?.boundaries};
         const requested=boundaryBounds(boundsFor(coverage));
@@ -485,7 +489,7 @@
             if(bytes>boundaryLimit)throw Error('Boundaries exceed the area storage limit.');
             const captured=new Date();
             boundaries[key]={features,bytes,bounds:requested,capturedAt:+captured,downloadedAt:captured.toISOString().slice(0,10)};
-          }catch{signal.throwIfAborted()}
+          }catch{keystoneLayerRequests.check(signal)}
         }
         const access={...previous?.access};
         for(const key of wantedAccess){
@@ -499,9 +503,9 @@
             if(bytes>accessLimit)throw Error('Access data exceed the area storage limit.');
             const captured=new Date();
             access[key]={...data,bytes,bounds:requested,capturedAt:+captured,downloadedAt:captured.toISOString().slice(0,10)};
-          }catch{signal.throwIfAborted()}
+          }catch{keystoneLayerRequests.check(signal)}
         }
-        signal.throwIfAborted();
+        keystoneLayerRequests.check(signal);
         const label=point.lat.toFixed(4)+', '+point.lng.toFixed(4)+' · '+width+' km';
         const savedNew=await saveArea(await db(),{id:crypto.randomUUID(),created:Date.now(),label,...coverage,blob,elevation,hydrography,boundaries,access});
         await refresh();

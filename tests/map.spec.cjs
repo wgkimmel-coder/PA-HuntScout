@@ -1699,7 +1699,7 @@ test('offline preview cancels, downloads and navigates after a disconnected relo
     await expect(downloads).toHaveCount(0);
     await expect(page.locator('.leaflet-image-layer')).toHaveCount(0);
     expect(await page.evaluate(()=>[map.hasLayer(topo),map.hasLayer(hybrid),map.hasLayer(hybridContours),map.hasLayer(usContours)]))
-      .toEqual([false,true,true,true]);
+      .toEqual([false,true,false,true]);
 
     await expect(page.locator('path.offline-parking,path.offline-gates,path.offline-gameTrails,path.offline-forestTrails,path.offline-road-local,path.offline-road-state')).toHaveCount(0);
     await page.getByRole('button',{name:'Back to Field tools',exact:true}).click();
@@ -2306,6 +2306,49 @@ test('Forecast shows details, caches locations and stays independent of Wind',as
   expect(errors).toEqual([]);
 });
 
+test('legacy browser draws available PGC roads during a trail source outage',async({page})=>{
+ const errors=await setup(page,(route,url)=>{
+  if(url.pathname.includes('PennsylvaniaGameCommission/MapServer/8/query')){
+   return route.fulfill({json:collection([feature('LineString',[[-76.400,40.623],[-76.374,40.627]])])});
+  }
+  if(url.pathname.includes('PennsylvaniaGameCommission/MapServer/13/query'))return route.fulfill({status:503});
+  return route.fulfill({json:collection([])});
+ });
+ await page.addInitScript(()=>{
+  Object.defineProperty(AbortSignal,'any',{value:undefined});
+  Object.defineProperty(AbortSignal,'timeout',{value:undefined});
+  Object.defineProperty(AbortSignal.prototype,'throwIfAborted',{value:undefined});
+ });
+ await page.goto(preview);
+ await page.evaluate(()=>map.setView([40.625,-76.388],14,{animate:false}));
+ await toggleLayer(page,'PGC roads and trails (preview)');
+ await expect(page.locator('#topo path[stroke="#d59d63"]')).toBeVisible();
+ await expect(page.locator('#layerStatus')).toContainText('Incomplete coverage: a source layer is unavailable.');
+ expect(errors).toEqual([]);
+});
+
+test('Hybrid draws one contour layer and preserves the standalone choice',async({page})=>{
+ await setup(page,route=>route.abort());
+ await page.goto(preview);
+ const menu=page.getByRole('button',{name:'Layers',exact:true});
+ await menu.click();
+ const contours=page.getByLabel('USGS contours',{exact:true});
+ const hybridOption=page.getByLabel('Hybrid',{exact:true});
+ const states=()=>page.evaluate(()=>[map.hasLayer(usContours),map.hasLayer(hybridContours)]);
+ await hybridOption.check();
+ expect(await states()).toEqual([false,true]);
+ await contours.check();
+ expect(await states()).toEqual([true,false]);
+ await page.getByLabel('Topographic',{exact:true}).check();
+ expect(await states()).toEqual([true,false]);
+ await hybridOption.check();
+ await contours.uncheck();
+ expect(await states()).toEqual([false,true]);
+ await page.getByLabel('Street',{exact:true}).check();
+ expect(await states()).toEqual([false,false]);
+ await expect(page.locator('.leaflet-control-attribution a[href="https://www.openstreetmap.org/copyright"]')).toBeAttached();
+});
+
 test('official contour and hydrography tiles load',async({page})=>{
   test.skip(!process.env.KEYSTONE_LIVE_MAP,'Run the live provider test explicitly');
   test.setTimeout(110000);
@@ -2339,6 +2382,7 @@ test('official contour and hydrography tiles load',async({page})=>{
   await layers.click();
   await page.getByLabel('Hybrid',{exact:true}).check();
   expect(await page.getByLabel('USGS contours',{exact:true}).isChecked()).toBe(true);
+  expect(await page.evaluate(()=>[map.hasLayer(usContours),map.hasLayer(hybridContours)])).toEqual([true,false]);
   await page.getByLabel('USGS contours',{exact:true}).uncheck();
   await expect.poll(()=>page.evaluate(()=>{
     const loaded=layer=>Object.values(layer._tiles).some(tile=>tile.el.complete&&tile.el.naturalWidth===256);

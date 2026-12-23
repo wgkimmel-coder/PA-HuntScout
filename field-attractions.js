@@ -120,9 +120,12 @@
    return layer;
   }
   const waterfalls=localPoints('Waterfalls','#246577','💧',10,async()=>{
-   const response=await fetch('outdoor-waterfalls.json',{signal:AbortSignal.timeout(10000)});
-   if(!response.ok)throw Error('Waterfall inventory unavailable');
-   return (await response.json()).map(([name,lat,lon,county])=>({name,lat,lon,
+   const points=await keystoneLayerRequests.withDeadline(async signal=>{
+    const response=await fetch('outdoor-waterfalls.json',{signal});
+    if(!response.ok)throw Error('Waterfall inventory unavailable');
+    return response.json();
+   },null,10000);
+   return points.map(([name,lat,lon,county])=>({name,lat,lon,
     description:county+' County · USGS named waterfall. Public access, trail conditions and parking are unverified.',credit:'Source: USGS Geographic Names Information System',source:gnis}));
   });
   const overlooks=localPoints('Scenic Overlooks','#76521e','◉',10,async()=>[

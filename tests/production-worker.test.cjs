@@ -14,7 +14,7 @@ test('offline app uses the newest shell whose matching map is installed',async()
   ['keystone-field-preview-shell:/PA-HuntScout/field/:aaaa',new Map([[map,'old map']])],
  ]);
  runInNewContext(script.replaceAll('__APP_RELEASE__','new'),{
-  URL,AbortSignal,Response,self:{registration:{scope},addEventListener:(name,fn)=>{handlers[name]=fn}},
+  URL,AbortController,setTimeout,clearTimeout,Response,self:{registration:{scope},addEventListener:(name,fn)=>{handlers[name]=fn}},
   fetch:async()=>{throw Error('Offline')},
   caches:{keys:async()=>[...stores.keys()],match:async(key,{cacheName})=>{
    const response=stores.get(cacheName)?.get(String(key));
