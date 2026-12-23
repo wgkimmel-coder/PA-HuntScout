@@ -92,9 +92,12 @@
     Math.ceil((ne.x+margin)/50)*50,Math.ceil((ne.y+margin)/50)*50];
    const expected=terrain.request(bbox,floor,'None');
    const {width,height}=expected;
+   if(image&&!image.getBounds().intersects(bounds))clear();
    const controller=pending=new AbortController();
    const signal=controller.signal;
-   state('loading elevation…',true);
+   const online=navigator.onLine;
+   const retain=()=>online&&image&&image.getBounds().intersects(map.getBounds());
+   state(retain()?'updating elevation; showing previous coverage…':'loading elevation…',true);
    try{
     let values,offline=false;
     if(navigator.onLine){
@@ -110,8 +113,8 @@
      const tiles=await readTiles();
      if(signal.aborted)return;
      if(!tiles.length){
-      clear();
-      state(navigator.onLine?'USGS elevation unavailable for this view.':'no compatible downloaded elevation.',true);
+      if(!retain())clear();
+      state(online?'USGS elevation unavailable for this view.'+(retain()?' Showing previous coverage.':''):'no compatible downloaded elevation.',true);
       return;
      }
      const dx=(bbox[2]-bbox[0])/width,dy=(bbox[3]-bbox[1])/height;
@@ -125,6 +128,11 @@
     canvas.width=width;canvas.height=height;
     const context=canvas.getContext('2d'),pixels=context.createImageData(width,height);
     const {shaded,missing}=shade(values,expected,pixels.data);
+    const cells=(width-2)*(height-2),source=offline?'downloaded USGS elevation':'live USGS 3DEP';
+    if(offline&&missing===cells&&retain()){
+     state('USGS elevation unavailable for this view. Showing previous coverage.',true);
+     return;
+    }
     clear();
     if(shaded){
      context.putImageData(pixels,0,0);
@@ -132,10 +140,14 @@
      image=L.imageOverlay(canvas.toDataURL(),rasterBounds,{pane:'slopeAspect',opacity:Number(slider.value)/100,
       className:'slope-angle-raster slope-aspect-raster',alt:'Slope Aspect compass directions'}).addTo(layer);
     }
-    const cells=(width-2)*(height-2),source=offline?'downloaded USGS elevation':'live USGS 3DEP';
     state(missing===cells?'no elevation coverage in this view.':
       source+(missing?' · partial coverage.':shaded?'.':' · flat terrain is unshaded.'),missing===cells||!shaded);
-   }catch{if(!signal.aborted){clear();state('elevation unavailable.',true);}}
+   }catch{
+    if(!signal.aborted){
+     if(!retain())clear();
+     state('elevation unavailable.'+(retain()?' Showing previous coverage.':''),true);
+    }
+   }
   }
   function refresh(){
    pending?.abort();
