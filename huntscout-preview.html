@@ -1998,7 +1998,7 @@ const overlayChoices={
  'Fishing and boating access':fishLayer([0],'Fishing and boating access',{trout:false,vintage:'November 2026'}),
  'PFBC Best Fishing Waters':fishLayer([11,12],'Best Fishing Waters',{trout:false,best:true,color:'#87a9fd',vintage:'November 2024'}),
  'Fishing special regulations':fishLayer([13,14,15],'Fishing special regulations',{color:'#ffd26b',trout:false}),
- 'PGC ponds and wetlands (preview)':vectorOverlay([[pgcRoot,[12,13]]],'#53c8bb','PGC ponds and wetlands',{minZoom:12})
+ 'PGC ponds and wetlands (preview)':vectorOverlay([[pgcRoot,[12,13]]],'#53c8bb','PGC ponds and wetlands',{minZoom:12,partial:true})
 };
 keystoneFieldGuide.initialize(name=>{
  const layer=overlayChoices[name];

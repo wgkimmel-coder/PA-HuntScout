@@ -1164,6 +1164,41 @@ test('renders boundaries, labels, trout and access, retaining a layer after a fa
   expect(errors).toEqual([]);
 });
 
+test('PGC ponds and wetlands renders the available source during an outage',async({page})=>{
+  let unavailable=13;
+  await setup(page,(route,url)=>{
+    const id=Number(url.pathname.split('/').at(-2));
+    if(id===unavailable)return route.fulfill({status:503,json:{error:{code:503}}});
+    if(id===12||id===13)return route.fulfill({json:collection([boundary({OBJECTID:id})])});
+    return route.fulfill({json:collection([])});
+  });
+  await page.goto(preview);
+  await page.evaluate(()=>map.setView([40.628,-76.388],11,{animate:false}));
+  await toggleLayer(page,'PGC ponds and wetlands (preview)');
+  const status=page.locator('#layerStatus');
+  const outlines=page.locator('svg path[stroke="#53c8bb"]');
+  await expect(status).toContainText('PGC ponds and wetlands: zoom in to level 12');
+  await expect(outlines).toHaveCount(0);
+  const pan=(lat,zoom)=>page.evaluate(([lat,zoom])=>map.setView([lat,-76.388],zoom,{animate:false}),[lat,zoom]);
+  await pan(40.628,12);
+  await expect(status).toContainText('1 features in view. Incomplete coverage');
+  await expect(outlines).toHaveCount(1);
+  await expect(outlines.first()).toBeInViewport();
+
+  unavailable=12;
+  await pan(40.63,12);
+  const displayedIds=()=>page.evaluate(()=>overlayChoices['PGC ponds and wetlands (preview)'].getLayers()
+    .map(layer=>layer.feature.properties.OBJECTID));
+  await expect.poll(displayedIds).toEqual([13]);
+  await expect(status).toContainText('Incomplete coverage');
+
+  unavailable=null;
+  await pan(40.631,12);
+  await expect(status).toContainText(/PGC ponds and wetlands: 2 features in view\.(?: · |$)/);
+  await expect.poll(displayedIds).toEqual([12,13]);
+  await expect(outlines).toHaveCount(2);
+});
+
 test('live official providers render at a public reference area',async({page})=>{
   test.setTimeout(90000);
   test.skip(!process.env.KEYSTONE_LIVE_MAP,'Run the live provider test explicitly');
