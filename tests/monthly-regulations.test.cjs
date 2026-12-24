@@ -1,6 +1,6 @@
 const assert=require('node:assert/strict');
 const {test}=require('node:test');
-const {parse,evaluate}=require('../scripts/monthly-regulations.cjs');
+const {parse,evaluate,checkHuntingHours}=require('../scripts/monthly-regulations.cjs');
 const pgc=(dates='Oct. 17-Dec. 24',daily=2,extra='')=>'<main><h3>2026-27 Seasons and Bag Limits</h3>'+
  '<span>RUFFED GROUSE</span><p>'+dates+'</p><p>('+daily+' daily, 6 possession)</p>'+
  '<span>RABBIT (Cottontail)</span><p>'+extra+'</p></main>';
@@ -160,4 +160,24 @@ test('only supported date edits can match the reviewed digest context',()=>{
  assert.equal(extendedDigestContext(digest(19),rule(19)),baseline);
  assert.equal(extendedDigestContext(digest(19),rule(18)),null);
  assert.notEqual(extendedDigestContext(digest(19).replace('Other rules','Changed rules'),rule(19)),baseline);
+});
+
+test('hunting hours advance verification only for the reviewed official digest and edition',()=>{
+ const {createHash}=require('node:crypto');
+ const pdf=Buffer.from('verified digest fixture');
+ const state={agencies:{PGC:{edition:'2026-27'}},huntingHours:{
+  edition:'2026-27',checked:'2026-12-24',digestHash:createHash('sha256').update(pdf).digest('hex'),
+  rows:[['2026-12-20','2026-12-26','Dec. 20–26','6:51','5:08','4:38']],
+ }};
+ const rows=structuredClone(state.huntingHours.rows);
+ assert.equal(checkHuntingHours(state,pdf,'2027-01-01',true),true);
+ for(const [publication,listing,observedEdition] of [
+  [undefined,true],[Buffer.from('changed digest'),true],[pdf,false],[pdf,true,'2027-28'],
+ ]){
+  state.agencies.PGC.observedEdition=observedEdition;
+  assert.equal(checkHuntingHours(state,publication,'2027-02-01',listing),false);
+  assert.match(state.huntingHours.status,/Review required/);
+  assert.equal(state.huntingHours.checked,'2027-01-01');
+  assert.deepEqual(state.huntingHours.rows,rows);
+ }
 });

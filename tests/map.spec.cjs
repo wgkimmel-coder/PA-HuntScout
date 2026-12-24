@@ -2014,6 +2014,35 @@ test('regulations distinguish WMU seasons and water-specific exceptions',async({
     .toHaveAttribute('href','https://fbweb.pa.gov/TroutStocking');
 });
 
+test('Hunting Hours shows the official Pennsylvania range, exceptions and source',async({page})=>{
+ await setup(page,route=>route.abort());
+ await page.clock.setFixedTime(new Date('2027-01-03T04:59:00Z'));
+ await page.goto(preview);
+ await openGuide(page);
+ const guide=page.getByRole('dialog',{name:'Field guide'});
+ await guidePath(page,'PA Regulations','Hunting Hours');
+ const hours=guide.locator('.guideHuntingHours');
+ await expect(hours.locator('.guideHuntingHoursToday')).toContainText('Dec. 27–Jan. 2');
+ await expect(hours.locator('.guideHuntingHoursToday')).toContainText('Begin 6:53 a.m. · General end 5:12 p.m. · Migratory end 4:42 p.m.');
+ await expect(hours).toContainText('80° W +20');
+ await expect(hours).toContainText('Youth Waterfowl Days');
+ await expect(hours.getByRole('link',{name:/Official general table/})).toHaveAttribute('href',/\.pdf#page=12$/);
+ await hours.locator('summary').click();
+ await expect(hours.locator('tbody tr')).toHaveCount(53);
+ await expect(hours.locator('[aria-current="date"]')).toContainText('Dec. 27–Jan. 2');
+ await expect(hours.getByRole('row').filter({hasText:'Mar. 14–20*'})).toContainText('7:36');
+ await expect(hours.getByRole('row').filter({hasText:'Nov. 1–7**'})).toContainText('5:21');
+ await page.clock.setFixedTime(new Date('2027-01-03T05:00:00Z'));
+ await guideBack(page).click();
+ await guideTopic(page,'Hunting Hours');
+ await expect(hours.locator('.guideHuntingHoursToday')).toContainText('Jan. 3–9');
+ await page.clock.setFixedTime(new Date('2027-07-01T04:00:00Z'));
+ await guideBack(page).click();
+ await guideTopic(page,'Hunting Hours');
+ await expect(hours).toContainText('Today is outside this verified edition.');
+ await expect(hours.locator('[aria-current="date"]')).toHaveCount(0);
+});
+
 test('regulations show source dates and distinguish expired seasons from annual editions',async({page})=>{
   await setup(page,route=>route.abort());
   await page.clock.setFixedTime(new Date('2026-12-14T04:59:00Z'));

@@ -245,6 +245,19 @@ function checkMonitor(state,id,html,checked,seed=false){
   return false;
  }
 }
+function checkHuntingHours(state,pdf,checked,digestListingVerified){
+ const hours=state.huntingHours;
+ if(!hours)return true;
+ const pgc=state.agencies.PGC;
+ if(!digestListingVerified||!pdf||pgc.edition!==hours.edition||
+    (pgc.observedEdition&&pgc.observedEdition!==hours.edition)||hash(pdf)!==hours.digestHash){
+  hours.status='Review required. The hunting-hours digest changed or could not be verified. The previous official table is retained.';
+  return false;
+ }
+ hours.checked=checked;
+ hours.status='Official digest checked.';
+ return true;
+}
 const downloadArgs=['--fail','--silent','--show-error','--location','--proto','=https','--connect-timeout','8','--max-time','25','--retry','2'];
 function page(url){
  return execFileSync('curl',[...downloadArgs,url],{encoding:'utf8',maxBuffer:10_000_000});
@@ -346,10 +359,12 @@ function main(){
    }
   }
   const blocked=new Set();
+  let digestListingVerified=false;
   for(const [id,source] of Object.entries(monitors)){
    let publication;
    try{publication=source.pdf?digestPdf:page(source.url)}catch{}
    const ok=checkMonitor(state,id,publication,checked,seedMonitors);
+   if(id==='digest')digestListingVerified=ok;
    if(!ok)blocked.add(source.agency);
    if(seedMonitors&&!ok)throw Error('Cannot establish official monitor baseline: '+id);
    console.log(id+': '+state.monitors[id].status);
@@ -365,6 +380,8 @@ function main(){
     ...previous.changes.filter(change=>change.agency===agency)]
     .sort((a,b)=>b.checked.localeCompare(a.checked)).slice(0,12);
   }
+  const hoursVerified=checkHuntingHours(state,digestPdf,checked,digestListingVerified);
+  if(state.huntingHours)console.log('PGC Hunting Hours: '+state.huntingHours.status);
   const body=storagePrefix+JSON.stringify(state)+';';
   const oldChanges=new Set(previous.changes.map(change=>JSON.stringify(change)));
   const changes=state.changes.filter(change=>!oldChanges.has(JSON.stringify(change)));
@@ -375,11 +392,11 @@ function main(){
     else bundle(dir,state);
    }else writeFileSync(statePath,body+'\n');
   }
-  if(process.argv.includes('--production')&&Object.values(state.agencies).some(agency=>agency.status!=='Official publication checked.')){
+  if(process.argv.includes('--production')&&(!hoursVerified||Object.values(state.agencies).some(agency=>agency.status!=='Official publication checked.'))){
    console.error('One or more official checks require review. Prior rules and successful verification dates retained for affected agencies.');
    process.exitCode=2;
   }
  }finally{rmSync(temp,{recursive:true,force:true})}
 }
 if(require.main===module)main();
-module.exports={parse,evaluate,bundle,productionBundle,checkMonitor,digestConfirmsExtended,extendedDigestContext};
+module.exports={parse,evaluate,bundle,productionBundle,checkMonitor,digestConfirmsExtended,extendedDigestContext,checkHuntingHours};

@@ -351,6 +351,16 @@ dialog form{float:right;margin-left:5px}
 #guideReader dd{margin:0 0 10px}
 #guideReader a{color:var(--accent)}
 #guideReader pre{margin:0 0 4px}
+#guideReader .guideHuntingHoursToday{
+ background:#31412f;border-inline-start:4px solid var(--accent);padding:8px 10px;margin-block:10px;
+}
+#guideReader .guideHuntingHoursToday p{margin:0}
+.guideHuntingHours table{width:100%;border-collapse:collapse;font-size:.875rem;font-variant-numeric:tabular-nums;margin-block:8px}
+.guideHuntingHours :is(th,td){text-align:left;padding:5px 4px;border-block-end:1px solid var(--edge)}
+.guideHuntingHours td{white-space:nowrap}
+.guideHuntingHours tr[aria-current="date"]{background:#31412f;color:var(--accent)}
+.guideHuntingHours summary{cursor:pointer;font-weight:700;padding:10px 0}
+
 #guideReader #guideCampBody figure{border:0;padding:0}
 #guideMushroomFilter{margin-bottom:8px}
 
