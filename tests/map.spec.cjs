@@ -1184,6 +1184,13 @@ test('PGC ponds and wetlands renders the available source during an outage',asyn
   await expect(status).toContainText('1 features in view. Incomplete coverage');
   await expect(outlines).toHaveCount(1);
   await expect(outlines.first()).toBeInViewport();
+  await expect(outlines.first()).toHaveAttribute('stroke-width','5');
+  await expect(outlines.first()).toHaveAttribute('fill-opacity','0.36');
+  await expect(outlines.first()).toHaveCSS('filter',/drop-shadow/);
+  const swatch=page.locator('label').filter({hasText:'PGC ponds and wetlands (preview)'}).locator('.pgc-water-swatch');
+  await expect(swatch).toHaveCSS('border-top-color','rgb(83, 200, 187)');
+  await expect(swatch).toHaveCSS('box-shadow',/rgb\(20, 35, 42\)/);
+
 
   unavailable=12;
   await pan(40.63,12);

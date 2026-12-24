@@ -370,6 +370,17 @@ dialog form{float:right;margin-left:5px}
  margin-inline:4px;vertical-align:middle;
 }
 
+/* Keep PGC water polygons distinct from basemap water and contour lines. */
+.pgc-water-outline{
+ filter:drop-shadow(0 -1px 0 #14232a) drop-shadow(0 1px 0 #14232a)
+        drop-shadow(-1px 0 0 #14232a) drop-shadow(1px 0 0 #14232a);
+}
+.pgc-water-swatch{
+ display:inline-block;width:16px;height:12px;margin-inline:4px;vertical-align:middle;
+ border:2px solid #53c8bb;border-radius:3px;box-shadow:0 0 0 1px #14232a;
+ background:#53c8bb5c;
+}
+
 .slope-angle-raster{image-rendering:pixelated}
 .slope-angle-legend{
  background:#17241dee;color:var(--text);border:1px solid var(--edge);border-radius:6px;

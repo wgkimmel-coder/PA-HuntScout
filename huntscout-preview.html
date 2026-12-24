@@ -1998,7 +1998,9 @@ const overlayChoices={
  'Fishing and boating access':fishLayer([0],'Fishing and boating access',{trout:false,vintage:'November 2026'}),
  'PFBC Best Fishing Waters':fishLayer([11,12],'Best Fishing Waters',{trout:false,best:true,color:'#87a9fd',vintage:'November 2024'}),
  'Fishing special regulations':fishLayer([13,14,15],'Fishing special regulations',{color:'#ffd26b',trout:false}),
- 'PGC ponds and wetlands (preview)':vectorOverlay([[pgcRoot,[12,13]]],'#53c8bb','PGC ponds and wetlands',{minZoom:12,partial:true})
+ 'PGC ponds and wetlands (preview)':vectorOverlay([[pgcRoot,[12,13]]],'#53c8bb','PGC ponds and wetlands',{
+  minZoom:12,partial:true,pathStyle:()=>({className:'pgc-water-outline',weight:5,fillOpacity:.36})
+ })
 };
 keystoneFieldGuide.initialize(name=>{
  const layer=overlayChoices[name];
@@ -2020,6 +2022,11 @@ const FieldLayers=L.Control.Layers.extend({
    swatch.className='trout-swatch trout-highlight';
    swatch.setAttribute('aria-hidden','true');
    swatch.style.backgroundColor=entry.layer.troutColor;
+   input.after(swatch);
+  }else if(entry.layer===overlayChoices['PGC ponds and wetlands (preview)']){
+   const swatch=document.createElement('span');
+   swatch.className='pgc-water-swatch';
+   swatch.setAttribute('aria-hidden','true');
    input.after(swatch);
   }
   return label;
