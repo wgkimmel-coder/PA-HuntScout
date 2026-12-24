@@ -10,7 +10,8 @@
  };
  const marker='keystone-local-restore-pending-v1';
  const lockName='keystone-local-backup-v1';
- const magic=0x4b464231; // KFB1, followed by manifest length and checksum.
+ const magic=0x4b464231,largeLayerMagic=0x4b464232; // KFB1 and KFB2.
+ const layerKey='kml-layers:'+prefix,layerLimit=128_000_000;
  const manifestLimit=16*1024*1024;
  const encoder=new TextEncoder(),decoder=new TextDecoder('utf-8',{fatal:true});
  let releaseSession,session,restoring=false;
@@ -53,7 +54,10 @@
   if(values.tracks!==null)assert(object(tracks)&&Array.isArray(tracks.tracks)&&unique(tracks.tracks)&&
    tracks.tracks.every(value=>track(value)&&typeof value.name==='string'&&typeof value.visible==='boolean')&&
    (tracks.draft===null||track(tracks.draft)));
-  if(values.layers!==null)assert(Array.isArray(layers)&&unique(layers)&&layers.every(layer=>
+  if(values.layers!==null)validLayers(layers);
+ }
+ function validLayers(layers){
+  assert(Array.isArray(layers)&&unique(layers)&&layers.every(layer=>
    typeof layer.name==='string'&&typeof layer.visible==='boolean'&&Array.isArray(layer.features)&&layer.features.every(feature=>feature?.type==='Feature'&&
     typeof feature.properties?.name==='string'&&typeof feature.properties?.description==='string'&&geometry(feature.geometry))));
  }
@@ -91,6 +95,8 @@
  }
  const audioTx=(mode,run)=>transaction('keystone-wildlife-calls','recordings',mode,run,'id');
  const journal=(mode,run)=>transaction('keystone-local-restore','restore',mode,run);
+ const readLayers=async()=>await journal('readonly',store=>store.get(layerKey))||[];
+ const writeLayers=layers=>journal('readwrite',store=>store.put(layers,layerKey));
  const crcTable=Uint32Array.from({length:256},(_,n)=>{
   for(let i=0;i<8;i++)n=(n>>>1)^((n&1)?0xedb88320:0);
   return n;
@@ -111,6 +117,14 @@
   validLocal(local);
   const recordings=await audioTx('readonly',store=>store.getAll());
   const manifest={local,audio:[]};
+  const layers=await readLayers();
+  validLayers(layers);
+  let layerBlob;
+  if(layers.length){
+   layerBlob=new Blob([JSON.stringify(layers)],{type:'application/json'});
+   assert(layerBlob.size<=layerLimit,'Imported layers are too large for a single local backup.');
+   manifest.layers={size:layerBlob.size,crc:await checksum(layerBlob)};
+  }
   for(const {audio,...metadata} of recordings){
    assert(audio instanceof Blob&&audio.size>0,'A saved recording is unreadable.');
    manifest.audio.push({metadata,size:audio.size,type:audio.type,crc:await checksum(audio)});
@@ -118,16 +132,17 @@
   const json=encoder.encode(JSON.stringify(manifest));
   assert(json.length<=manifestLimit,'Backup metadata is too large.');
   const header=new DataView(new ArrayBuffer(12));
-  header.setUint32(0,magic);
+  header.setUint32(0,layerBlob?largeLayerMagic:magic);
   header.setUint32(4,json.length);
   header.setUint32(8,(updateCrc(0xffffffff,json)^0xffffffff)>>>0);
-  return new Blob([header.buffer,json,...recordings.map(record=>record.audio)],{type:'application/octet-stream'});
+  return new Blob([header.buffer,json,...(layerBlob?[layerBlob]:[]),...recordings.map(record=>record.audio)],{type:'application/octet-stream'});
  }
  async function readBackup(file){
   assert(file.size>=12,'Choose a Complete Local Backup file.');
   const header=new DataView(await file.slice(0,12).arrayBuffer());
   const length=header.getUint32(4);
-  assert(header.getUint32(0)===magic&&length>0&&length<=manifestLimit&&12+length<=file.size,
+  const format=header.getUint32(0);
+  assert((format===magic||format===largeLayerMagic)&&length>0&&length<=manifestLimit&&12+length<=file.size,
    'Choose a valid Complete Local Backup file.');
   const bytes=new Uint8Array(await file.slice(12,12+length).arrayBuffer());
   assert(((updateCrc(0xffffffff,bytes)^0xffffffff)>>>0)===header.getUint32(8),'Backup metadata is damaged.');
@@ -137,6 +152,17 @@
   assert(unique(manifest.audio.map(entry=>entry?.metadata)));
   const recordings=[];
   let offset=12+length;
+  let largeLayers=[];
+  if(format===largeLayerMagic){
+   const {size,crc}=manifest.layers||{};
+   assert(Number.isSafeInteger(size)&&size>0&&size<=layerLimit&&size<=file.size-offset&&
+    Number.isInteger(crc)&&crc>=0&&crc<=0xffffffff,'Imported-layer backup metadata is damaged.');
+   const content=file.slice(offset,offset+size);
+   assert(await checksum(content)===crc,'Imported layers in the backup are damaged.');
+   largeLayers=JSON.parse(decoder.decode(await content.arrayBuffer()));
+   validLayers(largeLayers);
+   offset+=size;
+  }
   for(const {metadata,size,type,crc} of manifest.audio){
    assert(categories.has(metadata.category)&&typeof metadata.name==='string'&&
     Number.isSafeInteger(size)&&size>0&&size<=file.size-offset&&typeof type==='string'&&
@@ -147,7 +173,7 @@
    offset+=size;
   }
   assert(offset===file.size,'Backup has unexpected trailing data.');
-  return {local:manifest.local,recordings};
+  return {local:manifest.local,recordings,largeLayers};
  }
  async function apply(pending){
   // The journal remains durable until both storage systems have committed.
@@ -155,8 +181,12 @@
   const current=snapshot();
   assert(Object.keys(keys).every(key=>current[key]===before[key]||current[key]===pending.local[key]),
    'Local data changed during restore. Close other Keystone Fieldcraft windows and reopen the app.');
-  let wrote=false;
+  let wrote=false,layersWritten=false;
   try{
+   if(Object.hasOwn(pending,'largeLayers')){
+    await writeLayers(pending.largeLayers);
+    layersWritten=true;
+   }
    await audioTx('readwrite',(store,tx)=>{
     store.clear();
     for(const record of pending.recordings)store.add(record);
@@ -169,6 +199,7 @@
    });
   }catch(error){
    if(wrote)write(before);
+   if(layersWritten)await writeLayers(pending.beforeLayers);
    await clearPending();
    throw pending.failure||error;
   }
@@ -205,7 +236,7 @@
   try{
    await navigator.locks.request(lockName,{ifAvailable:true},async lock=>{
     assert(lock,'Close other Keystone Fieldcraft windows before restoring.');
-    const pending={...backup,before:snapshot()};
+    const pending={...backup,before:snapshot(),beforeLayers:await readLayers()};
     localStorage.setItem(marker,'1');
     try{await journal('readwrite',store=>store.put(pending,'pending'))}
     catch(error){localStorage.removeItem(marker);throw error}
