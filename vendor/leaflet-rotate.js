@@ -408,7 +408,8 @@
     var _rendererOnAdd = L.Renderer.prototype.onAdd;
     L.Renderer.prototype.onAdd = function (map) {
       _rendererOnAdd.call(this, map);
-      if (map._rotate) {
+      // Leaflet Canvas calls its parent onAdd without passing the map.
+      if (this._map._rotate) {
         L.DomUtil.addClass(this._container, "leaflet-zoom-animated");
       }
     };
