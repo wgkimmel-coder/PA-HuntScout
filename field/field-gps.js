@@ -179,11 +179,14 @@
    }catch{cancelOpening()}
   }
 
-  function currentMarkPosition(){
+  function currentMarkPosition({withAccuracy=false}={}){
+   const result=(point,accuracy)=>withAccuracy?{lat:point.lat,lng:point.lng,accuracy}:point;
    cancelOpening();
    const cachedAge=Date.now()-fix?.sourceTimestamp;
    if(quality==='good'&&cachedAge>= -5000&&cachedAge<staleAfter&&Math.abs(fix.point.lat)<=85)
-    return Promise.resolve(fix.point);
+    return Promise.resolve(result(fix.point,fix.accuracy));
+   if(withAccuracy&&lastKnown&&lastKnown.accuracy<=accuracyLimit&&Date.now()-lastKnown.timestamp<staleAfter)
+    return Promise.resolve({lat:lastKnown.latitude,lng:lastKnown.longitude,accuracy:lastKnown.accuracy});
    if(!location||!root.isSecureContext)
     return Promise.reject(Error('GPS is unavailable in this browser.'));
    return new Promise((resolve,reject)=>{
@@ -197,7 +200,7 @@
          Math.abs(longitude)>180||accuracy<0||age< -5000||age>=staleAfter)
        finish(reject,Error('No recent valid GPS fix.'));
       else if(accuracy>accuracyLimit)finish(reject,Error('GPS accuracy is too low to mark.'));
-      else{rememberPosition(position);finish(resolve,L.latLng(latitude,longitude))}
+      else{rememberPosition(position);finish(resolve,result(L.latLng(latitude,longitude),accuracy))}
      },error=>finish(reject,Error(error.code===1?'Location permission denied.':
        error.code===3?'GPS fix timed out.':'GPS position unavailable.')),
      {enableHighAccuracy:true,maximumAge:0,timeout:8000});
