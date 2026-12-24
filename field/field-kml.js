@@ -1,11 +1,26 @@
 (function(root){
- const limit=25_000_000,expandedLimit=128_000_000,kmlLimit=64_000_000,countLimit=10000;
+ const limit=25_000_000,expandedLimit=128_000_000,kmlLimit=100*1024*1024,countLimit=10000;
  const preferredScript=typeof document==='undefined'?null:document.currentScript?.src;
  const decoder=new TextDecoder('utf-8',{fatal:true});
 
+ function xmlScanner(){
+  const streamDecoder=new TextDecoder('utf-8',{fatal:true});
+  let tail='';
+  return (chunk,last=false)=>{
+   const text=(tail+streamDecoder.decode(chunk,{stream:!last})).replace(/<!\s+/g,'<!');
+   if(/<!(?:DOCTYPE|ENTITY)/i.test(text))throw Error('KML document types and entities are unsupported.');
+   tail=text.slice(-12);
+  };
+ }
+ function xmlBlob(bytes){
+  const scan=xmlScanner();
+  for(let offset=0;offset<bytes.byteLength;offset+=65536)scan(bytes.subarray(offset,offset+65536));
+  scan(undefined,true);
+  return new Blob([bytes],{type:'application/xml'});
+ }
  async function extract(bytes,report){
   const zip=new DataView(bytes);
-  if(zip.byteLength<4||zip.getUint32(0,true)!==0x04034b50)return decoder.decode(bytes);
+  if(zip.byteLength<4||zip.getUint32(0,true)!==0x04034b50)return xmlBlob(new Uint8Array(bytes));
   // Read the central directory. Accept one KML member, never extract paths.
   let end=zip.byteLength-22;
   for(;end>=Math.max(0,zip.byteLength-65557);end--){
@@ -36,22 +51,23 @@
       name.split('/').some(part=>part==='..'||part==='.'))fail();
    if(/\.kml$/i.test(name)){
     if(member||![0,8].includes(method))fail();
-    if(expected>kmlLimit)throw Error('The KML document exceeds the 64 MB expanded safety limit.');
+    if(expected>kmlLimit)throw Error('The KML document exceeds the 100 MiB expanded safety limit.');
     member={start,size,expected,method};
    }
    next=following;
   }
   if(!member||next!==end)fail();
-  const payload=bytes.slice(member.start,member.start+member.size);
+  const payload=new Uint8Array(bytes,member.start,member.size);
   if(!member.method){
    if(payload.byteLength!==member.expected)fail();
-   return decoder.decode(payload);
+   return xmlBlob(payload);
   }
   let decompressor;
   try{decompressor=new root.DecompressionStream('deflate-raw')}
   catch{throw Error('This browser supports KML import only. Download the KML version.')}
   const reader=new Blob([payload]).stream().pipeThrough(decompressor).getReader();
-  let total=0,xml='',percent=-1;
+  let total=0,percent=-1;
+  const chunks=[],scan=xmlScanner();
   try{
    for(;;){
     const {done,value}=await reader.read();
@@ -60,10 +76,12 @@
     if(total>member.expected||total>kmlLimit)fail();
     const next=Math.floor(100*total/member.expected);
     if(next>=percent+5){percent=next;report('Expanding KMZ… '+percent+'%');}
-    xml+=decoder.decode(value,{stream:true});
+    scan(value);
+    chunks.push(value);
    }
    if(total!==member.expected)fail();
-   return xml+decoder.decode();
+   scan(undefined,true);
+   return new Blob(chunks,{type:'application/xml'});
   }finally{await reader.cancel().catch(()=>{})}
  }
 
@@ -73,9 +91,7 @@
   const bytes=await file.arrayBuffer();
   const isZip=bytes.byteLength>=4&&new DataView(bytes).getUint32(0,true)===0x04034b50;
   if(file.name.toLowerCase().endsWith('.kmz')&&!isZip)throw Error('Invalid or unsupported KMZ archive.');
-  const xml=await extract(bytes,report);
-  if(/<!\s*(?:DOCTYPE|ENTITY)/i.test(xml))throw Error('KML document types and entities are unsupported.');
-  return new Blob([xml],{type:'application/xml'});
+  return extract(bytes,report);
  }
  if(typeof document==='undefined'){
   root.onmessage=async event=>{
@@ -86,7 +102,7 @@
   };
   return;
  }
- const coordinateLimit=500000;
+ const coordinateLimit=2_000_000;
  const yieldFrame=()=>new Promise(resolve=>setTimeout(resolve,0));
  async function loadXml(file,report){
   if(!preferredScript||typeof Worker!=='function')throw Error('This browser cannot process KML/KMZ files in the background.');
@@ -144,7 +160,7 @@
    if(!text)return null;
    const positions=[];
    for(const match of text.matchAll(/\S+/g)){
-    if(++coordinateCount>coordinateLimit)throw Error('KML exceeds the 500,000 coordinate limit. Split the file into smaller layers.');
+    if(++coordinateCount>coordinateLimit)throw Error('KML exceeds the 2,000,000 coordinate limit. Split the file into smaller layers.');
     if(coordinateCount%2048===0)await yieldFrame();
     const tuple=match[0];
     const parts=tuple.split(',');
@@ -235,31 +251,92 @@
    });
   }
 
+  function featureExtent(geometry,extent){
+   if(geometry.type==='GeometryCollection'){
+    for(const part of geometry.geometries)featureExtent(part,extent);
+    return;
+   }
+   const points=geometry.type==='Point'?[geometry.coordinates]:geometry.coordinates;
+   const lines=geometry.type==='Polygon'?points:[points];
+   for(const line of lines)for(const [lon,lat] of line){
+    extent[0]=Math.min(extent[0],lon);
+    extent[1]=Math.min(extent[1],lat);
+    extent[2]=Math.max(extent[2],lon);
+    extent[3]=Math.max(extent[3],lat);
+   }
+  }
+
   async function createLayer(record,mount){
    const renderer=record.large?L.canvas():null;
+   const drawn=new Map();
    const layer=L.geoJSON(null,{
     ...(renderer?{renderer}:{}),
     style:{color:'#45d1ed',weight:3,fillOpacity:.18,bubblingMouseEvents:false},
     pointToLayer:(_,latlng)=>L.circleMarker(latlng,{...(renderer?{renderer}:{}),radius:7,className:'kmlImportPoint',color:'#103e50',fillColor:'#45d1ed',fillOpacity:1,bubblingMouseEvents:false}),
-    onEachFeature:(feature,shape)=>shape.bindPopup(()=>{
-     const content=node('div');
-     content.className='kmlImportPopup';
-     content.append(node('strong',feature.properties.name||record.name));
-     if(feature.properties.description)content.append(node('p',feature.properties.description));
-     return content;
-    }),
+    onEachFeature:(feature,shape)=>{
+     if(renderer)drawn.set(feature,shape);
+     shape.bindPopup(()=>{
+      const content=node('div');
+      content.className='kmlImportPopup';
+      content.append(node('strong',feature.properties.name||record.name));
+      if(feature.properties.description)content.append(node('p',feature.properties.description));
+      return content;
+     });
+    },
    });
-   if(renderer)layer.on('remove',()=>renderer.remove());
-   if(mount)layer.addTo(map);
-   try{
-    const total=record.features.length;
-    for(let offset=0;offset<total;offset+=32){
-     if(total>32&&offset%128===0)report('Drawing map features… '+Math.floor(offset*100/total)+'%');
-     await yieldFrame();
-     layer.addData(record.features.slice(offset,offset+32));
-    }
+   if(!renderer){
+    layer.addData(record.features);
+    if(mount)layer.addTo(map);
     return layer;
-   }catch(error){layer.remove();throw error}
+   }
+
+   const index=[],fullBounds=L.latLngBounds([]);
+   for(let offset=0;offset<record.features.length;offset++){
+    if(offset%128===0){
+     report('Indexing map features… '+Math.floor(offset*100/record.features.length)+'%');
+     await yieldFrame();
+    }
+    const feature=record.features[offset],extent=[Infinity,Infinity,-Infinity,-Infinity];
+    featureExtent(feature.geometry,extent);
+    const [west,south,east,north]=extent;
+    fullBounds.extend([south,west]).extend([north,east]);
+    index.push({feature,extent});
+   }
+   layer.getBounds=()=>fullBounds;
+   let revision=0;
+   async function refresh(){
+    const current=++revision,view=map.getBounds().pad(.2);
+    const west=view.getWest(),south=view.getSouth(),east=view.getEast(),north=view.getNorth();
+    const visible=new Set(index.filter(({extent:[x0,y0,x1,y1]})=>
+     x0<=east&&x1>=west&&y0<=north&&y1>=south).map(({feature})=>feature));
+    for(const [feature,shape] of drawn)if(!visible.has(feature)){
+     layer.removeLayer(shape);
+     drawn.delete(feature);
+    }
+    const missing=[...visible].filter(feature=>!drawn.has(feature));
+    for(let offset=0;offset<missing.length;offset+=32){
+     await yieldFrame();
+     if(revision!==current||!map.hasLayer(layer))return;
+     if(busy&&offset%128===0)report('Drawing map features… '+Math.floor(offset*100/missing.length)+'%');
+     layer.addData(missing.slice(offset,offset+32));
+    }
+   }
+   let draw=Promise.resolve();
+   const schedule=()=>{
+    draw=refresh();
+    draw.catch(error=>report(errorMessage(error)));
+   };
+   layer.whenDrawn=()=>draw;
+   layer.on('add',()=>{map.on('moveend',schedule);schedule()});
+   layer.on('remove',()=>{
+    revision++;
+    map.off('moveend',schedule);
+    layer.clearLayers();
+    drawn.clear();
+    renderer.remove();
+   });
+   if(mount){layer.addTo(map);await layer.whenDrawn()}
+   return layer;
   }
 
   async function persist(record,transform){
@@ -346,13 +423,18 @@
      let name=selected.name;
      for(let suffix=2;used.has(name);suffix++)name=selected.name+' ('+suffix+')';
      const record={id:crypto.randomUUID(),name,features,visible:true,large:selected.size>=1_000_000||features.length>250};
-     layer=await createLayer(record,record.large);
+     layer=await createLayer(record,false);
+     if(record.large){
+      layer.addTo(map);
+      map.fitBounds(layer.getBounds(),{padding:[32,32],maxZoom:16,animate:false});
+      await layer.whenDrawn();
+     }
      report('Saving imported layer…');
      await persist(record,items=>[...items,record]);
      layers.set(record.id,layer);
      if(!map.hasLayer(layer))layer.addTo(map);
      onFit();
-     map.fitBounds(layer.getBounds(),{padding:[32,32],maxZoom:16,animate:false});
+     if(!record.large)map.fitBounds(layer.getBounds(),{padding:[32,32],maxZoom:16,animate:false});
      report('Imported '+features.length+' placemark'+(features.length===1?'':'s')+
       (skipped?'. Skipped '+skipped+' unsupported or invalid placemarks.':'.'));
     }catch(error){
