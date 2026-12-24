@@ -1,7 +1,7 @@
 const scope = new URL(self.registration.scope);
 const cachePrefix = 'keystone-field-preview-shell:' + scope.pathname + ':';
-const cacheName = cachePrefix + 'ae0af04c0793738022af';
-const version = 'ae0af04c0793738022af';
+const cacheName = cachePrefix + 'f7b43f70380cd0779fde';
+const version = 'f7b43f70380cd0779fde';
 importScripts(new URL('field-layer-requests.js?v='+version,scope).href);
 const {withDeadline}=keystoneLayerRequests;
 const versioned = new Set(["field-layer-requests.js", "field-deer-forecast.js", "vendor/astronomy-engine-2.1.19.js", "field-slope.js", "field-slope-aspect.js", "field-remoteness.js", "field-timber-harvest.js", "field-offline.js", "field-records.js", "field-drive.js", "field-attractions.js", "field-stream-conditions.js", "field-hunter-access.js", "field-elevation-profile.js", "field-wind-scent.js", "field-terrain-visibility.js", "field-historical-imagery.js", "field-kml.js", "field-layout.js", "field-layout.css", "field-regulation-update.js", "field-shelters.js", "field-trees.js", "field-tracks.js", "field-guide.js", "field-wildlife-calls.js", "field-whitetail-research.js", "field-topo-guide.js", "field-plants.js", "field-mushrooms.js", "field-gps.js", "field-sos.js", "field-tracks-recording.js", "field-location.js", "field-orientation.js", "vendor/leaflet-rotate.js", "scouting-geometry.js", "whitetail-scouting.js", "assets/leaflet.css", "assets/leaflet.js", "assets/proj4.js", "assets/geotiff.js", "guide-pdfs/keystone-mushrooms.pdf", "guide-pdfs/keystone-reading-topographic-maps.pdf", "guide-pdfs/keystone-tree-identification.pdf", "guide-pdfs/keystone-whitetail-research.pdf", "guide-pdfs/keystone-wild-edibles.pdf",]);
