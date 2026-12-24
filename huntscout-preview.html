@@ -2006,6 +2006,10 @@ keystoneFieldGuide.initialize(name=>{
  const layer=overlayChoices[name];
  if(layer&&!map.hasLayer(layer))layer.addTo(map);
  document.querySelector('#fieldNav [data-view=map]').click();
+},{
+ getPoint:()=>fieldPoint,
+ getGps:()=>gps.currentMarkPosition({withAccuracy:true}),
+ chooseOnMap:()=>keystoneFieldLayout.exitScreens(),
 });
 const basemaps={Topographic:topo,Satellite:satellite,Hybrid:hybrid,Street:street};
 // Keep imagery above basemaps and below existing raster and vector overlays.

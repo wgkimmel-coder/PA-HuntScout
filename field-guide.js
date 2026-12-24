@@ -530,84 +530,218 @@
   link.rel='noopener noreferrer';
   return link;
  }
- function renderHuntingHours(panel,now=new Date()){
-  const expanded=panel.querySelector('details')?.open;
-  panel.replaceChildren();
-  const data=root.keystoneRegulationUpdate?.huntingHours;
-  const paragraph=(text,parent=panel)=>{
-   const line=document.createElement('p');
-   line.textContent=text;
-   parent.append(line);
-   return line;
-  };
-  if(!data?.rows?.length){
-   paragraph('The verified hunting-hours table is unavailable.');
-   panel.append(officialLink('Official PGC Hunting and Trapping Digest',hunting+'/hunting-trapping-digest'));
+ // PGC page 10 labels bands from east to west: +0 before 76° W, then +4 per crossed meridian.
+ const adjustmentLines=[-76,-77,-78,-79,-80];
+ function huntingHoursZone(point,boundary){
+  if(!point)return {message:'Location unavailable. Use GPS or choose a Pennsylvania point on the map.'};
+  const {lat,lng,accuracy=0}=point;
+  if(![lat,lng,accuracy].every(Number.isFinite)||Math.abs(lat)>90||Math.abs(lng)>180||accuracy<0)
+   return {message:'Location unavailable. Choose a valid Pennsylvania point.'};
+  const ring=boundary?.geometry?.coordinates?.[0];
+  if(boundary?.properties?.STATE!=='42'||boundary.geometry?.type!=='Polygon'||!Array.isArray(ring)||ring.length<4)
+   return {message:'The offline Pennsylvania outline is unavailable. Adjusted times are withheld.'};
+  const scaleX=111320*Math.cos(lat*Math.PI/180),scaleY=111100;
+  let inside=false;
+  // The bundled Census outline is generalized. Allow a margin plus the GPS uncertainty.
+  const margin=100+accuracy;
+  for(let i=1;i<ring.length;i++){
+   const [x1,y1]=ring[i-1],[x2,y2]=ring[i];
+   if((y1>lat)!==(y2>lat)&&lng<(x2-x1)*(lat-y1)/(y2-y1)+x1)inside=!inside;
+   const x=(x1-lng)*scaleX,y=(y1-lat)*scaleY,dx=(x2-x1)*scaleX,dy=(y2-y1)*scaleY;
+   const t=Math.min(1,Math.max(0,-(x*dx+y*dy)/(dx*dx+dy*dy||1)));
+   if(Math.hypot(x+t*dx,y+t*dy)<=margin)
+    return {message:'Near the Pennsylvania state line. Confirm your location on the official map.'};
+  }
+  if(!inside)return {message:'Selected location is outside Pennsylvania.'};
+  if(adjustmentLines.some(line=>Math.abs(lng-line)*scaleX<=Math.max(1,accuracy)))
+   return {message:'Location is on or too close to a PGC meridian boundary. Check the official map or choose a more precise point.'};
+  return {minutes:4*adjustmentLines.filter(line=>lng<line).length};
+ }
+ function adjustedHuntingTime(value,pm,adjustment){
+  const [hours,minutes]=value.split(':').map(Number);
+  const total=(hours%12+(pm?12:0))*60+minutes+adjustment;
+  const hour=Math.floor(total/60)%24;
+  return (hour%12||12)+':'+String(total%60).padStart(2,'0')+(hour<12?' a.m.':' p.m.');
+ }
+ function huntingHoursPlanner(location){
+  const panel=document.createElement('section');
+  panel.className='guideHuntingHours';
+  let boundaryRequest,point=null,label='',message='',plannedDate='',mapMode=false,request=0;
+  const loadBoundary=()=>boundaryRequest??=fetch('remoteness-pa-boundary.json').then(response=>{
+   if(!response.ok)throw Error('Pennsylvania outline unavailable');
+   return response.json();
+  }).catch(()=>{boundaryRequest=null;return null});
+  function show(){
+   const expanded=[...panel.querySelectorAll('details')].map(node=>node.open);
+   panel.replaceChildren();
+   const data=root.keystoneRegulationUpdate?.huntingHours;
+   const paragraph=(text,parent=panel)=>{
+    const line=document.createElement('p');
+    line.textContent=text;
+    parent.append(line);
+    return line;
+   };
+   if(!data?.rows?.length){
+    paragraph('The verified hunting-hours table is unavailable.');
+    panel.append(officialLink('Official PGC Hunting and Trapping Digest',hunting+'/hunting-trapping-digest'));
+    return panel;
+   }
+   const today=pennsylvaniaDate.format(new Date());
+   const actions=document.createElement('div');
+   actions.className='guideHuntingHoursActions';
+   const option=document.createElement('label'),date=document.createElement('input');
+   option.textContent='Hunt date';
+   date.type='date';
+   date.value=plannedDate||today;
+   option.append(date);
+   const gps=document.createElement('button'),choose=document.createElement('button');
+   gps.type=choose.type='button';
+   gps.textContent='Use GPS';
+   choose.textContent='Choose on map';
+   actions.append(option,gps,choose);
+   panel.append(actions);
+   paragraph('To use the map, tap a point and reopen Hunting Hours.');
+   const current=document.createElement('div');
+   current.className='guideHuntingHoursToday';
+   current.setAttribute('aria-live','polite');
+   panel.append(current);
+   if(data.status!=='Official digest checked.')paragraph(data.status).setAttribute('role','status');
+   paragraph('Hours apply only during an eligible season. Species and special-season exceptions are below.');
+   function reference(title){
+    const details=document.createElement('details');
+    details.open=Boolean(expanded[panel.querySelectorAll('details').length]);
+    const summary=document.createElement('summary');
+    summary.textContent=title;
+    details.append(summary);
+    panel.append(details);
+    return details;
+   }
+   const details=reference('Full official table · July through June');
+   const table=document.createElement('table');
+   const caption=table.createCaption();
+   caption.textContent='PGC hunting hours at 75° W';
+   const headers=table.createTHead().insertRow();
+   for(const label of ['Dates','Begin a.m.','General end p.m.','Migratory end p.m.']){
+    const heading=document.createElement('th');
+    heading.scope='col';
+    heading.textContent=label;
+    headers.append(heading);
+   }
+   const body=table.createTBody();
+   for(const entry of data.rows){
+    const row=body.insertRow();
+    const header=document.createElement('th');
+    header.scope='row';
+    header.textContent=entry[2];
+    row.append(header);
+    for(const time of entry.slice(3))row.insertCell().textContent=time;
+   }
+   details.append(table);
+   paragraph('* Daylight saving time begins. ** Daylight saving time ends.',details);
+   const explanation=reference('Meridian adjustments and sources');
+   paragraph('PGC '+data.edition+' digest · Last verified '+data.checked,explanation);
+   const source=paragraph('',explanation);
+   source.append(officialLink('Official general table and meridian map (p. 10)',data.source+'#page=12'),
+    ' · ',officialLink('Migratory table (p. 42)',data.source+'#page=44'));
+   paragraph('The PGC map adds 4 minutes to both times for each meridian west of 75° W. Pennsylvania bands: east of 76° W +0 min; 76–77° W +4; 77–78° W +8; 78–79° W +12; 79–80° W +16; west of 80° W +20.',explanation);
+   paragraph('General hours for small and big game run from one-half hour before sunrise to one-half hour after sunset. Check each season and exception before hunting.',explanation);
+   explanation.append(officialLink('Pennsylvania outline: U.S. Census TIGERweb',
+    'https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/State_County/MapServer/0'));
+   const exceptions=reference('Species-specific and season exceptions');
+   const notes=document.createElement('dl');
+   for(const [name,text] of data.exceptions){
+    const term=document.createElement('dt'),description=document.createElement('dd');
+    term.textContent=name;
+    description.textContent=text;
+    notes.append(term,description);
+   }
+   exceptions.append(notes,officialLink('Official spring gobbler hours (p. 35)',data.source+'#page=37'));
+   let zone=null;
+   function paint(){
+    const selected=date.value;
+    const index=data.rows.findIndex(([from,to])=>from<=selected&&selected<=to);
+    body.querySelector('[aria-current]')?.removeAttribute('aria-current');
+    if(index>=0)body.rows[index].setAttribute('aria-current','date');
+    current.replaceChildren();
+    if(point)paragraph(label+' · '+point.lat.toFixed(5)+', '+point.lng.toFixed(5),current);
+    if(index<0){
+     paragraph('Date outside this verified edition. Check the current PGC digest before hunting.',current);
+     return;
+    }
+    const [,,range,begin,generalEnd,migratoryEnd]=data.rows[index];
+    paragraph((selected===today?'Today · ':'Selected date · ')+range+' · Pennsylvania time',current);
+    if(zone?.minutes===undefined){
+     paragraph(message||zone?.message||'Checking the Pennsylvania outline…',current);
+     return;
+    }
+    paragraph('PGC meridian adjustment · +'+zone.minutes+' min',current);
+    const hours=document.createElement('dl');
+    hours.className='guideHuntingHoursTimes';
+    for(const [name,time,pm] of [['Legal start',begin,false],['General close',generalEnd,true],['Migratory close',migratoryEnd,true]]){
+     const term=document.createElement('dt'),value=document.createElement('dd');
+     term.textContent=name;
+     value.textContent=adjustedHuntingTime(time,pm,zone.minutes);
+     hours.append(term,value);
+    }
+    current.append(hours);
+   }
+   async function classify(run){
+    const result=huntingHoursZone(point,point?await loadBoundary():null);
+    if(run!==request)return;
+    zone=result;
+    paint();
+   }
+   async function useGps(){
+    mapMode=false;
+    const run=++request;
+    point=null;
+    zone=null;
+    message='Getting GPS…';
+    paint();
+    try{
+     const fix=await location.getGps();
+     if(run!==request)return;
+     point=fix;
+     label='GPS location';
+     message='';
+     await classify(run);
+    }catch{
+     if(run!==request)return;
+     message='GPS unavailable. Retry or choose a point on the map.';
+     paint();
+    }
+   }
+   date.onchange=()=>{plannedDate=date.value;paint()};
+   gps.onclick=useGps;
+   choose.onclick=()=>{
+    request++;
+    mapMode=true;
+    location.chooseOnMap();
+   };
+   const selected=location.getPoint();
+   if(selected&&(mapMode||!point)){
+    point=selected;
+    label='Selected map point';
+    message='';
+    paint();
+    classify(++request);
+   }else if(mapMode){
+    point=null;
+    message='Tap a point on the map, then reopen Hunting Hours.';
+    paint();
+   }else if(!point)useGps();
+   else{
+    paint();
+    classify(++request);
+   }
    return panel;
   }
-  const today=pennsylvaniaDate.format(now);
-  const active=data.rows.find(([from,to])=>from<=today&&today<=to);
-  paragraph('PGC '+data.edition+' digest · Last verified '+data.checked);
-  const source=paragraph('');
-  source.append(officialLink('Official general table and meridian map (p. 10)',data.source+'#page=12'),
-   ' · ',officialLink('Migratory table (p. 42)',data.source+'#page=44'));
-  if(data.status!=='Official digest checked.')paragraph(data.status).setAttribute('role','status');
-  const current=document.createElement('div');
-  current.className='guideHuntingHoursToday';
-  panel.append(current);
-  if(active){
-   const [,,range,begin,generalEnd,migratoryEnd]=active;
-   paragraph('Current Pennsylvania date range · '+range,current);
-   paragraph('Begin '+begin+' a.m. · General end '+generalEnd+' p.m. · Migratory end '+migratoryEnd+' p.m.',current);
-  }else paragraph('Today is outside this verified edition. Check the current PGC digest before hunting.',current);
-  paragraph('Times are published for the 75th meridian. Add 4 minutes to both times for each meridian west of 75° W. Use the official meridian map to locate your area.');
-  paragraph('75° W +0 min · 76° W +4 · 77° W +8 · 78° W +12 · 79° W +16 · 80° W +20');
-  paragraph('General hours for small and big game run from one-half hour before sunrise to one-half hour after sunset. The table does not open a season. Check species-specific exceptions below.');
-  const details=document.createElement('details');
-  details.open=Boolean(expanded);
-  const summary=document.createElement('summary');
-  summary.textContent='Full official table · July through June';
-  details.append(summary);
-  const table=document.createElement('table');
-  const caption=table.createCaption();
-  caption.textContent='PGC hunting hours at 75° W';
-  const headers=table.createTHead().insertRow();
-  for(const label of ['Dates','Begin a.m.','General end p.m.','Migratory end p.m.']){
-   const heading=document.createElement('th');
-   heading.scope='col';
-   heading.textContent=label;
-   headers.append(heading);
-  }
-  const body=table.createTBody();
-  for(const entry of data.rows){
-   const row=body.insertRow();
-   if(entry===active)row.setAttribute('aria-current','date');
-   const heading=document.createElement('th');
-   heading.scope='row';
-   heading.textContent=entry[2];
-   row.append(heading);
-   for(const time of entry.slice(3))row.insertCell().textContent=time;
-  }
-  details.append(table);
-  paragraph('* Daylight saving time begins. ** Daylight saving time ends.',details);
-  panel.append(details);
-  const heading=document.createElement('h3');
-  heading.textContent='Species-specific and season exceptions';
-  const notes=document.createElement('dl');
-  for(const [name,text] of data.exceptions){
-   const term=document.createElement('dt'),description=document.createElement('dd');
-   term.textContent=name;
-   description.textContent=text;
-   notes.append(term,description);
-  }
-  panel.append(heading,notes,officialLink('Official spring gobbler hours (p. 35)',data.source+'#page=37'));
-  return panel;
+  return show;
  }
- function initialize(showLayer){
+ function initialize(showLayer,location){
   const dialog=document.getElementById('fieldGuide');
   const refreshRules=initializeRules();
-  const huntingHours=document.createElement('section');
-  huntingHours.className='guideHuntingHours';
+  const showHuntingHours=huntingHoursPlanner(location);
   const instructions=document.getElementById('guideCampBody');
   function renderTopic([name,steps,references,diagram]){
    const heading=document.createElement('h3');
@@ -892,7 +1026,7 @@
    {title:'PA Regulations',icon:'📜',tone:'stone',children:[...rules.map(rule=>article(rule.title,rule.id+' regulations',()=>{
     refreshRules(rule.id);
     return regulations;
-   })),article('Hunting Hours','legal hours general migratory meridian daylight saving',()=>renderHuntingHours(huntingHours)),
+   })),article('Hunting Hours','legal hours general migratory meridian daylight saving',showHuntingHours),
     article('What’s New',"what's new regulation updates",()=>regulationUpdates)]},
    {title:'Shelter',icon:'⛺',tone:'bark',children:[{...campEntry('Shelter'),title:'Shelter basics'},...shelterGroups,campEntry('Pennsylvania camping rules')]},
    {title:'Fire',icon:'🔥',tone:'bark',children:[campEntry('Fire'),campEntry('Tinder and fire lays')]},
@@ -1074,5 +1208,5 @@
    keystoneFieldLayout.openScreen(dialog.id);
   };
  }
- root.keystoneFieldGuide={initialize,officialLink,troutRules,fishing,pheasantInfo,pfbcStocking,regulationEditions,regulationFreshness};
+ root.keystoneFieldGuide={initialize,officialLink,troutRules,fishing,pheasantInfo,pfbcStocking,regulationEditions,regulationFreshness,huntingHoursZone,adjustedHuntingTime};
 })(globalThis);

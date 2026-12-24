@@ -181,3 +181,27 @@ test('hunting hours advance verification only for the reviewed official digest a
   assert.deepEqual(state.huntingHours.rows,rows);
  }
 });
+
+test('hunting hours follow the official meridian bands and withhold ambiguous boundaries',()=>{
+ require('../field-guide.js');
+ const {huntingHoursZone,adjustedHuntingTime}=globalThis.keystoneFieldGuide;
+ const outline=require('../remoteness-pa-boundary.json');
+ for(const [name,lat,lng,minutes] of [
+  ['Philadelphia',39.9526,-75.1652,0],['Tremont',40.628,-76.388,4],
+  ['State College',40.7934,-77.86,8],['Bedford',40.0187,-78.5039,12],
+  ['Pittsburgh',40.4406,-79.9959,16],['Beaver',40.6948,-80.3048,20],
+  ['east of 76',40.6,-75.9999,0],['west of 76',40.6,-76.0001,4],
+  ['east of 80',40.6,-79.9999,16],['west of 80',40.6,-80.0001,20],
+ ]){
+  assert.deepEqual(huntingHoursZone({lat,lng},outline),{minutes},name);
+ }
+ assert.match(huntingHoursZone({lat:40.6,lng:-76},outline).message,/meridian boundary/);
+ assert.match(huntingHoursZone({lat:40.6,lng:-76.0001,accuracy:25},outline).message,/meridian boundary/);
+ assert.match(huntingHoursZone({lat:40.62,lng:-80.577},outline).message,/outside Pennsylvania/);
+ assert.match(huntingHoursZone({lat:41,lng:-80.519},outline).message,/state line/);
+ assert.match(huntingHoursZone({lat:40.6,lng:-76.1},null).message,/outline is unavailable/);
+ assert.equal(adjustedHuntingTime('6:51',false,4),'6:55 a.m.');
+ assert.equal(adjustedHuntingTime('5:08',true,4),'5:12 p.m.');
+ assert.equal(adjustedHuntingTime('4:38',true,4),'4:42 p.m.');
+ assert.equal(adjustedHuntingTime('11:55',false,20),'12:15 p.m.');
+});

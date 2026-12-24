@@ -355,6 +355,12 @@ dialog form{float:right;margin-left:5px}
  background:#31412f;border-inline-start:4px solid var(--accent);padding:8px 10px;margin-block:10px;
 }
 #guideReader .guideHuntingHoursToday p{margin:0}
+.guideHuntingHoursActions{display:flex;align-items:end;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.guideHuntingHoursActions label{display:grid;gap:4px}
+.guideHuntingHoursActions input{min-height:48px;color:var(--text);background:var(--panel);border:1px solid var(--edge);border-radius:6px;padding:6px}
+#guideReader .guideHuntingHoursTimes{display:grid;grid-template-columns:1fr auto;gap:4px 12px;margin:8px 0 0}
+#guideReader .guideHuntingHoursTimes dd{margin:0;font-weight:700;font-variant-numeric:tabular-nums;color:var(--accent)}
+
 .guideHuntingHours table{width:100%;border-collapse:collapse;font-size:.875rem;font-variant-numeric:tabular-nums;margin-block:8px}
 .guideHuntingHours :is(th,td){text-align:left;padding:5px 4px;border-block-end:1px solid var(--edge)}
 .guideHuntingHours td{white-space:nowrap}

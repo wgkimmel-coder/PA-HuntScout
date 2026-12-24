@@ -2014,33 +2014,71 @@ test('regulations distinguish WMU seasons and water-specific exceptions',async({
     .toHaveAttribute('href','https://fbweb.pa.gov/TroutStocking');
 });
 
-test('Hunting Hours shows the official Pennsylvania range, exceptions and source',async({page})=>{
+test('Hunting Hours applies the official location bands and supports date planning',async({page})=>{
  await setup(page,route=>route.abort());
+ await page.addInitScript(()=>{
+  Object.defineProperty(navigator.geolocation,'getCurrentPosition',{value:success=>success({
+   coords:{latitude:40.628,longitude:-76.388,accuracy:15},timestamp:Date.now(),
+  })});
+ });
  await page.clock.setFixedTime(new Date('2027-01-03T04:59:00Z'));
  await page.goto(preview);
  await openGuide(page);
  const guide=page.getByRole('dialog',{name:'Field guide'});
  await guidePath(page,'PA Regulations','Hunting Hours');
- const hours=guide.locator('.guideHuntingHours');
- await expect(hours.locator('.guideHuntingHoursToday')).toContainText('Dec. 27–Jan. 2');
- await expect(hours.locator('.guideHuntingHoursToday')).toContainText('Begin 6:53 a.m. · General end 5:12 p.m. · Migratory end 4:42 p.m.');
- await expect(hours).toContainText('80° W +20');
- await expect(hours).toContainText('Youth Waterfowl Days');
+ const hours=guide.locator('#guideReader .guideHuntingHours');
+ const today=hours.locator('.guideHuntingHoursToday');
+ await expect(today).toContainText('Dec. 27–Jan. 2');
+ await expect(today).toContainText('GPS location');
+ await expect(today).toContainText('+4 min');
+ await expect(today.locator('dd')).toHaveText(['6:57 a.m.','5:16 p.m.','4:46 p.m.']);
+ await hours.getByText('Meridian adjustments and sources',{exact:true}).click();
+ await expect(hours).toContainText('west of 80° W +20');
  await expect(hours.getByRole('link',{name:/Official general table/})).toHaveAttribute('href',/\.pdf#page=12$/);
- await hours.locator('summary').click();
+ await hours.getByText('Species-specific and season exceptions',{exact:true}).click();
+ await expect(hours).toContainText('Youth Waterfowl Days');
+ await hours.getByText('Full official table · July through June',{exact:true}).click();
  await expect(hours.locator('tbody tr')).toHaveCount(53);
  await expect(hours.locator('[aria-current="date"]')).toContainText('Dec. 27–Jan. 2');
  await expect(hours.getByRole('row').filter({hasText:'Mar. 14–20*'})).toContainText('7:36');
  await expect(hours.getByRole('row').filter({hasText:'Nov. 1–7**'})).toContainText('5:21');
- await page.clock.setFixedTime(new Date('2027-01-03T05:00:00Z'));
- await guideBack(page).click();
- await guideTopic(page,'Hunting Hours');
- await expect(hours.locator('.guideHuntingHoursToday')).toContainText('Jan. 3–9');
- await page.clock.setFixedTime(new Date('2027-07-01T04:00:00Z'));
- await guideBack(page).click();
- await guideTopic(page,'Hunting Hours');
- await expect(hours).toContainText('Today is outside this verified edition.');
+ await hours.getByLabel('Hunt date').fill('2027-01-03');
+ await expect(today).toContainText('Jan. 3–9');
+ await expect(today.locator('dd')).toHaveText(['6:57 a.m.','5:22 p.m.','4:52 p.m.']);
+ await hours.getByLabel('Hunt date').fill('2027-07-01');
+ await expect(today).toContainText('Date outside this verified edition.');
+ await expect(today.locator('dd')).toHaveCount(0);
  await expect(hours.locator('[aria-current="date"]')).toHaveCount(0);
+});
+
+test('Hunting Hours withholds times without GPS or for a point outside Pennsylvania',async({page})=>{
+ await setup(page,route=>route.abort());
+ await page.addInitScript(()=>{
+  Object.defineProperty(navigator.geolocation,'getCurrentPosition',{value:(_success,error)=>error({code:1})});
+ });
+ await page.clock.setFixedTime(new Date('2026-12-24T17:00:00Z'));
+ await page.goto(preview);
+ const reopen=async()=>{
+  await openGuide(page);
+  await guidePath(page,'PA Regulations','Hunting Hours');
+ };
+ await reopen();
+ const hours=page.locator('#guideReader .guideHuntingHours');
+ const times=hours.locator('.guideHuntingHoursTimes');
+ await expect(hours).toContainText('GPS unavailable');
+ await expect(times).toHaveCount(0);
+ await hours.getByRole('button',{name:'Choose on map'}).click();
+ await expect(page.getByRole('dialog',{name:'Field guide'})).toBeHidden();
+ await page.evaluate(()=>{map.setView([39.6,-75.9],14,{animate:false});map.fire('click',{latlng:L.latLng(39.6,-75.9)})});
+ await reopen();
+ await expect(hours).toContainText('outside Pennsylvania');
+ await expect(times).toHaveCount(0);
+ await hours.getByRole('button',{name:'Choose on map'}).click();
+ await expect(page.getByRole('dialog',{name:'Field guide'})).toBeHidden();
+ await page.evaluate(()=>{map.setView([40.628,-76.388],14,{animate:false});map.fire('click',{latlng:L.latLng(40.628,-76.388)})});
+ await reopen();
+ await expect(hours).toContainText('Selected map point');
+ await expect(times.locator('dd')).toHaveText(['6:55 a.m.','5:12 p.m.','4:42 p.m.']);
 });
 
 test('regulations show source dates and distinguish expired seasons from annual editions',async({page})=>{
