@@ -1,5 +1,15 @@
 # Keystone Fieldcraft development report
 
+## Production 1.3.71 · Terrain and habitat interpretation guide
+
+Reading Topographic Maps retains its seven original lessons and adds Cover Funnels, Ridge Lines, Edges, Saddles, and Points and Spurs. Each new lesson covers landform or cover formation, map and aerial recognition, seasonal whitetail use, wind, bedding and feeding relationships, pressure, legal access, possible setups and field checks. The examples distinguish visible terrain and dated cover from potential deer travel. They include Stony Valley, Triester Mountain, Tremont, East Big Flat Ridge in Michaux State Forest, and Jacks Mountain near Mount Union.
+
+Each example uses matching topo, hybrid aerial and annotated views. The 40-foot contours are derived from USGS 3DEP elevation. The hybrid views use 2022 Pennsylvania NAIP orthophotography, credited to the USDA–FSA Aerial Photography Field Office via PASDA. These images show historical cover and cannot establish current timber conditions, oak composition or legal access. Full-size views are available from the article. The updated 18-page PDF includes all 12 lessons and five illustration plates. [USGS 3DEP](https://www.usgs.gov/3d-elevation-program) · [PASDA NAIP metadata and reuse terms](https://www.pasda.psu.edu/uci/FullMetadataDisplay.aspx?file=NAIP2022.xml)
+
+All 91 unit and synthetic tests passed. Staged and live production Chromium passed the 360-pixel mobile and 1,280-pixel desktop guide checks. Both profiles opened all five articles, decoded all 15 images, found Saddles through a keyword search and opened the guide again after a disconnected reload. The mobile profile opened a full-size image. The offline PDF downloads matched the production PDF byte for byte. Physical handset and on-site field verification remain open.
+
+Source `f86444e`. Production `7792f63`, verified on the public site. Rollback `rollback-before-terrain-habitat-guide` points to 1.3.70 at `05352d3`. [Production](https://keystonefieldcraft.com/) · [Guide PDF](https://keystonefieldcraft.com/field/guide-pdfs/keystone-reading-topographic-maps.pdf) · [Rollback](https://github.com/wgkimmel-coder/PA-HuntScout/tree/rollback-before-terrain-habitat-guide)
+
 ## Production 1.3.55 · Approved regulation corrections
 
 The Guide now shows extended antlerless regular firearms dates of December 26, 2026 through January 18, 2027 for WMUs 4A, 4C, 4D and 5A. It links both the official PGC table and digest. The Guide keeps statewide regular dates and the extended season separate.
