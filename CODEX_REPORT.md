@@ -1,5 +1,13 @@
 # Keystone Fieldcraft development report
 
+## Production 1.3.73 · Terrain guide visual audit
+
+Audited 22 geographic plates and seven distinct foundational diagrams across 14 foundational placements. The illustration register records each baseline classification, the change and the final visual check. The five expanded lessons open with concept diagrams. Points and Spurs has separate illustrations for a single downhill point, a branched ridge, and the difference between point and draw contours. The revised Kettle Creek maps shade the parent divide, two point bodies, secondary rib and hollow. Measured USGS profiles check the descent. The seven foundational lessons and five expanded lesson bodies are preserved. [Illustration-by-illustration audit](TERRAIN_GUIDE_VISUAL_AUDIT.md)
+
+The rebuilt PDF contains 52 pages. Staged and production Chromium checks passed in phone portrait, phone landscape, and desktop, including search, full-size viewing, disconnected reload and byte-matching offline PDF downloads. All 91 unit and synthetic checks and eight focused browser regressions passed. An isolated in-place upgrade retained a stored waypoint fixture. Physical handset and field verification remain open.
+
+Source `ee159aa`. Production `d07eb9e`. Rollback `rollback-before-terrain-visual-audit` at `7f559df`. [Production](https://keystonefieldcraft.com/) · [PDF](https://keystonefieldcraft.com/field/guide-pdfs/keystone-reading-topographic-maps.pdf) · [Rollback](https://github.com/wgkimmel-coder/PA-HuntScout/tree/rollback-before-terrain-visual-audit)
+
 ## Production 1.3.72 · Terrain and habitat guide quality correction
 
 The guide retains all seven foundational lessons. The five revised chapters contain about 4,260 words of instructional prose, plus headings and captions. The Field Guide indexes chapter text and captions. Matching topo and hybrid plates use the same bounds, north-up orientation, scale and contour geometry. All 15 prior illustrations were redrawn or replaced and seven additional plates were added.
