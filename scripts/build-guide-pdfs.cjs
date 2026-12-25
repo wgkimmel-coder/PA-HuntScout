@@ -29,10 +29,8 @@ const printStyles=`
  figure:has(svg){display:inline-block;width:49%;vertical-align:top;margin:8px 0}
  figure img{display:block;width:100%;height:205px;object-fit:contain;object-position:center}
  figcaption{font-size:8.5pt;text-align:center;margin-top:4px;overflow-wrap:anywhere}
- .terrain-plates{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
- .terrain-plates figure:last-child{grid-column:1/-1}
- .terrain-plates img{height:245px}
- .terrain-plates figure:last-child img{height:470px}
+ .terrain-plate img{height:auto;max-height:780px;margin:12px auto}
+ .terrain-plate figcaption{text-align:left;font-size:10pt}
  .contents{columns:2;column-gap:24px;list-style:none;padding:0}
  .contents li{break-inside:avoid;margin:0 0 8px}
  .contents a{display:flex;justify-content:space-between;gap:6px}
@@ -59,13 +57,18 @@ async function readProfiles(page,{title,count}){
    }
    const figures=[...copy.querySelectorAll('figure:has(img)')];
    if(figures.length&&figures.every(figure=>figure.classList.contains('guide-terrain-photo'))){
-    const plates=document.createElement('div');
-    plates.className='terrain-plates';
-    for(const figure of figures){
+    const plates=figures.map(figure=>{
      figure.querySelector('a').remove();
-     plates.append(figure);
-    }
-    return {content:copy.innerHTML,plates:plates.outerHTML};
+     figure.remove();
+     return figure.outerHTML;
+    });
+    const sections=[...copy.querySelectorAll('.guide-terrain-section')];
+    const chapterPages=[];
+    for(let i=0;i<sections.length;i+=4)
+     chapterPages.push(sections.slice(i,i+4).map(section=>section.outerHTML).join(''));
+    const sources=copy.querySelector('ul').outerHTML;
+    chapterPages[chapterPages.length-1]+='<h3>Sources</h3>'+sources;
+    return {content:chapterPages[0],continuation:chapterPages.slice(1),plates};
    }
    const gallery=document.createElement('div');
    gallery.className='photos';
@@ -89,12 +92,16 @@ async function readProfiles(page,{title,count}){
 async function writeGuide(page,directory,guide,profiles){
  const entries=[],sheets=[];
  let pageNumber=2;
- for(const [i,{name,content,plates}] of profiles.entries()){
+ for(const [i,{name,content,continuation=[],plates=[]}] of profiles.entries()){
   entries.push(`<li><a href="#profile-${i}">${escape(name)} <span>${pageNumber}</span></a></li>`);
   sheets.push(`<article class="sheet" id="profile-${i}"><h2>${escape(name)}</h2>${content}</article>`);
   pageNumber++;
-  if(plates){
-   sheets.push(`<article class="sheet"><h2>${escape(name)} · Map comparisons</h2>${plates}</article>`);
+  for(const part of continuation){
+   sheets.push(`<article class="sheet"><h2>${escape(name)} · continued</h2>${part}</article>`);
+   pageNumber++;
+  }
+  for(const [index,plate] of plates.entries()){
+   sheets.push(`<article class="sheet terrain-plate"><h2>${escape(name)} · Plate ${index+1}</h2>${plate}</article>`);
    pageNumber++;
   }
  }
@@ -106,7 +113,7 @@ async function writeGuide(page,directory,guide,profiles){
   await Promise.all([...document.images].map(async image=>{
    await image.decode();
    // Embed print-sized JPEGs to keep the offline download small.
-   const limit=image.closest('.terrain-plates')?1000:520;
+   const limit=image.closest('.terrain-plate')?1600:520;
    const scale=Math.min(1,limit/Math.max(image.naturalWidth,image.naturalHeight));
    const canvas=document.createElement('canvas');
    canvas.width=Math.round(image.naturalWidth*scale);
@@ -115,7 +122,7 @@ async function writeGuide(page,directory,guide,profiles){
    context.fillStyle='white';
    context.fillRect(0,0,canvas.width,canvas.height);
    context.drawImage(image,0,0,canvas.width,canvas.height);
-   image.src=canvas.toDataURL('image/jpeg',.86);
+   image.src=canvas.toDataURL('image/jpeg',image.closest('.terrain-plate')?.79:.86);
    await image.decode();
   }));
  });

@@ -4041,14 +4041,14 @@ test('Whitetail Research opens ten sourced articles and searches by field topics
  await expect(guide.locator('#guidePageTitle')).toHaveText('Wind, thermals and scent');
 });
 
-test('topographic guide exposes seven illustrated lessons and finds terrain terms',async({page})=>{
+test('topographic guide preserves seven lessons and adds five illustrated terrain chapters',async({page})=>{
  await setup(page,route=>route.abort());
  await page.goto(preview);
  await openGuide(page);
  await guideTopic(page,'Reading Topographic Maps');
  const guide=page.locator('#fieldGuide');
  const lessons=guideRows(page).getByRole('button');
- await expect(lessons).toHaveCount(7);
+ await expect(lessons).toHaveCount(12);
  for(let i=0;i<7;i++){
   await lessons.nth(i).click();
   const reader=guide.locator('#guideReader');
@@ -4056,11 +4056,25 @@ test('topographic guide exposes seven illustrated lessons and finds terrain term
   await expect(reader.getByRole('link').first()).toBeVisible();
   await guideBack(page).click();
  }
+ for(const title of ['Cover Funnels','Ridge Lines','Edges','Saddles','Points and Spurs']){
+  await lessons.getByText(title,{exact:true}).click();
+  const reader=guide.locator('#guideReader');
+  await expect(reader.locator('.guide-terrain-section').first()).toBeVisible();
+  const maps=reader.locator('figure.guide-terrain-photo');
+  await expect(maps).toHaveCount(title==='Points and Spurs'?6:4);
+  await maps.first().scrollIntoViewIfNeeded();
+  await expect.poll(()=>maps.first().locator('img').evaluate(img=>img.naturalWidth)).toBeGreaterThan(1500);
+  await expect(maps.first().getByRole('link',{name:'Open full-size image'})).toHaveAttribute('href',/field-guide-photos\/terrain-.*-topo\.jpg/);
+  await guideBack(page).click();
+ }
  await guideBack(page).click();
  await guide.getByRole('button',{name:'Search field guide'}).click();
  await guide.getByRole('searchbox',{name:'Search field guide'}).fill('hachures');
  await guideRows(page).getByRole('button',{name:'Recognizing landforms',exact:true}).click();
  await expect(guide.locator('#guideReader')).toContainText('Hachures');
+ await guideBack(page).click();
+ await guide.getByRole('searchbox',{name:'Search field guide'}).fill('short steep point');
+ await expect(guideRows(page).getByRole('button',{name:'Points and Spurs',exact:true})).toBeVisible();
 });
 
 test('SOS short activation requires confirmation and missing GPS stays missing',async({page})=>{

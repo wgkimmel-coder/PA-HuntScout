@@ -994,35 +994,54 @@
    })),
   };
   const topoGuide={title:'Reading Topographic Maps',icon:'🗺',tone:'stone',
-   children:keystoneTopoGuide.map(topic=>article(topic.title,topic.keywords,()=>{
-    const panel=document.createElement('section');
-    panel.append(fieldList(topic.sections));
-    for(const {caption,svg,src} of topic.figures){
-     const figure=document.createElement('figure');
-     figure.className='guide-tree-photo';
-     if(src){
-      figure.classList.add('guide-terrain-photo');
-      const image=document.createElement('img');
-      image.src=src;
-      image.alt=caption;
-      image.loading='lazy';
-      figure.append(image);
-     }else figure.innerHTML=svg;
-     const text=document.createElement('figcaption');
-     text.textContent=caption;
-     figure.append(text);
-     if(src)figure.append(officialLink('Open full-size image',src));
-     panel.append(figure);
-    }
-    const references=document.createElement('ul');
-    for(const [title,url] of topic.sources){
-     const item=document.createElement('li');
-     item.append(officialLink(title,url));
-     references.append(item);
-    }
-    panel.append(references);
-    return panel;
-   })),
+   children:keystoneTopoGuide.map(topic=>{
+    const illustrated=topic.figures.some(figure=>figure.src);
+    const keywords=illustrated
+     ?[topic.keywords,...topic.sections.flat(),...topic.figures.map(figure=>figure.caption)].join(' ')
+     :topic.keywords;
+    return article(topic.title,keywords,()=>{
+     const panel=document.createElement('section');
+     const figures=topic.figures.map(({caption,svg,src})=>{
+      const figure=document.createElement('figure');
+      figure.className='guide-tree-photo';
+      if(src){
+       figure.classList.add('guide-terrain-photo');
+       const image=document.createElement('img');
+       image.src=src;
+       image.alt=caption;
+       image.loading='lazy';
+       figure.append(image);
+      }else figure.innerHTML=svg;
+      const text=document.createElement('figcaption');
+      text.textContent=caption;
+      figure.append(text);
+      if(src)figure.append(officialLink('Open full-size image',src));
+      return figure;
+     });
+     if(illustrated){
+      for(const [index,[label,text]] of topic.sections.entries()){
+       if(index===4)panel.append(...figures.slice(0,3));
+       const section=document.createElement('section');
+       section.className='guide-terrain-section';
+       const heading=document.createElement('h3');
+       const paragraph=document.createElement('p');
+       heading.textContent=label;
+       paragraph.textContent=text;
+       section.append(heading,paragraph);
+       panel.append(section);
+      }
+      panel.append(...figures.slice(3));
+     }else panel.append(fieldList(topic.sections),...figures);
+     const references=document.createElement('ul');
+     for(const [title,url] of topic.sources){
+      const item=document.createElement('li');
+      item.append(officialLink(title,url));
+      references.append(item);
+     }
+     panel.append(references);
+     return panel;
+    });
+   }),
   };
   const campEntry=name=>campArticle(campcraft.find(entry=>entry[0]===name));
   // Retain archived topics in source; only active topics enter the guide and search index.
