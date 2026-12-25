@@ -4036,8 +4036,8 @@ test('Whitetail Research opens ten sourced articles and searches by field topics
  await guideBack(page).click();
  await guide.getByRole('button',{name:'Search field guide'}).click();
  await guide.getByRole('searchbox',{name:'Search field guide'}).fill('downslope');
- await expect(rows).toHaveCount(1);
- await rows.first().click();
+ await expect(rows.getByText('Cover Funnels',{exact:true})).toBeVisible();
+ await rows.getByText('Wind, thermals and scent',{exact:true}).click();
  await expect(guide.locator('#guidePageTitle')).toHaveText('Wind, thermals and scent');
 });
 

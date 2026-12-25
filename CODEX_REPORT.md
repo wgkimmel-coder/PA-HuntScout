@@ -1,5 +1,23 @@
 # Keystone Fieldcraft development report
 
+## Production 1.3.72 · Terrain and habitat guide quality correction
+
+The guide retains all seven foundational lessons. The five revised chapters contain about 4,260 words of instructional prose, plus headings and captions. The Field Guide indexes chapter text and captions. Matching topo and hybrid plates use the same bounds, north-up orientation, scale and contour geometry. All 15 prior illustrations were redrawn or replaced and seven additional plates were added.
+
+| Chapter | Prose | Plates | Field exercise |
+|---|---:|---:|---|
+| Cover Funnels | 795 words | 4 | Compare the grassy opening, wooded margin, open wetland and uphill alternatives in Stony Valley. |
+| Ridge Lines | 818 words | 4 | Trace the Triester Mountain crest and compare flanks, then identify separate divides in the Seven Mountains view. |
+| Edges | 824 words | 4 | Compare visible canopy and openings near Tremont and a linear clearing versus irregular canopy near Weiser. |
+| Saddles | 826 words | 4 | Trace both shoulders and opposite slopes on East Big Flat Ridge. Read the asymmetry on a 20-foot contour close-up. |
+| Points and Spurs | 997 words | 6 | Follow the Kettle Creek parent ridge through primary points, a secondary rib and the intervening hollow. Compare spur noses with uphill-pointing draw bends at two scales. |
+
+The Kettle Creek uplands replace the Mount Union example in the Points and Spurs chapter. Kettle Creek is an Appalachian Plateau example chosen for its clear forested branches. A labeled wider contour band is a candidate shoulder and the lesson explains how to verify a bench before naming it. The other examples emphasize Ridge and Valley and nearby Pennsylvania mountain terrain. The plates have elevation labels, contour intervals, north arrows and scale bars. Cover lessons use visible vegetation transitions from dated aerial imagery. The aerial source is USDA–FSA Aerial Photography Field Office 2022 NAIP via PASDA, whose metadata allows derived use with credit. Contours were generated from registered USGS 3DEP elevation. The guide distinguishes field interpretations from Pennsylvania forest and deer research and regional tracking studies. [USGS 3DEP](https://www.usgs.gov/3d-elevation-program) · [PASDA reuse metadata](https://www.pasda.psu.edu/uci/FullMetadataDisplay.aspx?file=NAIP2022.xml) · [Penn State Deer and Forest Research](https://extension.psu.edu/deer-and-forest-research)
+
+Verified 91 unit and synthetic tests and eight focused browser regressions covering topo lessons, Whitetail Research and Hunting Hours. Full-text indexing added a relevant Cover Funnels match for the existing downslope query. The regression now checks both that result and the existing Whitetail Research result. Staged and live tests on 360-pixel portrait, 800-pixel landscape and 1,280-pixel desktop Chromium opened all five chapters, decoded all 22 plates, checked keyword search, opened the full-size Points and Spurs close-up and repeated the checks disconnected. The 44-page PDF rendered with full-page plates and working page references. Offline downloads from all three profiles matched the live PDF byte for byte. An isolated in-place upgrade from 1.3.71 preserved a stored waypoint fixture and loaded the matching 1.3.72 guide and application shell. Production smoke tests used isolated browser profiles. Physical handset and ground-truth checks remain open.
+
+Production deployment `7f559df` was verified at the custom domain. Rollback tag `rollback-before-terrain-guide-quality` points to production 1.3.71 at `7792f63`. [Production](https://keystonefieldcraft.com/) · [44-page PDF](https://keystonefieldcraft.com/field/guide-pdfs/keystone-reading-topographic-maps.pdf) · [Kettle Creek close-up](https://keystonefieldcraft.com/field/field-guide-photos/terrain-points-and-spurs-detail-annotated.jpg) · [Rollback](https://github.com/wgkimmel-coder/PA-HuntScout/tree/rollback-before-terrain-guide-quality)
+
 ## Production 1.3.71 · Terrain and habitat interpretation guide
 
 Reading Topographic Maps retains its seven original lessons and adds Cover Funnels, Ridge Lines, Edges, Saddles, and Points and Spurs. Each new lesson covers landform or cover formation, map and aerial recognition, seasonal whitetail use, wind, bedding and feeding relationships, pressure, legal access, possible setups and field checks. The examples distinguish visible terrain and dated cover from potential deer travel. They include Stony Valley, Triester Mountain, Tremont, East Big Flat Ridge in Michaux State Forest, and Jacks Mountain near Mount Union.
