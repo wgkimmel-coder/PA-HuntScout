@@ -1001,11 +1001,12 @@
      :topic.keywords;
     return article(topic.title,keywords,()=>{
      const panel=document.createElement('section');
-     const figures=topic.figures.map(({caption,svg,src})=>{
+     const makeFigure=({caption,svg,src,conceptual})=>{
       const figure=document.createElement('figure');
       figure.className='guide-tree-photo';
       if(src){
        figure.classList.add('guide-terrain-photo');
+       if(conceptual)figure.classList.add('guide-terrain-concept');
        const image=document.createElement('img');
        image.src=src;
        image.alt=caption;
@@ -1017,8 +1018,10 @@
       figure.append(text);
       if(src)figure.append(officialLink('Open full-size image',src));
       return figure;
-     });
+     };
+     const figures=topic.figures.map(makeFigure);
      if(illustrated){
+      panel.append(...topic.concepts.map(makeFigure));
       for(const [index,[label,text]] of topic.sections.entries()){
        if(index===4)panel.append(...figures.slice(0,3));
        const section=document.createElement('section');
