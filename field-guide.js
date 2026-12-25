@@ -997,13 +997,21 @@
    children:keystoneTopoGuide.map(topic=>article(topic.title,topic.keywords,()=>{
     const panel=document.createElement('section');
     panel.append(fieldList(topic.sections));
-    for(const {caption,svg} of topic.figures){
+    for(const {caption,svg,src} of topic.figures){
      const figure=document.createElement('figure');
      figure.className='guide-tree-photo';
-     figure.innerHTML=svg;
+     if(src){
+      figure.classList.add('guide-terrain-photo');
+      const image=document.createElement('img');
+      image.src=src;
+      image.alt=caption;
+      image.loading='lazy';
+      figure.append(image);
+     }else figure.innerHTML=svg;
      const text=document.createElement('figcaption');
      text.textContent=caption;
      figure.append(text);
+     if(src)figure.append(officialLink('Open full-size image',src));
      panel.append(figure);
     }
     const references=document.createElement('ul');

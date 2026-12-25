@@ -4,7 +4,7 @@ const {createHash}=require('node:crypto');
 const {resolve,join}=require('node:path');
 
 const source=resolve(__dirname,'..');
-const appName='Keystone Fieldcraft',appVersion='1.3.70';
+const appName='Keystone Fieldcraft',appVersion='1.3.71';
 if(!process.argv[2])throw Error('Specify an empty production staging directory');
 const output=resolve(process.argv[2]);
 mkdirSync(output);

@@ -9,7 +9,7 @@ const guides=[
  {title:'Mushrooms',file:'mushrooms',count:30},
  {title:'Tree Identification',file:'tree-identification',count:30},
  {title:'Whitetail Research',file:'whitetail-research',count:10},
- {title:'Reading Topographic Maps',file:'reading-topographic-maps',count:7},
+ {title:'Reading Topographic Maps',file:'reading-topographic-maps',count:12},
 ];
 const mime={'.html':'text/html','.js':'text/javascript','.css':'text/css','.jpg':'image/jpeg','.webp':'image/webp','.png':'image/png'};
 const escape=value=>value.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
@@ -29,6 +29,10 @@ const printStyles=`
  figure:has(svg){display:inline-block;width:49%;vertical-align:top;margin:8px 0}
  figure img{display:block;width:100%;height:205px;object-fit:contain;object-position:center}
  figcaption{font-size:8.5pt;text-align:center;margin-top:4px;overflow-wrap:anywhere}
+ .terrain-plates{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+ .terrain-plates figure:last-child{grid-column:1/-1}
+ .terrain-plates img{height:245px}
+ .terrain-plates figure:last-child img{height:470px}
  .contents{columns:2;column-gap:24px;list-style:none;padding:0}
  .contents li{break-inside:avoid;margin:0 0 8px}
  .contents a{display:flex;justify-content:space-between;gap:6px}
@@ -47,13 +51,22 @@ async function readProfiles(page,{title,count}){
   await tile.waitFor();
   await tile.evaluate(button=>button.click());
   const name=await guide.locator('#guidePageTitle').innerText();
-  const content=await guide.locator('#guideReader').evaluate(reader=>{
+  const profile=await guide.locator('#guideReader').evaluate(reader=>{
    const copy=reader.cloneNode(true);
    for(const image of copy.querySelectorAll('img')){
     image.src=image.src;
     image.removeAttribute('loading');
    }
    const figures=[...copy.querySelectorAll('figure:has(img)')];
+   if(figures.length&&figures.every(figure=>figure.classList.contains('guide-terrain-photo'))){
+    const plates=document.createElement('div');
+    plates.className='terrain-plates';
+    for(const figure of figures){
+     figure.querySelector('a').remove();
+     plates.append(figure);
+    }
+    return {content:copy.innerHTML,plates:plates.outerHTML};
+   }
    const gallery=document.createElement('div');
    gallery.className='photos';
    gallery.style.setProperty('--count',figures.length);
@@ -61,9 +74,9 @@ async function readProfiles(page,{title,count}){
     figures[0].before(gallery);
     gallery.append(...figures);
    }
-   return copy.innerHTML;
+   return {content:copy.innerHTML};
   });
-  profiles.push({name,content});
+  profiles.push({name,...profile});
   await guide.locator('#guideBack').evaluate(button=>button.click());
   await tiles.first().waitFor();
  }
@@ -74,8 +87,17 @@ async function readProfiles(page,{title,count}){
 }
 
 async function writeGuide(page,directory,guide,profiles){
- const entries=profiles.map(({name},i)=>`<li><a href="#profile-${i}">${escape(name)} <span>${i+2}</span></a></li>`);
- const sheets=profiles.map(({name,content},i)=>`<article class="sheet" id="profile-${i}"><h2>${escape(name)}</h2>${content}</article>`);
+ const entries=[],sheets=[];
+ let pageNumber=2;
+ for(const [i,{name,content,plates}] of profiles.entries()){
+  entries.push(`<li><a href="#profile-${i}">${escape(name)} <span>${pageNumber}</span></a></li>`);
+  sheets.push(`<article class="sheet" id="profile-${i}"><h2>${escape(name)}</h2>${content}</article>`);
+  pageNumber++;
+  if(plates){
+   sheets.push(`<article class="sheet"><h2>${escape(name)} · Map comparisons</h2>${plates}</article>`);
+   pageNumber++;
+  }
+ }
  await page.setContent(`<!doctype html><html lang="en"><meta charset="utf-8"><title>Keystone Fieldcraft · ${guide.title}</title>
   <style>${printStyles}</style><main>
   <section class="sheet"><h1>Keystone Fieldcraft · ${guide.title}</h1><h2>Contents</h2>
@@ -84,7 +106,8 @@ async function writeGuide(page,directory,guide,profiles){
   await Promise.all([...document.images].map(async image=>{
    await image.decode();
    // Embed print-sized JPEGs to keep the offline download small.
-   const scale=Math.min(1,520/Math.max(image.naturalWidth,image.naturalHeight));
+   const limit=image.closest('.terrain-plates')?1000:520;
+   const scale=Math.min(1,limit/Math.max(image.naturalWidth,image.naturalHeight));
    const canvas=document.createElement('canvas');
    canvas.width=Math.round(image.naturalWidth*scale);
    canvas.height=Math.round(image.naturalHeight*scale);
@@ -108,7 +131,9 @@ async function main(){
  if(!process.argv[2])throw Error('Specify a staged field build');
  const root=resolve(process.argv[2]);
  const directory=join(root,'guide-pdfs');
- await mkdir(directory);
+ await mkdir(directory,{recursive:true});
+ const selected=process.argv[3]?guides.filter(guide=>guide.file===process.argv[3]):guides;
+ if(!selected.length)throw Error('Unknown guide identifier');
  const server=createServer(async(req,res)=>{
   const path=new URL(req.url,'http://localhost').pathname;
   if(path==='/print'){res.writeHead(200,{'Content-Type':'text/html'}).end();return}
@@ -131,7 +156,7 @@ async function main(){
   const guidePage=await context.newPage(),printPage=await context.newPage();
   await guidePage.goto(origin);
   await printPage.goto(origin+'/print');
-  for(const guide of guides)await writeGuide(printPage,directory,guide,await readProfiles(guidePage,guide));
+  for(const guide of selected)await writeGuide(printPage,directory,guide,await readProfiles(guidePage,guide));
  }finally{
   await browser?.close();
   server.close();
