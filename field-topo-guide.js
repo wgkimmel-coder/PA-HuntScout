@@ -13,25 +13,25 @@
  const label=(x,y,value)=>`<text x="${x}" y="${y}" fill="#1c3024" stroke="none">${value}</text>`;
  const panels=[
   [path('M30 56H190 M30 70H190 M30 84H190 M30 125H190 M30 164H190'),
-   label(32,49,'1,080 ft'),label(32,188,'1,000 ft'),label(210,76,'Steeper'),label(210,148,'Gentler'),
+   label(32,49,'1,080 ft'),label(32,100,'1,040 ft'),label(32,188,'1,000 ft'),label(210,76,'Steeper'),label(210,148,'Gentler'),
    label(210,183,'20 ft interval')],
   [path('M20 136 C20 55 83 38 119 82 Q180 111 236 82 C273 39 338 55 340 136 C336 181 264 184 231 146 Q180 124 130 146 C95 184 25 181 20 136Z'),
    ellipse(80,114,40,32),ellipse(80,114,19,16),ellipse(280,114,40,32),ellipse(280,114,19,16),
-   label(37,39,'Higher ridge'),label(218,39,'Higher ridge'),label(150,118,'Saddle'),label(36,197,'Two high areas and a lower connection')],
+   label(37,39,'Higher ridge'),label(218,39,'Higher ridge'),label(144,117,'Low saddle'),label(35,194,'Climb toward either closed high area')],
   [path('M24 74 L126 74 L180 32 L234 74 L336 74 M24 111 L126 111 L180 69 L234 111 L336 111 M24 148 L126 148 L180 106 L234 148 L336 148'),
-   path('M180 39 V187 M175 178L180 187L185 178'),label(27,64,'Higher'),label(27,171,'Lower'),label(202,189,'Water flows downhill')],
+   path('M180 39 V187 M175 178L180 187L185 178'),label(27,64,'1,080 ft'),label(27,103,'1,060 ft'),label(27,140,'1,040 ft'),label(202,189,'Water flows downhill')],
   [path('M20 70H159 M20 81H159 M20 133H159 M20 145H159 M20 156H159'),
    path('M190 160 L222 121 L290 111 L340 54'),path('M179 30V170'),
-   label(23,55,'Contours'),label(195,43,'Side profile'),label(44,114,'Bench'),label(237,104,'Shelf')],
+   label(23,55,'Contours'),label(195,43,'Side profile'),label(36,110,'Wide gap'),label(230,100,'Gentle shelf')],
   [ellipse(85,98,68,55),ellipse(85,98,49,38),ellipse(85,98,25,20),
    ellipse(274,98,68,55),ellipse(274,98,49,38),ellipse(274,98,25,20),
-   path('M246 97H259 M289 97H301 M274 74V85 M274 110V122'),
+   path('M249 98H259 M289 98H299 M274 78V88 M274 108V118 M225 98H234 M314 98H323 M274 60V69 M274 127V136 M206 98H215 M333 98H342 M274 43V52 M274 144V153'),
    label(42,179,'Hill rises in'),label(210,179,'Depression drops in')],
   [path('M36 158 L100 127 L155 140 L229 79 L307 68'),path('M36 179H329 M36 179V35'),
-   label(40,153,'Start'),label(253,58,'End'),label(132,163,'Dip'),label(225,101,'Steep pitch'),
+   label(42,177,'Start'),label(254,62,'End'),label(136,159,'Dip'),label(227,117,'Steep pitch'),label(44,37,'Elevation'),
    label(124,197,'Distance along route')],
   [path('M22 70H336 M22 84H336 M22 98H336 M22 147H336 M22 162H336'),
-   path('M94 176 L94 53 M217 176 L217 123 L279 123 L279 53'),
+   '<path d="M94 176V53" stroke="#235988" stroke-width="3"/><path d="M217 176V123H279V53" stroke="#275e42" stroke-width="3"/>',
    label(79,194,'A'),label(205,194,'B'),label(24,56,'Higher'),label(282,184,'Lower')],
  ];
  const lessons=[
@@ -72,13 +72,13 @@
    [4,2,1,6],[usgs,topo]],
  ];
  const captions=[
-  'Equal contour interval, different slope. North is up in plan sketches.',
-  'Plan view of a saddle. The inner closed contours are higher.',
-  'Plan view of a draw. The Vs point uphill.',
-  'The wider space between contours and the gentler profile describe the same shelf.',
-  'Plain closed contours rise inward here. Inward tick marks indicate a depression.',
-  'Illustrative route profile with a descent followed by another climb.',
-  'Route B adds travel along the middle shelf before climbing again.',
+  'Concept diagram. Count the same 20 feet between lines. Closely spaced lines show steeper ground at the same scale.',
+  'Concept diagram. Follow the connecting strip between the two closed highs. The saddle is the low part of that strip.',
+  'Concept diagram. Compare the 20-foot steps. The draw bends uphill while water goes toward the lower contours.',
+  'Concept diagram. Look for a wide gap between tighter contours above and below. The matching profile shows a gentler shelf between steep segments.',
+  'Concept diagram. On the left, the closed contours rise inward. On the right, hachures point toward lower interior ground.',
+  'Concept profile. The route climbs, dips and climbs again. The elevation at the end misses the climb before the dip.',
+  'Concept diagram. Blue A and green B cross the same contour levels. B adds distance while staying in the wider band.',
  ];
  const naip=['PASDA · Pennsylvania 2022 NAIP imagery and reuse metadata','https://www.pasda.psu.edu/uci/FullMetadataDisplay.aspx?file=NAIP2022.xml'];
  const mast=['McShea and Schwede · Acorns and deer foraging in Virginia','https://doi.org/10.2307/1382439'];
@@ -135,7 +135,7 @@
    ],
    [
     "annotated",
-    "Stony Valley · The yellow line brackets a narrow woody margin. Check whether shrub cover continues between the two openings and whether the uphill forest offers just as much screening.",
+    "Stony Valley · The gold tint isolates a narrow woody margin. Check whether shrub cover continues between the two openings and whether the uphill forest offers just as much screening.",
     true
    ],
    [
@@ -199,7 +199,7 @@
    ],
    [
     "annotated",
-    "Triester Mountain · The orange line follows the high axis. Compare contour spacing on the northwest and southeast flanks without treating either as a mapped deer trail."
+    "Triester Mountain · The orange tint highlights the high axis. Compare contour spacing on the northwest and southeast flanks without treating either as a mapped deer trail."
    ],
    [
     "variation",
@@ -261,7 +261,7 @@
    ],
    [
     "annotated",
-    "Tremont area · The yellow line follows part of an irregular canopy edge. Compare the open patch with the closed canopy and look for a screened inside route during a field visit.",
+    "Tremont area · The gold tint marks part of the irregular canopy edge. Compare the open patch with the closed canopy and look for a screened inside route during a field visit.",
     true
    ],
    [
@@ -325,7 +325,7 @@
    ],
    [
     "annotated",
-    "East Big Flat Ridge · The orange line links the higher shoulders through the col. The two falling-ground arrows point away from the divide at an angle to the line."
+    "East Big Flat Ridge · Orange highlights the connecting strip through the col. The other two callouts mark lower ground on the opposite flanks."
    ],
    [
     "variation",
@@ -391,7 +391,7 @@
    ],
    [
     "annotated",
-    "Kettle Creek uplands · Orange follows higher ground from the parent ridge down two primary branches. Blue follows the intervening hollow. Trace the eastern branch to its lower nose and contrast it with the west branch in the close-up."
+    "Kettle Creek uplands · Gold shades the parent ridge. Orange highlights the projecting point bodies; blue shades the hollow between them. Compare the brown contour bends against both shapes."
    ],
    [
     "detail-topo",
@@ -404,19 +404,35 @@
    ],
    [
     "detail-annotated",
-    "Kettle Creek uplands · From the junction, follow the orange branch to the short secondary rib and down the longer axis. The blue trace runs in falling ground, where the contour bends point uphill. The wider contour band deserves a profile check before calling it a bench."
+    "Kettle Creek uplands · Follow the shaded body from the junction to the tip. Gold isolates the smaller rib. Read the brown contours across the orange side slope into the blue draw."
    ]
   ]
  ]
 ];
+ const concepts={
+  'cover-funnels':[['concept','Find the strip that remains covered between open areas. Trace a second route before calling the strip a funnel.']],
+  'ridge-lines':[['concept','Read across high ground. A ridge crest has lower ground on both sides.']],
+  'edges':[['concept','Look for a change in cover texture. A soft edge can be a band of shrubs rather than a sharp line.']],
+  'saddles':[['concept','Test four directions. Climb toward either high shoulder and drop toward either adjacent slope.']],
+  'points-and-spurs':[
+   ['concept','Follow the orange body downhill from its parent ridge. Higher values are above the point. The tip projects toward lower contours.'],
+   ['branches','Trace the orange primary branches back to the parent ridge. The short rib branches from a primary point, and the unshaded gap separates the fingers.'],
+   ['comparison','Both examples descend toward the bottom. Compare how the same contour levels bend downhill on the orange point and uphill in the blue draw.'],
+  ],
+ };
  root.keystoneTopoGuide=lessons.map(([title,keywords,sections,figures,sources])=>({
   title,keywords,sections,sources,
   figures:figures.map(index=>({caption:captions[index],svg:`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 204" width="360" height="204" role="img" aria-label="${captions[index]}" style="display:block;width:auto;max-width:100%;height:auto;margin:auto;border-radius:5px"><rect width="360" height="204" fill="#f4efe0"/><g stroke="#80512d" stroke-width="2.3" stroke-linejoin="round" fill="none" font-family="system-ui,sans-serif" font-size="13">${panels[index].join('')}</g></svg>`})),
  })).concat(terrainLessons.map(([title,slug,keywords,sections,plates])=>({
   title,keywords,sections,sources:[usgs,layers,naip,deer,adultMovement,excursions,mast,pressure,wind,pa],
+  concepts:concepts[slug].map(([view,caption])=>({
+   src:'field-guide-photos/terrain-'+slug+'-'+view+'.svg',
+   caption:'Concept diagram · '+caption,
+   conceptual:true,
+  })),
   figures:plates.map(([view,caption,aerial])=>({
    src:'field-guide-photos/terrain-'+slug+'-'+view+'.jpg',
    caption:caption+' '+(aerial?'USDA–FSA Aerial Photography Field Office, 2022 NAIP via PASDA, with USGS 3DEP contours.':'USGS 3DEP bare-earth elevation.'),
-  })),
+  })).concat(slug==='points-and-spurs'?[{src:'field-guide-photos/terrain-points-and-spurs-profiles.jpg',caption:'Kettle Creek uplands · USGS 3DEP cross-section and downhill profile. The first transect crosses the point crest and falls into the draw; the second follows the point toward its nose.'}]:[]),
  })));
 })(globalThis);

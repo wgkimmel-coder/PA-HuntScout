@@ -11,7 +11,7 @@ const guides=[
  {title:'Whitetail Research',file:'whitetail-research',count:10},
  {title:'Reading Topographic Maps',file:'reading-topographic-maps',count:12},
 ];
-const mime={'.html':'text/html','.js':'text/javascript','.css':'text/css','.jpg':'image/jpeg','.webp':'image/webp','.png':'image/png'};
+const mime={'.html':'text/html','.js':'text/javascript','.css':'text/css','.jpg':'image/jpeg','.webp':'image/webp','.png':'image/png','.svg':'image/svg+xml'};
 const escape=value=>value.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
 const printStyles=`
  body{margin:0;color:#20251f;background:#fff;font:10.5pt/1.35 Arial,sans-serif}
@@ -57,18 +57,19 @@ async function readProfiles(page,{title,count}){
    }
    const figures=[...copy.querySelectorAll('figure:has(img)')];
    if(figures.length&&figures.every(figure=>figure.classList.contains('guide-terrain-photo'))){
-    const plates=figures.map(figure=>{
+    const conceptual=[],plates=[];
+    for(const figure of figures){
      figure.querySelector('a').remove();
      figure.remove();
-     return figure.outerHTML;
-    });
+     (figure.classList.contains('guide-terrain-concept')?conceptual:plates).push(figure.outerHTML);
+    }
     const sections=[...copy.querySelectorAll('.guide-terrain-section')];
     const chapterPages=[];
     for(let i=0;i<sections.length;i+=4)
      chapterPages.push(sections.slice(i,i+4).map(section=>section.outerHTML).join(''));
     const sources=copy.querySelector('ul').outerHTML;
     chapterPages[chapterPages.length-1]+='<h3>Sources</h3>'+sources;
-    return {content:chapterPages[0],continuation:chapterPages.slice(1),plates};
+    return {content:chapterPages[0],continuation:chapterPages.slice(1),plates,conceptual};
    }
    const gallery=document.createElement('div');
    gallery.className='photos';
@@ -92,9 +93,13 @@ async function readProfiles(page,{title,count}){
 async function writeGuide(page,directory,guide,profiles){
  const entries=[],sheets=[];
  let pageNumber=2;
- for(const [i,{name,content,continuation=[],plates=[]}] of profiles.entries()){
+ for(const [i,{name,content,continuation=[],plates=[],conceptual=[]}] of profiles.entries()){
   entries.push(`<li><a href="#profile-${i}">${escape(name)} <span>${pageNumber}</span></a></li>`);
-  sheets.push(`<article class="sheet" id="profile-${i}"><h2>${escape(name)}</h2>${content}</article>`);
+  for(const [index,diagram] of conceptual.entries()){
+   sheets.push(`<article class="sheet terrain-plate"${index===0?' id="profile-'+i+'"':''}><h2>${escape(name)} · Concept ${index+1}</h2>${diagram}</article>`);
+   pageNumber++;
+  }
+  sheets.push(`<article class="sheet"${conceptual.length?'':' id="profile-'+i+'"'}><h2>${escape(name)}</h2>${content}</article>`);
   pageNumber++;
   for(const part of continuation){
    sheets.push(`<article class="sheet"><h2>${escape(name)} · continued</h2>${part}</article>`);

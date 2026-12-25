@@ -4061,10 +4061,12 @@ test('topographic guide preserves seven lessons and adds five illustrated terrai
   const reader=guide.locator('#guideReader');
   await expect(reader.locator('.guide-terrain-section').first()).toBeVisible();
   const maps=reader.locator('figure.guide-terrain-photo');
-  await expect(maps).toHaveCount(title==='Points and Spurs'?6:4);
-  await maps.first().scrollIntoViewIfNeeded();
-  await expect.poll(()=>maps.first().locator('img').evaluate(img=>img.naturalWidth)).toBeGreaterThan(1500);
-  await expect(maps.first().getByRole('link',{name:'Open full-size image'})).toHaveAttribute('href',/field-guide-photos\/terrain-.*-topo\.jpg/);
+  await expect(maps.first()).toHaveClass(/guide-terrain-concept/);
+  const firstMap=maps.filter({hasNot: page.locator('img[src$=".svg"]')}).first();
+  await expect(maps).toHaveCount(title==='Points and Spurs'?10:5);
+  await firstMap.scrollIntoViewIfNeeded();
+  await expect.poll(()=>firstMap.locator('img').evaluate(img=>img.naturalWidth)).toBeGreaterThan(1500);
+  await expect(firstMap.getByRole('link',{name:'Open full-size image'})).toHaveAttribute('href',/field-guide-photos\/terrain-.*-topo\.jpg/);
   await guideBack(page).click();
  }
  await guideBack(page).click();
