@@ -2282,7 +2282,7 @@ test('DCNR campsite rendering recovers from a temporary server response',async({
       if(requests===1)return route.fulfill({status:503,body:'Temporarily unavailable'});
       expect(url.searchParams.get('where')).toBe("ShowOnPublicMap='Yes' AND Type='Motorized'");
       return route.fulfill({json:collection([feature('Point',[-78.15182,41.1991],{
-        Name:'Fixture campsite',Type:'Motorized',Permit:'Yes',LastEditedDate:'2022.12.20 07:33',ShowOnPublicMap:'Yes',
+        OBJECTID:1,Name:'Fixture campsite',Type:'Motorized',Permit:'Yes',LastEditedDate:'2022.12.20 07:33',ShowOnPublicMap:'Yes',
       })])});
     }
     return route.fulfill({json:collection([])});
@@ -2297,6 +2297,39 @@ test('DCNR campsite rendering recovers from a temporary server response',async({
   const popup=page.locator('.leaflet-popup');
   await expect(popup).toContainText('Map permit field: Yes');
   await expect(popup).toContainText('Site record last edited 2022-12-20');
+  expect(errors).toEqual([]);
+});
+
+test('primitive campsite layer reads subsequent pages and includes public camping areas at overview zoom',async({page})=>{
+  const offsets=[];
+  const errors=await setup(page,(route,url)=>{
+    if(!url.pathname.endsWith('/Camping/MapServer/0/query'))return route.fulfill({json:collection([])});
+    const query=url.searchParams;
+    expect(query.get('where')).toContain("ShowOnPublicMap='Yes'");
+    expect(query.get('where')).toContain("'Camping Area'");
+    expect(query.get('orderByFields')).toBe('OBJECTID ASC');
+    expect(query.get('resultRecordCount')).toBe('200');
+    const offset=Number(query.get('resultOffset'));
+    offsets.push(offset);
+    const data=collection([feature('Point',offset?[-78.87,41.55]:[-78.82,41.56],{
+      OBJECTID:offset?201:1,Name:offset?'Fixture area':'Fixture trail site',ShowOnPublicMap:'Yes',
+      Type:offset?'Camping Area':'Primitive',Permit:'Yes',ParkRes_ParkID:'123',ParkRes_SiteID:'345',
+    })]);
+    if(!offset)data.properties={exceededTransferLimit:true};
+    return route.fulfill({json:data});
+  });
+  await page.goto(preview);
+  await page.evaluate(()=>map.setView([41.55,-78.87],9,{animate:false}));
+  await toggleLayer(page,'DCNR designated primitive sites');
+  const markers=page.locator('svg path[fill="#9ed9ee"]');
+  await expect(markers).toHaveCount(2);
+  expect(offsets.slice(0,2)).toEqual([0,200]);
+  await page.evaluate(()=>{
+    const area=overlayChoices['DCNR designated primitive sites'].getLayers().find(x=>x.feature.properties.OBJECTID===201);
+    area.fire('click',{latlng:area.getLatLng()});
+  });
+  await expect(page.locator('.leaflet-popup')).toContainText('Camping Area');
+  await expect(page.locator('.leaflet-popup')).toContainText('reservation inventory');
   expect(errors).toEqual([]);
 });
 
