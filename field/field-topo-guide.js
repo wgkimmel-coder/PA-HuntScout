@@ -336,7 +336,7 @@
  [
   "Points and Spurs",
   "points-and-spurs",
-  "nose spur ridge point lobe valley outlook secondary primary downhill hollows bench Kettle Creek",
+  "nose spur ridge point lobe valley outlook secondary primary downhill hollows bench Weiser Slate Run",
   [
    [
     "Name the spine, junction and nose",
@@ -352,7 +352,7 @@
    ],
    [
     "Read the overview, then the close-up",
-    "Start with the forested Kettle Creek overview and follow the annotated divide through its junctions. Trace the long branch and short rib from their uphill connections to their tips. Compare each side slope against the adjacent draw. The Kettle Creek example is from the Appalachian Plateau. Its branching contour pattern is especially clear and the same interpretation applies in Ridge and Valley hollows. In the close-up, look for the tightly spaced part of the nose and the wider band where the slope eases. A local widening can mark a gradual shoulder or a shelf. A bench requires evidence of a sidehill shelf with steeper terrain above and below. Check a cross-slope elevation profile and compare across the wider band before calling it a bench."
+    "Begin on the clean Weiser-area map. Start on the high ground in the southwest and follow the long ridge northeast until the nested contours round over the nose. Check the lower ground on each side. Then compare the Slate Run uplands, where shorter fingers project east from a shared shoulder. Use the contour bends to distinguish each finger from the draw between them. Compare the tightly spaced lines on the nose and side slopes with wider spacing on gentler ground. A local widening can mark a gradual shoulder or a shelf. A bench requires evidence of a sidehill shelf with steeper terrain above and below. Check a cross-slope elevation profile and compare across the wider band before calling it a bench."
    ],
    [
     "Use imagery to check what topography cannot tell you",
@@ -382,29 +382,29 @@
   [
    [
     "topo",
-    "Kettle Creek uplands · Start at the shared high ground across the top. Look for long high fingers projecting downhill, divided by hollows whose contours bend the opposite way."
+    "Weiser area · Start at the 1,440-foot contour near the southwest ridge. Follow the high ground northeast until the 1,260- and 1,080-foot contours wrap around the projecting nose. Lower ground surrounds the tip."
    ],
    [
     "hybrid",
-    "Kettle Creek uplands · Same extent and 60-foot contours over 2022 aerial photography. Continuous forest makes it possible to compare the branches without a town or broad valley taking over the view.",
+    "Weiser area · Same extent, scale, north orientation and 60-foot contours over 2022 aerial photography. Find the rounded nose from the contour loops before looking at the forest texture.",
     true
    ],
    [
     "annotated",
-    "Kettle Creek uplands · Gold shades the parent ridge. Orange highlights the projecting point bodies; blue shades the hollow between them. Compare the brown contour bends against both shapes."
+    "Weiser area · Read the parent ridge, point nose, adjacent hollow and steep flank in that order. The callouts mark features. Contour values show the downhill direction toward the northeast."
    ],
    [
     "detail-topo",
-    "Kettle Creek uplands · Close-up with 40-foot contours. Read the repeated downhill lobes of the central finger and compare them with upstream-facing bends in the hollow to its east."
+    "Slate Run uplands · Two shorter fingers project east from the high ground on the left. Look for contour lobes pointing toward the lower valley, then pick out the reverse bends in the draw between the fingers."
    ],
    [
     "detail-hybrid",
-    "Kettle Creek uplands · The exact close-up extent over aerial imagery. Canopy texture helps locate openings to inspect. Use the contour values to identify the branch and determine downhill direction.",
+    "Slate Run uplands · Same extent and 60-foot contours over 2022 aerial photography. Use the contour shapes to locate both fingers; the aerial background adds cover context.",
     true
    ],
    [
     "detail-annotated",
-    "Kettle Creek uplands · Follow the shaded body from the junction to the tip. Gold isolates the smaller rib. Read the brown contours across the orange side slope into the blue draw."
+    "Slate Run uplands · Both fingers connect to higher ground on the west side. Compare the east-facing noses with the west-facing contour bends of the intervening draw."
    ]
   ]
  ]
@@ -433,6 +433,6 @@
   figures:plates.map(([view,caption,aerial])=>({
    src:'field-guide-photos/terrain-'+slug+'-'+view+'.jpg',
    caption:caption+' '+(aerial?'USDA–FSA Aerial Photography Field Office, 2022 NAIP via PASDA, with USGS 3DEP contours.':'USGS 3DEP bare-earth elevation.'),
-  })).concat(slug==='points-and-spurs'?[{src:'field-guide-photos/terrain-points-and-spurs-profiles.jpg',caption:'Kettle Creek uplands · USGS 3DEP cross-section and downhill profile. The first transect crosses the point crest and falls into the draw; the second follows the point toward its nose.'}]:[]),
+  })).concat(slug==='points-and-spurs'?[{src:'field-guide-photos/terrain-points-and-spurs-profiles.jpg',caption:'Weiser area · Measured USGS 3DEP profiles. The upper transect follows the ridge past the nose into lower ground. The lower transect crosses the high finger between two lower hollows.'}]:[]),
  })));
 })(globalThis);
