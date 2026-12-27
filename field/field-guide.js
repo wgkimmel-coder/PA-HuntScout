@@ -1003,8 +1003,35 @@
     }
     return panel;
    });
+  const scoutingChecks=[
+   ['Fresh deer sign','Record tracks, beds, trails, rubs and scrapes with dates and evidence of freshness. Return after rain or snow to check repeated use.'],
+   ['Available food','Check current acorn drop, reachable browse and crop condition. Use Mature Oak Stands to choose places to inspect for mast.'],
+   ['Security and bedding cover','Check screening at deer height, wind exposure and escape cover. Give occupied or recently used bedding areas room.'],
+   ['Terrain and travel corridors','Trace ridges, points, benches, saddles and edges into their surroundings. Check alternative paths for tracks and obstacles.'],
+   ['Hunting pressure','Record hunters seen or heard, vehicles, occupied stands and other observed evidence in the Journal with the date and time.'],
+   ['Wind and thermals','Check forecast winds, then verify airflow along the approach and at observation height. Recheck when sunlight, cloud or wind shifts.'],
+   ['Entry and exit','Confirm permission, parking, gates and closures. Walk the route where lawful, checking steep grades, stream crossings and the return in low light.'],
+   ['Seasonal considerations','Recheck food, leaf cover, breeding activity and snow. A useful route in early season can change by winter.'],
+   ['Alternate locations','Identify another lawful location and approach for changing conditions. Compare fresh evidence and record quiet visits as well as sightings.'],
+  ];
+  const scoutingChecklist=article('Research-Based Scouting Checklist',scoutingChecks.flat().join(' '),()=>{
+   const panel=document.createElement('section');
+   const intro=document.createElement('p');
+   intro.textContent='Use these checks to plan a field visit and record what you actually observe.';
+   panel.append(intro);
+   for(const [title,description] of scoutingChecks){
+    const label=document.createElement('label'),check=document.createElement('input');
+    const detail=document.createElement('p');
+    check.type='checkbox';
+    label.append(check,' '+title);
+    detail.textContent=description;
+    panel.append(label,detail);
+   }
+   panel.append(officialLink('Penn State Extension · Deer and Forest Research','https://extension.psu.edu/deer-and-forest-research'));
+   return panel;
+  });
   const whitetailResearch={title:'Whitetail Research',icon:'🦌',tone:'bark',
-   children:[whitetailQuickReference,...keystoneWhitetailResearch.map(topic=>article(topic.title,topic.keywords,()=>{
+   children:[whitetailQuickReference,scoutingChecklist,...keystoneWhitetailResearch.map(topic=>article(topic.title,topic.keywords,()=>{
     const panel=document.createElement('section');
     panel.append(fieldList([
      ['Research findings',topic.findings],['Pennsylvania mountain application',topic.application],
