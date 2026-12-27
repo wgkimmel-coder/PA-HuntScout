@@ -4090,7 +4090,7 @@ test('Whitetail Research opens the quick reference and all ten sourced articles 
  await guideTopic(page,'Whitetail Research');
  const rows=guideRows(page).getByRole('button');
  const quick='Whitetail Research — Quick Reference';
- await expect(rows).toHaveCount(11);
+ await expect(rows).toHaveCount(12);
  await expect(rows.first()).toHaveAccessibleName(quick);
  await rows.first().click();
  const sections=guide.locator('#guideReader .guide-whitetail-quick details');
@@ -4108,7 +4108,14 @@ test('Whitetail Research opens the quick reference and all ten sourced articles 
   await summary.click();
  }
  await guideBack(page).click();
- for(let i=1;i<11;i++){
+  await expect(rows.nth(1)).toHaveAccessibleName('Research-Based Scouting Checklist');
+ await rows.nth(1).click();
+ await expect(guide.locator('#guideReader').getByRole('checkbox')).toHaveCount(9);
+ await guide.getByRole('checkbox',{name:'Fresh deer sign'}).check();
+ await expect(guide.getByRole('checkbox',{name:'Fresh deer sign'})).toBeChecked();
+ await expect(guide.locator('#guideReader')).toContainText('other observed evidence');
+ await guideBack(page).click();
+ for(let i=2;i<12;i++){
   await rows.nth(i).click();
   const reader=guide.locator('#guideReader');
   for(const label of ['Research findings','Pennsylvania mountain application','Field considerations','Research limitations'])

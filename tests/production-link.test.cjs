@@ -9,7 +9,7 @@ const sosScript=readFileSync(require('node:path').join(__dirname,'../field-sos.j
 const flush=()=>new Promise(resolve=>setImmediate(resolve));
 function device(cloud=new Map()){
  const ui=new Map(),events=new Map(),store=new Map(),downloads=[];
- const initial={properties:['Home'],points:[{name:'Oak',lat:40,lon:-76}],logs:[{note:'Old journal'}]};
+ const initial={properties:['Home'],points:[{name:'Oak',lat:40,lon:-76,waypointObservationId:'fixture-link'}],logs:[{note:'Old journal'},{kind:'Mast',mastAbundance:'Low',mastSpecies:'White oak',date:'2026-10-01',waypointObservationId:'fixture-link'}]};
  const context={
   data:structuredClone(initial),storage:true,navigator:{onLine:true},document:{visibilityState:'visible'},
   $:id=>{if(!ui.has(id))ui.set(id,{parentElement:{},replaceChildren(){}});return ui.get(id)},
@@ -47,11 +47,11 @@ test('legacy records require one link and survive automatic offline and reconnec
  c.navigator.onLine=false;
  c.data.logs.push({note:'Offline edit'});
  c.persist();await c.pending();
- assert.equal(JSON.parse(d.store.get('pahuntscout1')).logs.length,2);
- assert.equal(d.cloud.get('A').payload.logs.length,1);
+ assert.equal(JSON.parse(d.store.get('pahuntscout1')).logs.length,3);
+ assert.equal(d.cloud.get('A').payload.logs.length,2);
  c.navigator.onLine=true;
  await d.events.get('online')();
- assert.equal(d.cloud.get('A').payload.logs.length,2);
+ assert.equal(d.cloud.get('A').payload.logs.length,3);
  d.signIn('B');
  c.$('syncEnable').onclick();await flush();
  assert.equal(d.cloud.has('B'),false);
@@ -65,9 +65,9 @@ test('a newer cloud revision and local edits produce a conflict with both copies
  c.data.logs.push({note:'Local edit'});c.persist();await c.pending();
  assert.match(c.message,/Records conflict/);
  assert.deepEqual(d.cloud.get('A'),{revision:2,payload:remote});
- assert.equal(JSON.parse(d.store.get('pahuntscout1')).logs[1].note,'Local edit');
+ assert.equal(JSON.parse(d.store.get('pahuntscout1')).logs.at(-1).note,'Local edit');
  c.$('syncCloud').onclick();await flush();
- assert.equal(JSON.parse(d.downloads.at(-1).payload).logs[1].note,'Local edit');
+ assert.equal(JSON.parse(d.downloads.at(-1).payload).logs.at(-1).note,'Local edit');
  assert.deepEqual(JSON.parse(d.store.get('pahuntscout1')),remote);
 });
 

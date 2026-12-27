@@ -2121,6 +2121,13 @@ const overlayChoices={
  'DCNR designated motorized campsites':officialCampsiteLayer(true,'#ffbe71'),
  'DCNR designated primitive sites':officialCampsiteLayer(false,'#9ed9ee'),
  'USGS land cover (2021)':landCover,
+ 'Mature Oak Stands':vectorOverlay([[habitatSource,[3]]],'#b69b58','Mature Oak Stands',{
+  minZoom:12,fields:['OBJECTID','Habitat_Type'],maxBytes:2_000_000,maxFeatures:350,
+  coverageNote:' DCNR mapped Pennsylvania State Forest stands only. Potential mast habitat. Check acorn production on site.',
+  details:properties=>featureDetails('Mature Oak Stands',
+   [properties?.Habitat_Type,'Mapped Pennsylvania State Forest stands only. Potential mast habitat. Verify current acorn production and access on site.','June 2024 export reference. DCNR metadata revised September 2025. Individual survey dates and positional accuracy are unspecified.'].filter(Boolean).join(' · '),
+   'DCNR dataset and use limitations','https://www.arcgis.com/home/item.html?id=6ab37719c5224025ac0758d24a4cc3ce'),
+ }),
  'State Forest openings':vectorOverlay([['https://www.gis.dcnr.pa.gov/agsprod/rest/services/BOF/HuntStateForest/MapServer',[4]]],
   '#d1a54a','DCNR State Forest openings',{minZoom:12,fields:['Habitat_Type'],
   details:()=>featureDetails('State Forest opening',
@@ -2298,7 +2305,7 @@ keystoneFieldLayout.groupLayers(map,layersContainer,{
  Hunting:['Timber Harvest','Remoteness','Hunter Access','PA State Game Lands','PA State Forests','DCNR State Forest trails and access','PA Wildlife Management Units','PGC parking and gates','PGC roads and trails (preview)','PGC pheasant allocation sites'],
  Fishing:['Stream Conditions','Trout — stocked waters','Trout — stocked sections','PFBC Best Fishing Waters','Trout — Class A wild streams','Trout — natural reproduction','Trout — wilderness streams','Fishing and boating access','Fishing special regulations'],
  'Outdoor Attractions':Object.keys(attractions),
- Habitat:['Wildlife Habitat','USGS land cover (2021)','State Forest openings','PGC ponds and wetlands (preview)'],
+ Habitat:['Wildlife Habitat','USGS land cover (2021)','Mature Oak Stands','State Forest openings','PGC ponds and wetlands (preview)'],
  'Motorized Recreation and Camping':['DCNR deer-season access roads','USFS full-size vehicle roads','USFS designated ATV trails',roadsideCampLabel,'DCNR designated primitive sites']
 },{'Historical Imagery':historicalImagery.settings,'Timber Harvest':timberHarvest.settings,'Remoteness':remoteness.settings,'Hunter Access':hunterAccess.legend,'Wildlife Habitat':wildlifeHabitat.settings,'Slope Aspect':slopeAspect.settings,'Slope Angle':terrainOption});
 // Prevent quick successive menu taps from reaching Leaflet's double-tap zoom handler.

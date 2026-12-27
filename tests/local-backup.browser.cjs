@@ -51,7 +51,7 @@ async function check(browser,mobile){
   const frame=await page.locator('#sharedMap').elementHandle();
   await (await frame.contentFrame()).evaluate(async()=>{
    const prefix=location.pathname.replace(/[^/]+$/,'');
-   localStorage.setItem('pahuntscout1',JSON.stringify({points:[{name:'Backup waypoint',lat:40.6,lon:-76.4}],logs:[{notes:'Original journal'}],properties:['Original property']}));
+   localStorage.setItem('pahuntscout1',JSON.stringify({points:[{name:'Backup waypoint',lat:40.6,lon:-76.4,waypointObservationId:'test-link'}],logs:[{notes:'Original journal',kind:'Mast',mastAbundance:'Moderate',mastSpecies:'White oak',waypointObservationId:'test-link'}],properties:['Original property']}));
    const track={id:'existing-track',name:'Backup trail',visible:true,segments:[[[40.6,-76.4],[40.61,-76.4]]],distance:1110,duration:84000};
    localStorage.setItem('keystone-recorded-tracks-v1:'+prefix,JSON.stringify({draft:null,tracks:[track]}));
    const feature={type:'Feature',geometry:{type:'Point',coordinates:[-76.4,40.6]},properties:{name:'Imported location',description:'Original description'}};
@@ -170,6 +170,9 @@ async function check(browser,mobile){
    JSON.parse(localStorage.getItem('keystone-sos-settings-v1')).name,
   ]);
   assert.deepEqual(local,['Backup waypoint','Backup trail','Imported location','Emergency contact fixture']);
+  const restoredRecords=await page.evaluate(()=>JSON.parse(localStorage.pahuntscout1));
+  assert.equal(restoredRecords.logs[0].waypointObservationId,restoredRecords.points[0].waypointObservationId);
+  assert.equal(restoredRecords.logs[0].mastAbundance,'Moderate');
   assert.deepEqual(await page.evaluate(()=>JSON.parse(localStorage.getItem('keystone-sos-settings-v1')).phones),
    ['2025550100','2025550101']);
   await map.getByText('Backup & Restore',{exact:true}).click();
