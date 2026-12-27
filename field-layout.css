@@ -350,6 +350,8 @@ dialog form{float:right;margin-left:5px}
 #guideReader dt{font-weight:700}
 #guideReader dd{margin:0 0 10px}
 #guideReader a{color:var(--accent)}
+#guideReader .guide-whitetail-quick details{border-bottom:1px solid currentColor}
+#guideReader .guide-whitetail-quick summary{cursor:pointer;padding:.65rem 0;min-height:44px;font-weight:700}
 #guideReader pre{margin:0 0 4px}
 #guideReader .guideHuntingHoursToday{
  background:#31412f;border-inline-start:4px solid var(--accent);padding:8px 10px;margin-block:10px;

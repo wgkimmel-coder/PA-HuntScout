@@ -4082,15 +4082,33 @@ test('Terrain Visibility renders downloaded terrain and supports height, radius 
  expect(await page.evaluate(()=>measuring)).toBe(false);
 });
 
-test('Whitetail Research opens ten sourced articles and searches by field topics',async({page})=>{
+test('Whitetail Research opens the quick reference and all ten sourced articles and searches their topics',async({page})=>{
  await setup(page,route=>route.abort());
  await page.goto(preview);
  await openGuide(page);
  const guide=page.locator('#fieldGuide');
  await guideTopic(page,'Whitetail Research');
  const rows=guideRows(page).getByRole('button');
- await expect(rows).toHaveCount(10);
- for(let i=0;i<10;i++){
+ const quick='Whitetail Research — Quick Reference';
+ await expect(rows).toHaveCount(11);
+ await expect(rows.first()).toHaveAccessibleName(quick);
+ await rows.first().click();
+ const sections=guide.locator('#guideReader .guide-whitetail-quick details');
+ await expect(sections).toHaveCount(12);
+ await expect(guide.locator('#guideReader details[open]')).toHaveCount(0);
+ const labels=['Bedding','Feeding','Movement','Terrain','Rut','Hunting pressure','Wind and thermals',
+  'Weather','Moon phases','Seasonal behavior','Scouting','Mature bucks'];
+ for(const [i,label] of labels.entries()){
+  const section=sections.nth(i),summary=section.locator('summary');
+  await expect(summary).toHaveText(label);
+  await summary.click();
+  for(const name of ['What the research shows','Why it matters','In the field','Common misconceptions'])
+   await expect(section.getByText(name,{exact:true})).toBeVisible();
+  await expect(section.getByRole('link').first()).toHaveAttribute('href',/^https:\/\//);
+  await summary.click();
+ }
+ await guideBack(page).click();
+ for(let i=1;i<11;i++){
   await rows.nth(i).click();
   const reader=guide.locator('#guideReader');
   for(const label of ['Research findings','Pennsylvania mountain application','Field considerations','Research limitations'])
@@ -4101,6 +4119,7 @@ test('Whitetail Research opens ten sourced articles and searches by field topics
  await guideBack(page).click();
  await guide.getByRole('button',{name:'Search field guide'}).click();
  await guide.getByRole('searchbox',{name:'Search field guide'}).fill('downslope');
+ await expect(guideRows(page).getByRole('button',{name:quick,exact:true})).toBeVisible();
  await expect(rows.getByText('Cover Funnels',{exact:true})).toBeVisible();
  await rows.getByText('Wind, thermals and scent',{exact:true}).click();
  await expect(guide.locator('#guidePageTitle')).toHaveText('Wind, thermals and scent');
