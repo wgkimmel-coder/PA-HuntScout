@@ -1,5 +1,24 @@
 # Keystone Fieldcraft development report
 
+## Production 1.3.76 · Greenland Tract and designated campsite coverage
+
+On 1.3.75 all four Greenland Tract points rendered at zoom 9 under the Motorized layer. The state GIS labels all four Motorized and the old popup repeated that broad category. The reservation inventory describes G001 and G003 as Roadside and G002 and G004 as Roadside Hike-in. The primitive layer filtered all four out because none has a primitive GIS type. The renamed **DCNR roadside & hike-in campsites** toggle keeps the existing saved layer key and zoom threshold. Its popups show the documented subtype and link to the individual booking page. The primitive layer points users to the roadside toggle for hike-in sites. Existing roadside permit and reservation guidance remains in effect. [DCNR Camping GIS](https://www.gis.dcnr.pa.gov/agsprod/rest/services/BOF/Camping/MapServer/0) · [Weiser booking inventory](https://pennsylvaniastateparks.reserveamerica.com/camping/weiser-state-forest/r/campgroundDetails.do?contractCode=PA&parkId=880253)
+
+| Site | Official type | Reservation facility GPS | Map coordinates from DCNR GIS |
+| --- | --- | --- | --- |
+| G001 | Roadside | 40.57067080, −76.59110850 | 40.57067894, −76.59111077 |
+| G002 | Roadside Hike-in | 40.56180333, −76.61891854 | 40.56181146, −76.61892081 |
+| G003 | Roadside | 40.55868120, −76.61117204 | 40.55868933, −76.61117430 |
+| G004 | Roadside Hike-in | 40.56121959, −76.59316635 | 40.56122772, −76.59316861 |
+
+Compared 801 public GIS features with 634 classified reservation listings across the 18 inventories referenced by the GIS. The popup lookup includes 475 Roadside, 96 Roadside Hike-in and 63 State Forest Equestrian listings. Of those, 13 had missing or different GIS booking IDs and matched official site coordinates within one meter. Added 14 GPS points absent from the public GIS inventory, ten in Buchanan, three in Tioga and one in Rothrock. Nearby sites remain separate. The Tioga and Susquehannock booking filters advertised eight additional listings the paged audit did not return. GIS records without a verified subtype keep the broad source classification. Sites without reliable published coordinates, dispersed camping, physical access and closures remain outside the verified coverage.
+
+The staged and public builds rendered all four Greenland GIS points and opened their visible popups and booking links in desktop Chromium and on modern and legacy Android-compatible Chromium profiles. Public mobile checks confirmed loaded USGS topo tiles and the primitive layer status directing users to the correct toggle. The legacy profile disabled the newer AbortSignal APIs. The staged Buchanan site SH010 rendered and opened at zoom 16 on all three profiles. The staged Rothrock 004 site rendered and opened in the modern Android profile. An overview attempt at Buchanan had overlapping touch targets. Zooming in separated the tap targets. No physical handset or campsite visit was performed.
+
+All 91 unit checks and six focused browser checks passed. The live provider contract probe passed 33 of 46 checks through the environment proxy, including DCNR campsites and the primary PASDA fishing service. The 13 PASDA fishing fallback checks returned the provider’s “service not started” error. The first broad browser run placed generated fixtures outside the server root and produced false missing-file failures. The corrected local browser run serves fixtures from the repository. Hosted source checks also ran against the campsite change.
+
+Production HTML, versioned map and worker matched the staged 1.3.76 release. Source `fba20cc`, production `05bc80a`, rollback `rollback-before-greenland-campsite-correction` at 1.3.75 `351f4f4`. No user records or production settings were modified. [Production](https://keystonefieldcraft.com/) · [Pages workflow](https://github.com/wgkimmel-coder/PA-HuntScout/actions/runs/52033972565) · [Rollback](https://github.com/wgkimmel-coder/PA-HuntScout/tree/rollback-before-greenland-campsite-correction)
+
 ## Production 1.3.75 · DCNR primitive campsite coverage
 
 The previous layer excluded DCNR’s public Camping Area category and hid all campsite markers below zoom 12. The live Designated Campsites inventory had 801 public points. These included 726 Motorized, 36 Primitive, 35 Primitive (Water Trail), three Primitive (Trail Shelter), and one Camping Area. The extra category restores Horsey Hilton 001 in Susquehannock. Public points now appear from zoom 9. Queries use ordered 200-record pages and mark incomplete coverage if ArcGIS repeats a page or exceeds the bounded retrieval limit. A statewide live Motorized query returned 200, 200, 200 and 126 points. The old 1,000-feature service cap was not the cause of missing markers in the audited inventory. [DCNR public GIS](https://www.gis.dcnr.pa.gov/agsprod/rest/services/BOF/Camping/MapServer/0) · [DCNR camping viewer](https://maps.dcnr.pa.gov/bof/camping/)
