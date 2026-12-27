@@ -2,6 +2,7 @@
 const { chromium, devices, expect }=require('@playwright/test');
 const { readFile }=require('node:fs/promises');
 const assert=require('node:assert/strict');
+const {crc32}=require('node:zlib');
 
 const url=new URL(process.env.KEYSTONE_BACKUP_TEST_URL);
 assert(['127.0.0.1','localhost'].includes(url.hostname),'Use an isolated loopback production build.');
@@ -55,7 +56,7 @@ async function check(browser,mobile){
    localStorage.setItem('keystone-recorded-tracks-v1:'+prefix,JSON.stringify({draft:null,tracks:[track]}));
    const feature={type:'Feature',geometry:{type:'Point',coordinates:[-76.4,40.6]},properties:{name:'Imported location',description:'Original description'}};
    localStorage.setItem('keystone-kml-layers-v1:'+prefix,JSON.stringify([{id:'existing-layer',name:'Backup layer',visible:false,features:[feature]}]));
-   localStorage.setItem('keystone-sos-settings-v1',JSON.stringify({name:'Exclude this',phones:['2025550100']}));
+   localStorage.setItem('keystone-sos-settings-v1',JSON.stringify({name:'Emergency contact fixture',phones:['2025550100','2025550101']}));
    // Store a short valid PCM WAV through the pre-existing IndexedDB schema.
    const wav=new DataView(new ArrayBuffer(1644));
    for(const [offset,text] of [[0,'RIFF'],[8,'WAVE'],[12,'fmt '],[36,'data']]){
@@ -82,7 +83,16 @@ async function check(browser,mobile){
   await page.locator('#backupComplete').click();
   const download=await downloadEvent;
   const bytes=await readFile(await download.path());
-  assert(!bytes.includes('Exclude this'));
+  assert(bytes.includes('Emergency contact fixture'));
+  const manifestEnd=12+bytes.readUInt32BE(4);
+  const legacyManifest=JSON.parse(bytes.subarray(12,manifestEnd));
+  delete legacyManifest.local.sos;
+  const legacyJSON=Buffer.from(JSON.stringify(legacyManifest));
+  const legacyHeader=Buffer.from(bytes.subarray(0,12));
+  legacyHeader.writeUInt32BE(legacyJSON.length,4);
+  legacyHeader.writeUInt32BE(crc32(legacyJSON),8);
+  const legacyBackup={name:'legacy.kfb',mimeType:'application/octet-stream',
+   buffer:Buffer.concat([legacyHeader,legacyJSON,bytes.subarray(manifestEnd)])};
   const backup={name:'test.kfb',mimeType:'application/octet-stream',buffer:bytes};
   const restored=page.locator('#restoreComplete');
   await page.evaluate(async()=>{
@@ -159,7 +169,21 @@ async function check(browser,mobile){
    JSON.parse(localStorage.getItem('keystone-kml-layers-v1:/field/'))[0].features[0].properties.name,
    JSON.parse(localStorage.getItem('keystone-sos-settings-v1')).name,
   ]);
-  assert.deepEqual(local,['Backup waypoint','Backup trail','Imported location','Keep current']);
+  assert.deepEqual(local,['Backup waypoint','Backup trail','Imported location','Emergency contact fixture']);
+  assert.deepEqual(await page.evaluate(()=>JSON.parse(localStorage.getItem('keystone-sos-settings-v1')).phones),
+   ['2025550100','2025550101']);
+  await map.getByText('Backup & Restore',{exact:true}).click();
+  await map.locator('#backupSettingsOpen').click();
+  const legacyReload=page.waitForEvent('load');
+  page.once('dialog',async dialog=>{
+   assert(dialog.message().includes('Existing SOS settings will be kept'));
+   await dialog.accept();
+  });
+  await restored.setInputFiles(legacyBackup);
+  await legacyReload;
+  await openSettings();
+  assert.deepEqual(await page.evaluate(()=>JSON.parse(localStorage.getItem('keystone-sos-settings-v1')).phones),
+   ['2025550100','2025550101']);
   await map.locator('#mobileSettingsScreen .screenReturn button').click();
   const mapFrame=await (await page.locator('#sharedMap').elementHandle()).contentFrame();
   await mapFrame.evaluate(()=>{

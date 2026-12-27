@@ -5,6 +5,7 @@ const {runInNewContext}=require('node:vm');
 
 const html=readFileSync(require('node:path').join(__dirname,'../index.html'),'utf8');
 const code=html.slice(html.indexOf('const ownerKey='),html.indexOf('function action(id,fn)'));
+const sosScript=readFileSync(require('node:path').join(__dirname,'../field-sos.js'),'utf8');
 const flush=()=>new Promise(resolve=>setImmediate(resolve));
 function device(cloud=new Map()){
  const ui=new Map(),events=new Map(),store=new Map(),downloads=[];
@@ -28,12 +29,12 @@ function device(cloud=new Map()){
      const current=cloud.get(uid);
      if(operation==='update'&&current?.revision!==revision)return resolve({data:[]});
      if(operation==='insert'&&current)return resolve({error:Error('Conflict')});
-     const row={revision:patch.revision||1,payload:structuredClone(patch.payload)};
+     const row={revision:patch.revision||1,payload:structuredClone(patch.payload),sos_payload:structuredClone(patch.sos_payload)};
      cloud.set(uid,row);resolve({data:[{revision:row.revision}]});
     }};
   }},
  };
- runInNewContext('let user=null,busy=false,timer=null;\n'+code,context);
+ runInNewContext(sosScript+';window.keystoneSOS=keystoneSOS;let user=null,busy=false,timer=null;\n'+code,context);
  return {context,cloud,events,store,initial,downloads,signIn:id=>context.auth('SIGNED_IN',{user:{id}})};
 }
 test('legacy records require one link and survive automatic offline and reconnect sync',async()=>{
@@ -62,12 +63,12 @@ test('a newer cloud revision and local edits produce a conflict with both copies
  const remote={...d.initial,logs:[...d.initial.logs,{note:'Newer remote edit'}]};
  d.cloud.set('A',{revision:2,payload:remote});
  c.data.logs.push({note:'Local edit'});c.persist();await c.pending();
- assert.match(c.message,/Conflict/);
+ assert.match(c.message,/Records conflict/);
  assert.deepEqual(d.cloud.get('A'),{revision:2,payload:remote});
  assert.equal(JSON.parse(d.store.get('pahuntscout1')).logs[1].note,'Local edit');
  c.$('syncCloud').onclick();await flush();
  assert.equal(JSON.parse(d.downloads.at(-1).payload).logs[1].note,'Local edit');
- assert.deepEqual(c.data,remote);
+ assert.deepEqual(JSON.parse(d.store.get('pahuntscout1')),remote);
 });
 
 test('linked devices adopt deletions from newer revisions without resurrecting old records',async()=>{
@@ -75,7 +76,7 @@ test('linked devices adopt deletions from newer revisions without resurrecting o
  first.signIn('A');first.context.$('syncEnable').onclick();await flush();
  second.context.data={properties:[],points:[],logs:[]};
  second.signIn('A');second.context.$('syncEnable').onclick();await flush();
- assert.deepEqual(second.context.data,first.initial);
+ assert.deepEqual(JSON.parse(second.store.get('pahuntscout1')),first.initial);
  first.context.data.points=[];
  first.context.persist();await first.context.pending();
  await second.events.get('focus')();

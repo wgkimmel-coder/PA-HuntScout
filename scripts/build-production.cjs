@@ -4,7 +4,7 @@ const {createHash}=require('node:crypto');
 const {resolve,join}=require('node:path');
 
 const source=resolve(__dirname,'..');
-const appName='Keystone Fieldcraft',appVersion='1.3.75';
+const appName='Keystone Fieldcraft',appVersion='1.3.78';
 if(!process.argv[2])throw Error('Specify an empty production staging directory');
 const output=resolve(process.argv[2]);
 mkdirSync(output);
@@ -32,6 +32,7 @@ const html=original.replace('<html lang="en">','<html lang="en" data-production-
  .replaceAll('https://unpkg.com/leaflet@1.9.4/dist/leaflet.css','leaflet.css?v='+release)
  .replaceAll('https://unpkg.com/leaflet@1.9.4/dist/leaflet.js','leaflet.js?v='+release)
   .replace('src="journal-patterns.js"','src="journal-patterns.js?v='+release+'"')
+ .replace('src="field-sos.js"','src="field/field-sos.js?v='+release+'"')
  .replace('src="local-backup.js"','src="local-backup.js?v='+release+'"')
  .replace('<title>PA HuntScout</title>','<title>'+appName+' '+appVersion+'</title>')
  .replace('<h1>PA HuntScout</h1><div>Layer recovery · v1.2.7 beta</div>','<h1>'+appName+'</h1><div>Version '+appVersion+'</div>')

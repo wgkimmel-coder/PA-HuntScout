@@ -1,6 +1,29 @@
 (function(root){
  const settingsKey='keystone-sos-settings-v1';
  const holdTime=3000;
+ const empty=()=>({name:'',phones:[]});
+ const valid=value=>value!==null&&typeof value==='object'&&
+  (value.version===undefined||value.version===1)&&
+  typeof value.name==='string'&&value.name.length<=100&&Array.isArray(value.phones)&&value.phones.length<=86&&
+  value.phones.every(number=>typeof number==='string'&&/^\+?[0-9]{7,15}$/.test(number));
+ function syncValue(value){
+  if(value==null)return null;
+  if(!valid(value))throw Error('SOS settings are invalid. Review the saved contacts before syncing.');
+  if(value.version===undefined&&!value.name&&!value.phones.length)return null;
+  return {version:1,name:value.name,phones:[...value.phones]};
+ }
+ function read(){
+  return syncValue(JSON.parse(localStorage.getItem(settingsKey)));
+ }
+ const equal=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+ function compare(local,remote,base,choice){
+  // Missing fields belong to older or unconfigured devices. A saved empty list is an edit.
+  if(!local||!remote)return {value:local||remote||base};
+  if(equal(local,remote)||equal(remote,base))return {value:local};
+  if(equal(local,base))return {value:remote};
+  if(choice)return {value:choice==='cloud'?remote:local};
+  return {conflict:true};
+ }
  function initialize(gps){
   const get=id=>document.getElementById(id);
   const open=get('sosOpen'),screen=get('sosScreen'),message=get('sosMessage');
@@ -9,24 +32,41 @@
   const apple=/iPhone|iPad|iPod/.test(navigator.userAgent)||
    (navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
   const android=/Android/i.test(navigator.userAgent);
-  let settings={name:'',phones:[]};
-  try{
-   const stored=JSON.parse(localStorage.getItem(settingsKey));
-   if(typeof stored?.name==='string'&&Array.isArray(stored.phones))settings=stored;
-  }catch{}
-  name.value=settings.name;
-  phones.value=settings.phones.join('\n');
+  function getSettings(){
+   try{return read()||empty()}catch{return empty()}
+  }
+  let settings=getSettings(),formBaseline;
+  function fillSettings(){
+   name.value=settings.name;
+   phones.value=settings.phones.join('\n');
+   formBaseline=settings;
+  }
+  fillSettings();
+  root.addEventListener('storage',event=>{
+   if(event.key!==settingsKey&&event.key!==null)return;
+   const pristine=name.value===formBaseline.name&&phones.value===formBaseline.phones.join('\n');
+   settings=getSettings();
+   if(pristine)fillSettings();
+  });
   get('sosSave').onclick=()=>{
    const values=phones.value.split(/\r?\n/).map(value=>value.trim()).filter(Boolean);
    const numbers=values.map(value=>value.replace(/[ ().-]/g,''));
-   if(numbers.some(number=>!/^\+?[0-9]{7,15}$/.test(number))){
+   const next={version:1,name:name.value.trim(),phones:[...new Set(numbers)]};
+   if(!valid(next)){
     saveStatus.textContent='Enter one valid phone number per line. Include the country code when needed.';
     return;
    }
-   const next={name:name.value.trim(),phones:[...new Set(numbers)]};
    try{
+    const latest=getSettings();
+    if(!equal(latest,formBaseline)){
+     settings=latest;
+     fillSettings();
+     saveStatus.textContent='SOS settings changed on another device. Review the updated contacts before saving.';
+     return;
+    }
     localStorage.setItem(settingsKey,JSON.stringify(next));
     settings=next;
+    fillSettings();
     saveStatus.textContent='Saved on this device.';
    }catch{saveStatus.textContent='Browser storage is unavailable. The settings were not saved.'}
   };
@@ -81,6 +121,7 @@
    recipients.append(link);
   }
   function prepareMessage(test){
+   settings=getSettings();
    const request=++sequence;
    get('sosConfirm').hidden=true;
    get('sosMessagePanel').hidden=false;
@@ -134,5 +175,5 @@
    }
   };
  }
- root.keystoneSOS={initialize};
+ root.keystoneSOS={initialize,settingsKey,valid,read,syncValue,compare};
 })(globalThis);
