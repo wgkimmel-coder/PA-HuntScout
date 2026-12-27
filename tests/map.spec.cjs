@@ -2242,12 +2242,12 @@ test('official motorized routes and public campsites render with designation det
     ['DCNR deer-season access roads',41.32,-79.046,'stroke','#caacff','Published seasonal access'],
     ['USFS full-size vehicle roads',41.605,-79.0422,'stroke','#e2a35d',/vehicle|Truck/i],
     ['USFS designated ATV trails',41.5435,-78.97554,'stroke','#a9dd79','ATV'],
-    ['DCNR designated motorized campsites',41.1991,-78.15182,'fill','#ffbe71','Motorized'],
+    ['DCNR designated motorized campsites',41.1991,-78.15182,'fill','#ffbe71',/Roadside|Motorized|Equestrian/i],
     ['DCNR designated primitive sites',40.4391,-76.98328,'fill','#9ed9ee','Primitive'],
   ];
   for(const [name,lat,lng,attribute,color,detail] of cases){
     await page.evaluate(([lat,lng])=>map.setView([lat,lng],13,{animate:false}),[lat,lng]);
-    await toggleLayer(page,name);
+    await toggleLayer(page,name==='DCNR designated motorized campsites'?'DCNR roadside & hike-in campsites':name);
     await expect.poll(()=>page.locator('svg path['+attribute+'="'+color+'"]').evaluateAll(paths=>
       paths.some(path=>{
         const b=path.getBoundingClientRect(),m=document.getElementById('topo').getBoundingClientRect();
@@ -2289,7 +2289,7 @@ test('DCNR campsite rendering recovers from a temporary server response',async({
   });
   await page.goto(preview);
   await page.evaluate(()=>map.setView([41.1991,-78.15182],13,{animate:false}));
-  await toggleLayer(page,'DCNR designated motorized campsites');
+  await toggleLayer(page,'DCNR roadside & hike-in campsites');
   const campsite=page.locator('svg path[fill="#ffbe71"]');
   await expect(campsite).toBeInViewport();
   expect(requests).toBeGreaterThanOrEqual(2);
@@ -2297,6 +2297,38 @@ test('DCNR campsite rendering recovers from a temporary server response',async({
   const popup=page.locator('.leaflet-popup');
   await expect(popup).toContainText('Map permit field: Yes');
   await expect(popup).toContainText('Site record last edited 2022-12-20');
+  expect(errors).toEqual([]);
+});
+
+test('Greenland roadside and hike-in campsites show the official access type and booking link',async({page})=>{
+  const sites=[
+    ['G001',23651,-76.59111077,40.57067894,'Roadside'],
+    ['G002',23659,-76.61892081,40.56181146,'Roadside Hike-in'],
+    ['G003',23652,-76.61117430,40.55868933,'Roadside'],
+    ['G004',23660,-76.59316861,40.56122772,'Roadside Hike-in'],
+  ];
+  const errors=await setup(page,(route,url)=>{
+    const roadside=url.pathname.endsWith('/Camping/MapServer/0/query')&&url.searchParams.get('where').includes("Type='Motorized'");
+    return route.fulfill({json:collection(roadside?sites.map(([name,id,lon,lat],index)=>feature('Point',[lon,lat],{
+      OBJECTID:9000+index,Name:name,Type:'Motorized',ShowOnPublicMap:'Yes',
+      ParkResForestName:'weiser-state-forest',ParkRes_ParkID:'880253',ParkRes_SiteID:String(id),
+    })):[])});
+  });
+  await page.goto(preview);
+  await page.evaluate(()=>map.setView([40.565,-76.605],13,{animate:false}));
+  await toggleLayer(page,'DCNR roadside & hike-in campsites');
+  const pins=page.locator('svg path[fill="#ffbe71"]');
+  await expect(pins).toHaveCount(4);
+  for(const [name,id,,,type] of sites){
+    const pin=page.locator('svg path[fill="#ffbe71"]').nth(sites.findIndex(site=>site[0]===name));
+    await expect(pin).toBeInViewport();
+    await pin.click();
+    const popup=page.locator('.leaflet-popup').filter({hasText:name});
+    await expect(popup).toContainText(type+' · Weiser State Forest');
+    await expect(popup.getByRole('link',{name:'Official site reservations'})).toHaveAttribute('href',new RegExp('siteId='+id+'$'));
+    await popup.locator('.leaflet-popup-close-button').click();
+    await expect(popup).toHaveCount(0);
+  }
   expect(errors).toEqual([]);
 });
 
