@@ -1,5 +1,17 @@
 # Keystone Fieldcraft development report
 
+## Production 1.3.78 · Emergency SOS backup and cloud sync
+
+Complete Local Backup now includes the locally saved SOS name and emergency phone numbers. The app warns that the file is unencrypted and may contain personal contact information. Restoring an older backup that has no SOS settings preserves the current settings. Restoring a backup with SOS settings requires confirmation and shows how many numbers will replace the current list. Records-only JSON, GPX and manual cloud snapshots continue to exclude SOS.
+
+Linked devices sync SOS in the approved nullable `sync_heads.sos_payload` column. SOS has an independent conflict comparison and shares the existing atomic revision check and authenticated owner policies. A missing value is distinct from an intentionally cleared list. An old client’s records-only write leaves SOS intact. The local setting remains available for offline SOS, and activation and message delivery code paths retain their existing controls.
+
+The production Pages deployment succeeded and the served shell, SOS and backup assets, versioned map and workers matched the staged release. Two browser profiles signed in to the real Supabase project and verified deployed synchronization, offline editing, test-mode preparation, deletion, conflict resolution and reload. A separate real authenticated account could not read the owner’s fixture contacts. An isolated rolled-back SQL test verified owner read and write, denial of cross-account reads and writes, and preservation of SOS after a legacy records update. The two disposable test accounts were removed. A follow-up query confirmed zero remaining fixture accounts, sync heads or backup snapshots. No actual user records were used and no emergency messages or calls were sent.
+
+All 93 unit checks, four focused browser regressions and the mobile and desktop backup rehearsals passed. The backup rehearsals covered multiple contacts, restoration from a pre-SOS backup, interrupted restore and failed restore protection. Physical handset behavior was outside these browser-profile tests.
+
+Source `c95244a`, production `904dbf1`, rollback `rollback-before-sos-sync` at 1.3.77 `ebf076b`. The additive nullable column can remain in place during a frontend rollback without discarding contacts. [Production](https://keystonefieldcraft.com/) · [Pages workflow](https://github.com/wgkimmel-coder/PA-HuntScout/actions/runs/52043077845) · [Rollback](https://github.com/wgkimmel-coder/PA-HuntScout/tree/rollback-before-sos-sync)
+
 ## Production 1.3.77 · Saved waypoints in 3D Terrain
 
 The 3D viewer draws the same saved waypoint records with a single terrain-rendered symbol layer. It applies the active Map property selection and displays the saved name, type, property, notes and supported stored pin color. The current production 2D map has no separate category filter, so the viewer adds no second filtering system. Topographic and satellite imagery use the same waypoint layer.
