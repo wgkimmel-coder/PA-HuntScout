@@ -224,29 +224,32 @@
   find('mobileGps').onclick=()=>gps.active?gps.resume():gps.start();
   let markRequest=0;
   const markDialog=find('mobileMarkScreen'),markStatus=find('mobileMarkPosition'),markSave=find('mobileMarkSave');
-  async function openMark(){
+  let terrainMarkSaved;
+  async function openMark(terrainPoint,afterSave){
    if(markDialog.open)return;
    const request=++markRequest;
-   const selected=getFieldPoint();
+   terrainMarkSaved=afterSave;
+   const selected=terrainPoint||getFieldPoint();
    markCenter=null;
    markSave.disabled=true;
    markSave.textContent=selected?'Mark selected location':'Mark current GPS location';
    markStatus.textContent=selected?'Selected point':'Getting current GPS location…';
    find('mobileMarkName').value='';
    openScreen('mobileMarkScreen');
+   if(terrainPoint)markDialog.querySelector('.screenReturn button').textContent='Back to 3D';
    try{
     const point=selected||await gps.currentMarkPosition();
     if(request!==markRequest||!markDialog.open)return;
     markCenter=point;
-    markStatus.textContent=(selected?'Selected point: ':'Current GPS: ')+point.lat.toFixed(5)+', '+point.lng.toFixed(5);
+    markStatus.textContent=(terrainPoint?'3D terrain point: ':selected?'Selected point: ':'Current GPS: ')+point.lat.toFixed(5)+', '+point.lng.toFixed(5);
     markSave.disabled=false;
    }catch(error){
     if(request===markRequest&&markDialog.open)
      markStatus.textContent=error.message+' Return to the map and select a point, or try GPS again.';
    }
   }
-  find('mobileMark').onclick=openMark;
-  find('toolsMark').onclick=openMark;
+  find('mobileMark').onclick=()=>openMark();
+  find('toolsMark').onclick=()=>openMark();
   if(saveFieldMark)find('mobileMarkStorage').textContent='Waypoints are saved on this device.';
   find('mobileMarkSave').onclick=()=>{
    if(!markCenter)return;
@@ -255,6 +258,12 @@
    let record;
    try{record=saveFieldMark?.(name,point)}catch(error){markStatus.textContent=error.message;return}
    markCount++;
+   const fromTerrain=terrainMarkSaved;
+   if(fromTerrain?.(point)){
+    markCenter=null;
+    backScreen();
+    return;
+   }
    const label=document.createElement('span');
    label.textContent=name;
    const marker=L.circleMarker(point,{radius:8,color:'#fff',weight:2,fillColor:'#397cda',fillOpacity:1}).bindTooltip(label).addTo(map);
@@ -285,8 +294,11 @@
    if(record)root.addEventListener('storage',refreshMark);
    bindSavedWaypointPopup(marker,name,point,record,removeMark);
    markCenter=null;
-   exitScreens();
-   marker.openPopup();
+   if(fromTerrain)backScreen();
+   else{
+    exitScreens();
+    marker.openPopup();
+   }
   };
   for(const button of scout.querySelectorAll('[data-scout-step]')){
    button.onclick=()=>chooseStep(button.dataset.scoutStep);
@@ -347,6 +359,7 @@
    configure();
   });
   configure();
+  return openMark;
  }
  root.keystoneFieldLayout={initialize,initializeMobile,groupLayers,isMobile,openScreen,pushScreenStep,backScreen,exitScreens,dismissScreens};
 })(globalThis);
