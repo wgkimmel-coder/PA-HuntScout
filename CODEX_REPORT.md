@@ -1,5 +1,13 @@
 # Keystone Fieldcraft development report
 
+## Production 1.3.79 · Whitetail Research Quick Reference
+
+Field Guide → Whitetail Research now opens with a Quick Reference tile. The page includes twelve collapsible sections on bedding, feeding, movement, terrain, rut, hunting pressure, wind and thermals, weather, moon phases, seasonal behavior, scouting and mature bucks. Each section separates published findings, practical interpretation, field checks and common misconceptions. Links point to supporting studies already used by the guide. The existing ten long-form articles remain available. Guide search indexes the new article’s full text, and its content and controls come from the existing offline assets. Source websites require connectivity.
+
+All 93 unit checks and six focused mobile and desktop browser regressions passed. Staged and live Chromium profiles expanded every section, checked that supporting links appeared, found the page through search and reopened it after a disconnected reload. Public HTML, versioned map, guide assets and workers matched the staged build. Tests used isolated browser profiles. Physical handsets were outside the verification scope.
+
+Source `8d3544b`, production `640abf4`, rollback `rollback-before-whitetail-quick-reference` at 1.3.78 `904dbf1`. [Production](https://keystonefieldcraft.com/) · [Pages workflow](https://github.com/wgkimmel-coder/PA-HuntScout/actions/runs/52158119165) · [Rollback](https://github.com/wgkimmel-coder/PA-HuntScout/tree/rollback-before-whitetail-quick-reference)
+
 ## Production 1.3.78 · Emergency SOS backup and cloud sync
 
 Complete Local Backup now includes the locally saved SOS name and emergency phone numbers. The app warns that the file is unencrypted and may contain personal contact information. Restoring an older backup that has no SOS settings preserves the current settings. Restoring a backup with SOS settings requires confirmation and shows how many numbers will replace the current list. Records-only JSON, GPX and manual cloud snapshots continue to exclude SOS.
