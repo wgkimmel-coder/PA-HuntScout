@@ -7,6 +7,7 @@
   orientation:'keystone-map-orientation:'+prefix,
   tracks:'keystone-recorded-tracks-v1:'+prefix,
   layers:'keystone-kml-layers-v1:'+prefix,
+  sos:window.keystoneSOS.settingsKey,
  };
  const marker='keystone-local-restore-pending-v1';
  const lockName='keystone-local-backup-v1';
@@ -40,8 +41,12 @@
   }
  }
  function validLocal(values){
-  assert(object(values)&&Object.keys(values).length===Object.keys(keys).length);
-  for(const key of Object.keys(keys))assert(Object.hasOwn(values,key)&&(values[key]===null||typeof values[key]==='string'));
+  assert(object(values)&&Object.keys(values).every(key=>Object.hasOwn(keys,key)));
+  for(const key of Object.keys(keys)){
+   if(key==='sos'&&!Object.hasOwn(values,key))continue;
+   assert(Object.hasOwn(values,key)&&(values[key]===null||typeof values[key]==='string'));
+  }
+  if(values.sos!=null)assert(window.keystoneSOS.valid(parse(values.sos)),'Backup contains invalid SOS settings.');
   const records=parse(values.records),settings=parse(values.settings),tracks=parse(values.tracks),layers=parse(values.layers);
   if(values.records!==null)assert(object(records)&&Array.isArray(records.points)&&Array.isArray(records.logs)&&
    records.points.every(point=>object(point)&&Number.isFinite(Number(point.lat))&&Number.isFinite(Number(point.lon))&&
@@ -173,13 +178,17 @@
    offset+=size;
   }
   assert(offset===file.size,'Backup has unexpected trailing data.');
+  if(manifest.local.sos!=null&&!window.keystoneSOS.syncValue(parse(manifest.local.sos)))
+   delete manifest.local.sos;
   return {local:manifest.local,recordings,largeLayers};
  }
  async function apply(pending){
   // The journal remains durable until both storage systems have committed.
-  const before=pending.before;
   const current=snapshot();
-  assert(Object.keys(keys).every(key=>current[key]===before[key]||current[key]===pending.local[key]),
+  // Old restore journals and backups lacked SOS. Carry the current setting through recovery.
+  const before={sos:current.sos,...pending.before};
+  const local={...pending.local,sos:pending.local.sos??before.sos};
+  assert(Object.keys(keys).every(key=>current[key]===before[key]||current[key]===local[key]),
    'Local data changed during restore. Close other Keystone Fieldcraft windows and reopen the app.');
   let wrote=false,layersWritten=false;
   try{
@@ -193,7 +202,7 @@
     store.count().onsuccess=()=>{
      try{assert(JSON.stringify(snapshot())===JSON.stringify(current),'Local data changed during restore.');
       wrote=true;
-      write(pending.local);
+      write(local);
      }catch(error){pending.failure=error;tx.abort()}
     };
    });
@@ -275,7 +284,11 @@
    input.value='';
    if(file)void run('Validating local backup…',async()=>{
     const backup=await readBackup(file);
-    if(!confirm('Replace this device’s records, map settings, tracks, imported layers and wildlife audio with this backup? Export the current data first if you may need it. Linked records remain subject to the existing cloud sync rules.')){
+    const sos=parse(backup.local.sos??null);
+    const sosNotice=sos?' SOS settings will be replaced. This backup has '+sos.phones.length+' emergency numbers.':
+     ' Existing SOS settings will be kept.';
+    if(!confirm('Replace this device’s records, map settings, tracks, imported layers and wildlife audio with this backup?'+sosNotice+
+     ' Export the current data first if you may need it. Linked data remains subject to cloud sync.')){
      status.textContent='Restore cancelled.';
      return;
     }
