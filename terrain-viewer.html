@@ -11,6 +11,10 @@ html,body,#terrain{height:100%;margin:0;background:#203127}
 #terrainControls{position:absolute;top:6px;left:6px;z-index:2;display:grid;grid-template-columns:auto auto;align-items:center;gap:2px 6px;padding:3px 6px;border-radius:5px;background:#203127;color:white;font:13px system-ui}
 #terrainControls select{min-height:32px;padding:1px 2px;font:inherit}
 #terrainReliefNote{grid-column:1/-1;font-size:11px}
+#terrainMark{grid-column:1/-1;min-height:36px;font:inherit}
+#terrainMarkHint{grid-column:1/-1;max-width:15rem}
+.terrain-waypoint{color:#1c2a20;max-width:min(15rem,65vw);overflow-wrap:anywhere}
+.terrain-waypoint p{margin:.3em 0;white-space:pre-wrap}
 </style>
 <div id="terrain" aria-label="3D terrain map" data-loading></div>
 <div id="terrainControls">
@@ -27,6 +31,8 @@ html,body,#terrain{height:100%;margin:0;background:#203127}
   <option value="4">4×</option>
  </select>
  <small id="terrainReliefNote">Visual only · Measurements unchanged</small>
+ <button id="terrainMark" type="button" aria-pressed="false" hidden>Mark Location</button>
+ <small id="terrainMarkHint" role="status" hidden></small>
 </div>
 <p id="terrainStatus" role="status">Loading 3D terrain…</p>
 <script src="vendor/maplibre-5.16.0.js"></script>
@@ -35,6 +41,9 @@ html,body,#terrain{height:100%;margin:0;background:#203127}
 const terrain=document.getElementById('terrain'),status=document.getElementById('terrainStatus');
 const basemapChoice=document.getElementById('terrainBasemapChoice');
 const reliefChoice=document.getElementById('terrainReliefChoice');
+const markButton=document.getElementById('terrainMark'),markHint=document.getElementById('terrainMarkHint');
+const waypointLayer='saved-waypoints';
+let marking=false,markTimer,waypointPopup;
 const parameters=new URLSearchParams(location.search);
 const [lng,lat,zoom]=['lng','lat','zoom'].map(key=>Number(parameters.get(key)));
 const attribution='<a href="https://mapterhorn.com/attribution" target="_blank" rel="noopener">Mapterhorn and data sources</a>';
@@ -57,6 +66,7 @@ function revealTerrain(){
  loaded=true;
  delete terrain.dataset.loading;
  show('');
+ parent.postMessage({type:'terrain-waypoints-ready'},location.origin);
 }
 // MapLibre 5.16 calls this method in its fetch path. Keep the fallback isolated
 // to the 3D document and its own workers.
@@ -68,6 +78,83 @@ function installAbortCheck(){
   },
  });
 }
+function waypointIcon(color){
+ const id='waypoint-'+color;
+ if(map.hasImage(id))return id;
+ // Match the shape and white border of the existing 2D saved waypoint pin.
+ const image=document.createElement('canvas');
+ image.width=image.height=56;
+ const ctx=image.getContext('2d');
+ ctx.beginPath();
+ ctx.moveTo(28,52);
+ ctx.bezierCurveTo(23,43,7,33,7,21);
+ ctx.arc(28,21,21,Math.PI,0);
+ ctx.bezierCurveTo(49,33,33,43,28,52);
+ ctx.closePath();
+ ctx.fillStyle=color;
+ ctx.fill();
+ ctx.strokeStyle='#fff';
+ ctx.lineWidth=5;
+ ctx.stroke();
+ map.addImage(id,ctx.getImageData(0,0,56,56),{pixelRatio:2});
+ return id;
+}
+function drawWaypoints(points){
+ const features=points.map(({lat,lng,name,category,property,notes,color})=>({
+  type:'Feature',geometry:{type:'Point',coordinates:[lng,lat]},
+  properties:{lat,lng,name,category,property,notes,icon:waypointIcon(color)},
+ }));
+ map.getSource(waypointLayer).setData({type:'FeatureCollection',features});
+ markButton.hidden=false;
+}
+function setMarking(active,message=''){
+ clearTimeout(markTimer);
+ marking=active;
+ markButton.setAttribute('aria-pressed',String(active));
+ markButton.textContent=active?'Cancel mark':'Mark Location';
+ markHint.textContent=message||(active?'Tap the terrain to choose a location.':'');
+ markHint.hidden=!markHint.textContent;
+ map.getCanvas().style.cursor=active?'crosshair':'';
+}
+function selectTerrainPoint(event){
+ if(!loaded||map.isMoving())return;
+ if(!marking){
+  const feature=map.queryRenderedFeatures(event.point,{layers:[waypointLayer]})[0];
+  if(!feature)return;
+  const {lat,lng,name,category,property,notes}=feature.properties;
+  const content=document.createElement('div');
+  content.className='terrain-waypoint';
+  const heading=document.createElement('strong');
+  heading.textContent=name;
+  content.append(heading);
+  for(const value of [[category,property].filter(Boolean).join(' · '),notes,lat.toFixed(6)+', '+lng.toFixed(6)].filter(Boolean)){
+   const line=document.createElement('p');
+   line.textContent=value;
+   content.append(line);
+  }
+  waypointPopup?.remove();
+  waypointPopup=new maplibregl.Popup({offset:12}).setLngLat([lng,lat]).setDOMContent(content).addTo(map);
+  return;
+ }
+ clearTimeout(markTimer);
+ // Give double-tap zoom time to start before opening the waypoint form.
+ markTimer=setTimeout(()=>{
+  if(!marking||map.isMoving())return;
+  // MapLibre unproject falls back to a flat plane when the rendered terrain is
+  // absent. The pinned renderer's terrain hit test lets us reject that case.
+  const hit=map.terrain?.pointCoordinate(event.point)?.toLngLat();
+  if(!hit||!Number.isFinite(hit.lat)||!Number.isFinite(hit.lng)){
+   setMarking(true,'No terrain at that point. Tap a visible part of the map.');
+   return;
+  }
+  setMarking(false);
+  parent.postMessage({type:'terrain-mark',lat:hit.lat,lng:hit.lng},location.origin);
+ },350);
+}
+addEventListener('message',event=>{
+ if(event.origin===location.origin&&event.source===parent&&loaded&&event.data?.type==='terrain-waypoints'&&Array.isArray(event.data.points))
+  drawWaypoints(event.data.points);
+});
 try{
  if(!navigator.onLine)throw Error('3D terrain requires an internet connection.');
  if(!window.maplibregl)throw Error('The 3D viewer could not load.');
@@ -92,6 +179,7 @@ try{
      type:'raster',tiles:['https://tiles.mapterhorn.com/imagery/{z}/{x}/{y}.webp'],
      tileSize:512,maxzoom:13,attribution,
     },
+    [waypointLayer]:{type:'geojson',data:{type:'FeatureCollection',features:[]}},
     elevation:{
      type:'raster-dem',tiles:['https://tiles.mapterhorn.com/{z}/{x}/{y}.webp'],
      tileSize:512,maxzoom:14,encoding:'terrarium',attribution,
@@ -100,6 +188,10 @@ try{
    layers:[
     {id:'topographic',type:'raster',source:'topographic'},
     {id:'satellite',type:'raster',source:'satellite',layout:{visibility:'none'}},
+    {id:waypointLayer,type:'symbol',source:waypointLayer,layout:{
+     'icon-image':['get','icon'],'icon-anchor':'bottom','icon-allow-overlap':true,
+     'icon-pitch-alignment':'viewport','icon-rotation-alignment':'viewport',
+    }},
    ],
    terrain:{source:'elevation',exaggeration:Number(reliefChoice.value)},
   },
@@ -108,6 +200,14 @@ try{
  map.touchPitch.enable();
  map.on('sourcedata',checkTerrain);
  map.on('idle',revealTerrain);
+ map.on('click',selectTerrainPoint);
+ map.on('movestart',()=>clearTimeout(markTimer));
+ map.on('dblclick',()=>clearTimeout(markTimer));
+ map.on('touchstart',event=>{if(event.originalEvent.touches.length>1)clearTimeout(markTimer)});
+ markButton.onclick=()=>{
+  if(!marking)waypointPopup?.remove();
+  setMarking(!marking);
+ };
  map.once('load',()=>{
   basemapChoice.disabled=false;
   reliefChoice.disabled=false;
@@ -125,6 +225,9 @@ try{
  });
  map.getCanvas().addEventListener('webglcontextlost',()=>{
   terrain.dataset.loading='';
+  loaded=false;
+  setMarking(false);
+  markButton.hidden=true;
   show('3D graphics stopped. Use Back to 2D.');
  });
  setTimeout(()=>{

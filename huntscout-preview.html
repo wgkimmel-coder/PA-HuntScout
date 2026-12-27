@@ -2253,9 +2253,43 @@ terrainViewer.onclose=()=>{
  terrainFrame=undefined;
  (keystoneFieldLayout.isMobile()?document.getElementById('mobileLayers'):layersButton).focus();
 };
+function updateTerrainWaypoints(){
+ if(!terrainFrame||!productionMap)return;
+ const points=propertyPoints.filter(p=>validPropertyPoint(p?.lat,p?.lon??p?.lng)&&
+  (!activeProperty||p.site===activeProperty)).map(p=>({
+   lat:Number(p.lat),lng:Number(p.lon??p.lng),name:String(p.name||'Saved waypoint'),
+   category:String(p.category||p.type||'Waypoint'),property:String(p.site||''),
+   notes:String(p.notes??p.note??''),color:typeof p.color==='string'&&/^#[0-9a-f]{6}$/i.test(p.color)?p.color:'#327bd1',
+  }));
+ terrainFrame.contentWindow.postMessage({type:'terrain-waypoints',points},location.origin);
+}
 window.addEventListener('message',event=>{
- if(event.origin===location.origin&&event.source===terrainFrame?.contentWindow&&event.data==='close-terrain-viewer')
-  terrainViewer.close();
+ if(event.origin!==location.origin||event.source!==terrainFrame?.contentWindow||!terrainViewer.open)return;
+ if(event.data==='close-terrain-viewer'){
+  if(!document.getElementById('mobileMarkScreen').open)terrainViewer.close();
+  return;
+ }
+ if(!productionMap||typeof window.parent.saveFieldMark!=='function')return;
+ if(event.data?.type==='terrain-waypoints-ready'){
+  refreshSavedProperties();
+  updateTerrainWaypoints();
+ }
+ if(event.data?.type==='terrain-mark'){
+  const {lat,lng}=event.data;
+  if(!Number.isFinite(lat)||!Number.isFinite(lng)||!validPropertyPoint(lat,lng))return;
+  openFieldMark({lat,lng},point=>{
+   refreshSavedProperties();
+   if(activeProperty)renderSavedProperty(false);
+   updateTerrainWaypoints();
+   if(!map.getBounds().pad(-.1).contains(point)){
+    gps.cancelOpening();
+    gps.suspend();
+    map.setView(point,map.getZoom(),{animate:false});
+   }
+   // The property layer already draws the newly saved point.
+   return Boolean(activeProperty);
+  });
+ }
 });
 keystoneFieldLayout.groupLayers(map,layersContainer,{
  Imagery:['Historical Imagery'],
@@ -2451,6 +2485,7 @@ window.addEventListener('storage',event=>{
   if(choosing){
    if(propertyNames.includes(pending))propertySelect.value=pending;
   }else if(propertySelect.value)renderSavedProperty(false);
+  updateTerrainWaypoints();
  }
 });
 propertySelect.onchange=()=>{
@@ -3069,7 +3104,7 @@ keystoneKml.initialize({map,L,menu:layersMenu,onFit:()=>{
 }});
 keystoneDeerForecast.initialize({getPoint:()=>fieldPoint,getMapCenter:()=>map.getCenter(),gps,valid:inScoutingRegion,
  openMeteo:document.documentElement.hasAttribute('data-isolated-preview')?readOpenMeteo:null,condition});
-keystoneFieldLayout.initializeMobile({
+const openFieldMark=keystoneFieldLayout.initializeMobile({
  map,L,gps,layersMenu,
  isExploring:()=>exploreMode,
  getDrawing:()=>drawing,
