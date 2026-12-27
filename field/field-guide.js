@@ -975,8 +975,36 @@
      return panel;
     },()=>keystoneTracks.svgImage(profile))),
   };
+  const quickReference=keystoneWhitetailResearch.quickReference;
+  const whitetailQuickReference=article('Whitetail Research — Quick Reference',
+   quickReference.flatMap(({title,keywords,findings,application,field,limits})=>
+    [title,keywords,findings,application,field,limits]).join(' '),()=>{
+    const panel=document.createElement('section');
+    panel.className='guide-whitetail-quick';
+    const intro=document.createElement('p');
+    intro.textContent='Use this reference to plan what to check in Pennsylvania mountain and forest country. Each section separates published evidence from field interpretation.';
+    panel.append(intro);
+    for(const topic of quickReference){
+     const section=document.createElement('details'),heading=document.createElement('summary');
+     heading.textContent=topic.title;
+     section.append(heading,fieldList([
+      ['What the research shows',topic.findings],['Why it matters',topic.application],
+      ['In the field',topic.field],['Common misconceptions',topic.limits],
+     ]));
+     const references=document.createElement('ul');
+     references.setAttribute('aria-label','Supporting studies');
+     for(const [title,url] of topic.sources){
+      const item=document.createElement('li');
+      item.append(officialLink(title,url));
+      references.append(item);
+     }
+     section.append(references);
+     panel.append(section);
+    }
+    return panel;
+   });
   const whitetailResearch={title:'Whitetail Research',icon:'🦌',tone:'bark',
-   children:keystoneWhitetailResearch.map(topic=>article(topic.title,topic.keywords,()=>{
+   children:[whitetailQuickReference,...keystoneWhitetailResearch.map(topic=>article(topic.title,topic.keywords,()=>{
     const panel=document.createElement('section');
     panel.append(fieldList([
      ['Research findings',topic.findings],['Pennsylvania mountain application',topic.application],
@@ -991,7 +1019,7 @@
     }
     panel.append(heading,references);
     return panel;
-   })),
+   }))],
   };
   const topoGuide={title:'Reading Topographic Maps',icon:'🗺',tone:'stone',
    children:keystoneTopoGuide.map(topic=>{

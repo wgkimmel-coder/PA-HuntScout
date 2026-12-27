@@ -82,7 +82,120 @@
    'A scrape or rub can identify a visit without identifying an individual, time of use or population. Camera placement, vegetation and observer effort can all change detection. Use your next visit to test a hypothesis rather than to confirm a prediction.',
    ['weather','ga','dispersion','states']],
  ];
+ const quickReference=[
+  [
+   "Bedding",
+   "beds security cover stem density snow conifers leeward mature bucks",
+   "Pennsylvania collar examples show that individual deer can shift movement or cover use when hunters are active. A winter study outside Pennsylvania found that collared females used conifers more as snow deepened, but still used open cover on very cold days. Neither study identifies a universal buck bed.",
+   "A bench or ridge point is a place to investigate. Screening at deer height, nearby escape cover, snow and disturbance matter more than the map label alone.",
+   "Check from a lawful, low-disturbance approach. Look for several clues together, such as beds with fresh tracks, screened approaches and repeated use under similar conditions. Recheck after leaf fall or snow.",
+   "Classifying a leeward point as a mature buck bed requires field evidence. A collar cluster or single flattened bed cannot establish which deer used it or why.",
+   ["cover","qa","kinzua"]
+  ],
+  [
+   "Feeding",
+   "acorns oak mast crops browse timber cuts seasonal food agriculture",
+   "The Pennsylvania Game Commission describes seasonal changes in deer diets. Radio-marked does in Virginia shifted use toward areas producing acorns as mast fell. Pennsylvania forest studies show that browsing and forest management change the understory over time.",
+   "Food quality and availability can differ between neighboring ridges. An oak stand can have little usable mast, and a cut may provide cover before it offers much accessible browse.",
+   "Check fresh acorn drop, feeding sign, reachable browse and the status of nearby crops. Revisit after harvest, leaf fall or snow. Compare clean ground under producing oaks with nearby stands that have similar cover.",
+   "Tree species, a mapped field or a harvest date cannot establish present food or deer use. The Virginia study tracked a small sample of does, so it cannot specify when adult bucks feed.",
+   ["pgc","mast","browse","kinzua"]
+  ],
+  [
+   "Movement",
+   "daylight dawn dusk daily activity travel corridor home range core area",
+   "A fine-scale Oklahoma collar study found more movement around dawn and dusk. Home ranges describe the space used over an interval, and core areas describe concentrated use within it. Appalachian work shows that range estimates vary with age, season and food conditions.",
+   "A familiar core area can contain several travel routes. A route that connects cover and food on a map may carry daylight, nighttime or occasional travel.",
+   "Compare tracks and time-stamped sightings across several days near different connections. Record when and how long you watched, including visits with no sightings. Use different access routes only where lawful and practical.",
+   "A deer can use a small core area repeatedly within a much larger home range. Dawn and dusk activity averages do not give the hour when a particular deer will pass.",
+   ["weather","wv","wi","dfs"]
+  ],
+  [
+   "Terrain",
+   "ridge points spurs saddles benches edges funnels pinch points elevation contours",
+   "Elevation shows terrain shape and grade. A Pennsylvania study found that eastern ridges aligned with some young males’ natal dispersal paths. That evidence addresses young deer leaving their birth areas. It does not measure everyday adult routes.",
+   "A low stretch between ridge highs, a sidehill shelf or a cover edge can suggest travel choices. The actual bottleneck depends on the vegetation, obstacles and available alternatives.",
+   "Use contours or an elevation profile to compare the height and slope of a point, saddle or bench. Follow the feature into its surroundings. Check tracks and crossings along both the projected route and plausible bypasses.",
+   "A funnel requires evidence that available routes actually narrow. Roads can resemble benches, and elevation or contour spacing alone cannot establish cover, bedding or deer activity.",
+   ["dispersion","geomorph","dfs"]
+  ],
+  [
+   "Rut",
+   "pre-rut breeding peak post-rut excursions doe groups chasing cruising",
+   "In Maryland, some collared adult males made trips outside their ordinary ranges just before or during breeding. South Texas males moved more during rut, but much of the search remained within familiar areas. These studies describe those populations and seasons.",
+   "A one-time visitor and a resident buck can use the same Pennsylvania ridge. Doe distribution, nearby security cover and ordinary travel routes can remain relevant even when some bucks make longer trips.",
+   "During pre-rut, note fresh sign and repeated doe activity. During breeding, compare several cover connections. Afterward, recheck current food and screening instead of assuming the earlier route will stay active.",
+   "One chase or scrape cannot identify the regional breeding peak or guarantee a return trip. Maryland excursion rates and Texas dates do not set Pennsylvania’s calendar.",
+   ["md","tx","pgc","states"]
+  ],
+  [
+   "Hunting pressure",
+   "disturbance pressure roads parking access remoteness escape security",
+   "Experimental work in Oklahoma found movement and displacement differed with hunting intensity. Tracked hunters in Georgia’s Appalachians chose stands farther from roads relative to their travel paths. Pennsylvania collar examples show that responses can differ among deer.",
+   "A distant ridge reached by a good trail can get more traffic than nearby cover with a difficult entrance. Pressure can change with time of day, access and the day of the season.",
+   "Check permitted access, parking, fresh boot tracks and repeated disturbance separately. Use Remoteness to compare mapped distance, then verify access and traffic on the ground. Leave an alternate approach if conditions change.",
+   "Confirm hunting pressure with observations of people and disturbance. A single escape direction is not a permanent escape route, and proximity to a road does not establish how secure a site is.",
+   ["okPressure","ga","paHarvest","cover"]
+  ],
+  [
+   "Wind and thermals",
+   "thermals valley upslope downslope leeward scent aspect mixing",
+   "National Weather Service training describes warm air tending upslope on heated terrain and cooled air draining downslope. Cloud, shade, prevailing wind and atmospheric mixing can alter or overwhelm that pattern.",
+   "The ridge crest, shaded bench and hollow bottom can have different air movement at the same time. A forecast for the general area can miss those differences.",
+   "Check forecast wind for the broader pattern, use slope aspect to anticipate heating, and check actual airflow along the approach and at observation height. Recheck when sunlight or wind shifts.",
+   "Morning upslope and evening downslope flow depend on heating, cooling and the broader wind. A modeled scent cone does not measure a plume or tell how far a deer can detect scent.",
+   ["nws","dfs"]
+  ],
+  [
+   "Weather",
+   "temperature rain snow precipitation wind fronts barometric pressure",
+   "Short-term weather associations with movement were inconsistent in the Oklahoma collar study. The winter conifer study found cover-use differences with snow depth in its sampled does. These results address different landscapes and outcomes.",
+   "Temperature, precipitation, approaching weather systems and wind matter for visibility, footing and which food is accessible, even when they fail to predict a deer’s movement.",
+   "Use the forecast to plan a safe approach and adjust where you check sign. After rain or snow, consider which tracks remain visible and when they could have been made. Compare observations with similar effort and sightlines.",
+   "A cold front, a barometer change or the first snowfall does not reliably supply a movement window. Fewer sightings in bad weather can reflect harder observation as well as changed deer behavior.",
+   ["weather","qa","pgc"]
+  ],
+  [
+   "Moon phases",
+   "moon illumination lunar full moon solunar cloud nighttime",
+   "The Oklahoma GPS study detected no moon-phase effect on the movement it measured. A phase describes the illuminated fraction, while cloud, canopy and when the moon is above the horizon determine how much light actually reaches a site.",
+   "Moon information helps describe the conditions under which you watched or traveled. There is no sound basis in the cited work for using it alone to choose a Pennsylvania hunting window.",
+   "Use Moon Phases as an illumination reference. Compare time-stamped observations of similar length, visibility and weather before concluding that a lunar condition mattered.",
+   "A full moon does not establish all-night feeding or a reliable midday surge. One study finding no effect does not rule out every local interaction.",
+   ["weather"]
+  ],
+  [
+   "Seasonal behavior",
+   "early season rut late season winter snow cover seasonal range",
+   "Pennsylvania research spans hardwood and oak-hickory landscapes. West Virginia range estimates varied with age, season and mast. Winter work elsewhere shows snow depth can change use of shelter.",
+   "Pennsylvania ridges can offer different food and screening in the same week. The shift from mast to available browse or sheltered travel may matter more on one slope than the next.",
+   "Early season, verify active food and its cover connections. During rut, compare doe use and travel. Late season, revisit remaining mast, browse and crops. In winter, compare sheltered travel with exposed slopes and inspect fresh sign after snow.",
+   "Calendar labels do not guarantee local food, snow cover, breeding activity or daylight travel. A summer observation can become stale after several habitat changes.",
+   ["dfs","wv","pgc","qa"]
+  ],
+  [
+   "Scouting",
+   "tracks rubs scrapes beds trails deer sign evidence trail camera",
+   "Deer sign records some use of a place, with timing and individual identity often uncertain. Research on interpreting tracks cautions against assigning a behavioral state from a movement path alone.",
+   "One rub, scrape or bed is a lead. Several fresh clues repeated in the same setting are more useful, and the absence of sign can reflect substrate, weather or where you looked.",
+   "Record track direction, surface, recent rain or snow and nearby cover. Compare multiple beds, trails, rubs or scrapes with repeated visits or time-stamped observations. Write down an alternative explanation and look for evidence that could disprove it.",
+   "Track and rub size alone provide weak evidence for age, sex or individual identity. A well-worn trail does not reveal daylight use, and a scrape does not confirm a stand location.",
+   ["states","cover","pgc"]
+  ],
+  [
+   "Mature bucks",
+   "adult males individual variation site fidelity nighttime survival security",
+   "Wisconsin collar data showed wider daily movement variation among older male deer. Two-year-old males, rather than the oldest class, had the highest hourly movement in that sample. Maryland documented some adult male excursions, and Pennsylvania presents individual responses to hunting activity.",
+   "Repeat use of a secure area and an occasional long trip can coexist. Individual responses and access conditions are more informative than assuming a fixed strategy based on age.",
+   "Log repeated time-stamped sightings, pressure, wind and how long you watched. Record identifying features only when clearly seen. Compare a familiar route with alternatives that offer screening or less disturbance.",
+   "Age does not determine one movement schedule or survival strategy. A single nocturnal image, long excursion or unverified track cannot establish a mature buck’s daylight routine.",
+   ["wi","md","cover","paHarvest"]
+  ],
+ ];
  const guide=topics.map(([title,keywords,findings,application,field,limits,citations])=>({
+  title,keywords,findings,application,field,limits,sources:citations.map(id=>sources[id]),
+ }));
+ guide.quickReference=quickReference.map(([title,keywords,findings,application,field,limits,citations])=>({
   title,keywords,findings,application,field,limits,sources:citations.map(id=>sources[id]),
  }));
  if(typeof module==='object'&&module.exports)module.exports=guide;
