@@ -2164,7 +2164,7 @@ test('field guide links to official current information and opens mapped trout l
       await expect(swatch).toHaveCSS('filter',/drop-shadow/);
     }
   }
-  await toggleLayer(page,'PFBC Best Fishing Waters');
+  await toggleLayer(page,'Best Fishing Waters — Lakes');
   await page.locator('svg path[fill="#87a9fd"]').first().click();
   const best=page.locator('.leaflet-popup');
   await expect(best).toContainText('Mapped species: Smallmouth bass, Walleye');

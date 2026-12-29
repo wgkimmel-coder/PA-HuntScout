@@ -645,3 +645,9 @@ body:not(.fieldMobile) #sosScreen{
 #mobileSettingsScreen #settingsStatus{margin:6px 0 0}
 #mobileSettingsScreen:has(#gpsPanel:not([hidden])) #mobileGpsHint{display:none}
 #mobileSettingsScreen #mobileGpsHint{display:block}
+
+.reference-layer-symbol{
+ display:grid;place-items:center;font-size:15px;border:1px solid #fff;
+ border-radius:50%;background:#27392d;box-shadow:0 1px 4px #000a
+}
+.reference-menu-symbol::before{content:attr(data-symbol);margin:0 .28em}

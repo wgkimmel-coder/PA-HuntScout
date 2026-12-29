@@ -387,7 +387,7 @@
 <section id="guideRegulationUpdates" aria-label="Regulation updates"></section>
 </div>
 </dialog>
-<script src="field-layout.js"></script><script src="vendor/astronomy-engine-2.1.19.js"></script><script src="field-layer-requests.js"></script><script src="field-deer-forecast.js"></script><script src="field-slope.js"></script><script src="field-slope-aspect.js"></script><script src="field-remoteness.js"></script><script src="field-timber-harvest.js"></script><script src="field-offline.js"></script><script src="field-records.js"></script><script src="field-kml.js"></script><script src="field-drive.js"></script><script src="field-attractions.js"></script><script src="field-stream-conditions.js"></script><script src="field-hunter-access.js"></script><script src="field-elevation-profile.js"></script><script src="field-wind-scent.js"></script><script src="field-terrain-visibility.js"></script><script src="field-historical-imagery.js"></script><script src="field-plants.js"></script><script src="field-mushrooms.js"></script><script src="field-regulation-update.js"></script><script src="field-shelters.js"></script><script src="field-trees.js"></script><script src="field-tracks.js"></script><script src="field-whitetail-research.js"></script><script src="field-topo-guide.js"></script><script src="field-wildlife-calls.js"></script><script src="field-guide.js"></script><script src="field-gps.js"></script><script src="field-sos.js"></script><script src="field-tracks-recording.js"></script><script src="field-location.js"></script><script src="field-orientation.js"></script><script src="scouting-geometry.js"></script><script src="whitetail-scouting.js"></script><script>// USGS experimental adapter. Decoder injected; no storage or production access.
+<script src="field-layout.js"></script><script src="vendor/astronomy-engine-2.1.19.js"></script><script src="field-layer-requests.js"></script><script src="field-deer-forecast.js"></script><script src="field-slope.js"></script><script src="field-slope-aspect.js"></script><script src="field-remoteness.js"></script><script src="field-timber-harvest.js"></script><script src="field-offline.js"></script><script src="field-records.js"></script><script src="field-kml.js"></script><script src="field-drive.js"></script><script src="field-reference-layers.js"></script><script src="field-attractions.js"></script><script src="field-stream-conditions.js"></script><script src="field-hunter-access.js"></script><script src="field-elevation-profile.js"></script><script src="field-wind-scent.js"></script><script src="field-terrain-visibility.js"></script><script src="field-historical-imagery.js"></script><script src="field-plants.js"></script><script src="field-mushrooms.js"></script><script src="field-regulation-update.js"></script><script src="field-shelters.js"></script><script src="field-trees.js"></script><script src="field-tracks.js"></script><script src="field-whitetail-research.js"></script><script src="field-topo-guide.js"></script><script src="field-wildlife-calls.js"></script><script src="field-guide.js"></script><script src="field-gps.js"></script><script src="field-sos.js"></script><script src="field-tracks-recording.js"></script><script src="field-location.js"></script><script src="field-orientation.js"></script><script src="scouting-geometry.js"></script><script src="whitetail-scouting.js"></script><script>// USGS experimental adapter. Decoder injected; no storage or production access.
 const scoutRetired=document.documentElement.hasAttribute('data-scout-retired');
 const terrainContextCells=4,terrainProfileMeters=40;
 function elevationRequest({east,north,radius=457.2,spacing=10}){
@@ -2102,6 +2102,12 @@ const timberHarvest=keystoneTimberHarvest.create({L,map,arcQuery,queryLayers,rep
   showMapDetails(point,content(),'Timber Harvest');
  },
 });
+const referenceLayers=keystoneReferenceLayers.create({L,map,reportLayer,
+ open(point,details,label){
+  if(!exploreMode||drawing||measuring||settingStart){map.fire('click',{latlng:point});return}
+  showMapDetails(point,details(),label);
+ },
+});
 const overlayChoices={
  'Historical Imagery':historicalImagery.layer,
  ...attractions,
@@ -2163,7 +2169,11 @@ const overlayChoices={
  'Trout — natural reproduction':fishLayer([25],'Natural reproduction',{color:'#ae9cec'}),
  'Trout — wilderness streams':fishLayer([31],'Wilderness streams',{color:'#69e4d1'}),
  'Fishing and boating access':fishLayer([0],'Fishing and boating access',{trout:false,vintage:'November 2026'}),
- 'PFBC Best Fishing Waters':fishLayer([11,12],'Best Fishing Waters',{trout:false,best:true,color:'#87a9fd',vintage:'November 2024'}),
+ 'PFBC Best Fishing Waters':referenceLayers.streams,
+ 'Best Fishing Waters — Lakes':fishLayer([12],'Best Fishing Waters — Lakes',{trout:false,best:true,color:'#87a9fd',vintage:'November 2024'}),
+ 'PGC Public Shooting Ranges':referenceLayers.ranges,
+ 'Appalachian Trail':referenceLayers.trail,
+ 'Appalachian Trail Shelters':referenceLayers.shelters,
  'Fishing special regulations':fishLayer([13,14,15],'Fishing special regulations',{color:'#ffd26b',trout:false}),
  'PGC ponds and wetlands (preview)':vectorOverlay([[pgcRoot,[12,13]]],'#53c8bb','PGC ponds and wetlands',{
   minZoom:12,partial:true,pathStyle:()=>({className:'pgc-water-outline',weight:5,fillOpacity:.36})
@@ -2189,6 +2199,20 @@ const FieldLayers=L.Control.Layers.extend({
   const input=label.querySelector('input');
   if(entry.layer===overlayChoices['DCNR designated motorized campsites'])input.nextElementSibling.textContent=' '+roadsideCampLabel;
   if(offline?.showingDownloadedMap())input.checked=offline.hasOnlineLayer(entry.layer);
+  if(entry.layer.referenceLegend){
+   const item=entry.layer.referenceLegend;
+   input.nextElementSibling.textContent=' '+item.name;
+   const swatch=document.createElement('span');
+   swatch.setAttribute('aria-hidden','true');
+   if(item.icon){
+    swatch.className='reference-menu-symbol';
+    swatch.dataset.symbol=item.icon;
+   }else{
+    swatch.className='trout-swatch trout-highlight';
+    swatch.style.backgroundColor=item.color;
+   }
+   input.after(swatch);
+  }
   if(entry.layer.troutColor){
    const swatch=document.createElement('span');
    swatch.className='trout-swatch trout-highlight';
@@ -2302,11 +2326,11 @@ keystoneFieldLayout.groupLayers(map,layersContainer,{
  Imagery:['Historical Imagery'],
  Terrain:['USGS contours','Terrain shading','Slope Angle','Slope Aspect','USGS hydrography'],
  Weather:['Wind','Forecast'],
- Hunting:['Timber Harvest','Remoteness','Hunter Access','PA State Game Lands','PA State Forests','DCNR State Forest trails and access','PA Wildlife Management Units','PGC parking and gates','PGC roads and trails (preview)','PGC pheasant allocation sites'],
- Fishing:['Stream Conditions','Trout — stocked waters','Trout — stocked sections','PFBC Best Fishing Waters','Trout — Class A wild streams','Trout — natural reproduction','Trout — wilderness streams','Fishing and boating access','Fishing special regulations'],
- 'Outdoor Attractions':Object.keys(attractions),
+ Hunting:['PGC Public Shooting Ranges','Timber Harvest','Remoteness','Hunter Access','PA State Game Lands','PA State Forests','DCNR State Forest trails and access','PA Wildlife Management Units','PGC parking and gates','PGC roads and trails (preview)','PGC pheasant allocation sites'],
+ Fishing:['Stream Conditions','Trout — stocked waters','Trout — stocked sections','Best Fishing Waters — Streams','Best Fishing Waters — Lakes','Trout — Class A wild streams','Trout — natural reproduction','Trout — wilderness streams','Fishing and boating access','Fishing special regulations'],
+ 'Outdoor Attractions':[...Object.keys(attractions),'Appalachian Trail'],
  Habitat:['Wildlife Habitat','USGS land cover (2021)','Mature Oak Stands','State Forest openings','PGC ponds and wetlands (preview)'],
- 'Motorized Recreation and Camping':['DCNR deer-season access roads','USFS full-size vehicle roads','USFS designated ATV trails',roadsideCampLabel,'DCNR designated primitive sites']
+ 'Motorized Recreation and Camping':['Appalachian Trail Shelters','DCNR deer-season access roads','USFS full-size vehicle roads','USFS designated ATV trails',roadsideCampLabel,'DCNR designated primitive sites']
 },{'Historical Imagery':historicalImagery.settings,'Timber Harvest':timberHarvest.settings,'Remoteness':remoteness.settings,'Hunter Access':hunterAccess.legend,'Wildlife Habitat':wildlifeHabitat.settings,'Slope Aspect':slopeAspect.settings,'Slope Angle':terrainOption});
 // Prevent quick successive menu taps from reaching Leaflet's double-tap zoom handler.
 L.DomEvent.on(layersContainer,'click dblclick',L.DomEvent.stopPropagation);
