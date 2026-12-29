@@ -1,5 +1,24 @@
 # Keystone Fieldcraft development report
 
+## Production 1.3.82 · Habitat and access layers
+
+Official services checked December 29, 2026. Five integrations are off by default and use the existing layer families and preference handling. Existing DCNR openings, PGC ponds and wetlands, species-based habitat, and public roads remain available.
+
+| Layer | Integration and source limits |
+| --- | --- |
+| Prescribed Burn Areas | Orange completed polygons and separate yellow planned notice markers. The supplied service returned ArcGIS 404. Official replacement inventories reported 3,758 completed polygons and 175 planned notices. Completed popups show recorded treatment date and acres when available. Planned popups show the expected date when recorded. Markers are approximate notice locations. Planned perimeter and schedule confirmation are unavailable. |
+| PGC Food Plots | Withheld. The supplied PGC Food Plots query and alternate PGC Food Plots and Herbaceous Openings public count queries returned zero features. |
+| Statewide Wetlands | USFWS NWI polygons styled by primary classification. The popup retains the official wetland type, source code and reported acres. The viewport query is bounded and indicates when more zoom is required. Inventory gaps are possible. |
+| Vegetation Height and Canopy Cover | USGS LANDFIRE LF2025 source at 30 m, with separately classified height and cover, adjustable opacity and transparent unclassified cells. The viewer loads only the current area, caps output dimensions and retains a five-image session cache. The visualization describes mapped vegetation structure. |
+| Winter Thermal Cover | Independent DCNR toggle. The source counted 6,418 polygons and represents mapped State Forest cover classes. |
+| Accessible Hunting Routes | The official PGC disability route flags identify 173 segments in the service. Popups show the mapped designation and link to current permit information. Access remains subject to the applicable permit, route restrictions and closures. A mapped route does not establish general motor-vehicle permission. |
+
+Live source queries also checked sample windows in northwestern, central and northeastern Pennsylvania. Native rendering and source-linked popups were exercised near Tremont, at separate planned and completed burn locations, and on State Game Lands 58. Android-profile and desktop Chromium checks verified visible paths and markers, both LANDFIRE raster products, opacity and layer removal. In local diagnostics, the headless-default desktop user agent received HTTP 500 responses for federal services. A standard desktop Chrome user agent rendered the same sources successfully. The release uses the existing application request handling. All 93 unit tests and six focused browser regressions passed. Physical handset and authenticated sync tests were outside the scope of this release. No user records were accessed.
+
+Published 1.3.82 passed the live rendering test on both Chromium profiles. Public HTML and both service workers matched release files byte for byte. A disconnected Android-profile reload reopened the app shell, map controls and Field Guide. New provider overlays use live data. The LANDFIRE session cache can retain previously loaded views until the page closes.
+
+Source `4c625f3`, production `483e5be`, rollback `rollback-before-habitat-access-expansion` at 1.3.81 `9d1ece1`. [Production](https://keystonefieldcraft.com/) · [Pages workflow](https://github.com/wgkimmel-coder/PA-HuntScout/actions/runs/52425484433) · [Rollback](https://github.com/wgkimmel-coder/PA-HuntScout/tree/rollback-before-habitat-access-expansion) · [USFWS NWI](https://www.fws.gov/program/national-wetlands-inventory/data-download) · [LANDFIRE height](https://landfire.gov/vegetation/evh) · [LANDFIRE cover](https://www.landfire.gov/vegetation/evc) · [DCNR thermal cover](https://gis.dcnr.pa.gov/agsprod/rest/services/BOF/HuntStateForest/MapServer/5) · [PGC accessible routes](https://www.arcgis.com/home/item.html?id=08e3f4cccf844d179df65eb9d9726ec6)
+
 ## Production 1.3.81 · Permanent layers from four original KMZ exports
 
 All four named files were retrieved from the owner-provided Drive folder. The converter preserves source coordinates, point and multipart line membership, and descriptive fields as inert text. Embedded styling and transforms were excluded. Position and feature checks were performed with the supplied data.
