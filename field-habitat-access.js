@@ -5,6 +5,10 @@
  const dcnr='https://www.gis.dcnr.pa.gov/agsprod/rest/services/BOF/HuntStateForest/MapServer';
  const completed='https://pgcportal.pa.gov/arcgis/rest/services/PGC_APPS/Completed_Burn_View/FeatureServer';
  const planned='https://services1.arcgis.com/k8yxvICm95iIFicb/arcgis/rest/services/Fire_Notification_Points/FeatureServer';
+ const openings='https://pgcmaps.pa.gov/arcgis/rest/services/PGC/Kiosk2/MapServer';
+ const openingTypes={H:'Hedgerow',S:'Sharecrop',O:'Other opening',F:'Food plot',WSG:'Warm-season grasses',G:'Small grains',OFR:'Old field reverting',WSF:'Warm-season forage',CSM:'Cool-season mix',CSP:'Cool-season perennial',R:'Agricultural crop rotations',FH:'Food plot / hedgerow complex',L:'Legumes'};
+ const isFoodPlot=p=>['F','FH'].includes(p?.HO_TYPE);
+ const openingColor=p=>isFoodPlot(p)?'#92f52b':'#eac244';
  const routes='https://services1.arcgis.com/k8yxvICm95iIFicb/arcgis/rest/services/PGC_Roads_and_Trails_DEV/FeatureServer';
  const routeWhere="road_exists='Y' AND (disabled_vehicle='Y' OR disabled_atv='Y' OR disabled_opdmd='Y')";
  const wetColors={
@@ -88,10 +92,26 @@
      'Permit-controlled disability access. Confirm the applicable PGC authorization, current rules and closures before using this route.'],
     'PGC permits for hunters with disabilities',permits),
   });
+  const managedOpenings=vector([[openings,[3]]],'#eac244','PGC Food Plots & Managed Openings',{
+   minZoom:12,fields:['OBJECTID','SGL','HO_TYPE','MOD_DATE','last_edited_date','ACRES','CURRENT_'],
+   pageSize:200,maxBytes:2_000_000,
+   coverageNote:' Historical PGC inventory. Present conditions unverified.',
+   pathStyle:(_,feature)=>{const p=feature.properties,color=openingColor(p);return {
+    color,fillColor:color,weight:5,fillOpacity:.38,className:'trout-highlight '+(isFoodPlot(p)?'pgc-food-plot':'pgc-managed-opening')
+   }},
+   details:p=>entry(openingTypes[p.HO_TYPE]||'Other mapped opening',
+    [p.SGL!=null?'SGL '+p.SGL:'',area(p.ACRES),
+     date(p.MOD_DATE)?'Record date '+date(p.MOD_DATE):'Record date unspecified',
+     date(p.last_edited_date)&&'Last edited '+date(p.last_edited_date),
+     ({Y:'Recorded as current at time of inventory',N:'Recorded as not current',P:'Recorded as proposed'})[p.CURRENT_],
+     'Historical PGC inventory. Current conditions and maintenance unverified.'],
+    'Official PGC historical herbaceous openings',openings+'/3'),
+  });
   const result={
    layers:{'Prescribed Burn Areas':L.layerGroup([burns,notifications]),'Statewide Wetlands':wetlands,
-    'Winter Thermal Cover':thermal,'Accessible Hunting Routes':accessible},
+    'Winter Thermal Cover':thermal,'Accessible Hunting Routes':accessible,'PGC Food Plots & Managed Openings':managedOpenings},
    settings:{
+    'PGC Food Plots & Managed Openings':legend({'Food plot / hedgerow complex':'#92f52b','Other managed openings':'#eac244'},'Historical inventory. Current conditions unverified; not all openings are food plots.'),
     'Prescribed Burn Areas':legend({'Completed burn perimeter':'#ff8350','Planned notice point ⚠':'#f8d747'},
      'Planned notices do not trace perimeters or certify a scheduled burn.'),
     'Statewide Wetlands':legend(wetColors,'Official NWI polygons. Zoom in for local coverage.'),

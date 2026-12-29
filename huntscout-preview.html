@@ -2252,7 +2252,7 @@ baseHeading.textContent='Base map';
 layersMenu.prepend(layerStatus,baseHeading);
 const habitatCoverage=document.createElement('p');
 habitatCoverage.className='layerCoverage';
-habitatCoverage.textContent='State Forest openings are a combined habitat layer. Individual polygons don’t identify confirmed food plots. The dedicated public PGC layer provides no mapped food plots.';
+habitatCoverage.textContent='State Forest openings are a combined habitat layer. Individual polygons don’t identify confirmed food plots. The separate PGC historical inventory distinguishes food plots from other mapped openings; current conditions are unverified.';
 layersMenu.append(habitatCoverage);
 layersButton.setAttribute('aria-controls',layersMenu.id);
 function showLayers(open){
@@ -2333,7 +2333,7 @@ keystoneFieldLayout.groupLayers(map,layersContainer,{
  Hunting:['Accessible Hunting Routes','PGC Public Shooting Ranges','Timber Harvest','Remoteness','Hunter Access','PA State Game Lands','PA State Forests','DCNR State Forest trails and access','PA Wildlife Management Units','PGC parking and gates','PGC roads and trails (preview)','PGC pheasant allocation sites'],
  Fishing:['Stream Conditions','Trout — stocked waters','Trout — stocked sections','Best Fishing Waters — Streams','Best Fishing Waters — Lakes','Trout — Class A wild streams','Trout — natural reproduction','Trout — wilderness streams','Fishing and boating access','Fishing special regulations'],
  'Outdoor Attractions':[...Object.keys(attractions),'Appalachian Trail'],
- Habitat:['Prescribed Burn Areas','Statewide Wetlands','Vegetation Height and Canopy Cover','Winter Thermal Cover','Wildlife Habitat','USGS land cover (2021)','Mature Oak Stands','State Forest openings','PGC ponds and wetlands (preview)'],
+ Habitat:['Prescribed Burn Areas','Statewide Wetlands','Vegetation Height and Canopy Cover','Winter Thermal Cover','Wildlife Habitat','USGS land cover (2021)','Mature Oak Stands','PGC Food Plots & Managed Openings','State Forest openings','PGC ponds and wetlands (preview)'],
  'Motorized Recreation and Camping':['Appalachian Trail Shelters','DCNR deer-season access roads','USFS full-size vehicle roads','USFS designated ATV trails',roadsideCampLabel,'DCNR designated primitive sites']
 },{...habitatAccess.settings,'Vegetation Height and Canopy Cover':landfire.settings,'Historical Imagery':historicalImagery.settings,'Timber Harvest':timberHarvest.settings,'Remoteness':remoteness.settings,'Hunter Access':hunterAccess.legend,'Wildlife Habitat':wildlifeHabitat.settings,'Slope Aspect':slopeAspect.settings,'Slope Angle':terrainOption});
 // Prevent quick successive menu taps from reaching Leaflet's double-tap zoom handler.

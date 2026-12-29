@@ -3,6 +3,8 @@ const assert=require('node:assert/strict');
 const site=new URL(process.env.KEYSTONE_HABITAT_TEST_URL);
 assert(['127.0.0.1','localhost','keystonefieldcraft.com'].includes(site.hostname));
 const vectorCases=[
+ ['PGC Food Plots & Managed Openings',[40.6314,-76.3739],15,'.pgc-managed-opening','Current conditions and maintenance unverified',null],
+ ['PGC Food Plots & Managed Openings',[41.336,-80.055],15,'.pgc-food-plot','Current conditions and maintenance unverified',null],
  ['Statewide Wetlands',[40.628,-76.388],16,'.nwi-wetland','NWI code',null],
  ['Winter Thermal Cover',[40.583,-76.432],13,'.thermal-cover','DCNR mapped State Forest',null],
  ['Prescribed Burn Areas',[40.688,-76.481],13,'.completed-burn-area','Completed · PGC inventory',0],
@@ -16,14 +18,14 @@ async function run(browser,mobile){
   await context.route('**/*',route=>{
    const url=new URL(route.request().url());
    if(url.origin===site.origin)return route.continue();
-   if(/Completed_Burn_View|Fire_Notification_Points|wetlandsmapservice|HuntStateForest\/MapServer\/5|PGC_Roads_and_Trails_DEV|LF2025_(EVH|EVC)_CONUS/.test(url.pathname)){
+   if(/Completed_Burn_View|Fire_Notification_Points|wetlandsmapservice|HuntStateForest\/MapServer\/5|PGC_Roads_and_Trails_DEV|LF2025_(EVH|EVC)_CONUS|Kiosk2/.test(url.pathname)){
     observed.push(url);return route.continue();
    }
    return route.abort();
   });
   const page=await context.newPage();
   await page.goto(site.href);
-  await expect(page).toHaveTitle('Keystone Fieldcraft 1.3.82');
+  await expect(page).toHaveTitle('Keystone Fieldcraft 1.3.83');
   const field=page.frameLocator('#sharedMap');
   const frame=await (await field.locator('#topo').elementHandle()).ownerFrame();
   const layerButton=field.getByRole('button',{name:'Layers',exact:true});
