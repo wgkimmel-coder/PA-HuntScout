@@ -1,7 +1,31 @@
 (function(root){
  const origin='map-references-v1/';
  const text=(value)=>String(value??'').trim();
+ const habitatSource='https://pgcmaps.pa.gov/arcgis/rest/services/PGC/Kiosk2/MapServer/3';
+ const habitatColors={foodPlot:'#ffbd47',managed:'#67e6ad'};
+ const habitatClasses={
+  F:'Food Plot',FH:'Food Plot / Hedgerow Complex',WSG:'Warm Season Grasses',
+  CSM:'Cool Season Mix',G:'Small Grains',WSF:'Warm Season Forage',
+  CSP:'Cool Season Perennial',L:'Legumes',R:'Agricultural Crop Rotations',S:'Sharecrop',
+ };
+ const isFoodPlot=code=>code==='F'||code==='FH';
+ function habitatLegend(layer){
+  const element=document.createElement('div');element.className='layerCoverage';element.hidden=true;
+  for(const [label,color] of [['Historical food plots and hedgerow complexes',habitatColors.foodPlot],
+   ['Historical managed openings',habitatColors.managed]]){
+   const row=document.createElement('div'),swatch=document.createElement('span');
+   swatch.className='trout-swatch trout-highlight';swatch.style.backgroundColor=color;
+   swatch.setAttribute('aria-hidden','true');row.append(swatch,' '+label);element.append(row);
+  }
+  const note=document.createElement('small');
+  note.textContent='Historical PGC habitat records are scouting references and may not reflect current conditions.';
+  element.append(note);
+  layer.on('add',()=>{element.hidden=false});
+  layer.on('remove',()=>{element.hidden=true});
+  return element;
+ }
  const definitions={
+  pgcHabitat:{name:'PGC Food Plots & Managed Openings',zoom:12,source:'PGC historic herbaceous opening inventory',url:habitatSource},
   streams:{name:'Best Fishing Waters — Streams',zoom:11,color:'#30bdff',source:'PFBC · November 2024',
    url:'https://mapservices.pasda.psu.edu/server/rest/services/pasda/PAFishBoat/MapServer/11'},
   ranges:{name:'PGC Public Shooting Ranges',zoom:7,icon:'🎯',source:'PGC · 2021 export and current range listing',
@@ -14,7 +38,11 @@
  function popup(key,p,index){
   const item=definitions[key];
   const rows=[];
-  if(key==='streams'){
+  if(key==='pgcHabitat'){
+   rows.push(p.sgl!=null?'State Game Lands '+p.sgl:'Game land number unavailable');
+   rows.push(p.date!=null?'Record date · '+new Date(p.date).toISOString().slice(0,10):'Record date unavailable');
+   rows.push('Historical record — current condition unverified.');
+  }else if(key==='streams'){
    rows.push([p.County,p.SecNum?'Section '+p.SecNum:'',p.Length_MI?p.Length_MI+' mi':''].filter(Boolean).join(' · '));
    if(p.SecUpper_1||p.SecLower_1)rows.push([p.SecUpper_1,p.SecLower_1].filter(Boolean).join(' to '));
    const species=Object.entries(p).filter(([,value])=>/^yes(?:$|\s+-\s+)/i.test(text(value))).map(([name,value])=>
@@ -44,7 +72,7 @@
    rows.push('Check current shelter availability and camping rules before relying on this location.');
   }
   const content=document.createElement('div'),heading=document.createElement('strong');
-  heading.textContent=key==='trail'?item.name:p.name||p.WtrName||item.name;
+  heading.textContent=key==='pgcHabitat'?habitatClasses[p.code]:key==='trail'?item.name:p.name||p.WtrName||item.name;
   content.append(heading);
   for(const value of rows.filter(Boolean)){
    const line=document.createElement('p');line.textContent=value;content.append(line);
@@ -71,12 +99,16 @@
   const layers={};
   for(const [key,item] of Object.entries(definitions)){
    const layer=L.layerGroup();
-   layer.referenceLegend=item;
+   if(key==='pgcHabitat')layer.habitatSettings=habitatLegend(layer);
+   else layer.referenceLegend=item;
    layers[key]=layer;
    let request;
    const geometry=L.geoJSON(null,{
     bubblingMouseEvents:false,
-    style:()=>({color:item.color,weight:key==='streams'?6:5,opacity:1,className:'trout-highlight',smoothFactor:0.8}),
+    style:feature=>key==='pgcHabitat'?{
+     color:isFoodPlot(feature.properties.code)?habitatColors.foodPlot:habitatColors.managed,
+     weight:4,fillOpacity:.24,className:'pgc-historic-habitat trout-highlight',smoothFactor:0,
+    }:({color:item.color,weight:key==='streams'?6:5,opacity:1,className:'trout-highlight',smoothFactor:0.8}),
     pointToLayer:(feature,point)=>L.marker(point,{
      alt:feature.properties.name||item.name,bubblingMouseEvents:false,
      icon:L.divIcon({className:'reference-layer-symbol',html:item.icon,iconSize:[25,25],iconAnchor:[12,12]}),
