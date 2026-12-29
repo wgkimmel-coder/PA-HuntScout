@@ -1,5 +1,30 @@
 # Keystone Fieldcraft development report
 
+## Production 1.3.83 · Historical PGC food plots and managed openings
+
+Layers → Habitat now includes an independent, off-by-default PGC Food Plots & Managed Openings overlay. Only explicit PGC food-plot codes use gold. Managed openings use mint. Popups show the PGC classification, source game land number, record date where available, source link and a historical-condition warning. The existing DCNR openings overlay remains available.
+
+| Official classification | Published polygons |
+| --- | ---: |
+| Food Plot / Hedgerow Complex | 101 |
+| Cool Season Mix | 1,271 |
+| Warm Season Grasses | 1,235 |
+| Sharecrop | 1,140 |
+| Legumes | 887 |
+| Small Grains | 530 |
+| Cool Season Perennial | 513 |
+| Agricultural Crop Rotations | 392 |
+| Warm Season Forage | 43 |
+| Total | 6,112 |
+
+The official kiosk snapshot contains no standalone Food Plot code records. Managed opening categories were limited to identified crop, forage and planted-cover codes with the source's historical Yes flag. That flag describes the source record and does not confirm present maintenance. The snapshot excludes unclassified, proposed, reverting and other unsupported categories. Duplicate boundaries were removed 207 times, with explicit food-plot records taking precedence. Coordinates were left at source precision. The 149 same-origin chunks are loaded by viewport at zoom 12 and above.
+
+Dated records span 2006-10-18 to 2020-12-10. Thirteen lack a date. Food plot/hedgerow complexes span 2011-11-08 to 2017-10-25. SGL 229 near Tremont contains 20 managed openings, all dated 2014-03-10, consisting of nine warm-season grass polygons, six cool-season mix polygons and five small-grain polygons. No explicit PGC food-plot code appears at SGL 229. Independent query comparisons confirmed all vertices and source codes for the 101 food plot/hedgerow complexes and all 20 SGL 229 records. [Official PGC kiosk service](https://pgcmaps.pa.gov/arcgis/rest/services/PGC/Kiosk2/MapServer/3)
+
+All 93 unit checks passed. Staged and public Android-profile and desktop Chromium verified all 20 SGL 229 polygons, visible SGL 30 food-plot-complex styling, actual polygon taps and clicks, popups, legends, bounded lazy requests and removal on toggle. Public SGL 229 activation measured approximately 515 ms on the Android profile and 241 ms on desktop in these runs. Physical handsets were outside the test scope. Public shell, map, catalog and both workers matched the staged release. The full generator stopped at its separate Whitetail Research PDF profile-count check. Release packaging used the verified 1.3.82 shell and left guide files and PDFs intact.
+
+Source `fe1e334`, production `695bd1e`, rollback `rollback-before-pgc-historical-habitat` at 1.3.82 `483e5be`. [Production](https://keystonefieldcraft.com/) · [Pages workflow](https://github.com/wgkimmel-coder/PA-HuntScout/actions/runs/52436398421) · [Rollback](https://github.com/wgkimmel-coder/PA-HuntScout/tree/rollback-before-pgc-historical-habitat)
+
 ## Production 1.3.82 · Habitat and access layers
 
 Official services checked December 29, 2026. Five integrations are off by default and use the existing layer families and preference handling. Existing DCNR openings, PGC ponds and wetlands, species-based habitat, and public roads remain available.
