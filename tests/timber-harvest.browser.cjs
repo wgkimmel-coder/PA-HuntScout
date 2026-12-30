@@ -13,6 +13,7 @@ async function verify(browser,mobile){
   await expect(page).toHaveTitle('Keystone Fieldcraft 1.3.89');
   const field=page.frameLocator('#sharedMap');
   const frame=await (await field.locator('#topo').elementHandle()).ownerFrame();
+  await frame.waitForFunction(()=>typeof map.setView==='function'&&Boolean(overlayChoices['Timber Harvest']));
   const button=field.getByRole('button',{name:'Layers',exact:true});
   const back=mobile?field.getByRole('button',{name:'Back to map'}):button;
   const move=point=>frame.evaluate(p=>map.setView(p,15,{animate:false}),point);

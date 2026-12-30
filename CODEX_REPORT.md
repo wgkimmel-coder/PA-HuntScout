@@ -1,5 +1,17 @@
 # Keystone Fieldcraft development report
 
+## Production 1.3.89 · Pennsylvania Timber Harvest coverage
+
+The existing Timber Harvest toggle now queries DCNR and PGC alongside USFS FACTS. It preserves polygon styling, age bands, planned-harvest dashes, opacity and the existing zoom threshold. Each agency has a viewport request and its own status, so an unavailable or incomplete source does not block results from the others. The app skips repeated source IDs and exact duplicate geometry and treatment records while keeping distinct treatments on the same land.
+
+DCNR reported 4,396 records statewide with published harvest years from 2005 through 2025, including 17 records coded to State Game Lands 229. These are inventory records and do not represent complete statewide coverage. Popups retain the official treatment detail, such as Clearcut, Overstory Removal and first-entry Shelterwood, along with acreage and source. Where DCNR supplies only a harvest year, age is labeled a calendar-year estimate. The USFS age calculation still uses completed dates. PGC completion age uses its completion-date field only, with separate proposed and unknown states.
+
+PGC NEW_PUBLIC layer 40 returned zero records in both statewide MapServer and FeatureServer count queries. Its Tremont/SGL 229 map export was transparent, and the alternate PGC_PUBLIC layer 40 returned a service error. No separate verified PGC polygon archive was located. SGL 229 features shown in this release come from the DCNR publication. [DCNR timber harvests](https://gis.dcnr.pa.gov/agsprod/rest/services/BOF/HuntStateForest/MapServer/2) · [PGC timber harvests](https://pgcmaps.pa.gov/arcgis/rest/services/PGC/NEW_PUBLIC/MapServer/40) · [USFS FACTS](https://apps.fs.usda.gov/arcx/rest/services/EDW/EDW_TimberHarvest_01/MapServer/8)
+
+All 95 unit checks, the preview build and both focused browser regressions passed. Staged and live desktop and Android-profile Chromium rendered DCNR overstory removal 3059 near Tremont/SGL 229, DCNR clearcut 2360 in Weiser and a USFS polygon in Allegheny National Forest. Tests verified treatment popups and layer removal. The public map, timber script and both workers matched the staged release. The initial public browser run reached the iframe before the map finished initializing. The test now waits for the map, and the rerun passed both profiles. Physical handset behavior was outside verification.
+
+Source `b1220b7`, production `cf763c0`, rollback `rollback-before-timber-pa-coverage` at 1.3.88 `9803ed1`. [Production](https://keystonefieldcraft.com/) · [Production verification](https://github.com/wgkimmel-coder/PA-HuntScout/actions/runs/52741607345) · [Rollback](https://github.com/wgkimmel-coder/PA-HuntScout/tree/rollback-before-timber-pa-coverage)
+
 ## Production 1.3.88 · Layer Favorites
 
 Each entry in Layers has a star. Favorites appears at the top when populated. Starring a layer leaves its enabled state as it was. Category entries remain in place and share the active toggle state and settings with Favorites. With Favorites expanded, a category's Options button leads to the same settings control.
