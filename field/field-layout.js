@@ -145,11 +145,18 @@
   if(root.ResizeObserver)new ResizeObserver(()=>map.invalidateSize({animate:false})).observe(document.getElementById('mapPane'));
  }
 
- function groupLayers(map,container,groups,settings={}){
+ function groupLayers(map,container,groups,settings={},favorites){
+  const menu=container.querySelector('.leaflet-control-layers-list');
   const list=container.querySelector('.leaflet-control-layers-overlays');
+  const base=container.querySelector('.leaflet-control-layers-base');
+  const details=document.createElement('details'),summary=document.createElement('summary'),copies=document.createElement('div');
+  details.className='layerGroup layerFavorites';
+  summary.textContent='Favorites';
+  details.append(summary,copies);
+  menu.prepend(details);
+
   function group(){
    const labels=Array.from(list.querySelectorAll(':scope > label'));
-   if(!labels.length)return;
    for(const [heading,names] of Object.entries(groups)){
     const matches=labels.filter(label=>names.includes(label.textContent.trim()));
     if(!matches.length)continue;
@@ -157,17 +164,85 @@
     section.className='layerGroup';
     const title=document.createElement('h3');
     title.textContent=heading;
-    section.append(title);
-    for(const label of matches){
-     section.append(label);
-     const controls=settings[label.textContent.trim()];
-     if(controls)section.append(controls);
-    }
+    section.append(title,...matches);
     list.append(section);
    }
   }
-  group();
-  map.on('layeradd layerremove fieldlayerselection',()=>requestAnimationFrame(group));
+  function row(label){
+   const wrap=document.createElement('div');
+   wrap.className='layerFavoriteRow';
+   label.before(wrap);
+   wrap.append(label);
+   return wrap;
+  }
+  function refresh(){
+   group();
+   const selected=new Set(favorites.read());
+   const originals=[...base.querySelectorAll('label[data-layer-key]'),...list.querySelectorAll('label[data-layer-key]')];
+   copies.replaceChildren();
+   details.hidden=!originals.some(label=>selected.has(label.dataset.layerKey));
+   if(details.hidden)details.open=false;
+   for(const label of originals){
+    const key=label.dataset.layerKey,caption=label.textContent.trim();
+    const active=selected.has(key);
+    const original=label.parentElement.classList.contains('layerFavoriteRow')?label.parentElement:row(label);
+    function addStar(wrap){
+     let star=wrap.querySelector('.layerFavoriteStar');
+     if(!star){
+      star=document.createElement('button');
+      star.className='layerFavoriteStar';
+      star.type='button';
+      wrap.append(star);
+     }
+     star.setAttribute('aria-pressed',String(active));
+     star.setAttribute('aria-label',(active?'Unfavorite ':'Favorite ')+caption);
+     star.textContent=active?'★':'☆';
+     star.onclick=()=>{
+      if(active)selected.delete(key);
+      else selected.add(key);
+      favorites.write([...selected]);
+      if(!active)details.open=true;
+      refresh();
+      const counterpart=[...menu.querySelectorAll('.layerFavoriteStar')].find(node=>
+       node.getAttribute('aria-label')===(active?'Favorite ':'Unfavorite ')+caption);
+      counterpart?.focus({preventScroll:true});
+     };
+    }
+    addStar(original);
+    original.querySelector('.layerFavoriteOptions')?.remove();
+    const controls=settings[caption];
+    if(!active||!details.open){
+     if(controls&&original.nextElementSibling!==controls)original.after(controls);
+     continue;
+    }
+    const copy=label.cloneNode(true);
+    const input=label.querySelector('input'),proxy=copy.querySelector('input');
+    proxy.removeAttribute('name');
+    proxy.checked=input.checked;
+    proxy.disabled=input.disabled;
+    proxy.onclick=()=>input.click();
+    copies.append(copy);
+    const favorite=row(copy);
+    addStar(favorite);
+    if(controls){
+     favorite.after(controls);
+     const options=document.createElement('button');
+     options.type='button';
+     options.className='layerFavoriteOptions';
+     options.textContent='Options';
+     options.setAttribute('aria-label',caption+' options in Favorites');
+     options.onclick=()=>{
+      favorite.scrollIntoView({block:'nearest'});
+      proxy.focus({preventScroll:true});
+     };
+     original.append(options);
+    }
+   }
+  }
+  details.addEventListener('toggle',refresh);
+  refresh();
+  map.on('layeradd layerremove fieldlayerselection zoomend',()=>requestAnimationFrame(refresh));
+  return refresh;
  }
  function initializeMobile({map,L,gps,layersMenu,isExploring,getDrawing,getScoutStatus,getFieldPoint,saveFieldMark,openFieldRecords,bindSavedWaypointPopup}){
   const find=id=>document.getElementById(id);
