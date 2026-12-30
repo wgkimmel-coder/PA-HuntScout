@@ -1,5 +1,15 @@
 # Keystone Fieldcraft development report
 
+## Production 1.3.88 · Layer Favorites
+
+Each entry in Layers has a star. Favorites appears at the top when populated. Starring a layer leaves its enabled state as it was. Category entries remain in place and share the active toggle state and settings with Favorites. With Favorites expanded, a category's Options button leads to the same settings control.
+
+Favorites are saved locally, included in the existing records and Complete Local Backup exports, and carried in the existing account sync payload. The merge tests cover independent edits, removals and legacy payloads without a favorites field. No database configuration or live account records were changed. Cross-device synchronization with a live account and physical handset behavior were outside verification.
+
+All 94 unit tests and the preview build passed. Staged desktop and Android-profile Chromium checks passed for favoriting a disabled layer, toggling it from both locations, sharing its opacity control, reopening the app and removing the last favorite. The Complete Local Backup browser tests passed on both profiles, including restoring a favorite and recovering from injected restore failures. Live production passed the Favorites checks on both profiles. The public map, layer assets and both service workers matched the staged release.
+
+Source `490e257`, production `9803ed1`, rollback `rollback-before-layer-favorites` at 1.3.87 `d8cb4e2`. [Production](https://keystonefieldcraft.com/) · [Production verification](https://github.com/wgkimmel-coder/PA-HuntScout/actions/runs/52740137858) · [Rollback](https://github.com/wgkimmel-coder/PA-HuntScout/tree/rollback-before-layer-favorites)
+
 ## Production 1.3.87 · Springs & Seeps
 
 Layers → Outdoor Attractions now contains an off-by-default Springs & Seeps overlay with blue water-drop markers. It activates at zoom 10 and renders markers inside the viewport. Popups contain names where supplied, source record coordinates, the feature type, provenance links and available source details. PaGWIS positions are labeled approximate. NHD positions are labeled historical and their dates describe record edits. Each popup states that water availability, water quality and public access are unverified and that untreated water should never be assumed safe. The existing Mark and Navigate flows use the selected marker coordinates.
