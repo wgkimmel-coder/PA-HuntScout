@@ -1,5 +1,17 @@
 # Keystone Fieldcraft development report
 
+## Production 1.3.87 · Springs & Seeps
+
+Layers → Outdoor Attractions now contains an off-by-default Springs & Seeps overlay with blue water-drop markers. It activates at zoom 10 and renders markers inside the viewport. Popups contain names where supplied, source record coordinates, the feature type, provenance links and available source details. PaGWIS positions are labeled approximate. NHD positions are labeled historical and their dates describe record edits. Each popup states that water availability, water quality and public access are unverified and that untreated water should never be assumed safe. The existing Mark and Navigate flows use the selected marker coordinates.
+
+The snapshot contains 2,673 source records at 2,640 marker locations. The DCNR public service returned 2,563 records, of which 2,479 had usable coordinates within the Pennsylvania extent. Eighty-three lacked geometry and usable coordinate attributes, and one was outside the extent. The USGS National Hydrography Dataset returned 199 FCode 45800 features in the Pennsylvania envelope, of which 194 fell inside the Census cartographic state boundary. Coincident coordinates and 25 unambiguous cross-source matches were grouped. Cross-source grouping uses a one-to-one match within one meter or the same specific name within 35 meters. Every grouped source record and original coordinate remains in the popup data. The state source excludes springs used for public water supplies. The inventories may omit other springs and seeps. [DCNR PaGWIS](https://www.arcgis.com/home/item.html?id=cbbd85c613e54d40b97d75f3878b7a99) · [USGS NHD Point](https://hydro.nationalmap.gov/arcgis/rest/services/nhd/MapServer/0)
+
+All 93 unit tests and the preview build passed. Staged Android-profile and desktop Chromium tested actual marker clicks on Schuylkill County PaGWIS record 1721 near Tremont and Somerset County NHD record 125294002. The tests verified the warning and source links, saved an isolated waypoint at the PaGWIS point, and verified the GPS navigation target equals the NHD coordinates. Closely spaced markers in the Tremont sample overlapped at zoom 15. They were individually selectable at zoom 18. Physical handsets were outside testing.
+
+The public site passed the marker, popup, waypoint, navigation and disable checks in both profiles. Published HTML, the attractions script, both workers and the complete inventory matched the staged files.
+
+Source `6b1941c`, production `d8cb4e2`, rollback `rollback-before-springs-and-seeps` at 1.3.86 `8a4f8d2`. [Production](https://keystonefieldcraft.com/) · [Pages workflow](https://github.com/wgkimmel-coder/PA-HuntScout/actions/runs/52737628084) · [Rollback](https://github.com/wgkimmel-coder/PA-HuntScout/tree/rollback-before-springs-and-seeps)
+
 ## Production 1.3.86 · Timber Harvest age
 
 The existing Timber Harvest layer now uses bold five-pixel outlines and groups completed harvests by full elapsed years since the USFS FACTS `DATE_COMPLETED` anniversary. The colors are yellow (0–2), orange (3–5), bright green (6–10), teal (11–20), blue (over 20) and gray (unknown completion date). Planned records retain a distinct dashed purple outline. Age is calculated on render and popup opening. A timer refreshes active polygon styles at UTC midnight. Popups show completed year, elapsed years, treatment type, agency, acreage where available and the source. The existing opacity control, zoom requirement and provider coverage were retained.
