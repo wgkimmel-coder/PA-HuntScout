@@ -404,9 +404,30 @@ window.saveFieldMark=(name,point,property)=>{const lat=point?.lat,lon=point?.lng
  if(!storage){data.properties=previous;return null}
  return {name,existing:false};
 };
+function favoriteNames(value){
+ return Array.isArray(value)?[...new Set(value.filter(name=>
+  typeof name==='string'&&name.length>0&&name.length<=140))].slice(0,150).sort():[];
+}
+function mergeFavoriteNames(local,remote,base){
+ if(!Array.isArray(local))return favoriteNames(remote);
+ if(!Array.isArray(remote))return favoriteNames(local);
+ const saved=new Set(favoriteNames(base)),here=new Set(favoriteNames(local)),there=new Set(favoriteNames(remote));
+ return favoriteNames([...new Set([...here,...there])].filter(name=>
+  here.has(name)!==saved.has(name)?here.has(name):there.has(name)));
+}
+window.readLayerFavorites=()=>favoriteNames(data.layerFavorites);
+window.saveLayerFavorites=values=>{
+ const previous=data.layerFavorites;
+ data.layerFavorites=favoriteNames(values);
+ persist();
+ if(!storage){
+  if(previous===undefined)delete data.layerFavorites;
+  else data.layerFavorites=previous;
+ }
+};
 window.openFieldRecords=(screen,destination)=>{if(screen==='settings'){settingsDestination=destination;navigate('Settings')}if(screen==='mobileSavedScreen')navigate('Waypoints');if(screen==='mobileJournalScreen')navigate('Journal')};
 render();</script>
-<section id="settingsCloudStorage" hidden><details class="toolPanel" id="cloudPanel"><summary>Account &amp; Cloud Sync</summary><article><p>Link this device to your account to sync records and Emergency SOS settings. Manual cloud backups cover records only. Complete Local Backup includes SOS contacts in an unencrypted file.</p><label>Email<input id="cloudEmail" type="email" autocomplete="email"></label><label>Password<input id="cloudPassword" type="password" autocomplete="current-password"></label><div class="row"><button id="cloudSignup">Create account</button><button id="cloudLogin">Sign in</button><button id="cloudLogout">Sign out</button></div><p id="cloudStatus" role="status">Not connected</p><div class="row"><button id="cloudSave" disabled>Back up now</button><button id="cloudList" disabled>Find backups</button></div><div id="cloudBackups"></div><hr><h3>Automatic sync (beta)</h3><p id="syncStatus">Sign in to enable sync.</p><button id="syncEnable" disabled>Enable sync on this device</button> <button id="syncNow" disabled>Sync now</button> <button id="syncCloud" hidden>Use cloud copy</button> <button id="syncLocal" hidden>Keep local copy</button></article></details></section>
+<section id="settingsCloudStorage" hidden><details class="toolPanel" id="cloudPanel"><summary>Account &amp; Cloud Sync</summary><article><p>Link this device to your account to sync records, layer favorites and Emergency SOS settings. Manual cloud backups cover records only. Complete Local Backup includes SOS contacts in an unencrypted file.</p><label>Email<input id="cloudEmail" type="email" autocomplete="email"></label><label>Password<input id="cloudPassword" type="password" autocomplete="current-password"></label><div class="row"><button id="cloudSignup">Create account</button><button id="cloudLogin">Sign in</button><button id="cloudLogout">Sign out</button></div><p id="cloudStatus" role="status">Not connected</p><div class="row"><button id="cloudSave" disabled>Back up now</button><button id="cloudList" disabled>Find backups</button></div><div id="cloudBackups"></div><hr><h3>Automatic sync (beta)</h3><p id="syncStatus">Sign in to enable sync.</p><button id="syncEnable" disabled>Enable sync on this device</button> <button id="syncNow" disabled>Sync now</button> <button id="syncCloud" hidden>Use cloud copy</button> <button id="syncLocal" hidden>Keep local copy</button></article></details></section>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js"></script>
 <script type="text/plain" data-after-local-recovery>
 (()=>{const status=t=>$('cloudStatus').textContent=t;if(!window.supabase){status('Cloud library unavailable; local app still works.');return}const client=window.supabase.createClient('https://fowzbykfviwdfblbzppu.supabase.co','sb_publishable_Hm2unx6RZmKtPg0z9-pdRQ_xHwIcJ7l');let user=null;let busy=false, timer=null;const syncStatus=t=>$('syncStatus').textContent=t;const ownerKey='huntscout-sync-device-owner';const linked=()=>{try{return Boolean(user&&localStorage.getItem(ownerKey)===user.id&&meta())}catch{return false}};const key=()=> 'huntscout-sync-'+user.id;const meta=()=>{try{return JSON.parse(localStorage.getItem(key()))}catch{return null}};const saveMeta=m=>localStorage.setItem(key(),JSON.stringify(m));const canonical=o=>JSON.stringify(o, null, 0);const valid=o=>Array.isArray(o?.points)&&Array.isArray(o?.logs);function session(s){const previous=user?.id;user=s?.user||null;if(previous!==user?.id){$('syncCloud').hidden=$('syncLocal').hidden=true;$('syncEnable').disabled=$('syncNow').disabled=!user;syncStatus(linked()?'Sync enabled; checking…':user?'Link this device to enable automatic sync.':'Sign in to enable sync.');if(linked())setTimeout(()=>sync(),0)}$('cloudSave').disabled=$('cloudList').disabled=!user;$('cloudBackups').replaceChildren();status(user?'Signed in as '+user.email:'Signed out. Local records remain on this device.')}client.auth.onAuthStateChange((e,s)=>session(s));
@@ -437,8 +458,11 @@ async function sync(choice){
   if(head&&!valid(head.payload))throw Error('Invalid cloud data');
   const m=meta(),remote=head?canonical(head.payload):null;
   const remoteSOS=sos.syncValue(head?.sos_payload);
-  const base=m.base??null;
-  const recordsConflict=Boolean(head&&local!==remote&&(base===null?hasRecords(data):local!==base&&remote!==base));
+  const base=m.base??null,basePayload=base===null?{}:JSON.parse(base);
+  const recordsOnly=({layerFavorites,...records})=>canonical(records);
+  const localRecords=recordsOnly(data),remoteRecords=head?recordsOnly(head.payload):null;
+  const baseRecords=base===null?null:recordsOnly(basePayload);
+  const recordsConflict=Boolean(head&&localRecords!==remoteRecords&&(base===null?hasRecords(data):localRecords!==baseRecords&&remoteRecords!==baseRecords));
   const nextSOS=sos.compare(localSOS,remoteSOS,m.sosBase??null,choice);
   if((recordsConflict&&!choice)||nextSOS.conflict){
    $('cloudPanel').open=true;
@@ -449,8 +473,11 @@ async function sync(choice){
    syncStatus(subject+' conflict: choose cloud or local. Neither copy has been overwritten.');
    return;
   }
-  const takeRecords=Boolean(head&&local!==remote&&(recordsConflict?choice==='cloud':local===base||base===null&&!hasRecords(data)));
-  const next=takeRecords?remote:local;
+  const takeRecords=Boolean(head&&localRecords!==remoteRecords&&(recordsConflict?choice==='cloud':localRecords===baseRecords||base===null&&!hasRecords(data)));
+  const nextPayload={...(takeRecords?head.payload:data)};
+  if([data,head?.payload,basePayload].some(value=>Array.isArray(value?.layerFavorites)))
+   nextPayload.layerFavorites=mergeFavoriteNames(data.layerFavorites,head?.payload?.layerFavorites,basePayload.layerFavorites);
+  const next=canonical(nextPayload);
   if(takeRecords&&recordsConflict)download('huntscout-before-sync.json',local,'application/json');
   if(recordsConflict&&choice==='local'){
    const {error:backupError}=await client.from('backup_snapshots').insert({user_id:uid,payload:head.payload});
@@ -471,8 +498,8 @@ async function sync(choice){
    revision=rows[0].revision;
   }
   if(!current())return;
-  const previous=data;
-  if(takeRecords){
+  const previous=data,updated=next!==local;
+  if(updated){
    data=JSON.parse(next);
    originalPersist();
    if(!storage){data=previous;throw Error('Local records could not be saved.')}
@@ -481,11 +508,12 @@ async function sync(choice){
    if(nextSOS.value&&canonical(nextSOS.value)!==canonical(localSOS))
     localStorage.setItem(sos.settingsKey,canonical(nextSOS.value));
   }catch(error){
-   if(takeRecords){data=previous;originalPersist();}
+   if(updated){data=previous;originalPersist();}
    throw error;
   }
   saveMeta({base:next,sosBase:nextSOS.value,revision});
   if(takeRecords)render();
+  if(updated)$('sharedMap')?.contentWindow?.refreshLayerFavorites?.();
   $('syncCloud').hidden=$('syncLocal').hidden=true;
   syncStatus('Synchronized '+new Date().toLocaleTimeString());
  }catch(error){if(same())syncStatus(error.message||'Sync pending — retry')}

@@ -100,6 +100,13 @@ body.embedded header{display:none}
  display:flex;align-items:center;gap:5px;min-height:48px;margin:0;
 }
 .leaflet-control-layers-list label input{flex:none;min-width:17px;min-height:17px;margin:0 4px}
+.layerFavoriteRow{display:flex;align-items:center;gap:2px}
+.layerFavoriteRow>label{flex:1;min-width:0;overflow-wrap:anywhere}
+.layerFavoriteStar{flex:0 0 34px;min-height:42px;padding:0;border:0;background:none;color:var(--text);font-size:20px;cursor:pointer}
+.layerFavoriteStar[aria-pressed=true]{color:var(--accent)}
+.layerFavorites[hidden]{display:none}
+.layerFavorites>summary{padding:7px 0;min-height:36px;color:var(--accent);cursor:pointer;font-weight:bold}
+.layerFavoriteOptions{padding:4px;font-size:12px}
 .layerGroup h3{margin:6px 0 0;font-size:14px;color:var(--accent)}
 .layerGroup+.layerGroup{border-top:1px solid var(--edge)}
 .boundaryLabel{pointer-events:none;font-weight:bold;font-size:16px;color:#ffe36b;background:#202020;border:2px solid #ffcf33;padding:4px 8px}

@@ -2210,6 +2210,7 @@ const FieldLayers=L.Control.Layers.extend({
  _addItem(entry){
   const label=L.Control.Layers.prototype._addItem.call(this,entry);
   const input=label.querySelector('input');
+  label.dataset.layerKey=entry.name;
   if(entry.layer===overlayChoices['DCNR designated motorized campsites'])input.nextElementSibling.textContent=' '+roadsideCampLabel;
   if(offline?.showingDownloadedMap())input.checked=offline.hasOnlineLayer(entry.layer);
   if(entry.layer.referenceLegend){
@@ -2335,7 +2336,21 @@ window.addEventListener('message',event=>{
   });
  }
 });
-keystoneFieldLayout.groupLayers(map,layersContainer,{
+const localFavoritesKey='keystone-layer-favorites';
+const layerFavorites={
+ read(){
+  if(document.documentElement.hasAttribute('data-production-map')&&window.parent.readLayerFavorites)return window.parent.readLayerFavorites();
+  try{
+   const saved=JSON.parse(localStorage.getItem(localFavoritesKey));
+   return Array.isArray(saved)?saved:[];
+  }catch{return []}
+ },
+ write(values){
+  if(document.documentElement.hasAttribute('data-production-map')&&window.parent.saveLayerFavorites)window.parent.saveLayerFavorites(values);
+  else try{localStorage.setItem(localFavoritesKey,JSON.stringify(values))}catch{}
+ },
+};
+window.refreshLayerFavorites=keystoneFieldLayout.groupLayers(map,layersContainer,{
  Imagery:['Historical Imagery'],
  Terrain:['USGS contours','Terrain shading','Slope Angle','Slope Aspect','USGS hydrography'],
  Weather:['Wind','Forecast'],
@@ -2344,7 +2359,7 @@ keystoneFieldLayout.groupLayers(map,layersContainer,{
  'Outdoor Attractions':[...Object.keys(attractions),'Appalachian Trail'],
  Habitat:['Tree Species Distribution','Forest Stand Age','PGC Food Plots & Managed Openings','Prescribed Burn Areas','Statewide Wetlands','Vegetation Height and Canopy Cover','Winter Thermal Cover','Wildlife Habitat','USGS land cover (2021)','Mature Oak Stands','State Forest openings','PGC ponds and wetlands (preview)'],
  'Motorized Recreation and Camping':['Appalachian Trail Shelters','DCNR deer-season access roads','USFS full-size vehicle roads','USFS designated ATV trails',roadsideCampLabel,'DCNR designated primitive sites']
-},{'Tree Species Distribution':treeSpecies.settings,'Forest Stand Age':forestStandAge.settings,'PGC Food Plots & Managed Openings':referenceLayers.pgcHabitat.habitatSettings,...habitatAccess.settings,'Vegetation Height and Canopy Cover':landfire.settings,'Historical Imagery':historicalImagery.settings,'Timber Harvest':timberHarvest.settings,'Remoteness':remoteness.settings,'Hunter Access':hunterAccess.legend,'Wildlife Habitat':wildlifeHabitat.settings,'Slope Aspect':slopeAspect.settings,'Slope Angle':terrainOption});
+},{'Tree Species Distribution':treeSpecies.settings,'Forest Stand Age':forestStandAge.settings,'PGC Food Plots & Managed Openings':referenceLayers.pgcHabitat.habitatSettings,...habitatAccess.settings,'Vegetation Height and Canopy Cover':landfire.settings,'Historical Imagery':historicalImagery.settings,'Timber Harvest':timberHarvest.settings,'Remoteness':remoteness.settings,'Hunter Access':hunterAccess.legend,'Wildlife Habitat':wildlifeHabitat.settings,'Slope Aspect':slopeAspect.settings,'Slope Angle':terrainOption},layerFavorites);
 // Prevent quick successive menu taps from reaching Leaflet's double-tap zoom handler.
 L.DomEvent.on(layersContainer,'click dblclick',L.DomEvent.stopPropagation);
 map.on('click',()=>{if(!keystoneFieldLayout.isMobile())showLayers(false)});
@@ -2557,7 +2572,7 @@ if(scoutRetired){
  document.getElementById(screen).addEventListener('close',()=>{propertySelect.value=activeProperty});
  picker.append(document.getElementById('propertySlot'),propertyStatus);
  const add=document.getElementById('addSelectedProperty');
- if(productionMap&&window.parent!==window&&typeof window.parent.addSavedProperty==='function'){
+ if(document.documentElement.hasAttribute('data-production-map')&&window.parent!==window&&typeof window.parent.addSavedProperty==='function'){
   if(typeof window.parent.createPropertyActions==='function'){
    const menu=window.parent.createPropertyActions(document,()=>propertySelect.value);
    picker.append(menu);
@@ -3134,7 +3149,7 @@ landModePicker.onchange=()=>{
 document.getElementById('savedSummary').textContent=propertyStatus.textContent;
 initializeSettings();
 keystoneSOS.initialize(gps);
-if(productionMap&&window.parent!==window){
+if(document.documentElement.hasAttribute('data-production-map')&&window.parent!==window){
  for(const destination of ['account','backup']){
   document.getElementById(destination+'SettingsSection').hidden=false;
   document.getElementById(destination+'SettingsOpen').onclick=()=>{
