@@ -1,5 +1,17 @@
 # Keystone Fieldcraft development report
 
+## Production 1.3.86 · Timber Harvest age
+
+The existing Timber Harvest layer now uses bold five-pixel outlines and groups completed harvests by full elapsed years since the USFS FACTS `DATE_COMPLETED` anniversary. The colors are yellow (0–2), orange (3–5), bright green (6–10), teal (11–20), blue (over 20) and gray (unknown completion date). Planned records retain a distinct dashed purple outline. Age is calculated on render and popup opening. A timer refreshes active polygon styles at UTC midnight. Popups show completed year, elapsed years, treatment type, agency, acreage where available and the source. The existing opacity control, zoom requirement and provider coverage were retained.
+
+USFS layer 8 confirms the Accomplished stage and publishes separate completed, planned and awarded date fields. Only completed dates on accomplished records drive age classes. Planned and fiscal-year fields were excluded from that calculation. The live Tremont viewport returned no mapped USFS records. Live Allegheny National Forest polygons rendered and opened their source-linked details. Coverage remains the existing federal inventory. [USFS FACTS layer](https://apps.fs.usda.gov/arcx/rest/services/EDW/EDW_TimberHarvest_01/MapServer/8)
+
+All 93 unit checks passed. The two focused browser regressions verified completed versus planned styling, popup content and opacity. The staged live browser checks passed in Android-profile and desktop Chromium at zoom 15. The first wider desktop viewport test failed to produce a visible polygon at zoom 13. The smaller viewport around the known harvest passed. Physical handsets were outside verification.
+
+The published 1.3.86 shell, map, Timber Harvest script and both workers matched the staged assets. The public site passed the live coverage, rendered polygons and popup checks in both browser profiles.
+
+Source `9c415bf`, production `8a4f8d2`, rollback `rollback-before-timber-harvest-age` at 1.3.85 `bcbbdb1`. [Production](https://keystonefieldcraft.com/) · [Pages workflow](https://github.com/wgkimmel-coder/PA-HuntScout/actions/runs/52735628633) · [Rollback](https://github.com/wgkimmel-coder/PA-HuntScout/tree/rollback-before-timber-harvest-age)
+
 ## Production 1.3.85 · Tree Species Distribution
 
 Layers → Habitat now has one off-by-default Tree Species Distribution toggle with a species selector, adjustable opacity and five consistent biomass colors. The legend gives the original source resolution, display resolution and the circa-2018 data date. Nonforest, source no-data and zero modeled biomass are transparent. The maps estimate live-tree aboveground biomass in dry tons per acre across ownerships. Individual tree locations and current mast need field verification.
