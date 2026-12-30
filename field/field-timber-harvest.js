@@ -2,23 +2,24 @@
  const source='https://apps.fs.usda.gov/arcx/rest/services/EDW/EDW_TimberHarvest_01/MapServer';
  const metadata='https://data.fs.usda.gov/geodata/edw/edw_resources/meta/Actv_TimberHarvest.xml';
  const bands={
-  recent:{label:'0–3 years',color:'#ef8c3e'},
-  young:{label:'4–7 years',color:'#e9cd63'},
-  mature:{label:'8–15 years',color:'#6acc91'},
-  old:{label:'Over 15 years',color:'#5ca9d2'},
-  unknown:{label:'Unknown age',color:'#b4b6bd'},
+  recent:{label:'0–2 years',color:'#ffdc43'},
+  young:{label:'3–5 years',color:'#ff9339'},
+  developing:{label:'6–10 years',color:'#82ed46'},
+  mature:{label:'11–20 years',color:'#2bd5c3'},
+  old:{label:'Over 20 years',color:'#539dff'},
+  unknown:{label:'Unknown harvest date',color:'#aab0b9'},
   planned:{label:'Planned (dashed)',color:'#cb91f4',dashArray:'6 4'},
  };
- function year(value,now){
-  if(!Number.isFinite(value)||value<=Date.UTC(1819,11,31)||value>now.getTime())return null;
-  return new Date(value).getUTCFullYear();
- }
  function classify(record,now=new Date()){
   if(record.stage===3&&record.stage_desc==='Accomplished'){
-   const completed=year(record.date_completed,now);
-   if(completed===null)return {band:'unknown',year:null};
-   const age=now.getUTCFullYear()-completed;
-   return {band:age<=3?'recent':age<=7?'young':age<=15?'mature':'old',year:completed};
+   const date=record.date_completed;
+   if(!Number.isFinite(date)||date<=Date.UTC(1819,11,31)||date>now.getTime())
+    return {band:'unknown',year:null,age:null};
+   const completed=new Date(date),year=completed.getUTCFullYear();
+   const elapsed=now.getUTCFullYear()-year;
+   const anniversary=Date.UTC(year+elapsed,completed.getUTCMonth(),completed.getUTCDate());
+   const age=elapsed-(now.getTime()<anniversary?1:0);
+   return {band:age<=2?'recent':age<=5?'young':age<=10?'developing':age<=20?'mature':'old',year,age};
   }
   if(record.stage==null&&record.stage_desc==null&&record.date_completed==null&&
     record.fy_completed==null&&!(record.nbr_units_accomplished>0)&&
@@ -40,9 +41,10 @@
    const box=L.DomUtil.create('div','slope-angle-legend timber-harvest-legend');
    const title=document.createElement('strong'),row=document.createElement('div'),note=document.createElement('small');
    title.textContent='Timber Harvest';
-   for(const {label,color} of Object.values(bands)){
+   for(const {label,color,dashArray} of Object.values(bands)){
     const item=document.createElement('span'),swatch=document.createElement('i');
-    swatch.style.backgroundColor=color;
+    if(dashArray)swatch.style.border='2px dashed '+color;
+    else swatch.style.backgroundColor=color;
     item.append(swatch,document.createTextNode(label));
     row.append(item);
    }
@@ -57,8 +59,8 @@
    onEachFeature:(feature,shape)=>shape.on('click',event=>open(event.latlng,()=>details(feature.properties))),
   });
   function style(feature){
-   const rule=bands[feature.properties.harvest.band],opacity=Number(slider.value)/100;
-   return {color:rule.color,weight:2,dashArray:rule.dashArray,opacity,
+   const rule=bands[classify(feature.properties).band],opacity=Number(slider.value)/100;
+   return {color:rule.color,weight:5,dashArray:rule.dashArray,opacity,
     fillOpacity:opacity*(rule.dashArray ? .05 : .65)};
   }
   slider.oninput=()=>{
@@ -68,7 +70,7 @@
   function details(record){
    const panel=document.createElement('section');
    panel.className='attractionPopup';
-   const {harvest}=record,planned=harvest.band==='planned';
+   const harvest=classify(record),planned=harvest.band==='planned';
    const add=(tag,text)=>{
     const node=document.createElement(tag);
     node.textContent=text;
@@ -79,6 +81,7 @@
    add('strong',planned?'Planned harvest · Completion unconfirmed':'Completed harvest · '+bands[harvest.band].label);
    add('p','Harvest year: '+(harvest.year??'Unavailable'));
    if(planned)add('p','Planned year: '+new Date(record.date_planned).getUTCFullYear());
+   else add('p','Years since completion: '+(harvest.age??'Unavailable'));
    add('p','Harvest type: '+fmt(record.activity_name));
    const measured=planned?record.nbr_units_planned:record.nbr_units_accomplished;
    const reported=record.uom==='ACRES'&&Number.isFinite(measured)&&measured>0;
@@ -93,7 +96,14 @@
   }
   const limit=350,fields=['objectid','stage','stage_desc','date_planned','date_completed','fy_completed',
    'activity_name','uom','nbr_units_planned','nbr_units_accomplished','gis_acres','admin_forest_name'];
-  let pending,timer;
+  let pending,timer,ageTimer;
+  function refreshAges(){
+   clearTimeout(ageTimer);
+   const now=new Date();
+   layer.setStyle(style);
+   const nextDay=Date.UTC(now.getUTCFullYear(),now.getUTCMonth(),now.getUTCDate()+1);
+   ageTimer=setTimeout(refreshAges,nextDay-now.getTime());
+  }
   function state(value){report(layer,value?'Timber Harvest: '+value:null)}
   async function load(){
    if(map.getZoom()<12){layer.clearLayers();state('zoom in to level 12.');return}
@@ -113,10 +123,7 @@
      state('incomplete coverage. Zoom in for more detail'+(layer.getLayers().length?'; showing previous results.':'.'));
      return;
     }
-    const verified=features.flatMap(feature=>{
-     const harvest=classify(feature.properties);
-     return harvest?[{...feature,properties:{...feature.properties,harvest}}]:[];
-    });
+    const verified=features.filter(feature=>classify(feature.properties));
     layer.clearLayers().addData(verified);
     state(verified.length?verified.length+' mapped USFS records in view.':
      'no mapped USFS records in this view. State and private coverage unavailable.');
@@ -131,14 +138,14 @@
    timer=setTimeout(load,250);
   }
   layer.on('add',()=>{
-   settings.hidden=false;legend.addTo(map);
+   settings.hidden=false;legend.addTo(map);refreshAges();
    map.on('moveend resize',refresh);
    root.addEventListener('online',refresh);root.addEventListener('offline',refresh);
    refresh();
   });
   layer.on('remove',()=>{
    settings.hidden=true;legend.remove();
-   pending?.abort();clearTimeout(timer);
+   pending?.abort();clearTimeout(timer);clearTimeout(ageTimer);
    map.off('moveend resize',refresh);
    root.removeEventListener('online',refresh);root.removeEventListener('offline',refresh);
    layer.clearLayers();state('');
