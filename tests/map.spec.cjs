@@ -3954,7 +3954,7 @@ test('Timber Harvest shows reported completion and planned areas separately',asy
  await page.evaluate(()=>map.setView([40.628,-76.388],14,{animate:false}));
  expect(requests).toBe(0);
  await toggleLayer(page,'Timber Harvest');
- await expect(page.locator('.timber-harvest-legend')).toContainText('USFS records only');
+ await expect(page.locator('.timber-harvest-legend')).toContainText('USFS, PA DCNR and PGC');
  const completed=page.locator('path[stroke="#ffdc43"]'),planned=page.locator('path[stroke="#cb91f4"]');
  await expect(completed).toHaveCount(1);
  await expect(planned).toHaveAttribute('stroke-dasharray','6 4');

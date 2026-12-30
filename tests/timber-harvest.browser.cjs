@@ -6,31 +6,46 @@ async function verify(browser,mobile){
  try{
   await context.route('**/*',route=>{
    const url=new URL(route.request().url());
-   return url.origin===site.origin||url.pathname.includes('EDW_TimberHarvest_01')?route.continue():route.abort();
+   return url.origin===site.origin||/EDW_TimberHarvest_01|HuntStateForest|NEW_PUBLIC/.test(url.pathname)?route.continue():route.abort();
   });
   const page=await context.newPage();
   await page.goto(site.href,{waitUntil:'domcontentloaded'});
-  await expect(page).toHaveTitle('Keystone Fieldcraft 1.3.86');
+  await expect(page).toHaveTitle('Keystone Fieldcraft 1.3.89');
   const field=page.frameLocator('#sharedMap');
   const frame=await (await field.locator('#topo').elementHandle()).ownerFrame();
   const button=field.getByRole('button',{name:'Layers',exact:true});
   const back=mobile?field.getByRole('button',{name:'Back to map'}):button;
   const move=point=>frame.evaluate(p=>map.setView(p,15,{animate:false}),point);
   const input=field.getByLabel('Timber Harvest',{exact:true});
-  await move([40.628,-76.388]);
+  await move([40.614,-76.385]);
   await button.click();
   await expect(input).not.toBeChecked();
   await input.check();
-  await expect(field.locator('#layerStatus')).toContainText('no mapped USFS records in this view',{timeout:20000});
   await back.click();
   await expect(field.locator('.timber-harvest-legend')).toContainText('Over 20 years');
+  const stateRegion=async(id,point,description,year,gameLand)=>{
+   await move(point);
+   const find=await frame.waitForFunction(id=>{
+    const match=overlayChoices['Timber Harvest'].getLayers().find(s=>s.feature.properties.provider==='DCNR'&&s.feature.properties.objectid===id);
+    const el=match?.getElement();
+    return el?.getBoundingClientRect().width>2&&el.getBoundingClientRect().height>2&&match;
+   },id,{timeout:22000});
+   await find.evaluate(layer=>layer.fire('click',{latlng:layer.getCenter()}));
+   await expect(field.getByText('Source agency: Pennsylvania DCNR Bureau of Forestry')).toBeVisible();
+   await expect(field.getByText('Harvest type: '+description)).toBeVisible();
+   await expect(field.getByText('Harvest year: '+year)).toBeVisible();
+   if(gameLand)await expect(field.getByText('State Game Lands: '+gameLand)).toBeVisible();
+   await (mobile?field.getByRole('button',{name:'Close popup'}):field.locator('.leaflet-popup-close-button')).click();
+  };
+  await stateRegion(3059,[40.614,-76.385],'Overstory Removal',2015,229);
+  await stateRegion(2360,[40.570,-76.568],'Clearcut',2010);
   await move([41.746,-78.879]);
   await expect.poll(()=>frame.evaluate(()=>{
    const layer=overlayChoices['Timber Harvest'];
-   return layer.getLayers().some(shape=>shape.getElement()?.getBoundingClientRect().width>0);
+   return layer.getLayers().some(shape=>!shape.feature.properties.provider&&shape.getElement()?.getBoundingClientRect().width>0);
   }),{timeout:22000}).toBe(true);
   await frame.evaluate(()=>{
-   const shape=overlayChoices['Timber Harvest'].getLayers().find(s=>s.getElement()?.getBoundingClientRect().width>0);
+   const shape=overlayChoices['Timber Harvest'].getLayers().find(s=>!s.feature.properties.provider&&s.getElement()?.getBoundingClientRect().width>0);
    shape.fire('click',{latlng:shape.getCenter()});
   });
   await expect(field.getByText('Managing agency: USDA Forest Service',{exact:false})).toBeVisible();
@@ -39,7 +54,7 @@ async function verify(browser,mobile){
   await button.click();
   await input.uncheck();
   await expect(field.locator('.timber-harvest-legend')).toHaveCount(0);
-  console.log((mobile?'Android profile':'Desktop')+' passed live Tremont coverage and Allegheny polygon/popup checks.');
+  console.log((mobile?'Android profile':'Desktop')+' passed live Tremont/SGL 229, Weiser and Allegheny polygon/popup checks.');
  }finally{await context.close()}
 }
 (async()=>{
