@@ -1,6 +1,21 @@
 (function(root){
  const source='https://apps.fs.usda.gov/arcx/rest/services/EDW/EDW_TimberHarvest_01/MapServer';
  const metadata='https://data.fs.usda.gov/geodata/edw/edw_resources/meta/Actv_TimberHarvest.xml';
+ const pgcTreatments={3:'Shelterwood',4:'Seed Tree',6:'Clearcut',7:'Clearcut with Residual',
+  8:'Overstory Removal',14:'Group Tree Selection',15:'Individual Tree Selection',17:'None',18:'Multiple treatments'};
+ const stateSources={
+  PGC:{agency:'Pennsylvania Game Commission',root:'https://pgcmaps.pa.gov/arcgis/rest/services/PGC/NEW_PUBLIC/MapServer',
+   id:40,fields:'OBJECTID,SGL,TREATMENT,COMPLETION_DATE,CURRENT_,ACRES'},
+  DCNR:{agency:'Pennsylvania DCNR Bureau of Forestry',root:'https://gis.dcnr.pa.gov/agsprod/rest/services/BOF/HuntStateForest/MapServer',
+   id:2,fields:'OBJECTID,Treatment,TreatmentDetails,YearHarvested,Acreage,SGL,DistrictNumber'},
+ };
+ function normalizeState(provider,raw){
+  if(provider==='DCNR')return {provider,objectid:raw.OBJECTID,activity_name:raw.TreatmentDetails||raw.Treatment,
+   harvestYear:/^\d{4}$/.test(raw.YearHarvested)?Number(raw.YearHarvested):null,gis_acres:raw.Acreage,gameLand:raw.SGL};
+  return {provider,objectid:raw.OBJECTID,activity_name:pgcTreatments[raw.TREATMENT],
+   status:raw.CURRENT_==='P'?'proposed':null,date_completed:raw.COMPLETION_DATE,gis_acres:raw.ACRES,gameLand:raw.SGL};
+ }
+ function ageBand(age){return age<=2?'recent':age<=5?'young':age<=10?'developing':age<=20?'mature':'old'}
  const bands={
   recent:{label:'0–2 years',color:'#ffdc43'},
   young:{label:'3–5 years',color:'#ff9339'},
@@ -11,15 +26,23 @@
   planned:{label:'Planned (dashed)',color:'#cb91f4',dashArray:'6 4'},
  };
  function classify(record,now=new Date()){
-  if(record.stage===3&&record.stage_desc==='Accomplished'){
+  if(record.provider==='PGC'&&record.status==='proposed')return {band:'planned',year:null};
+  if(record.provider==='DCNR'){
+   const year=record.harvestYear;
+   if(!Number.isInteger(year)||year<1820||year>now.getUTCFullYear())
+    return {band:'unknown',year:null,age:null,status:'Completion year unavailable'};
+   const age=now.getUTCFullYear()-year;
+   return {band:ageBand(age),year,age,yearOnly:true};
+  }
+  if(record.provider==='PGC'||record.stage===3&&record.stage_desc==='Accomplished'){
    const date=record.date_completed;
    if(!Number.isFinite(date)||date<=Date.UTC(1819,11,31)||date>now.getTime())
-    return {band:'unknown',year:null,age:null};
+    return {band:'unknown',year:null,age:null,...(record.provider==='PGC'?{status:'Completion status unverified'}:{})};
    const completed=new Date(date),year=completed.getUTCFullYear();
    const elapsed=now.getUTCFullYear()-year;
    const anniversary=Date.UTC(year+elapsed,completed.getUTCMonth(),completed.getUTCDate());
    const age=elapsed-(now.getTime()<anniversary?1:0);
-   return {band:age<=2?'recent':age<=5?'young':age<=10?'developing':age<=20?'mature':'old',year,age};
+   return {band:ageBand(age),year,age};
   }
   if(record.stage==null&&record.stage_desc==null&&record.date_completed==null&&
     record.fy_completed==null&&!(record.nbr_units_accomplished>0)&&
@@ -48,14 +71,14 @@
     item.append(swatch,document.createTextNode(label));
     row.append(item);
    }
-   note.textContent='USFS records only · Incomplete coverage';
+   note.textContent='USFS, PA DCNR and PGC · Incomplete coverage';
    box.append(title,row,note);
    return box;
   };
   const layer=L.geoJSON(null,{
    style,
    bubblingMouseEvents:false,
-   attribution:'Timber harvest: USDA Forest Service FACTS',
+   attribution:'Timber harvest: USDA Forest Service FACTS, PA DCNR, PGC',
    onEachFeature:(feature,shape)=>shape.on('click',event=>open(event.latlng,()=>details(feature.properties))),
   });
   function style(feature){
@@ -78,16 +101,27 @@
     return node;
    };
    const fmt=value=>typeof value==='string'&&value.trim()?value:'Unavailable';
-   add('strong',planned?'Planned harvest · Completion unconfirmed':'Completed harvest · '+bands[harvest.band].label);
+   add('strong',planned?'Planned harvest · Completion unconfirmed':(harvest.status||'Completed harvest')+' · '+bands[harvest.band].label);
    add('p','Harvest year: '+(harvest.year??'Unavailable'));
-   if(planned)add('p','Planned year: '+new Date(record.date_planned).getUTCFullYear());
-   else add('p','Years since completion: '+(harvest.age??'Unavailable'));
+   if(planned&&record.date_planned)add('p','Planned year: '+new Date(record.date_planned).getUTCFullYear());
+   if(!planned){
+    if(harvest.year&&!harvest.yearOnly)add('p','Completion date: '+new Date(record.date_completed).toISOString().slice(0,10));
+    add('p','Years since completion: '+(harvest.age??'Unavailable')+(harvest.yearOnly?' (calendar-year estimate; exact date unavailable)':''));
+   }
+   if(record.gameLand>0)add('p','State Game Lands: '+record.gameLand);
    add('p','Harvest type: '+fmt(record.activity_name));
    const measured=planned?record.nbr_units_planned:record.nbr_units_accomplished;
    const reported=record.uom==='ACRES'&&Number.isFinite(measured)&&measured>0;
    const size=reported?measured:record.gis_acres;
    add('p','Acreage: '+(Number.isFinite(size)&&size>0?size.toLocaleString('en-US',{maximumFractionDigits:2})+
-    ' ac ('+(reported?(planned?'planned':'reported accomplished'):'mapped polygon')+')':'Unavailable'));
+    ' ac ('+(reported?(planned?'planned':'reported accomplished'):(record.provider?'reported by source':'mapped polygon'))+')':'Unavailable'));
+   const stateSource=stateSources[record.provider];
+   if(stateSource){
+    add('p','Source agency: '+stateSource.agency);
+    const link=add('a','Official timber harvest records');
+    Object.assign(link,{href:stateSource.root+'/'+stateSource.id,target:'_blank',rel:'noopener noreferrer'});
+    return panel;
+   }
    add('p','Managing agency: USDA Forest Service'+(record.admin_forest_name?' · '+record.admin_forest_name:''));
    add('p','Data source: USFS FACTS via Enterprise Data Warehouse.');
    const link=add('a','Official USFS dataset metadata');
@@ -108,30 +142,54 @@
   async function load(){
    if(map.getZoom()<12){layer.clearLayers();state('zoom in to level 12.');return}
    if(!navigator.onLine){state('online source unavailable.');return}
-   const b=map.getBounds(),query=arcQuery([b.getWest(),b.getSouth(),b.getEast(),b.getNorth()]);
-   query.set('where',"state_abbr='PA' AND (stage=3 OR (stage IS NULL AND date_completed IS NULL AND date_planned IS NOT NULL))");
-   query.set('outFields',fields.join(','));
-   query.set('resultRecordCount',limit);
-   query.set('geometryPrecision','6');
+   const b=map.getBounds(),bounds=[b.getWest(),b.getSouth(),b.getEast(),b.getNorth()];
+   const providers={
+    USFS:{root:source,id:8,fields:fields.join(','),where:"state_abbr='PA' AND (stage=3 OR (stage IS NULL AND date_completed IS NULL AND date_planned IS NOT NULL))"},
+    ...stateSources,
+   };
    const request=pending=new AbortController();
-   state('loading USFS records'+(layer.getLayers().length?'; showing previous results':'')+'.');
-   try{
-    const features=await queryLayers([[source,[8]]],query,request.signal,
-     feature=>['Polygon','MultiPolygon'].includes(feature.geometry?.type),2_000_000);
-    if(request.signal.aborted)return;
-    if(features.length>=limit){
-     state('incomplete coverage. Zoom in for more detail'+(layer.getLayers().length?'; showing previous results.':'.'));
-     return;
+   state('loading agency records'+(layer.getLayers().length?'; showing previous results':'')+'.');
+   const results=await Promise.all(Object.entries(providers).map(async ([name,provider])=>{
+    const query=arcQuery(bounds);
+    if(provider.where)query.set('where',provider.where);
+    query.set('outFields',provider.fields);
+    query.set('resultRecordCount',String(limit));
+    query.set('geometryPrecision','6');
+    try{
+     const features=await queryLayers([[provider.root,[provider.id]]],query,request.signal,()=>true,2_000_000);
+     if(features.length>=limit)return {name,issue:'incomplete; zoom in'};
+     const ids=new Set();
+     const verified=[];
+     for(const feature of features){
+      if(!['Polygon','MultiPolygon'].includes(feature.geometry?.type))continue;
+      const properties=name==='USFS'?feature.properties:normalizeState(name,feature.properties||{});
+      if(!properties||!classify(properties)||ids.has(properties.objectid))continue;
+      if(properties.objectid!=null)ids.add(properties.objectid);
+      verified.push({...feature,properties});
+     }
+     return {name,features:verified};
+    }catch(error){
+     return {name,issue:error.code==='INCOMPLETE_COVERAGE'?'incomplete; zoom in':'unavailable'};
     }
-    const verified=features.filter(feature=>classify(feature.properties));
-    layer.clearLayers().addData(verified);
-    state(verified.length?verified.length+' mapped USFS records in view.':
-     'no mapped USFS records in this view. State and private coverage unavailable.');
-   }catch(error){
-    if(!request.signal.aborted)state((error.code==='INCOMPLETE_COVERAGE'?'incomplete coverage. Zoom in for more detail':'USFS source unavailable')+
-      (layer.getLayers().length?'; showing previous results.':'.'));
+   }));
+   if(request.signal.aborted)return;
+   const features=[],seen=new Set();
+   for(const result of results){
+    for(const feature of result.features||[]){
+     const record=feature.properties,harvest=classify(record);
+     // Keep successive treatments on the same tract. Skip exact repeats only.
+     const key=JSON.stringify([feature.geometry,record.activity_name,harvest.band==='planned',record.date_completed??harvest.year]);
+     if(seen.has(key))continue;
+     seen.add(key);
+     features.push(feature);
+    }
    }
+   const labels=results.map(result=>result.name+': '+(result.issue??result.features.length+' mapped'));
+   const retain=results.every(result=>result.issue)&&layer.getLayers().length;
+   if(!retain)layer.clearLayers().addData(features);
+   state(labels.join(' · ')+(retain?' · Showing previous results.':'. Coverage is incomplete.'));
   }
+
   function refresh(){
    pending?.abort();
    clearTimeout(timer);
@@ -152,7 +210,7 @@
   });
   return {layer,settings};
  }
- const api={classify,create};
+ const api={classify,create,normalizeState};
  if(typeof module==='object'&&module.exports)module.exports=api;
  else root.keystoneTimberHarvest=api;
 })(globalThis);
