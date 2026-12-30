@@ -11,7 +11,7 @@
  const text=(record,key)=>String(record[key]??'').trim();
  const latLng=(lat,lon)=>Number.isFinite(lat)&&Number.isFinite(lon)&&lat>=39.5&&lat<=42.6&&lon>=-80.6&&lon<=-74.5?{lat,lng:lon}:null;
 
- function create({L,map,vectorOverlay,reportLayer,driveLink,openPopup,existingTrailAccess}){
+ function create({L,map,vectorOverlay,reportLayer,driveLink,openPopup,existingTrailAccess,springAction}){
   const icon=(symbol,color)=>L.divIcon({
    className:'attractionPin',html:'<span style="background:'+color+'">'+symbol+'</span>',
    iconSize:[32,32],iconAnchor:[16,16],popupAnchor:[0,-13],
@@ -87,7 +87,7 @@
   const water=vector(launches,0,'#235f87','⚓','State park boat launches',
    ['OBJECTID'],()=>({name:'State park boat launch',description:'Mapped boat launch. Check permitted boat types and nearby parking with DCNR.',
     activities:'Boat launching',website:index}));
-  function localPoints(name,color,symbol,minZoom,read){
+  function localPoints(name,color,symbol,minZoom,read,render=popup){
    const layer=L.layerGroup();
    const markerIcon=icon(symbol,color);
    let pending,request;
@@ -98,7 +98,7 @@
      const point=latLng(item.lat,item.lon);
      if(!point||!bounds.contains(point))continue;
      const marker=L.marker(point,{icon:markerIcon,alt:item.name,bubblingMouseEvents:false}).addTo(layer);
-     marker.on('click',()=>openPopup(point,()=>popup(item,point)));
+     marker.on('click',()=>openPopup(point,()=>render(item,point)));
     }
     reportLayer(layer,name+': '+layer.getLayers().length+' features in view.');
    }
@@ -128,6 +128,47 @@
    return points.map(([name,lat,lon,county])=>({name,lat,lon,
     description:county+' County · USGS named waterfall. Public access, trail conditions and parking are unverified.',credit:'Source: USGS Geographic Names Information System',source:gnis}));
   });
+  function springPopup(item,point){
+   const section=document.createElement('section');
+   section.className='attractionPopup';
+   function row(tag,value){
+    const node=document.createElement(tag);
+    node.textContent=value;
+    section.append(node);
+   }
+   row('strong',item.name);
+   row('p','Mapped coordinates: '+point.lat.toFixed(5)+', '+point.lng.toFixed(5));
+   row('p','Water availability, quality and public access are unverified. Never assume untreated water is safe to drink.');
+   for(const record of item.records){
+    const state=record.agency==='state';
+    row('p',[state?'PaGWIS spring · Approximate inventory location':'NHD spring or seep · Historical inventory location',
+     record.name,record.county&&record.county+' County',record.municipality,
+     'Record '+record.id,record.lat.toFixed(5)+', '+record.lon.toFixed(5)].filter(Boolean).join(' · '));
+    if(record.improvements)row('p','Recorded improvements: '+record.improvements);
+    if(record.uses)row('p','Recorded use code: '+record.uses);
+    const date=record.edited==null?null:new Date(record.edited);
+    if(date&&Number.isFinite(+date))row('p','NHD record edited '+date.toISOString().slice(0,10));
+    link(section,state?'Source: PA DCNR PaGWIS':'Source: USGS National Hydrography Dataset',
+     state?'https://gis.dcnr.pa.gov/agsprod/rest/services/GeologicalSurvey/BGS_PAGWISSprings/FeatureServer/0':
+      'https://hydro.nationalmap.gov/arcgis/rest/services/nhd/MapServer/0');
+   }
+   for(const [action,label] of [['navigate','Navigate here'],['mark','Mark waypoint']]){
+    const button=document.createElement('button');
+    button.type='button';button.textContent=label;
+    button.onclick=()=>{
+     section.closest('dialog')?.close();
+     map.closePopup();
+     springAction(point,action);
+    };
+    section.append(button);
+   }
+   return section;
+  }
+  const springs=localPoints('Springs & Seeps','#075bea','💧',10,()=>keystoneLayerRequests.withDeadline(async signal=>{
+   const response=await fetch('outdoor-springs.json',{signal});
+   if(!response.ok)throw Error('Spring inventory unavailable');
+   return response.json();
+  },null,10000),springPopup);
   const overlooks=localPoints('Scenic Overlooks','#76521e','◉',10,async()=>[
    {name:'Canyon Vista',lat:41.4661875,lon:-76.564671,description:'Scenic viewpoint in Worlds End State Park.',website:parkPages+'worlds-end-state-park',source:gnis,credit:'Coordinates: USGS GNIS'},
    {name:'Hyner View',lat:41.3264568,lon:-77.6238724,description:'Scenic viewpoint overlooking the West Branch Susquehanna River.',website:parkPages+'hyner-view-state-park',source:gnis,credit:'Coordinates: USGS GNIS'},
@@ -135,6 +176,7 @@
   return {
    'State Parks':L.layerGroup([parkPoint,parkBoundary]),
    'Waterfalls':waterfalls,
+   'Springs & Seeps':springs,
    'Scenic Overlooks':overlooks,
    'Natural Attractions':natural,
    'Hiking Trails and Trailheads':hiking,

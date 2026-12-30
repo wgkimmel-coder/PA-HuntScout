@@ -2059,6 +2059,10 @@ function showMapDetails(point,content,label){
  popup.showModal();
 }
 const attractions=keystoneAttractions.create({L,map,vectorOverlay,reportLayer,existingTrailAccess:stateForestTrails,driveLink:keystoneDrive.driveLink,
+ springAction:(point,action)=>{
+  selectFieldPoint(L.latLng(point));
+  document.getElementById(action==='navigate'?'navigateSelected':'markSelected').click();
+ },
  openPopup:(point,content)=>{
   if(!exploreMode||drawing||measuring||settingStart){map.fire('click',{latlng:point});return}
   showMapDetails(point,content(),'Outdoor attraction details');
