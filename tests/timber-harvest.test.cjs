@@ -3,10 +3,17 @@ const assert=require('node:assert/strict');
 const {classify}=require('../field-timber-harvest.js');
 const now=new Date('2026-12-20');
 const completed={stage:3,stage_desc:'Accomplished'};
-test('completed records use calendar completion years across every boundary',()=>{
- for(const [year,band] of [[2026,'recent'],[2023,'recent'],[2022,'young'],[2019,'young'],[2018,'mature'],[2011,'mature'],[2010,'old']])
-  assert.deepEqual(classify({...completed,date_completed:Date.UTC(year,0,1)},now),{band,year});
- assert.deepEqual(classify({...completed,fy_completed:'2005',date_planned:Date.UTC(2004,0,1)},now),{band:'unknown',year:null});
+test('completed records use full elapsed years at every age boundary',()=>{
+ for(const [age,band] of [[0,'recent'],[2,'recent'],[3,'young'],[5,'young'],[6,'developing'],
+  [10,'developing'],[11,'mature'],[20,'mature'],[21,'old']]){
+  const year=2026-age;
+  assert.deepEqual(classify({...completed,date_completed:Date.UTC(year,11,20)},now),{band,year,age});
+ }
+ const record={...completed,date_completed:Date.UTC(2023,11,21)};
+ assert.equal(classify(record,now).band,'recent');
+ assert.equal(classify(record,new Date('2026-12-21')).band,'young');
+ assert.deepEqual(classify({...completed,fy_completed:'2005',date_planned:Date.UTC(2004,0,1)},now),
+  {band:'unknown',year:null,age:null});
  assert.equal(classify({...completed,date_completed:Date.UTC(2027,0,1)},now).band,'unknown');
 });
 test('only an explicit dated plan without completion evidence is planned',()=>{
