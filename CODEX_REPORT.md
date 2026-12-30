@@ -1,5 +1,17 @@
 # Keystone Fieldcraft development report
 
+## Production 1.3.85 · Tree Species Distribution
+
+Layers → Habitat now has one off-by-default Tree Species Distribution toggle with a species selector, adjustable opacity and five consistent biomass colors. The legend gives the original source resolution, display resolution and the circa-2018 data date. Nonforest, source no-data and zero modeled biomass are transparent. The maps estimate live-tree aboveground biomass in dry tons per acre across ownerships. Individual tree locations and current mast need field verification.
+
+The live USDA BIGMAP image endpoint returned HTTP 403 in testing. The integration uses the official downloadable FIA BIGMAP 30 m species products and their published 2× overviews. Archives were range-read, with the extracted overview bytes checked against their ZIP CRCs. The source world files and Albers metadata establish the spatial alignment. The statewide tiles use nearest-neighbor Web Mercator resampling and viewport-only requests from zoom 9. [USDA BIGMAP source](https://data.fs.usda.gov/geodata/rastergateway/bigmap/index.php)
+
+The 17 selections are white oak, chestnut oak, northern red oak, black oak, American beech, hickory, black walnut, eastern hemlock, white pine, red pine, black cherry, sugar maple, red maple, aspen, yellow birch, sweet birch and yellow poplar. Hickory uses the available modeled values from FIA codes 400, 402, 403, 405, 407, 408, 409 and 412. Aspen uses codes 743 and 746. American chestnut was withheld. Six of eight sampled Pennsylvania validation groups had no nonzero plots despite model estimates above zero. This included the groups checked near Tremont (0 of 855) and the Allegheny Plateau (0 of 925).
+
+All 93 unit checks and the preview build passed. All 1,088 sampled tile pixels matched the classified rasters across Tremont, the Allegheny Plateau, Laurel Highlands and Delaware Water Gap. Every selection had positive model values in the reference tiles for each of those regions. The staged Forest Stand Age regression passed on both browser profiles. Production Chromium checks passed on Android and desktop profiles for viewport-bounded loading, two distinct oak renderings near Tremont, red maple on the Allegheny Plateau, legend, opacity, toggling and coexistence with Forest Stand Age. Tremont activation took approximately 424 ms and 506 ms in the recorded runs, including menu interactions. Public HTML, both service workers, the overlay script and a representative tile matched release assets. The cached app and Field Guide reopened offline. The 129.6 MB statewide tile set is on demand and remains outside the mandatory offline package. Physical handsets were outside the verification scope.
+
+Source `6bdc1f6`, production `bcbbdb1`, rollback `rollback-before-tree-species-distribution` at 1.3.84 `7bf8efc`. [Production](https://keystonefieldcraft.com/) · [Pages workflow](https://github.com/wgkimmel-coder/PA-HuntScout/actions/runs/52670876568) · [Rollback](https://github.com/wgkimmel-coder/PA-HuntScout/tree/rollback-before-tree-species-distribution)
+
 ## Production 1.3.84 · Forest Stand Age
 
 Layers → Habitat includes Forest Stand Age, off by default, with five distinct classes (0–10, 11–20, 21–40, 41–80 and over 80 years), source attribution and adjustable opacity. The overlay loads viewport tiles from zoom 8 and uses nearest-neighbor display. Existing basemaps, habitat overlays, settings and offline packages require no migration.

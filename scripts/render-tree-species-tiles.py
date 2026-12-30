@@ -37,7 +37,6 @@ for start in range(0,height,128):
  classes[start:start+rows]=np.where(valid&(total>0),np.digitize(total,[1,5,15,30])+1,0)
 out=root/key
 out.mkdir(parents=True,exist_ok=True)
-checks=[]
 for z in range(8,11):
  scale=2**(10-z)*resolution_ratio
  span=512*scale
